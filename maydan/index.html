@@ -1580,7 +1580,7 @@ const R3=(()=>{
       if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
       if(tap.btn===2){userT=performance.now()/1000;sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
       if(!tap.pan&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10&&!(tap.u&&G.sel===tap.u))tap.pan=true;
-      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x+=(dx*c+dy*s*1.25)*k;tgt.z+=(-dx*s+dy*c*1.25)*k/* (v13) الشيخ: يحرّك الإصبع يمينًا فيذهب المنظر يمينًا (كان معكوسًا) */}});
+      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x+=(dx*c-dy*s*1.25)*k;tgt.z+=(-dx*s-dy*c*1.25)*k/* (v13.3) الإصبع للأمام = المنظر للأمام */ /* (v13) الشيخ: يحرّك الإصبع يمينًا فيذهب المنظر يمينًا (كان معكوسًا) */}});
     const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)g2=null;
       if(!tap||!G||G.over){tap=null;return}const T=tap;tap=null;if(T.dig||T.pan||T.btn===2)return;
       const moved=Math.hypot(e.clientX-T.x,e.clientY-T.y)>18;const s=G.sel;if(!s)return;
