@@ -97,7 +97,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .u3l.duel.q b{background:rgba(90,21,16,.9);color:#fff}
 .t3l{font:700 13px var(--fd);color:#4a3418;text-shadow:0 0 6px #f5e7c6,0 0 2px #f5e7c6;opacity:.9}
 .camb{position:absolute;top:8px;left:max(8px,env(safe-area-inset-left,0px));z-index:3}
-.dirb{top:66px;width:auto!important;padding:0 10px!important;font-size:13px!important;font-weight:800}
+.dirb{top:62px;transform:scale(.8);transform-origin:top left;opacity:.85}
 /* صور مكان المعركة اليوم */
 .phs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
 .phs::-webkit-scrollbar{display:none}
@@ -452,7 +452,7 @@ function menu(){
   $('meExtra').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt plain" id="bAlbum" style="flex:1">🃏 أبطالي ${AR(nc)}/${AR(Object.keys(HEROES).length)}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٧٫٥</div>`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٧٫٦</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
@@ -1148,7 +1148,7 @@ const R3=(()=>{
   /* (v13.5) الشيخ: اتجاه سحب الشاشة بإصبع واحد يختاره اللاعب بنفسه: c = المنظر يذهب مع الإصبع، g = الأرض تتحرّك مع الإصبع */
   let panM='g';try{panM=localStorage.getItem('maydan_pan2')||'g'}catch(e){}
   const dirBtn=document.createElement('button');dirBtn.className='bt plain hb camb dirb';dirBtn.setAttribute('aria-label','اعكس اتجاه السحب');
-  const dirTxt=()=>{dirBtn.textContent='🔄 اعكس السحب'};dirTxt();
+  const dirTxt=()=>{dirBtn.textContent='🔄'};dirTxt();
   const tgt=new T3.Vector3(),sph={r:100,phi:.92,th:0};let fly=null;
   const V=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),Mb=new T3.Matrix4(),M3=new T3.Matrix4(),M0=new T3.Matrix4().makeScale(0,0,0);
   // دمج عدّة أجسام صغيرة في جسم واحد (رسمة واحدة لكل نوع)
