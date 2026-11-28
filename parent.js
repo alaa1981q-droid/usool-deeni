@@ -42,8 +42,19 @@ function data(){
     miss:Object.keys(state.miss||{}).length,streak:(state.wird&&state.wird.streak)||0,
     hifz:Object.keys(A.surOk||{}).length,qisas:window.Qisas?Object.keys(Qisas.done).length:0,sal:A.sal||0,tas:A.tas||0,name:(window.myName&&myName())||state.nick||state.name||'طفلكم'}}
 
+/* (v26.7) «ميادين النصر» في تقرير الأهل: ماذا تعلّم طفلكم من غزوات النبيّ ﷺ */
+const MYV=[['badr','بدر','💧','الشورى والأخذ بالمشورة'],['uhud','أُحُد','🛡️','طاعة القائد والثبات'],['khandaq','الخندق','⛏️','التعاون والتخطيط'],
+  ['khaybar','خيبر','🚩','الصبر والثقة بالقائد'],['hunayn','حُنَين','📣','لا نغترّ بالكثرة، والرجوع بعد الخطأ'],['fath','فتح مكة','🕊️','الرحمة والعفو']];
+function myd(){const S=window.Maydan&&Maydan.summary&&Maydan.summary();if(!S)return null;const st={};String(S.ms||'').split(',').forEach(x=>{const [k,n]=x.split(':');if(k)st[k]=n|0});return {st,mn:S.mn,mh:S.mh,mt:S.mt}}
+function mydHTML(){const m=myd(),age=window.AppAge?AppAge.age:0;
+  if(!m||!m.mn)return `<div class="prow"><span>⚔️ ميادين النصر</span><b>${age&&age<9?'من ٩ سنين فما فوق':'لم يلعبها بعد'}</b></div>`;
+  return `<div style="margin:8px 0 4px;font-weight:800;color:#8a5a00">⚔️ ما تعلّمه من غزوات النبيّ ﷺ («ميادين النصر»)</div>`+
+    MYV.map(([k,n,e,v])=>`<div class="prow"><span>${e} ${n}: ${v}</span><b>${m.st[k]?'⭐'.repeat(m.st[k]):'—'}</b></div>`).join('')+
+    `<div class="prow"><span>🃏 بطاقات الأبطال التي جمعها</span><b>${ar(m.mh)}</b></div>`+(m.mt?`<div class="prow"><span>آخر مرة لعبها</span><b>${new Date(m.mt).toLocaleDateString('ar-IQ')}</b></div>`:'')+
+    `<div class="ptip" style="background:#fff6e2">• اسألوه: ماذا فعل الحُباب يوم بدر؟ ولماذا لم ينتصر المسلمون في أُحُد؟ الحديث معه عن القصة يثبّت الدرس 🌱</div>`}
 function text(d){
-  return `تقرير «جنّتي الصغيرة» لهذا الأسبوع 🌙\nالطفل: ${d.name}\n`+
+  const m=myd(),mt=m&&m.mn?`• ميادين النصر: ⭐ ${ar(m.mn)} — تعلّم: ${MYV.filter(x=>m.st[x[0]]).map(x=>x[3]).join('، ')}\n`:'';
+  return `تقرير «جنّتي الصغيرة» لهذا الأسبوع 🌙\nالطفل: ${d.name}\n`+mt+
     `• أيام النشاط: ${ar(d.active)} من ٧\n• الأسئلة: ${ar(d.q)} (الصحيح ${ar(d.acc)}٪)\n• أيام الورد اليومي: ${ar(d.wirdN)}\n• الصلوات المسجّلة: ${ar(d.prayN)}\n`+
     `• المراحل المكتملة: ${ar(d.done)} من ${ar(STAGES.length)}\n• سور محفوظة: ${ar(d.hifz)}\n`+(d.weak?`• يحتاج مراجعة: ${d.weak.t}\n`:'');
 }
@@ -74,6 +85,7 @@ function report(){
     <div class="prow"><span>مرات الصلاة على النبي (المجموع)</span><b>${ar(d.sal)}</b></div>
     <div class="prow"><span>مرات التسبيح (المجموع)</span><b>${ar(d.tas)}</b></div>
     <div class="prow"><span>أسئلة تنتظر المراجعة</span><b>${ar(d.miss)}</b></div>
+    ${mydHTML()}
     <div class="ptip">${tips(d).map(x=>'• '+x).join('<br>')}</div>
     <p style="font-size:12px;color:var(--muted);margin:4px 0">الأرقام محفوظة على هذا الجهاز فقط، وتبدأ من يوم تحديث التطبيق.</p>
     <div class="nav"><button class="btn gold" id="pgTask">📝 مهمة لطفلي</button><button class="btn gold" id="pgRem">🔔 تذكير يومي</button></div>

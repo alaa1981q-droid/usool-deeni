@@ -18,7 +18,14 @@ const R={
   khandaq_quiz:[10,['تعلّمتَ سيرة غزوة الخندق','تعلّمتِ سيرة غزوة الخندق'],'📖'],
   fath_rahma:[10,['اخترتَ الرحمة يوم فتح مكة','اخترتِ الرحمة يوم فتح مكة'],'🕊️','d_rahma'],
   fath_aman:[20,['أدخلتَ أهل مكة في الأمان','أدخلتِ أهل مكة في الأمان'],'🕋'],
-  fath_quiz:[10,['تعلّمتَ سيرة فتح مكة','تعلّمتِ سيرة فتح مكة'],'📖']
+  fath_quiz:[10,['تعلّمتَ سيرة فتح مكة','تعلّمتِ سيرة فتح مكة'],'📖'],
+  // (v26.7) خيبر وحُنَين
+  khaybar_cut:[10,['قطعتَ طريق المدد عن حصون خيبر كما فعل النبيّ ﷺ','قطعتِ طريق المدد عن حصون خيبر كما فعل النبيّ ﷺ'],'🚧'],
+  khaybar_win:[20,['صبرتَ على الحصار حتى فُتحت حصون خيبر','صبرتِ على الحصار حتى فُتحت حصون خيبر'],'🚩'],
+  khaybar_quiz:[10,['تعلّمتَ سيرة غزوة خيبر','تعلّمتِ سيرة غزوة خيبر'],'📖'],
+  hunayn_back:[10,['جمعتَ المسلمين حول النبيّ ﷺ يوم حُنَين','جمعتِ المسلمين حول النبيّ ﷺ يوم حُنَين'],'📣'],
+  hunayn_win:[20,['رجعتَ بعد الهزيمة فجاء النصر يوم حُنَين','رجعتِ بعد الهزيمة فجاء النصر يوم حُنَين'],'🏳️'],
+  hunayn_quiz:[10,['تعلّمتَ سيرة غزوة حُنَين','تعلّمتِ سيرة غزوة حُنَين'],'📖']
 };
 const $q=s=>document.querySelector(s),Bx=(m,g)=>window.Cups&&Cups.sex==='g'?g:m;
 let wait=null;
@@ -46,7 +53,7 @@ function card(){const body=$q('#wjGamesBody');if(!body||$q('#wjMaydan'))return;
   const first=body.querySelector('.bookcard');body.insertBefore(b,first||null)}
 /* v26.4: ملخّص «ميادين النصر» للإدارة في profiles/$uid (مفاتيح صغيرة، لا تحتاج تغيير القواعد):
    ms = نجوم كل محطة «badr:3,uhud:2,...»، mn = مجموع النجوم، mh = بطاقات الأبطال، mt = آخر لعب */
-const BIDS=['badr','uhud','khandaq','fath'];
+const BIDS=['badr','uhud','khandaq','khaybar','hunayn','fath'];
 function summary(){let PL=null;try{PL=JSON.parse(localStorage.getItem('maydan_players_v1')||'null')}catch(e){}
   const L=(PL&&PL.list)||[],p=L.find(x=>x.id==='app')||L.find(x=>x.id===PL.cur)||L[0];if(!p)return null;
   const s=p.s||{},ms=BIDS.filter(k=>s[k]>0).map(k=>k+':'+Math.min(3,s[k]|0)).join(',');

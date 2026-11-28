@@ -217,6 +217,10 @@ const PK='maydan_players_v1',AVS=['🛡️','⚔️','🏹','🐎','🌙','⭐',
 let PL={list:[],cur:null};try{PL=JSON.parse(localStorage.getItem(PK)||'null')||PL}catch(e){}
 let old={};try{old=JSON.parse(localStorage.getItem('maydan_v1')||'{}')}catch(e){} // نجوم ما قبل اللاعبين تذهب لأول لاعب
 let save={};const me=()=>PL.list.find(p=>p.id===PL.cur)||null;
+/* v12 «الرسوم الخفيفة» للموبايلات الضعيفة: maydan_lite = '1' مفعّلة، '0' مطفأة، 'a1' شغّلتها اللعبة وحدها، لا شيء = تلقائي */
+const LITE=(()=>{let v=null;try{v=localStorage.getItem('maydan_lite')}catch(e){}
+  const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+  const o={on:v==='1'||v==='a1'||(v==null&&weak),get auto(){return v!=='0'&&v!=='1'},set(on,k){v=k||(on?'1':'0');o.on=on;try{localStorage.setItem('maydan_lite',v)}catch(e){}}};return o})();
 /* v12 (طلب الشيخ): لاعب واحد لكل طفل = حسابه في «جنّتي الصغيرة» — الاسم والصورة والعمر من التطبيق (لا اسم يُكتب هنا).
    العمر: سنة الميلاد التقريبية state.by التي يسألها التطبيق أول ما يسجّل الطفل. */
 let APP=null;try{const s=JSON.parse(localStorage.getItem('usul5_progress_v1')||'null');
@@ -284,12 +288,14 @@ const FROMAPP=true; // (v26.3) اللعبة صارت داخل التطبيق: ز
 /* بطاقات الأبطال: بلا وجوه، رمز فقط. النصوص من السيرة، يراجعها الشيخ */
 const HEROES={
   hubab:['💡','الحُباب بن المنذر','صاحب الرأي: أشار يوم بدر أن ينزل المسلمون عند أقرب ماء من القوم، فأُخذ برأيه.'],
-  ali:['⚔️','عليّ بن أبي طالب','خرج للمبارزة يوم بدر فغلب، وثبت يوم أُحُد يدافع عن النبيّ ﷺ، وغلب عمرو بن عبد ودّ يوم الخندق.'],
+  ali:['⚔️','عليّ بن أبي طالب','خرج للمبارزة يوم بدر فغلب، وثبت يوم أُحُد يدافع عن النبيّ ﷺ، وغلب عمرو بن عبد ودّ يوم الخندق، وأعطاه النبيّ ﷺ الراية يوم خيبر ففتح الله على يديه، وثبت معه يوم حُنَين.'],
   ubayda:['🛡️','عُبيدة بن الحارث','أحد الثلاثة الذين خرجوا للمبارزة يوم بدر، وجُرح فيها.'],
   hamza:['🦁','حمزة بن عبد المطلب','عمّ النبيّ ﷺ وأسد الله، بارز يوم بدر، واستُشهد يوم أُحُد فسُمّي سيّد الشهداء.'],
   jubayr:['🏹','عبد الله بن جُبير','قائد الرماة يوم أُحُد، ثبت على أمر النبيّ ﷺ مع قلّة بقيت معه.'],
   salman:['⛏️','سلمان الفارسي','جاء من بلاد فارس يبحث عن الحق حتى أسلم، وأشار يوم الأحزاب بحفر الخندق، وقال فيه النبيّ ﷺ: «سلمان منّا أهل البيت».'],
   hudhayfa:['🌙','حُذيفة بن اليمان','أرسله النبيّ ﷺ في ليلة باردة مظلمة ليعرف خبر الأحزاب، فرجع بخبر رحيلهم بعد الريح.'],
+  jafar:['🌍','جعفر بن أبي طالب','ابن عمّ النبيّ ﷺ، هاجر إلى الحبشة وتكلّم عند النجاشي بالحق، ورجع يوم فتح خيبر ففرح به النبيّ ﷺ.'],
+  abbas:['📣','العبّاس بن عبد المطلب','عمّ النبيّ ﷺ، كان صوته عاليًا، فلمّا تفرّق الناس يوم حُنَين نادى أصحاب الشجرة فرجعوا إلى النبيّ ﷺ.'],
   bilal:['📢','بلال بن رباح','مؤذّن النبيّ ﷺ، صبر على العذاب في مكة، ويوم الفتح صعد فوق الكعبة فأذّن.']
 };
 function certHTML(p){return `<div class="cert"><div style="font-size:46px;line-height:1.2">🏅</div><b class="t">شهادة «قائد الرحمة»</b><p>تشهد «ميادين النصر» أنّ</p><div class="nm">${esc(p.nm)}</div>
@@ -366,8 +372,24 @@ const BATTLES=[
         ['لماذا سُمّيت غزوة الخندق «غزوة الأحزاب»؟',['لأن قبائل كثيرة تجمّعت معًا على المسلمين','لأنها كانت عند جبل أُحُد','لأن المسلمين كانوا متفرّقين']],
         ['كيف انتهى حصار الأحزاب للمدينة؟',['أرسل الله عليهم ريحًا شديدة فرحلوا','دخلوا المدينة','بقوا فيها سنة كاملة']]]
  },
- {id:'khaybar',name:'خيبر',year:'السنة السابعة للهجرة',lock:1},
- {id:'hunayn',name:'حُنَين',year:'السنة الثامنة للهجرة',lock:1},
+ /* (v12) خيبر — النصوص من السيرة، يراجعها الشيخ */
+ {id:'khaybar',name:'خيبر',year:'السنة السابعة للهجرة',m:1400,q:'نحو ١٠٠٠٠ في حصونهم',qLab:'حصون خيبر',qShort:'خيبر',
+  story:['كانت خيبر بلدًا كثير النخل والحصون شمال المدينة المنوّرة، يسكنها يهود خيبر، وكانوا قد أعانوا الأحزاب على المسلمين، وصاروا يجمعون القبائل لقتال المدينة.',
+         'فخرج النبيّ ﷺ في نحو ألف وأربعمئة من أصحابه، ونزل بين خيبر وقبيلة غطفان حتى يمنع غطفان أن تُرسل المدد لحلفائها.'],
+  goals:['🚧 ضع مجموعة من جيشك على «طريق غطفان» (الدائرة الزرقاء) قبل أن تبدأ المعركة.','🏰 حاصر الحصون واصبر، فهي قويّة وأهلها يرمون من فوقها.','🚩 انتظر يوم الراية… ثم افتح الحصون واحدًا بعد واحد.'],
+  more:'حاصر المسلمون حصون خيبر أيامًا كثيرة، وفتحوها حصنًا بعد حصن، وكان حصن القَموص من أقواها. وفي يوم فتح خيبر رجع جعفر بن أبي طالب ومن معه من الحبشة، ففرح بهم النبيّ ﷺ فرحًا كبيرًا. وبعد الفتح أبقى النبيّ ﷺ أهل خيبر في أرضهم يزرعونها، ولهم نصف ثمرها.',
+  where:'خيبر، شمال المدينة المنوّرة، على بُعد نحو ١٥٠ كم',
+  heroes:['ali','jafar'],val:'الطاعة: قطعتَ طريق المدد كما فعل النبيّ ﷺ',
+  cut:{x:790,y:300,r:85},deployMaxY:600,
+  units:[
+   ['m','inf','القلب',450,320,150],['m','inf','الميمنة',300,350,120],['m','inf','الميسرة',600,350,120],['m','arc','الرماة',450,250,60],['m','cav','الخيّالة',450,420,70],
+   ['q','inf','حصن ناعم',280,820,210,{fort:1}],['q','inf','حصن الصَّعب',620,820,210,{fort:1}],['q','inf','حصن القَموص',450,1020,320,{fort:1}],
+   ['q','arc','رماة الحصون',450,880,90,{fort:1}],['q','cav','خيل غطفان',870,120,140,{ghat:1}]
+  ],
+  quiz:[['لماذا نزل النبيّ ﷺ بين خيبر وغطفان؟',['حتى يمنع غطفان من إرسال المدد لخيبر','لأن الماء كان هناك فقط','حتى يستريح الجيش']],
+        ['لمن أعطى النبيّ ﷺ الراية يوم خيبر ففتح الله على يديه؟',['عليّ بن أبي طالب','خالد بن الوليد','سلمان الفارسي']],
+        ['من رجع من الحبشة يوم فتح خيبر ففرح به النبيّ ﷺ؟',['جعفر بن أبي طالب','حمزة بن عبد المطلب','عبد الله بن جُبير']]]
+ },
  {id:'fath',name:'فتح مكة',year:'السنة الثامنة للهجرة',peace:1,m:10000,q:'🕊️',qLab:'دخولٌ بالرحمة بلا قتال',
   story:['في السنة الثامنة للهجرة نقضت قريش صلح الحُديبية، فأعانت حلفاءها على قبيلة خُزاعة حليفة المسلمين. فخرج النبيّ ﷺ بنحو عشرة آلاف من المسلمين إلى مكة.',
          'وأراد النبيّ ﷺ أن يدخلها بلا قتال، فجعل الجيش كتائب تدخل من جهاتها الأربع، ونادى: «من دخل المسجد فهو آمن، ومن دخل دار أبي سفيان فهو آمن، ومن أغلق عليه بابه فهو آمن».'],
@@ -384,12 +406,30 @@ const BATTLES=[
   quiz:[['في أيّ سنة كان فتح مكة؟',['السنة الثامنة للهجرة','السنة الثانية للهجرة','السنة الخامسة للهجرة']],
         ['ماذا قال النبيّ ﷺ لأهل مكة بعد الفتح؟',['اذهبوا فأنتم الطلقاء','سنعاقبكم على ما فعلتم','اخرجوا من مكة']],
         ['أين جعل النبيّ ﷺ الأمان لأهل مكة يوم الفتح؟',['في المسجد، ودار أبي سفيان، ومن أغلق بابه','في السوق فقط','خارج مكة فقط']]]
+ },
+ /* (v12) حُنَين — بعد فتح مكة بأسابيع. النصوص من السيرة، يراجعها الشيخ. لا يُرسم النبيّ ﷺ ولا يُذكر في الميدان إلا بالكلام */
+ {id:'hunayn',name:'حُنَين',year:'السنة الثامنة للهجرة',m:12000,q:'هوازن وثقيف',qLab:'هوازن وثقيف',qShort:'هوازن',
+  story:['بعد فتح مكة بأسابيع قليلة، جمعت قبائل هوازن وثقيف جيشًا كبيرًا لقتال المسلمين، وقادهم مالك بن عوف، وأخرجوا معهم نساءهم وأموالهم حتى لا يهرب أحد.',
+         'فخرج النبيّ ﷺ في اثني عشر ألفًا، وهو أكبر جيش للمسلمين حتى ذلك اليوم. فأعجبت بعضَهم كثرتُهم وقالوا: لن نُغلَب اليوم من قلّة!'],
+  goals:['🌄 ادخل وادي حُنَين بجيشك… وانتبه لما يحدث في الوادي.','📣 إذا تفرّق الجيش: اجمعه كلّه حول الثابتين (الدائرة الذهبية).','⚔️ بعد أن يرجع المسلمون: احملوا معًا حتى تتراجع هوازن.'],
+  more:'كان رجال هوازن رماة مهرة، فكمنوا في شِعاب الوادي ومضايقه قبل الفجر. وذكر القرآن الكريم يوم حُنَين في سورة التوبة: أن الكثرة لم تُغنِ عن المسلمين شيئًا، ثم أنزل الله سكينته على رسوله وعلى المؤمنين. وبعد المعركة ردّ النبيّ ﷺ على هوازن سبيهم لمّا جاؤوا مسلمين.',
+  where:'وادي حُنَين، بين مكّة والطائف، على بُعد نحو ٢٦ كم شرق مكّة',
+  heroes:['abbas','ali'],val:'الرجوع: جمعتَ الجيش حول الثابتين بسرعة',
+  shib:{x:450,y:300,r:150},deployMaxY:560,
+  units:[
+   ['m','inf','الثابتون',450,300,90],['m','inf','المقدّمة',450,480,200],['m','inf','الميمنة',290,420,180],['m','inf','الميسرة',610,420,180],['m','cav','الخيّالة',450,560,110],
+   ['q','inf','هوازن',430,1050,330],['q','inf','ثقيف',620,1090,280],['q','cav','خيل هوازن',260,1110,130],
+   ['q','arc','رماة الكمين',150,760,110,{amb:1}],['q','arc','رماة الشِّعاب',750,760,110,{amb:1}]
+  ],
+  quiz:[['لماذا انهزم كثير من المسلمين أول المعركة يوم حُنَين؟',['أعجبتهم كثرتهم، وفاجأهم كمين الرماة في الوادي','لأن عددهم كان قليلًا','لأن المطر منعهم']],
+        ['من الذي نادى بصوته العالي فرجع المسلمون إلى النبيّ ﷺ؟',['العبّاس بن عبد المطلب','بلال بن رباح','سلمان الفارسي']],
+        ['ما الدرس الأكبر من غزوة حُنَين؟',['النصر من الله، لا بكثرة العدد','الكثرة وحدها تكفي للنصر','لا نرجع أبدًا بعد الخطأ']]]
  }
 ];
 BATTLES[0].val='الشورى: النزول عند الآبار';BATTLES[1].val='الطاعة: الرماة فوق الجبل في البداية';
 const PLAY=BATTLES.filter(b=>!b.lock);
 const prevPlay=b=>{const i=BATTLES.indexOf(b);for(let j=i-1;j>=0;j--)if(!BATTLES[j].lock)return BATTLES[j];return null};
-const isOpen=b=>{if(b.lock)return false;const p=prevPlay(b);return !p||(save[p.id]||0)>=1};
+const isOpen=b=>{if(b.lock)return false;if((save[b.id]||0)>=1)return true;const p=prevPlay(b);return !p||(save[p.id]||0)>=1}; // (v12) ما لعبه الطفل من قبل يبقى مفتوحًا
 const nextPlay=b=>BATTLES.slice(BATTLES.indexOf(b)+1).find(x=>!x.lock);
 
 /* ===================== القائمة ===================== */
@@ -410,13 +450,15 @@ function menu(){
   const c=p.c||{},nc=Object.keys(HEROES).filter(k=>c[k]).length,hardOk=p.age>=13;
   $('meExtra').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt plain" id="bAlbum" style="flex:1">🃏 أبطالي ${AR(nc)}/${AR(Object.keys(HEROES).length)}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
-    ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}</div>${appBtn}`;
+    ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}`;
+  $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
   const firstOpen=BATTLES.find(b=>isOpen(b)&&!(save[b.id]>=1));
   $('cards').innerHTML=BATTLES.map((b,i)=>{
     const s=save[b.id]||0,open=isOpen(b),prev=prevPlay(b);
-    const sub=b.lock?'قريبًا إن شاء الله':!open?`🔒 اربح نجمة في غزوة ${prev.name} لتفتحها`:b.peace?'آخر الرحلة: '+AR(b.m)+' مسلم يدخلون مكة بالرحمة بلا قتال 🕊️':(AR(b.m)+' مسلم أمام '+b.q);
+    const sub=b.lock?'قريبًا إن شاء الله':!open?`🔒 اربح نجمة في غزوة ${prev.name} لتفتحها`:b.peace?AR(b.m)+' مسلم يدخلون مكة بالرحمة بلا قتال 🕊️':(AR(b.m)+' مسلم أمام '+b.q);
     return `<button class="card ${open?'':'lock'} ${b===firstOpen?'now':''}" data-id="${b.id}"><span class="nod">${open?(s?'✅':b.peace?'🕊️':'⚔️'):'🔒'}</span><span>
       <span class="yr">المحطة ${AR(i+1)} — ${b.year}</span><b>${b.peace?'':'غزوة '}${b.name}</b>
       <small>${sub}</small>
@@ -453,6 +495,7 @@ function start(b){
      units:b.units.map(u=>{const k=KIND[u[1]];return{id:id++,side:u[0],kind:u[1],name:u[2],x:u[3],y:u[4],tx:u[3],ty:u[4],n:u[5],max:u[5],face:u[0]==='m'?1:-1,st:'ok',hold:u[0]==='q',ai:0,hit:0,...k,...(u[6]||{}),hx:u[3],hy:u[4]}})};
   G.home={x:450,y:{uhud:230,khandaq:250}[b.id]||150};
   if(b.trench){G.dig=new Array(b.trench.n).fill(0);for(const u of G.units)if(u.side==='q'){u.st='gone';u.away=1}}
+  if(b.id==='hunayn')for(const u of G.units)if(u.amb){u.st='gone';u.away=1} // رماة الكمين مختبئون في الشِّعاب
   show('game');resize();$('bGo').textContent=b.peace?'🕊️ ادخلوا مكة':'⚔️ ابدأ المعركة';$('bVolley').classList.remove('on');
   $('ord').querySelector('[data-o=atk]').hidden=!!b.peace;$('bPic').hidden=!b.pics;
   if(R3.ok){try{R3.build()}catch(e){console.error(e)}}
@@ -645,7 +688,12 @@ function mult(u,e){
     const near=G.units.some(o=>o!==u&&o.side==='m'&&o.st==='ok'&&dist(o,u)<160);
     if(near)m*=1.2;                          // الصفوف المتراصّة
     if(b.id==='uhud'&&u.kind==='arc'&&inC(u,b.hill))m*=1.6;
+    if(b.id==='khaybar'&&e.fort&&!G.ray)m*=.45;   // الحصون قويّة قبل يوم الراية
+    if(b.id==='khaybar'&&G.ray)m*=1.2;
+    if(b.id==='hunayn'&&G.ev.back)m*=1.35;        // رجعوا ملبّين، فأنزل الله سكينته
   }else{
+    if(b.id==='khaybar'&&u.fort&&!G.ray)m*=1.3;
+    if(b.id==='khaybar'&&u.ghat)m*=1.3;
     if(b.id==='badr'&&!G.wells)m*=1.45;
     if(b.id==='badr'&&G.wells)m*=.8;        // العطش
     if(b.id==='khandaq')m*=.7;              // الخندق والتراب يحميان المسلمين
@@ -666,6 +714,12 @@ function rules(dt){
     const show=!G.regroup&&G.archOn&&G.archOn()&&G.units.some(u=>u.side==='q'&&u.kind==='cav'&&u.st==='ok'&&dist(u,b.hill)<340)&&!(G.volT>G.t);
     $('bVolley').classList.toggle('on',!!show);
   }
+  if(b.id==='khaybar'&&!G.ray&&!G.ev.rayAsk){ // يوم الراية: بعد حصار طويل، أو حين يضعف أحد الحصون
+    const weak=qUnits().some(u=>u.fort&&u.st==='ok'&&u.n<u.max*.45);
+    if(G.t-G.t0>45||weak){G.ev.rayAsk=1;rayah()}
+  }
+  if(b.id==='hunayn'&&!G.ev.amb&&(G.t-G.t0>14||(G.t-G.t0>5&&mUnits().some(u=>u.st==='ok'&&u.y>620))))ambush();
+  if(b.id==='hunayn'&&G.fleeT&&G.t>G.fleeT&&!G.ev.call){G.ev.call=1;callBack()}
   if(b.id==='khandaq'&&!G.wind){
     const T=b.trench,bt=G.t-G.t0,amr=G.units.find(u=>u.amr);
     if(amr&&!G.ev.amr&&(amr.st==='rout'||(amr.st==='ok'&&amr.y<T.y-25))){G.ev.amr=1;amr.st='rout';amr.eng=null;amr.tx=segX(T.narrow[0]);amr.ty=H+120;
@@ -674,6 +728,44 @@ function rules(dt){
     const cavOk=G.units.some(u=>u.side==='q'&&u.kind==='cav'&&u.st==='ok');
     if((bt>95&&!cavOk)||bt>170)wind();
   }
+}
+/* (v12) خيبر: الحصون تدافع عن نفسها ولا تخرج بعيدًا */
+function fortAI(u){let best=null,bd=250;const h={x:u.hx,y:u.hy};
+  for(const m of G.units){if(m.side!=='m'||m.st!=='ok')continue;const d=dist(h,m);if(d<bd){bd=d;best=m}}
+  if(best){if(u.kind==='arc'){const d=dist(u,best);if(d>u.rng*.9){u.tx=u.hx;u.ty=u.hy}else{u.tx=u.x;u.ty=u.y}}else{u.tx=best.x;u.ty=best.y}}else{u.tx=u.hx;u.ty=u.hy}}
+function rayah(){
+  G.paused=true;
+  modal('يوم الراية 🚩',['طال الحصار، وكانت الحصون قويّة.','فقال النبيّ ﷺ: «لأُعطِيَنّ الرايةَ غدًا رجلًا يفتحُ اللهُ على يديه، يحبُّ اللهَ ورسولَه، ويحبُّه اللهُ ورسولُه».',
+    'فلمّا أصبح أعطاها عليَّ بن أبي طالب. فخرج مرحب، فارس خيبر، يطلب المبارزة، فبارزه عليّ فغلبه، ثم فُتح حصن القَموص.'],
+    [['🚩 افتحوا الحصون','gold',()=>{G.paused=false;G.ray=1;const q=G.units.find(u=>u.fort&&u.name.includes('القَموص'));if(q&&q.st==='ok')q.n*=.55;
+      tip('🚩 الراية مع عليّ: هاجموا الحصون واحدًا بعد واحد');if(R3.ok)R3.home()}]]);
+}
+/* (v12) حُنَين: الكمين، ثم التفرّق، ثم النداء والرجوع، ثم النصر */
+function ambush(){
+  G.ev.amb=1;G.paused=true;
+  for(const u of G.units)if(u.side==='q'){u.wait=0;if(u.amb&&u.away){u.away=0;u.st='ok'}}
+  modal('الكمين! 🏹',['وفي ظلام الفجر خرجت هوازن من شِعاب الوادي ومضايقه، ورمت المسلمين بالسهام دفعةً واحدة.','ففزعت الخيل والإبل، وتفرّق كثير من المسلمين ورجعوا إلى الخلف.'],
+    [['😟 وماذا حدث بعدها؟','red',()=>{G.paused=false;flee()}]]);
+}
+function flee(){
+  const b=G.b,c=G.units[0];
+  for(const u of mUnits()){if(u===c||u.st==='gone')continue;u.st='tired';u.rests=9;u.eng=null;u.tx=G.home.x+(u.id%3-1)*120;u.ty=40;u.fled=1}
+  c.locked=true;c.tx=b.shib.x;c.ty=b.shib.y;G.sel=null;updSel();
+  tip('تفرّق الجيش… وبقي «الثابتون» 😟');G.fleeT=G.t+3.5;
+}
+function callBack(){const b=G.b;G.paused=true;
+    modal('الثبات والنداء 📣',['ثبت النبيّ ﷺ في مكانه ولم يتراجع، ومعه نفرٌ قليل من أصحابه، منهم عليّ بن أبي طالب والعبّاس بن عبد المطلب، وكان يقول: «أنا النبيُّ لا كَذِب، أنا ابنُ عبد المطّلب».',
+      'وأمر العبّاسَ، وكان صوته عاليًا، أن ينادي: «يا أصحابَ الشجرة!» وهم الذين بايعوا تحت الشجرة.','مهمّتك الآن: اجمع جيشك كلّه حول الثابتين في الدائرة الذهبية.'],
+      [['📣 نادِ المسلمين','gold',()=>{G.paused=false;
+        for(const u of mUnits())if(u.fled&&u.st!=='gone'){u.st='ok';u.rests=0;u.fled=0;u.n=Math.max(u.n,u.max*.75)}
+        G.regroup=1;G.regT=G.t;G.sel='all';updSel();if(R3.ok)R3.look(b.shib.x,b.shib.y+40,80,.95);tip('📣 اختر «الكل» ثم المس الدائرة الذهبية')}]]);
+}
+function returned(){
+  const b=G.b;G.regroup=0;G.ev.ret=1;G.ev.back=G.t-G.regT<70?1:0;G.units[0].locked=false;
+  if(G.ev.back)gift('hunayn_back',10,'جمعتَ المسلمين حول النبيّ ﷺ 📣');
+  G.paused=true;
+  modal('رجعوا ملبّين! 🤲',['سمع المسلمون النداء فرجعوا مسرعين يقولون: لبّيك لبّيك، واجتمعوا حول النبيّ ﷺ.','وأنزل الله سكينته على رسوله وعلى المؤمنين، فحملوا حملةً واحدة.'],
+    [['⚔️ احملوا معًا','gold',()=>{G.paused=false;tip('هاجموا معًا: اختر «الكل» ثم المس جيش هوازن ⚔️')}]]);
 }
 function setupBattle(){
   const b=G.b;
@@ -685,6 +777,16 @@ function setupBattle(){
   }else if(b.id==='khandaq'){
     for(const u of G.units)if(u.side==='q'){u.hold=true;u.script=u.kind==='cav'?kAI:()=>{};if(u.kind==='cav')u.wait=G.t+(u.wave||0)}
     go();tip('🛡️ احرس الخندق! الخيل ستبحث عن ثغرة');
+  }else if(b.id==='khaybar'){
+    G.ev.cut=mUnits().some(u=>inC(u,b.cut))?1:0;
+    for(const u of G.units)if(u.side==='q'){if(u.fort)u.script=fortAI;if(u.ghat){if(G.ev.cut){u.st='gone'}else u.wait=G.t+25}}
+    if(G.ev.cut)gift('khaybar_cut',10,'قطعتَ طريق المدد عن خيبر 🚧');
+    modal('صباح خيبر 🏰',[G.ev.cut?'أحسنت! جيشك على طريق غطفان، فلن يصل المدد إلى الحصون، كما فعل النبيّ ﷺ.':'لم تضع أحدًا على طريق غطفان، فخيلهم ستأتي لتعين الحصون! انتبه لها.',
+      'الحصون قويّة، وأهلها يرمون من فوقها. حاصرها واصبر، ولا تُتعب جيشك.'],[['🏰 إلى الحصار','gold',go]]);
+  }else if(b.id==='hunayn'){
+    for(const u of G.units)if(u.side==='q')u.wait=1e9;
+    modal('فجر حُنَين 🌄',['دخل المسلمون وادي حُنَين في ظلام الفجر، والوادي ضيّق تحيط به الشِّعاب والمضايق.','وكان بعضهم قد قال: لن نُغلَب اليوم من قلّة!'],
+      [['🌄 ادخلوا الوادي','gold',()=>{go();tip('تقدّم بجيشك في الوادي…')}]]);
   }else if(b.peace){
     G.phase='battle';G.t0=G.t;G.limit=G.diff==='easy'?300:G.diff==='hard'?200:250;G.paused=false;$('bGo').hidden=true;SND.init();updSel();tip('🕊️ ادخلوا مكة: اختر كتيبة ثم المس أهل مكة 👪 لتطمئنهم');
   }else{
@@ -771,6 +873,14 @@ function checkEnd(){
       if(G.t-G.regT>6&&alive.length&&alive.every(u=>inC(u,b.shib)))return end('held');
       if(G.t-G.regT>240)return end('lose')}
     return}
+  if(b.id==='hunayn'){ // حُنَين: كمين ← تفرّق ← نداء ← رجوع ← نصر
+    if(mn<mmax*.12)return end('lose');
+    if(G.ev.amb&&!G.ev.ret){
+      if(G.regroup){const alive=mUnits().filter(u=>u.st==='ok');
+        if(alive.length&&alive.every(u=>inC(u,b.shib))){if(!G.inT)G.inT=G.t;if(G.t-G.inT>2)returned()}else G.inT=0;
+        if(G.t-G.regT>240)return end('lose')}
+      return}
+  }
   if(qa.length===0||qn<qmax*.12)end('win');
   else if(G.allT>25||mn<mmax*.15)end('lose');
   else if(G.t>300){ if(mn/mmax>qn/qmax){tip('انسحبت قريش من الميدان');end('win')} else end('lose'); }
@@ -780,19 +890,23 @@ function end(res){
   G.over=true;G.paused=true;res==='lose'?SND.lose():SND.win();$('bVolley').classList.remove('on');
   const b=G.b,nm=me()?esc(me().nm):'';
   if(res==='lose'){
-    modal(b.peace?'انتهى الوقت ⏱️':'لم تنجح هذه المرّة',[`لا بأس يا ${nm||'بطل'}، ${{uhud:'اجمع جيشك أسرع واصعد به إلى شِعب الجبل.',khandaq:'احفر الخندق كاملًا، وضع جيشك عند الثغرات والأماكن الضيّقة قبل أن تصل الخيل.',fath:'حرّك كتائبك الأربع معًا نحو أهل مكة لتطمئنهم أسرع، ثم اجمعها عند المسجد الحرام.'}[b.id]||'رتّب جيشك من جديد، وتذكّر الشورى والصفوف المتراصّة.'}`,'كل قائد يتعلّم من المحاولة 💪'],
+    modal(b.peace?'انتهى الوقت ⏱️':'لم تنجح هذه المرّة',[`لا بأس يا ${nm||'بطل'}، ${{uhud:'اجمع جيشك أسرع واصعد به إلى شِعب الجبل.',khandaq:'احفر الخندق كاملًا، وضع جيشك عند الثغرات والأماكن الضيّقة قبل أن تصل الخيل.',fath:'حرّك كتائبك الأربع معًا نحو أهل مكة لتطمئنهم أسرع، ثم اجمعها عند المسجد الحرام.',khaybar:'ضع مجموعة على طريق غطفان، وحاصر الحصون بجيش متراصّ، ولا تهاجم حصنًا وحدك.',hunayn:'اجمع جيشك حول الثابتين بسرعة، ثم احملوا معًا.'}[b.id]||'رتّب جيشك من جديد، وتذكّر الشورى والصفوف المتراصّة.'}`,'كل قائد يتعلّم من المحاولة 💪'],
       [['🔁 حاول مرّة أخرى','gold',()=>start(b)],['🗺️ الرحلة','',menu]]);return}
   const hist={
     badr:['انسحبت قريش، وانتصر المسلمون في بدر نصرًا عظيمًا مع قلّة عددهم، وسمّاها الله يوم الفرقان لأنها فرّقت بين الحق والباطل.','الدرس: القلّة مع الإيمان والصبر والشورى وحسن التدبير تغلب الكثرة.'],
     uhud:['لم ينتصر المسلمون في أُحُد، لأن أكثر الرماة نزلوا للغنائم وتركوا أمر النبيّ ﷺ، فالتفّت خيل قريش من الخلف، واستُشهد سبعون من الصحابة منهم حمزة سيّد الشهداء.','لكنّ الثابتين جمعوا الجيش وصعدوا إلى الجبل، فرجعت قريش إلى مكة. ومن عجائب السيرة أنّ خالد بن الوليد الذي قاد خيل قريش يومها أسلم بعد ذلك، وصار من قادة المسلمين.','الدرس: طاعة أمر النبيّ ﷺ سبب النصر، وحبّ الدنيا يُضيّع النصر، والثبات بعد الخطأ يحفظ الجماعة.'],
     khandaq:['رحل الأحزاب بعد حصار نحو شهر بلا معركة كبيرة، فقد أرسل الله عليهم ريحًا شديدة باردة، فانتصر المسلمون.','وقال النبيّ ﷺ بعدها: «الآن نغزوهم ولا يغزوننا»، فلم تأتِ قريش إلى المدينة بعدها أبدًا.','الدرس: التعاون والتخطيط والصبر، والأخذ برأي أهل الخبرة ولو جاء من بلد بعيد كسلمان الفارسي.'],
-    fath:['هكذا فُتحت مكة بلا قتال يُذكر، وعفا النبيّ ﷺ عن أهلها، فأسلم كثير منهم، وصعد بلال فوق الكعبة فأذّن.','الدرس: القوّة الحقيقية في الرحمة والعفو، والقائد العظيم يعفو عمّن آذاه.']
+    fath:['هكذا فُتحت مكة بلا قتال يُذكر، وعفا النبيّ ﷺ عن أهلها، فأسلم كثير منهم، وصعد بلال فوق الكعبة فأذّن.','الدرس: القوّة الحقيقية في الرحمة والعفو، والقائد العظيم يعفو عمّن آذاه.'],
+    khaybar:['فُتحت حصون خيبر حصنًا بعد حصن، وفرح المسلمون، وفي ذلك اليوم رجع جعفر بن أبي طالب من الحبشة.','وأبقى النبيّ ﷺ أهل خيبر في أرضهم يزرعونها، ولهم نصف ثمرها، فكان عادلًا معهم.','الدرس: الصبر على الطريق الطويل، والثقة بالقائد، وقطع طريق الشرّ قبل أن يصل.'],
+    hunayn:['انتصر المسلمون يوم حُنَين بعد أن كادوا ينهزمون، وذكر القرآن الكريم ذلك في سورة التوبة: أن كثرتهم لم تُغنِ عنهم شيئًا، ثم أنزل الله سكينته فنصرهم.','وبعدها جاءت هوازن مسلمة، فردّ النبيّ ﷺ عليهم أهلهم.','الدرس: النصر من الله لا بكثرة العدد، ومن أخطأ ثم رجع، رجع إليه الخير.']
   }[b.id];
   if(b.id==='badr')gift('badr_win',20,'نصرٌ في بدر بالصبر وحسن التدبير ⚔️');
+  else if(b.id==='khaybar')gift('khaybar_win',20,'صبرتَ على الحصار حتى فُتحت خيبر 🚩');
+  else if(b.id==='hunayn')gift('hunayn_win',20,'رجعتَ بعد الهزيمة فجاء النصر 🏳️');
   else if(b.id==='uhud')gift('uhud_held',20,'ثبتَّ مع المؤمنين في أُحُد 🛡️');
   else if(b.id==='khandaq')gift('khandaq_win',20,'صبرتَ وحرستَ الخندق يوم الأحزاب 🌪️');
   else gift('fath_aman',20,'أدخلتَ أهل مكة في الأمان 🕋');
-  const head={win:b.id==='khandaq'?`أحسنت يا ${nm||'قائد'}! حفرتَ وحرستَ وصبرتَ حتى جاء نصر الله.`:`أحسنت يا ${nm||'قائد'}! قُدتَ جيشك بحكمة.`,held:`أحسنت يا ${nm||'بطل'}! جمعتَ الجيش وثبتَّ.`,peace:`أحسنت يا ${nm||'قائد'}! دخلتَ مكة بالرحمة، وأمِن الناس كلّهم.`}[res];
+  const head={win:b.id==='khandaq'?`أحسنت يا ${nm||'قائد'}! حفرتَ وحرستَ وصبرتَ حتى جاء نصر الله.`:b.id==='hunayn'?`أحسنت يا ${nm||'قائد'}! جمعتَ الجيش بعد التفرّق، فجاء نصر الله.`:b.id==='khaybar'?`أحسنت يا ${nm||'قائد'}! صبرتَ على الحصار حتى فُتحت الحصون.`:`أحسنت يا ${nm||'قائد'}! قُدتَ جيشك بحكمة.`,held:`أحسنت يا ${nm||'بطل'}! جمعتَ الجيش وثبتَّ.`,peace:`أحسنت يا ${nm||'قائد'}! دخلتَ مكة بالرحمة، وأمِن الناس كلّهم.`}[res];
   modal({win:'نصرٌ من الله 🌟',held:'ثبتَّ مع المؤمنين 🤲',peace:'فتحُ مكّة بالرحمة 🕊️'}[res],[head,...hist],
     [['📖 أسئلة الدرس (نجمة إضافية)','gold',()=>quiz(b,res)]]);
 }
@@ -806,7 +920,7 @@ function quiz(b,res){
       $('modalIn').querySelectorAll('.qz .bt').forEach((y,k)=>{if(q.o[k].ok)y.classList.add('ok')});if(!o.ok)x.classList.add('no');else{good++;try{SND.chime()}catch(e){}}
       setTimeout(()=>{i++;if(i<Q.length)ask();else finish()},o.ok?800:1600)})};
   const finish=()=>{
-    const P=me(),k1=!!{badr:G.wells,uhud:G.ev.arch,khandaq:G.ev.dig,fath:G.ev.rahma}[b.id],k2=good>=2;
+    const P=me(),k1=!!{badr:G.wells,uhud:G.ev.arch,khandaq:G.ev.dig,fath:G.ev.rahma,khaybar:G.ev.cut,hunayn:G.ev.back}[b.id],k2=good>=2;
     const s=1+(k1?1:0)+(k2?1:0),prev=save[b.id]||0;
     if(k2)gift(b.id+'_quiz',10,'تعلّمتَ سيرة نبيّك ﷺ 📖');
     if(s>prev){save[b.id]=s;store()}
@@ -937,6 +1051,7 @@ function draw(){
   // مناطق الأهداف
   const ring=(c,col)=>{cx.save();cx.setLineDash([10,8]);cx.lineDashOffset=-t*20;cx.lineWidth=4;cx.strokeStyle=col;cx.beginPath();cx.arc(c.x,FY(c.y),c.r,0,7);cx.stroke();cx.restore()};
   if(b.wells&&G.phase==='deploy')ring(b.wells,'#1d74b8');
+  if(b.cut&&G.phase==='deploy')ring(b.cut,'#1d74b8');
   if(b.hill&&(G.phase==='deploy'||(G.archOn&&!G.archOn())))ring(b.hill,'#c9962b');
   if(b.shib&&G.regroup)ring(b.shib,'#f1c96a');
   if(b.trench){const T=b.trench;for(let i=0;i<T.n;i++){const d=G.dig[i],x=segX(i);cx.fillStyle=d>.05?`rgb(${150-d*90},${115-d*70},${70-d*45})`:'rgba(120,90,50,.25)';cx.fillRect(x-T.sw/2+2,FY(T.y)-4-d*14,T.sw-4,8+d*28);
@@ -1002,6 +1117,8 @@ const R3=(()=>{
       const q=((x-330)**2+(y-290)**2)/(115*115);if(q<1)h+=9*Math.pow(1-q,1.5)*(.8+.4*fbm(x/25,y/25)); // جبل سلع
       const hr=Math.max(0,(190-x)/150,(x-710)/150);if(hr>0&&y>250&&y<1000)h+=Math.min(1,hr)*(1.4+vn(x/14,y/14)*2.4); // الحرّتان
       const d=Math.abs(y-560);if(d<75&&x>170&&x<730){const k=d<48?0:(d-48)/27;h=h*k+.05*(1-k)} // أرض مستوية حول الخندق
+    }else if(bid==='hunayn'){ // وادٍ ضيّق تحيط به الشِّعاب (مكان الكمين)
+      const s=Math.max(0,(240-x)/130,(x-660)/130);if(s>0&&y>430&&y<1080)h+=Math.min(1.3,s)*(6+fbm(x/30,y/30)*4)*Math.min(1,(y-430)/80,(1080-y)/80);
     }else if(bid==='fath'){
       const pass=Math.exp(-(((y-600)/130)**2)),wr=Math.max(0,(210-x)/210),er=Math.max(0,(x-690)/210);
       h+=(wr*wr*15+er*er*17)*(1-.8*pass)*(.75+.5*fbm(x/60,y/60))+(wr+er)*vn(x/20,y/20)*1.5*(1-.8*pass);
@@ -1016,9 +1133,12 @@ const R3=(()=>{
   const hW=(X,Z)=>hS(sx(X),sy(Z));
 
   /* المشهد */
-  const R=new T3.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  R.setPixelRatio(Math.min(2,devicePixelRatio||1));
-  R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;
+  const R=new T3.WebGLRenderer({antialias:!LITE.on,powerPreference:'high-performance'});
+  R.setPixelRatio(LITE.on?1:Math.min(2,devicePixelRatio||1));
+  R.shadowMap.enabled=!LITE.on;R.shadowMap.type=T3.PCFSoftShadowMap;
+  // (v12) الرسوم الخفيفة: بلا ظلال، ودقّة أقل، وبلا تفاصيل الوجوه — للموبايلات الضعيفة
+  function setLite(on){R.setPixelRatio(on?1:Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=!on;if(sun)sun.castShadow=!on;
+    if(S)S.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize()}
   R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
   const cam=new T3.PerspectiveCamera(48,1,.5,1200);
   let S=null,world=null,ter=null;
@@ -1147,12 +1267,12 @@ const R3=(()=>{
     const tr=new T3.InstancedMesh(new T3.CylinderGeometry(.16,.26,5.2,7).translate(0,2.6,0),new T3.MeshLambertMaterial({color:0x7a5a3a}),40);tr.castShadow=true;
     const fr=new T3.ConeGeometry(2.6,1.5,9,1,true);{const p=fr.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),d=Math.hypot(p.getX(i),p.getZ(i));p.setY(i,p.getY(i)-(Math.cos(a*9)*.5+.5)*d*.28)}fr.translate(0,4.85,0);fr.computeVertexNormals()}
     const cr=new T3.InstancedMesh(fr,new T3.MeshLambertMaterial({color:0x4f7a32,side:T3.DoubleSide}),40);cr.castShadow=true;
-    let seed={badr:11,uhud:29,khandaq:41,fath:53}[bid];const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    let seed={badr:11,uhud:29,khandaq:41,fath:53,khaybar:67,hunayn:79}[bid]||7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     const freeP=(x,y)=>!(x>60&&x<840&&y>120&&y<1120&&rnd()<.75)&&Math.hypot(x-450,y-520)>120&&!(bid==='khandaq'&&Math.abs(y-560)<80)&&!(bid==='fath'&&(Math.abs(x-450)<60||Math.abs(y-600)<60));
     let n=0;for(let i=0;i<400&&n<140;i++){const x=rnd()*1300-200,y=rnd()*1600-200;if(!freeP(x,y))continue;const s=.3+rnd()*rnd()*1.6;M4.compose(V.set(wx(x),hS(x,y)+s*.3,wz(y)),new T3.Quaternion().setFromEuler(new T3.Euler(rnd()*3,rnd()*3,rnd()*3)),new T3.Vector3(s*(1+rnd()),s*(.5+rnd()*.5),s*(1+rnd())));rk.setMatrixAt(n++,M4)}rk.count=n;
     n=0;for(let i=0;i<500&&n<220;i++){const x=rnd()*1200-150,y=rnd()*1500-150;if(Math.hypot(x-450,y-520)<100||((bid==='khandaq'||bid==='fath')&&!freeP(x,y)))continue;if(x>150&&x<750&&y>200&&y<1050&&rnd()<.6)continue;const s=.25+rnd()*.35;M4.compose(V.set(wx(x),hS(x,y)+s*.4,wz(y)),new T3.Quaternion(),new T3.Vector3(s*1.4,s*.8,s*1.4));sh.setMatrixAt(n++,M4)}sh.count=n;
     // بساتين نخيل صغيرة عند أطراف الميدان (في بدر قرب الآبار والعدوة الدنيا، وفي أحد جهة المدينة)
-    const grove={badr:[[130,140],[780,120],[720,40],[60,1150]],uhud:[[820,1150],[700,1230],[40,1180],[880,700]],khandaq:[[90,120],[800,150],[620,-20],[180,-40]],fath:[[-60,1250],[960,-40]]}[bid];
+    const grove={khaybar:[[120,520],[800,560],[140,980],[790,960],[240,640],[660,660]],hunayn:[[100,200],[800,180]],badr:[[130,140],[780,120],[720,40],[60,1150]],uhud:[[820,1150],[700,1230],[40,1180],[880,700]],khandaq:[[90,120],[800,150],[620,-20],[180,-40]],fath:[[-60,1250],[960,-40]]}[bid];
     n=0;for(const gp of grove)for(let i=0;i<10&&n<40;i++){const x=gp[0]+(rnd()-.5)*110,y=gp[1]+(rnd()-.5)*90;if(bid==='badr'&&Math.hypot(x-450,y-520)<110)continue;const s=.85+rnd()*.4;
       M4.compose(V.set(wx(x),hS(x,y)-.1,wz(y)),new T3.Quaternion().setFromEuler(new T3.Euler((rnd()-.5)*.14,rnd()*6.3,(rnd()-.5)*.14)),new T3.Vector3(s,s*(.85+rnd()*.35),s));tr.setMatrixAt(n,M4);cr.setMatrixAt(n,M4);n++}tr.count=cr.count=n;
     world.add(rk,sh,tr,cr);
@@ -1163,6 +1283,16 @@ const R3=(()=>{
     if(bid==='badr'){const w=G.b.wells;for(const p of [[w.x-40,w.y-10],[w.x+35,w.y+20],[w.x-5,w.y+45],[w.x+60,w.y-40]]){const X=wx(p[0]),Z=wz(p[1]),h=hS(p[0],p[1]);
         const ring=new T3.Mesh(new T3.TorusGeometry(.95,.32,6,14).rotateX(Math.PI/2),new T3.MeshLambertMaterial({color:0x8c8070}));ring.position.set(X,h+.25,Z);ring.castShadow=true;
         const wat=new T3.Mesh(new T3.CircleGeometry(.75,14).rotateX(-Math.PI/2),new T3.MeshLambertMaterial({color:0x3d8fc6,emissive:0x0a2a44}));wat.position.set(X,h+.3,Z);world.add(ring,wat)}}
+    // (v12) حصون خيبر: أسوار حجرية مربّعة بأبراج، وبابها نحو المسلمين
+    if(bid==='khaybar'){const stM=new T3.MeshLambertMaterial({color:0xa08a68}),dk=new T3.MeshLambertMaterial({color:0x7d6a4e});
+      for(const u of G.units){if(!u.fort||u.kind!=='inf')continue;const X=wx(u.hx),Z=wz(u.hy),h=hS(u.hx,u.hy),S2=u.max>250?5.6:4.6,H2=2.8,T2=.8,g=new T3.Group();
+        const wall=(w,d,x,z)=>{const m=new T3.Mesh(new T3.BoxGeometry(w,H2,d),stM);m.position.set(x,H2/2,z);m.castShadow=m.receiveShadow=true;g.add(m)};
+        wall(S2*2,T2,0,-S2);wall(T2,S2*2,-S2,0);wall(T2,S2*2,S2,0);wall(S2*.7,T2,-S2*.65,S2);wall(S2*.7,T2,S2*.65,S2); // الباب في الأمام
+        for(const [a,c] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const t=new T3.Mesh(new T3.CylinderGeometry(1.2,1.4,H2+1.6,8),dk);t.position.set(a*S2,(H2+1.6)/2,c*S2);t.castShadow=true;g.add(t)}
+        g.position.set(X,h-.2,Z);world.add(g)}}
+    // (v12) طريق غطفان في خيبر: دائرة زرقاء وقت ترتيب الجيش
+    world.userData.cutM=null;if(G.b.cut){const c=G.b.cut,m=new T3.Mesh(new T3.RingGeometry(c.r*SC-.5,c.r*SC,40).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:0x3d8fe6,transparent:true,opacity:.8,depthWrite:false}));
+      m.position.set(wx(c.x),hS(c.x,c.y)+.3,wz(c.y));m.renderOrder=2;world.add(m);world.userData.cutM=m}
     // خيام معسكر قريش (وفي الخندق: معسكر الأحزاب الكبير)
     const tentG=new T3.ConeGeometry(1.6,2.2,6).translate(0,1.1,0);
     const TN=bid==='khandaq'?22:bid==='fath'?0:9;
@@ -1198,6 +1328,8 @@ const R3=(()=>{
     const TL={badr:[['العدوة الدنيا',450,90],['العدوة القصوى',450,1210],['آبار بدر',450,425],['نحو المدينة المنوّرة',780,30],['نحو مكّة',800,1240],['طريق القافلة نحو الساحل',110,560]],
       uhud:[['جبل أُحُد',450,40],['جبل الرماة',215,470],['ممرّ خلف الجبل',70,840],['معسكر قريش',470,1230],['نحو المدينة المنوّرة',780,1180]],
       khandaq:[['المدينة المنوّرة',470,40],['جبل سَلْع',330,300,9],['الخندق',235,625],['حرّة الوبرة',60,640],['حرّة واقم',840,640],['معسكر الأحزاب',460,1230],['⚠️ مكان ضيّق',375,628],['⚠️ مكان ضيّق',575,628]],
+      khaybar:[['حصون خيبر',450,1190],['حصن ناعم',280,730,5],['حصن الصَّعب',620,730,5],['حصن القَموص',450,930,5],['🚧 طريق غطفان',790,210],['نحو المدينة المنوّرة',450,40]],
+      hunayn:[['وادي حُنَين',450,640],['شِعاب الوادي',120,640,7],['شِعاب الوادي',780,640,7],['معسكر هوازن',480,1200],['نحو مكّة',450,40]],
       fath:[['الكعبة المشرّفة',450,600,6.6],['المسجد الحرام',450,470],['دار أبي سفيان',650,430,4.6],['جبل أبي قُبيس',790,860,10],['أعلى مكة',450,-20],['أسفل مكة',450,1230]]}[bid];
     for(const t of TL){const d=document.createElement('div');d.className='t3l';d.textContent=t[0];lab.appendChild(d);tlabs.push({d,v:new T3.Vector3(wx(t[1]),hS(t[1],t[2])+(t[3]||1.2),wz(t[2]))})}
     // الجنود (مُكرّرة)
@@ -1337,7 +1469,7 @@ const R3=(()=>{
     };
     for(const o of units3)for(const f of o.f){if(n>=cap)break;one(f,0,0)}
     for(let i=fallen.length-1;i>=0;i--){const f=fallen[i];if(n>=cap)break;f.yaw=f.side==='m'?0:Math.PI;f.fight=false;f.mv=true;f.shoot=false;const s0=f.sc;f.sc=s0*Math.max(0,Math.min(1,(4.2-f.t)/1.2));one(f,0,0);f.sc=s0} // (v10) لا سقوط: ينسحب ويختفي
-    const near=sph.r<60; // العينان والأنف تُرسم فقط حين تقترب الكاميرا (لا تُرى من بعيد، وتوفّر على الموبايل)
+    const near=sph.r<60&&!LITE.on; // العينان والأنف تُرسم فقط حين تقترب الكاميرا (لا تُرى من بعيد، وتوفّر على الموبايل)
     for(const k in IM){const im=IM[k];im.count=k==='hLeg'?lg:HORSE[k]?h:(k==='eyes'||k==='nose')&&!near?0:n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
   }
   /* المؤثرات */
@@ -1495,6 +1627,7 @@ const R3=(()=>{
     for(const u of G.units)if(!u._3)addUnit(u);
     for(let i=fallen.length-1;i>=0;i--){const f=fallen[i];if(!G.paused){f.t+=dt;f.z+=(f.side==='m'?1:-1)*2.4*dt}if(f.t>4.2)fallen.splice(i,1)} // المنسحبون يمشون نحو معسكرهم ثم يختفون
     if(duelS&&!G.paused)duelTick(dt,t);
+    if(world.userData.cutM)world.userData.cutM.visible=G.phase==='deploy';
     if(shibM){shibM.visible=!!G.regroup;if(shibM.visible)shibM.material.opacity=.32+.14*Math.sin(t*3)}
     if(pits.length){const T=G.b.trench;pits.forEach((p,i)=>{const d=G.dig[i];
         p.pit.scale.set(T.sw*SC*.97,.12,.35+3.3*d);p.pit.material.color.setRGB(.54-.32*d,.42-.26*d,.27-.17*d);
@@ -1514,7 +1647,7 @@ const R3=(()=>{
   function volleyFx(a,pt){const o=a._3;if(!o||!o.f.length)return;for(let i=0;i<14;i++){const ar=arrows.find(x=>x.l<=0);if(!ar)break;const f=o.f[(Math.random()*o.f.length)|0];const X=wx(pt.x+(Math.random()-.5)*90),Z=wz(pt.y+(Math.random()-.5)*60);
     Object.assign(ar,{l:1,d:1+Math.random()*.3,x0:f.x,y0:hW(f.x,f.z)+1.6,z0:f.z,x1:X,y1:hW(X,Z)+.1,z1:Z,hh:6+Math.random()*3})}}
   function dirt(q){for(let i=0;i<2;i++){const p=dustP.find(p=>p.l<=0);if(!p)return;const X=wx(q.x)+(Math.random()-.5)*2,Z=wz(q.y)+(Math.random()-.5)*2;Object.assign(p,{x:X,y:hW(X,Z)+.3,z:Z,vx:(Math.random()-.5)*2,vy:1.5+Math.random()*1.5,vz:1+Math.random()*1.5,l:.9+Math.random()*.5})}}
-  return{ok:true,home:()=>home(true),dirt,look:(x,y,r,phi,th)=>{flyTo(wx(x),wz(y),r,phi);if(th!=null)fly.th=th},volley:volleyFx,build,frame,resize,duel,skipDuel:endDuel,gold:goldPile,hide,_cam:()=>({tgt,sph}),_ground:ground,_unitAt:unitAt,_proj:v=>proj(v)};
+  return{ok:true,setLite,home:()=>home(true),dirt,look:(x,y,r,phi,th)=>{flyTo(wx(x),wz(y),r,phi);if(th!=null)fly.th=th},volley:volleyFx,build,frame,resize,duel,skipDuel:endDuel,gold:goldPile,hide,_cam:()=>({tgt,sph}),_ground:ground,_unitAt:unitAt,_proj:v=>proj(v)};
 })();
 
 /* ===================== اللمس ===================== */
@@ -1583,9 +1716,12 @@ function hud(){
   const qn=qUnits().filter(u=>u.st==='ok').reduce((s,u)=>s+u.n,0),qm=G.units.filter(u=>u.side==='q').reduce((s,u)=>s+u.max,0);
   bar(mn/mm,'💪 ثبات المسلمين '+AR(100*mn/mm)+'٪',qn/qm,'ثبات '+(b.qShort||'قريش')+' '+AR(100*qn/qm)+'٪');
 }
-let last=performance.now();
+let last=performance.now(),slowT=0,slowN=0;
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
+  // (v12) إذا كانت اللعبة بطيئة على هذا الموبايل (أقل من ٢٢ صورة في الثانية لمدة ٦ ثوانٍ) نشغّل الرسوم الخفيفة وحدها
+  if(G&&R3.ok&&!LITE.on&&LITE.auto&&G.phase==='battle'&&!G.paused&&!document.hidden&&raw<1){slowT+=raw;slowN++;
+    if(slowT>6){if(slowN/slowT<22){LITE.set(true,'a1');R3.setLite(true);tip0('⚙️ شغّلنا «الرسوم الخفيفة» حتى تصير اللعبة أسرع على موبايلك')}slowT=0;slowN=0}}
   if(G){ if(!G.paused&&G.phase!=='done'){for(let i=0;i<G.speed;i++)step(dt)}
     SND.tick(dt,G);
     if(R3.ok)R3.frame(dt);else draw();

@@ -304,7 +304,7 @@ async function kidCard(id){const API=O();let p=(all||[]).find(x=>x.id==id);
       🔑 الرمز: <b dir="ltr">${esc(p.code)}</b>${p.sx?` · ${p.sx=='g'?'👧 بنت':'👦 ولد'}`:''}
       ${p.since?`<br>📅 سجّل: ${new Date(p.since).toLocaleDateString('ar-IQ')}`:''}
       <br>🎂 العمر: <b>${p.age?ageTx(p.age)+' سنة':'لم يختره بعد'}</b>
-      ${p.mt||p.mn?`<br>⚔️ ميادين النصر: <b>⭐ ${ar(p.mn)} من ١٢</b> · ${myStars(p)} · 🃏 ${ar(p.mh)}${p.ms.fath>=1?' · 🏅 قائد الرحمة':''} · آخر لعب ${ago(p.mt)}`:''}
+      ${p.mt||p.mn?`<br>⚔️ ميادين النصر: <b>⭐ ${ar(p.mn)} من ١٨</b> · ${myStars(p)} · 🃏 ${ar(p.mh)}${p.ms.fath>=1?' · 🏅 قائد الرحمة':''} · آخر لعب ${ago(p.mt)}`:''}
       ${p.hist?`<br>✏️ أسماؤه السابقة: <b>${esc(p.hist.split('|').join('، '))}</b>${p.nts?` (آخر تغيير ${ago(p.nts)})`:''}`:''}
       ${b?`<br>⛔ <b style="color:#c43d38">محظور حتى ${new Date(b.until).toLocaleString('ar-IQ',{weekday:'long',hour:'numeric',minute:'2-digit'})}</b>${b.why?` — ${esc(b.why)}`:''}`:''}
       ${cheat(p)?`<br><b style="color:#c0392b">🔢 غيّر أرقامه من خارج التطبيق (${ar(p.sm.tp)} مرّة) ورجّعناها</b>`:''}${wrong(p)?`<br><b style="color:#b06a2c">⚠️ قد يتعمّد الإجابات الخاطئة</b>`:''}</div>
@@ -546,9 +546,9 @@ function openKids(t0){view='kids';tab=t0||'all';q='';lim=40;window.scrollTo(0,0)
 function backMain(){view='main';window.scrollTo(0,0);panel()}
 /* ⚔️ (v26.4) «ميادين النصر» للمدير: من لعب، نجوم كل محطة، «قائد الرحمة»، و«أبطال الميادين».
    تطبيق الطفل (maydan.js) ينشر في profiles/$uid: ms «badr:3,uhud:2» · mn مجموع النجوم · mh بطاقات الأبطال · mt آخر لعب. by = سنة الميلاد. */
-const MYB=[['badr','بدر','⚔️'],['uhud','أُحُد','🛡️'],['khandaq','الخندق','⛏️'],['fath','فتح مكة','🕊️']];
+const MYB=[['badr','بدر','⚔️'],['uhud','أُحُد','🛡️'],['khandaq','الخندق','⛏️'],['khaybar','خيبر','🚩'],['hunayn','حُنَين','📣'],['fath','فتح مكة','🕊️']];
 function myOf(v){const ms={};String(v.ms||'').split(',').forEach(x=>{const [k,n]=x.split(':');if(k)ms[k]=Math.min(3,n|0)});
-  return {ms,mn:Math.min(12,v.mn|0),mh:v.mh|0,mt:+v.mt||0,age:v.by?Math.max(1,new Date().getFullYear()-v.by):0}}
+  return {ms,mn:Math.min(18,v.mn|0),mh:v.mh|0,mt:+v.mt||0,age:v.by?Math.max(1,new Date().getFullYear()-v.by):0}}
 const ageTx=a=>a>=19?'١٩+':ar(a);
 const myStars=p=>MYB.map(([k,n])=>`${n} ${'⭐'.repeat((p.ms||{})[k]||0)||'—'}`).join(' · ');
 const kidsN=n=>n==1?'طفل واحد':n==2?'طفلان':n<=10?`${ar(n)} أطفال`:`${ar(n)} طفلًا`;
