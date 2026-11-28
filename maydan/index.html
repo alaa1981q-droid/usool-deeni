@@ -97,6 +97,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .u3l.duel.q b{background:rgba(90,21,16,.9);color:#fff}
 .t3l{font:700 13px var(--fd);color:#4a3418;text-shadow:0 0 6px #f5e7c6,0 0 2px #f5e7c6;opacity:.9}
 .camb{position:absolute;top:8px;left:max(8px,env(safe-area-inset-left,0px));z-index:3}
+.dirb{top:66px}
 /* صور مكان المعركة اليوم */
 .phs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
 .phs::-webkit-scrollbar{display:none}
@@ -451,7 +452,7 @@ function menu(){
   $('meExtra').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt plain" id="bAlbum" style="flex:1">🃏 أبطالي ${AR(nc)}/${AR(Object.keys(HEROES).length)}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٧٫٣</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
@@ -1144,6 +1145,10 @@ const R3=(()=>{
   let S=null,world=null,ter=null;
   const lab=document.createElement('div');lab.className='l3';
   const camBtn=document.createElement('button');camBtn.className='bt plain hb camb';camBtn.textContent='🎥';camBtn.setAttribute('aria-label','رجّع المنظر');
+  /* (v13.5) الشيخ: اتجاه سحب الشاشة بإصبع واحد يختاره اللاعب بنفسه: c = المنظر يذهب مع الإصبع، g = الأرض تتحرّك مع الإصبع */
+  let panM='c';try{panM=localStorage.getItem('maydan_pan')||'c'}catch(e){}
+  const dirBtn=document.createElement('button');dirBtn.className='bt plain hb camb dirb';dirBtn.setAttribute('aria-label','اعكس اتجاه السحب');
+  const dirTxt=()=>{dirBtn.textContent='🔄'};dirTxt();
   const tgt=new T3.Vector3(),sph={r:100,phi:.92,th:0};let fly=null;
   const V=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),Mb=new T3.Matrix4(),M3=new T3.Matrix4(),M0=new T3.Matrix4().makeScale(0,0,0);
   // دمج عدّة أجسام صغيرة في جسم واحد (رسمة واحدة لكل نوع)
@@ -1210,10 +1215,11 @@ const R3=(()=>{
   function build(){
     bid=G.b.id;
     if(!S){S=new T3.Scene();
-      const st=$('stage');st.appendChild(R.domElement);st.appendChild(lab);st.appendChild(camBtn);bindInput();
+      const st=$('stage');st.appendChild(R.domElement);st.appendChild(lab);st.appendChild(camBtn);st.appendChild(dirBtn);bindInput();
       camBtn.onclick=()=>home(true);
+      dirBtn.onclick=()=>{panM=panM==='c'?'g':'c';try{localStorage.setItem('maydan_pan',panM)}catch(e){}tip0(panM==='c'?'🔄 الآن: حرّك إصبعك يمينًا فيذهب المنظر يمينًا، وللأعلى فيتقدّم المنظر':'🔄 الآن: الأرض تمشي مع إصبعك، كأنك تسحب ورقة')};
     }
-    clear();$('cv').style.display='none';R.domElement.style.display='block';lab.style.display='';camBtn.style.display='';
+    clear();$('cv').style.display='none';R.domElement.style.display='block';lab.style.display='';camBtn.style.display='';dirBtn.style.display='';
     world=new T3.Group();S.add(world);
     // السماء والضباب
     S.background=C(0xcfe0ea);S.fog=new T3.Fog(0xe3cfa6,150,420);
@@ -1584,7 +1590,7 @@ const R3=(()=>{
       if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
       if(tap.btn===2){userT=performance.now()/1000;sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
       if(!tap.pan&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10&&!(tap.u&&G.sel===tap.u))tap.pan=true;
-      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x+=(dx*c+dy*s*1.25)*k;tgt.z+=(-dx*s+dy*c*1.25)*k/* (v13.4) الإصبع للأعلى = المنظر يتقدّم نحو العدو */ /* (v13) الشيخ: يحرّك الإصبع يمينًا فيذهب المنظر يمينًا (كان معكوسًا) */}});
+      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019*(panM==='g'?-1:1);const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x+=(dx*c+dy*s*1.25)*k;tgt.z+=(-dx*s+dy*c*1.25)*k/* (v13.4) الإصبع للأعلى = المنظر يتقدّم نحو العدو */ /* (v13) الشيخ: يحرّك الإصبع يمينًا فيذهب المنظر يمينًا (كان معكوسًا) */}});
     const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)g2=null;
       if(!tap||!G||G.over){tap=null;return}const T=tap;tap=null;if(T.dig||T.pan||T.btn===2)return;
       const moved=Math.hypot(e.clientX-T.x,e.clientY-T.y)>18;const s=G.sel;if(!s)return;
@@ -1655,7 +1661,7 @@ const R3=(()=>{
     R.render(S,cam);labels();
   }
   function resize(){if(!S)return;const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}
-  function hide(){if(S){R.domElement.style.display='none';lab.style.display='none';camBtn.style.display='none'}}
+  function hide(){if(S){R.domElement.style.display='none';lab.style.display='none';camBtn.style.display='none';dirBtn.style.display='none'}}
   /* رشقة تحذير: سهام من الرماة تقع على الأرض أمام الخيل */
   function volleyFx(a,pt){const o=a._3;if(!o||!o.f.length)return;for(let i=0;i<14;i++){const ar=arrows.find(x=>x.l<=0);if(!ar)break;const f=o.f[(Math.random()*o.f.length)|0];const X=wx(pt.x+(Math.random()-.5)*90),Z=wz(pt.y+(Math.random()-.5)*60);
     Object.assign(ar,{l:1,d:1+Math.random()*.3,x0:f.x,y0:hW(f.x,f.z)+1.6,z0:f.z,x1:X,y1:hW(X,Z)+.1,z1:Z,hh:6+Math.random()*3})}}
