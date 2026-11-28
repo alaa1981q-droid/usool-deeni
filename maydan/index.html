@@ -1529,9 +1529,14 @@ const R3=(()=>{
     tgt.x=Math.max(-40,Math.min(40,tgt.x));tgt.z=Math.max(-52,Math.min(52,tgt.z));
     sph.r=Math.max(11,Math.min(100,sph.r));sph.phi=Math.max(.28,Math.min(1.3,sph.phi));
     tgt.y=hW(tgt.x,tgt.z)*.5;
-    {const ox=sph.r*Math.sin(sph.phi)*Math.sin(sph.th),oz=sph.r*Math.sin(sph.phi)*Math.cos(sph.th); // (v9) الكاميرا نفسها تبقى فوق الميدان، فلا يُرى طرف الخريطة
-     const cx0=Math.max(-80,Math.min(80,tgt.x+ox)),cz0=Math.max(-105,Math.min(105,tgt.z+oz)); /* (v13) مجال أوسع للكاميرا فيبقى المنظر مائلًا مجسّمًا عند أطراف الميدان */tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
-     cam.position.set(tgt.x+ox,tgt.y+sph.r*Math.cos(sph.phi),tgt.z+oz)}
+    /* (v9) الكاميرا نفسها تبقى فوق الميدان، فلا يُرى طرف الخريطة.
+       (v13.1) الشيخ: «الكاميرا تخرج خارج ويصعب رجوعها» — لا تخرج الكاميرا إلى الجبال المحيطة، وإن حجب جبلٌ الجيشَ ارتفعت الكاميرا لتنظر من فوقه */
+    const camAt=()=>{const ox=sph.r*Math.sin(sph.phi)*Math.sin(sph.th),oz=sph.r*Math.sin(sph.phi)*Math.cos(sph.th);
+      const cx0=Math.max(-58,Math.min(58,tgt.x+ox)),cz0=Math.max(-78,Math.min(78,tgt.z+oz));tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
+      cam.position.set(tgt.x+ox,tgt.y+sph.r*Math.cos(sph.phi),tgt.z+oz)};
+    const blocked=()=>{const P=cam.position;if(hW(P.x,P.z)>P.y-3)return true;
+      for(let t=.08;t<.95;t+=.06){const X=P.x+(tgt.x-P.x)*t,Z=P.z+(tgt.z-P.z)*t,Y=P.y+(tgt.y-P.y)*t;if(hW(X,Z)>Y-1.2)return true}return false};
+    camAt();for(let i=0;i<40&&sph.phi>.3&&blocked();i++){sph.phi-=.03;camAt()}
     const gh=hW(cam.position.x,cam.position.z)+2;if(cam.position.y<gh)cam.position.y=gh;
     cam.lookAt(tgt);follow(dt);
     sun.position.set(tgt.x+58,60,tgt.z+28); /* (v13) شمس أخفض = ظلال أطول وتجسيم أوضح */sun.target.position.copy(tgt);
@@ -1566,7 +1571,7 @@ const R3=(()=>{
       else{tap=null;const [a,b]=[...ptr.values()];g2={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}});
     el.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const prev=ptr.get(e.pointerId);const dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(ptr.size===2&&g2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),my=(a.y+b.y)/2;
-        userT=performance.now()/1000;sph.r*=g2.d/Math.max(1,d);let da=an-g2.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;sph.th-=da;sph.phi+=(my-g2.my)*.004;g2={d,a:an,my};return}
+        userT=performance.now()/1000;sph.r*=g2.d/Math.max(1,d);let da=an-g2.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;sph.th+=da;/* (v13.1) الشيخ: التدوير بإصبعين كان معكوسًا */sph.phi+=(my-g2.my)*.004;g2={d,a:an,my};return}
       if(!tap)return;
       if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
       if(tap.btn===2){userT=performance.now()/1000;sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
