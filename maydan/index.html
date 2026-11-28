@@ -1331,10 +1331,27 @@ const R3=(()=>{
     if(anim)fly={...to,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}};else{tgt.set(to.x,0,to.z);Object.assign(sph,to)}
   }
   function HZ(){return {uhud:-2,khandaq:4,fath:0}[bid]??9}
+  /* (v12) الشيخ: «المقاتلين يصيرون خلف الخيارات ويضيعون» — الكاميرا تتابع جيش المسلمين بهدوء:
+     إذا خرجت مجموعة من حافة الشاشة تتحرّك الكاميرا نحو وسط الجيش، وتبتعد قليلًا إن كان الجيش أعرض من الشاشة.
+     تتوقّف ٥ ثوانٍ كلما حرّك الطفل المنظر بإصبعه. */
+  let userT=-99,fol=false;const fv=new T3.Vector3();
+  function follow(dt){
+    if(!G||fly||G.over||duelS||performance.now()/1000-userT<5)return;
+    const L=G.units.filter(u=>u.side==='m'&&u.st!=='gone');if(!L.length)return;
+    cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9,cx=0,cz=0;
+    for(const u of L){const X=wx(u.x),Z=wz(u.y);cx+=X;cz+=Z;fv.set(X,hW(X,Z)+1,Z).project(cam);
+      x0=Math.min(x0,fv.x);x1=Math.max(x1,fv.x);y0=Math.min(y0,fv.y);y1=Math.max(y1,fv.y)}
+    cx/=L.length;cz/=L.length;
+    if(y0<-.74||y1>.76||x0<-.86||x1>.86)fol=true;else if(y0>-.6&&y1<.6&&x0>-.7&&x1<.7)fol=false;
+    if(!fol)return;
+    const k=Math.min(1,dt*1.2);tgt.x+=(cx-tgt.x)*k;tgt.z+=(cz-tgt.z)*k;
+    if(y1-y0>1.4||x1-x0>1.55)sph.r=Math.min(100,sph.r*(1+dt*.5));
+    if(y0<-.74)sph.phi=Math.max(.45,sph.phi-dt*.35); // الجيش عند طرف الميدان القريب: الكاميرا لا تخرج من الميدان، فتنظر من فوق أكثر
+  }
   function flyTo(x,z,r,phi){fly={x,z,r,phi:phi??sph.phi,th:sph.th,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}}}
   function camUpd(dt){
     if(fly){fly.s=Math.min(1,fly.s+dt/(fly.dur||1.3));const q=Math.max(0,fly.s),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,F=fly.from;
-      tgt.x=F.x+(fly.x-F.x)*e;tgt.z=F.z+(fly.z-F.z)*e;sph.r=F.r+(fly.r-F.r)*e;sph.phi=F.phi+(fly.phi-F.phi)*e;sph.th=F.th+(fly.th-F.th)*e;if(fly.s>=1)fly=null}
+      tgt.x=F.x+(fly.x-F.x)*e;tgt.z=F.z+(fly.z-F.z)*e;sph.r=F.r+(fly.r-F.r)*e;sph.phi=F.phi+(fly.phi-F.phi)*e;sph.th=F.th+(fly.th-F.th)*e;if(fly.s>=1){fly=null;userT=performance.now()/1000-2}}
     tgt.x=Math.max(-40,Math.min(40,tgt.x));tgt.z=Math.max(-52,Math.min(52,tgt.z));
     sph.r=Math.max(11,Math.min(100,sph.r));sph.phi=Math.max(.28,Math.min(1.3,sph.phi));
     tgt.y=hW(tgt.x,tgt.z)*.5;
@@ -1342,7 +1359,7 @@ const R3=(()=>{
      const cx0=Math.max(-55,Math.min(55,tgt.x+ox)),cz0=Math.max(-72,Math.min(72,tgt.z+oz));tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
      cam.position.set(tgt.x+ox,tgt.y+sph.r*Math.cos(sph.phi),tgt.z+oz)}
     const gh=hW(cam.position.x,cam.position.z)+2;if(cam.position.y<gh)cam.position.y=gh;
-    cam.lookAt(tgt);
+    cam.lookAt(tgt);follow(dt);
     sun.position.set(tgt.x+45,95,tgt.z+35);sun.target.position.copy(tgt);
   }
   /* الأسماء فوق الجيوش */
@@ -1375,12 +1392,12 @@ const R3=(()=>{
       else{tap=null;const [a,b]=[...ptr.values()];g2={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}});
     el.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const prev=ptr.get(e.pointerId);const dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(ptr.size===2&&g2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),my=(a.y+b.y)/2;
-        sph.r*=g2.d/Math.max(1,d);let da=an-g2.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;sph.th-=da;sph.phi+=(my-g2.my)*.004;g2={d,a:an,my};return}
+        userT=performance.now()/1000;sph.r*=g2.d/Math.max(1,d);let da=an-g2.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;sph.th-=da;sph.phi+=(my-g2.my)*.004;g2={d,a:an,my};return}
       if(!tap)return;
       if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
-      if(tap.btn===2){sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
+      if(tap.btn===2){userT=performance.now()/1000;sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
       if(!tap.pan&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10&&!(tap.u&&G.sel===tap.u))tap.pan=true;
-      if(tap.pan){const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k}});
+      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k}});
     const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)g2=null;
       if(!tap||!G||G.over){tap=null;return}const T=tap;tap=null;if(T.dig||T.pan||T.btn===2)return;
       const moved=Math.hypot(e.clientX-T.x,e.clientY-T.y)>18;const s=G.sel;if(!s)return;
@@ -1390,7 +1407,7 @@ const R3=(()=>{
       else order(s,p);
     };
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);tap=null;g2=null});
-    el.addEventListener('wheel',e=>{e.preventDefault();sph.r*=Math.exp(e.deltaY*.0012)},{passive:false});
+    el.addEventListener('wheel',e=>{e.preventDefault();userT=performance.now()/1000;sph.r*=Math.exp(e.deltaY*.0012)},{passive:false});
     el.addEventListener('contextmenu',e=>e.preventDefault());
   }
   /* المبارزة في بدر */
