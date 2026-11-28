@@ -1025,10 +1025,24 @@ const R3=(()=>{
   const lab=document.createElement('div');lab.className='l3';
   const camBtn=document.createElement('button');camBtn.className='bt plain hb camb';camBtn.textContent='🎥';camBtn.setAttribute('aria-label','رجّع المنظر');
   const tgt=new T3.Vector3(),sph={r:100,phi:.92,th:0};let fly=null;
-  const V=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),Mb=new T3.Matrix4();
+  const V=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),Mb=new T3.Matrix4(),M3=new T3.Matrix4(),M0=new T3.Matrix4().makeScale(0,0,0);
+  // دمج عدّة أجسام صغيرة في جسم واحد (رسمة واحدة لكل نوع)
+  const mergeG=(...gs)=>{const P=[],N=[];for(const g of gs){const q=g.index?g.toNonIndexed():g;P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array)}
+    const o=new T3.BufferGeometry();o.setAttribute('position',new T3.Float32BufferAttribute(P,3));o.setAttribute('normal',new T3.Float32BufferAttribute(N,3));return o};
+  const HA=-.45; // موضع اليد على طول الذراع
 
   /* الأجسام المشتركة */
   const GEO={
+    // (v12) الشيخ: «اجعل المقاتلين أكثر تجسيمًا: وجوه وأجسام، والسيف واليد واضحين»
+    hat:new T3.SphereGeometry(.152,14,6,0,Math.PI*2,0,Math.PI*.5).translate(0,.965,0), // العمامة/الخوذة فوق الرأس، والوجه ظاهر
+    eyes:mergeG(new T3.SphereGeometry(.024,6,4).translate(-.05,.935,.118),new T3.SphereGeometry(.024,6,4).translate(.05,.935,.118)),
+    nose:new T3.ConeGeometry(.026,.07,5).rotateX(Math.PI/2).translate(0,.905,.14),
+    beard:new T3.SphereGeometry(.1,10,5,0,Math.PI,Math.PI*.6,Math.PI*.4).scale(1.25,1.4,1.05).translate(0,.9,.055), // لحية على الذقن فقط
+    arm:new T3.CylinderGeometry(.055,.045,.42,7).translate(0,-.21,0),
+    hand:new T3.SphereGeometry(.06,8,6).translate(0,HA,0),
+    blade:mergeG(new T3.BoxGeometry(.016,.065,.58).translate(0,HA,.41),new T3.ConeGeometry(.033,.11,4).rotateX(Math.PI/2).scale(.45,1,1).translate(0,HA,.755)),
+    hilt:mergeG(new T3.BoxGeometry(.26,.04,.045).translate(0,HA,.1),new T3.CylinderGeometry(.022,.022,.17,6).rotateX(Math.PI/2).translate(0,HA,0),new T3.SphereGeometry(.035,6,4).translate(0,HA,-.1)),
+    feet:mergeG(new T3.BoxGeometry(.1,.07,.2).translate(-.09,.035,.05),new T3.BoxGeometry(.1,.07,.2).translate(.09,.035,.05)),
     robe:new T3.CylinderGeometry(.17,.29,.8,12).translate(0,.4,0),
     sash:new T3.CylinderGeometry(.225,.235,.09,12).translate(0,.5,0),
     cape:new T3.CylinderGeometry(.2,.31,.62,12,1,true,Math.PI*.55,Math.PI*.9).translate(0,.42,0),
@@ -1052,7 +1066,8 @@ const R3=(()=>{
     p:{robe:[0xd9c9a3,0x9c7a54,0x6a7fa0,0xb85c3c,0x8a8f5a,0xe8dcc0],head:[0xf0e8d2,0x2b2b2b,0x8a6a4a,0xd9d0bc],shield:[0x8a5a2b,0x8a5a2b,0x8a5a2b]},
     horse:[0x6b4226,0x8a5a32,0x3d2a1d,0xcfc3b0,0x5a3a26],
     sash:{m:[0x1f7a4d,0x17663f,0x2a8a58],q:[0x1c1410,0x2a1a14,0x3a1410],p:[0x8a6a4a,0x5a4a3a,0x9a3a2a]},
-    cape:{m:[0xb89a6a,0xa88a5c,0xc9b088,0x8f7450],q:[0x3a1410,0x4a1c14,0x2a201c,0x5a2a1a],p:[0xc9b088,0x7a6a5a,0xa88a5c,0x6a5040]}
+    cape:{m:[0xb89a6a,0xa88a5c,0xc9b088,0x8f7450],q:[0x3a1410,0x4a1c14,0x2a201c,0x5a2a1a],p:[0xc9b088,0x7a6a5a,0xa88a5c,0x6a5040]},
+    skin:[0xc98d62,0xb57a52,0xd8a274,0xa86c45,0xbf8558],beard:[0x1e1612,0x2e2018,0x3c2a1e,0x15100c,0x6e6a66]
   };
   let IM={},cap=0,capH=0;
   function mkInst(name,geo,mat,n,shadow=true){const m=new T3.InstancedMesh(geo,mat,n);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.castShadow=shadow;m.frustumCulled=false;if(!mat.__fixed){const w=C(0xffffff);for(let i=0;i<n;i++)m.setColorAt(i,w)}m.count=0;world.add(m);IM[name]=m;return m}
@@ -1063,6 +1078,9 @@ const R3=(()=>{
     const add=(geo,col)=>{const m=new T3.Mesh(geo,new T3.MeshLambertMaterial({color:col}));m.castShadow=true;g.add(m);return m};
     add(GEO.robe,p.robe[0]);add(GEO.head,p.head[0]);add(GEO.wrap,p.head[0]);add(GEO.shield,p.shield[0]);
     const sp=new T3.Group();sp.position.set(.25,.72,.05);const s1=new T3.Mesh(GEO.spear,new T3.MeshLambertMaterial({color:0x6b4a2a}));s1.position.y=-.7;const s2=new T3.Mesh(GEO.tip,new T3.MeshLambertMaterial({color:0xd0d4da}));s2.position.y=-.7;sp.add(s1,s2);g.add(sp);g.userData.arm=sp;
+    // (v12) ذراعان ويدان (وجوه الصحابة المسمَّين في المبارزة لا تُرسم، احترامًا لهم)
+    const sk=PAL.skin[1],a1=new T3.Mesh(GEO.arm,new T3.MeshLambertMaterial({color:p.robe[0]})),h1=new T3.Mesh(GEO.hand,new T3.MeshLambertMaterial({color:sk}));h1.position.y=.03;sp.add(a1,h1);
+    const la=new T3.Group();la.position.set(-.22,.72,0);la.rotation.x=-.6;la.add(new T3.Mesh(GEO.arm,new T3.MeshLambertMaterial({color:p.robe[0]})),new T3.Mesh(GEO.hand,new T3.MeshLambertMaterial({color:sk})));g.add(la);
     g.scale.setScalar(1.9);return g;
   }
 
@@ -1187,6 +1205,11 @@ const R3=(()=>{
     const fix=(c)=>{const m=new T3.MeshLambertMaterial({color:c});m.__fixed=1;return m};
     mkInst('robe',GEO.robe,MAT(),cap);mkInst('sash',GEO.sash,MAT(),cap,false);{const cm=MAT();cm.side=T3.DoubleSide;mkInst('cape',GEO.cape,cm,cap)}mkInst('head',GEO.head,MAT(),cap);mkInst('wrap',GEO.wrap,MAT(),cap,false);mkInst('shield',GEO.shield,MAT(),cap);
     mkInst('spear',GEO.spear,fix(0x6b4a2a),cap);mkInst('tip',GEO.tip,fix(0xd0d4da),cap,false);mkInst('bow',GEO.bow,fix(0x5a3a1e),cap,false);
+    // (v12) وجه وعمامة وذراعان ويدان وسيف لامع وقدمان
+    mkInst('hat',GEO.hat,MAT(),cap,false);mkInst('eyes',GEO.eyes,fix(0x1a120c),cap,false);mkInst('nose',GEO.nose,MAT(),cap,false);mkInst('beard',GEO.beard,MAT(),cap,false);
+    mkInst('armR',GEO.arm,MAT(),cap);mkInst('armL',GEO.arm,MAT(),cap);mkInst('handR',GEO.hand,MAT(),cap,false);mkInst('handL',GEO.hand,MAT(),cap,false);
+    {const st=new T3.MeshPhongMaterial({color:0xdfe6ee,specular:0xffffff,shininess:90,emissive:0x2a2e34});st.__fixed=1;mkInst('blade',GEO.blade,st,cap)}
+    mkInst('hilt',GEO.hilt,fix(0xb08a3a),cap,false);mkInst('feet',GEO.feet,fix(0x4a3424),cap,false);
     mkInst('hBody',GEO.hBody,MAT(),capH);mkInst('hNeck',GEO.hNeck,MAT(),capH);mkInst('hHead',GEO.hHead,MAT(),capH);mkInst('hLeg',GEO.hLeg,MAT(),capH*4);mkInst('hTail',GEO.hTail,MAT(),capH,false);
     // الغبار
     const dc=document.createElement('canvas');dc.width=dc.height=64;const dg=dc.getContext('2d');const rg=dg.createRadialGradient(32,32,2,32,32,30);rg.addColorStop(0,'rgba(255,255,255,.9)');rg.addColorStop(1,'rgba(255,255,255,0)');dg.fillStyle=rg;dg.fillRect(0,0,64,64);
@@ -1223,7 +1246,8 @@ const R3=(()=>{
   }
   function newFig(u,o,init){
     const P=PAL[u.side],r=Math.random;
-    const f={x:wx(u.x)+(r()-.5)*4,z:wz(u.y)+(r()-.5)*4,yaw:o?o.A:0,ph:r()*6.3,c:[P.robe[(r()*P.robe.length)|0],P.head[(r()*P.head.length)|0],P.shield[(r()*P.shield.length)|0],PAL.horse[(r()*PAL.horse.length)|0],PAL.sash[u.side][(r()*3)|0],PAL.cape[u.side][(r()*4)|0]],sc:2.05+r()*.2,rt:0};
+    const f={x:wx(u.x)+(r()-.5)*4,z:wz(u.y)+(r()-.5)*4,yaw:o?o.A:0,ph:r()*6.3,c:[P.robe[(r()*P.robe.length)|0],P.head[(r()*P.head.length)|0],P.shield[(r()*P.shield.length)|0],PAL.horse[(r()*PAL.horse.length)|0],PAL.sash[u.side][(r()*3)|0],PAL.cape[u.side][(r()*4)|0],PAL.skin[(r()*5)|0],PAL.beard[(r()*5)|0]],sc:2.05+r()*.2,rt:0,
+      sw:u.side!=='p'&&u.kind!=='arc'&&(u.kind==='cav'||r()<.55),bd:u.side!=='p'||r()<.4};
     if(!init&&o){ // يدخل من الخلف
       const bx=Math.sin(o.A),bz=Math.cos(o.A);f.x-=bx*5;f.z-=bz*5}
     return f;
@@ -1270,6 +1294,7 @@ const R3=(()=>{
   }
   /* رسم الجنود */
   const Q=new T3.Quaternion(),E=new T3.Euler(),Sv=new T3.Vector3(),cols={};
+  const HORSE={hBody:1,hNeck:1,hHead:1,hTail:1}; // (v12) كان كل اسم يبدأ بـ h يُعدّ حصانًا، فلم تُرسم رؤوس المشاة
   function put(name,i,m,col){const im=IM[name];im.setMatrixAt(i,m);if(col!=null&&im.instanceColor){if(!cols[col])cols[col]=C(col);im.setColorAt(i,cols[col])}}
   function drawFigs(t){
     let n=0,h=0,lg=0;
@@ -1288,15 +1313,32 @@ const R3=(()=>{
         for(let L=0;L<4;L++){const lx=L%2?.14:-.14,lz=L<2?.36:-.36;const sw=f.mv?Math.sin(t*12+f.ph+L*1.7)*.6:0;M5.makeRotationX(sw);M5.setPosition(lx,.8,lz);M4.multiplyMatrices(Mb,M5);put('hLeg',lg++,M4,f.c[3])}
         h++;M5.makeTranslation(0,.72,-.05);base=new T3.Matrix4().multiplyMatrices(Mb,M5);M5.makeScale(1,.8,1);base.multiply(M5);
       }
-      put('robe',n,base,f.c[0]);put('sash',n,base,f.c[4]);put('cape',n,base,f.c[5]);put('head',n,base,f.c[1]);put('wrap',n,base,f.c[1]);
-      if(f.side==='p'){M4.makeScale(0,0,0);put('shield',n,M4,f.c[2]);put('spear',n,M4,null);put('tip',n,M4,null);put('bow',n,M4,null)} // أهل مكة بلا سلاح
-      else if(f.arc){M4.copy(base);if(f.shoot){M5.makeRotationX(-.25);M4.multiply(M5)}put('bow',n,M4,null);M4.makeScale(0,0,0);put('shield',n,M4,f.c[2]);put('spear',n,M4,null);put('tip',n,M4,null)}
-      else{put('shield',n,base,f.c[2]);M5.makeRotationX(arm);M5.setPosition(.25,.72,.05);M4.multiplyMatrices(base,M5);M5.makeTranslation(0,-.7,0);M4.multiply(M5);put('spear',n,M4,null);put('tip',n,M4,null);M4.makeScale(0,0,0);put('bow',n,M4,null)}
+      // (v12) الجسم: رأس بلون البشرة + عمامة/خوذة + عينان وأنف ولحية + قدمان
+      const sk=f.c[6]||0xc98d62;
+      put('robe',n,base,f.c[0]);put('sash',n,base,f.c[4]);put('cape',n,base,f.c[5]);put('head',n,base,sk);put('wrap',n,base,f.c[1]);put('hat',n,base,f.c[1]);
+      put('eyes',n,base,null);put('nose',n,base,sk);put('beard',n,f.bd?base:M0,f.c[7]||0x2a1d17);put('feet',n,f.cav?M0:base,null);
+      // اليد اليسرى: تحمل الترس، أو القوس، أو تتأرجح مع المشي
+      const sw2=f.mv?Math.sin(t*9+f.ph)*.35:0;
+      const la=f.side==='p'?.12+sw2:f.arc?(f.shoot?1.5:1.15):.62;
+      M5.makeRotationX(-la);M5.setPosition(-.2,.74,0);M4.multiplyMatrices(base,M5);put('armL',n,M4,f.c[0]);put('handL',n,M4,sk);
+      // اليد اليمنى والسلاح
+      let ra,wa=0;const s6=Math.sin(t*6.5+f.ph);
+      if(f.side==='p')ra=.12-sw2;
+      else if(f.arc)ra=f.shoot?1.25:.85;
+      else if(f.sw)ra=f.fight?1.5+s6*.75:f.mv?.45:.3;              // السيف يُرفع ويضرب
+      else{ra=f.fight?.95+Math.max(0,s6)*.35:f.mv?.35:.25;wa=f.fight?1.25:f.mv?.12:0} // الرمح: قائم، ويُطعَن به للأمام
+      M5.makeRotationX(-ra);M5.setPosition(.21,.74,.02);M4.multiplyMatrices(base,M5);put('armR',n,M4,f.c[0]);put('handR',n,M4,sk);
+      if(f.side==='p'||f.arc){put('blade',n,M0,null);put('hilt',n,M0,null);put('spear',n,M0,null);put('tip',n,M0,null);put('shield',n,M0,f.c[2]);
+        if(f.arc){M3.copy(base);if(f.shoot){M5.makeRotationX(-.25);M3.multiply(M5)}put('bow',n,M3,null)}else put('bow',n,M0,null)} // أهل مكة بلا سلاح
+      else if(f.sw){put('shield',n,base,f.c[2]);put('blade',n,M4,null);put('hilt',n,M4,null);put('spear',n,M0,null);put('tip',n,M0,null);put('bow',n,M0,null)}
+      else{put('shield',n,base,f.c[2]);M5.makeTranslation(0,HA,0);M3.multiplyMatrices(M4,M5);M5.makeRotationX(wa+ra);M3.multiply(M5);M5.makeTranslation(0,-.75,0);M3.multiply(M5);
+        put('spear',n,M3,null);put('tip',n,M3,null);put('blade',n,M0,null);put('hilt',n,M0,null);put('bow',n,M0,null)}
       n++;
     };
     for(const o of units3)for(const f of o.f){if(n>=cap)break;one(f,0,0)}
     for(let i=fallen.length-1;i>=0;i--){const f=fallen[i];if(n>=cap)break;f.yaw=f.side==='m'?0:Math.PI;f.fight=false;f.mv=true;f.shoot=false;const s0=f.sc;f.sc=s0*Math.max(0,Math.min(1,(4.2-f.t)/1.2));one(f,0,0);f.sc=s0} // (v10) لا سقوط: ينسحب ويختفي
-    for(const k in IM){const im=IM[k];im.count=k==='hLeg'?lg:k[0]==='h'?h:n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
+    const near=sph.r<60; // العينان والأنف تُرسم فقط حين تقترب الكاميرا (لا تُرى من بعيد، وتوفّر على الموبايل)
+    for(const k in IM){const im=IM[k];im.count=k==='hLeg'?lg:HORSE[k]?h:(k==='eyes'||k==='nose')&&!near?0:n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
   }
   /* المؤثرات */
   let arT=0,dsT=0;
