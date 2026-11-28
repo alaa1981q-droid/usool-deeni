@@ -70,6 +70,9 @@
       const p = await withTimeout(db.ref('profiles/' + me).once('value'), 20000, 'db');
       profile = p.val();
       if (profile && profile.nick && (state.nick !== profile.nick || state.av !== profile.av)) { state.nick = profile.nick; state.av = profile.av; save(); }
+      // v26.4: العمر (سنة الميلاد by) — من الحساب إلى الجهاز، أو من الجهاز إلى الحساب
+      if (profile && profile.by && !state.by) { state.by = profile.by; save(); }
+      else if (profile && state.by && profile.by !== state.by) { profile.by = state.by; db.ref('profiles/' + me).update({ by: state.by }).catch(() => {}); }
       // v23.4: ولد/بنت يؤخذ دائمًا مما اختاره الطفل في «اسمي وصورتي» (كان زرّ في «اختبر نفسك» يقلبه بالخطأ)
       if (profile && profile.sx && window.Cups && Cups.sex !== profile.sx) Cups.setSex(profile.sx);
       if (profile) { startPresence(); db.ref('profiles/' + me).update({ seen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); }
@@ -155,7 +158,9 @@
         <input class="inp" id="ownNick" maxlength="16" placeholder="${sx === 'g' ? 'مثل: زهراء، فاطمة، مريم' : 'مثل: حيدر، علي، أبو علي الصغير'}" value="${esc(own)}" autocomplete="off">
         <div class="fb" id="nickMsg" style="font-size:14px">اسمك الأول أو اسم تحبّه، بلا اسم العائلة 🤍 حروف عربية فقط (٣ إلى ١٦ حرفًا)</div>
         ${profile && profile.nick ? `<p style="text-align:center;font-size:14px;color:var(--muted);margin:4px 0">${(profile.nc | 0) < 1 ? '✏️ يمكنك تغيير اسمك مرة واحدة فقط' : '📨 تغيير اسمك مرة أخرى يحتاج موافقة الإدارة'}</p>` : ''}
+        ${state.by ? `<p style="text-align:center;font-size:15px;margin:4px 0">🎂 عمري: <b>${ageNow() >= 19 ? '١٩+' : ageNow().toLocaleString('ar-EG')}</b> سنة <button class="rzlink" id="ageEd" style="display:inline">تغيير</button></p>` : ''}
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
+      if ($('#ageEd')) $('#ageEd').onclick = () => askAge(draw, true);
       const lk = locked();
       if (lk && sx) { own = profile.nick; const i = $('#ownNick'); i.value = own; i.disabled = true; $('#nickPrev').textContent = own;
         $('#nickMsg').className = 'fb'; $('#nickMsg').textContent = `🔒 الإدارة ثبّتت اسمك حتى ${new Date(lk).toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long' })}، وتقدر تغيّر صورتك 🤍`; }
@@ -767,7 +772,28 @@
     };
     draw();
   }
-  { const _rh = window.renderHome; window.renderHome = function () { const r = _rh.apply(this, arguments); if (needSetup()) setTimeout(homeGate, 400); return r; };
+  /* v26.4 (طلب الشيخ): العمر يُسأل مرة واحدة بعد التسجيل (الاسم والصورة)، ويُحفظ سنة ميلاد تقريبية state.by
+     حتى يكبر العمر وحده كل سنة. لعبة «ميادين النصر» تأخذه من هنا (أقل من ٩ سنين لا يدخل المعارك). */
+  const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+  const ageNow = () => state.by ? Math.max(1, new Date().getFullYear() - state.by) : 0;
+  function askAge(done, again) {
+    const g = window.Cups && Cups.sex === 'g', cur = ageNow();
+    modal(`<div style="font-size:50px">🎂</div><h3 style="margin:4px 0">كم عمرك يا ${esc(state.nick || (g ? 'بطلة' : 'بطل'))}؟</h3>
+      <p style="margin:2px 0 8px;font-size:15px;color:var(--muted)">${g ? 'اختاري' : 'اختر'} عمرك حتى نجهّز لك الألعاب المناسبة 🌷</p>
+      <div id="agePick" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${AGES.map(a => `<button class="btn ${a === cur ? 'gold' : 'sec'}" data-age="${a}" style="flex:none;min-width:0;padding:8px 0;font-size:19px">${a >= 19 ? '١٩+' : a.toLocaleString('ar-EG')}</button>`).join('')}</div>
+      ${again ? '<div class="nav"><button class="btn sec" data-close>رجوع</button></div>' : ''}`, () => {
+      document.querySelectorAll('#agePick [data-age]').forEach(b => b.onclick = () => {
+        state.by = new Date().getFullYear() - (+b.dataset.age); save(); closeModal();
+        if (db && profile) { profile.by = state.by; db.ref('profiles/' + me).update({ by: state.by }).catch(() => {}); }
+        toast('حُفظ عمرك ✓'); if (done) done();
+      });
+    });
+  }
+  window.AppAge = { ask: askAge, get age() { return ageNow(); } };
+  const ageGate = () => { const h = document.getElementById('home'), m = document.getElementById('modal');
+    if (!needSetup() && !state.by && h && h.classList.contains('on') && !(m && m.classList.contains('on'))) askAge(); };
+  { const _rh = window.renderHome; window.renderHome = function () { const r = _rh.apply(this, arguments); if (needSetup()) setTimeout(homeGate, 400); else if (!state.by) setTimeout(ageGate, 1500); return r; };
+    window.addEventListener('load', () => setTimeout(ageGate, 3000));
     // فقط إذا الطفل فعلًا بالرئيسية (رجع منها بزر الرجوع) نعيد فتح الشاشة؛ لا نقاطعه وهو يكتب
     const homeGate = () => { const h = document.getElementById('home'); if (needSetup() && h && h.classList.contains('on')) { gating = false; gate(); } };
     window.addEventListener('load', () => setTimeout(homeGate, 1200)); }

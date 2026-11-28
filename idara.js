@@ -210,7 +210,7 @@ setInterval(()=>{if(document.visibilityState=='visible')inbox()},10*60000);
 const sec=document.createElement('section');sec.className='screen';sec.id='idara';
 sec.innerHTML=`<div class="bar"><button class="back" id="idBack">›</button><div class="ttl">👑 الإدارة</div></div><div id="idBody" style="flex:1;display:flex;flex-direction:column"></div>`;
 document.querySelector('.app').appendChild(sec);
-$('#idBack').onclick=()=>{if(view=='kids'||view=='reqs'){backMain();return}renderHome();show('home')};
+$('#idBack').onclick=()=>{if(view=='kids'||view=='reqs'||view=='maydan'){backMain();return}renderHome();show('home')};
 // الدخول: ٥ ضغطات على سطر الإصدار
 // (v22.4) طلب الشيخ: أُلغي فتح الإدارة بالضغط ٥ مرات على رقم النسخة — الإدارة الآن في «☰ المزيد» ← «👑 أدوات المدير»
 const body=()=>$('#idBody');
@@ -238,7 +238,7 @@ let all=null,heroes=null,tab='all',q='';
 const key=r=>Math.max(r.xp|0,(r.wins|0)*10);
 async function loadKids(API){
   if(!heroes){try{const s=(await API.db.ref('leader/'+API.week()).get()).val()||{};heroes=Object.entries(s).map(([id,v])=>({id,...v})).filter(r=>!r.adm&&r.id!=API.me).sort((a,b)=>key(b)-key(a)).slice(0,15)}catch(e){heroes=[]}}
-  if(!all){try{const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>({id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0}))}catch(e){all=[]}}
+  if(!all){try{const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>({id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0,...myOf(v)}))}catch(e){all=[]}}
   try{bans=(await API.db.ref('bans').get()).val()||{}}catch(e){bans={}}
   try{reps=(await API.db.ref('reports').get()).val()||{}}catch(e){reps={}}}
 // 🚩 بلاغات الأسماء (v20.7): reports/{الطفل}/{المبلِّغ} = {n: الاسم وقت البلاغ, t}
@@ -285,7 +285,7 @@ function kidDetails(sm,HL){const u=String((sm&&sm.u)||(HL&&HL.u)||'00000'),W=['�
     ${sm?t(sm.dt?'🧹':'✨',sm.dt?'متّسخ':'نظيف','بيته الآن'):''}</div>`}
 /* 👁 بطاقة الطفل: كل معلوماته، وأزرار التنبيه والحظر والجائزة */
 async function kidCard(id){const API=O();let p=(all||[]).find(x=>x.id==id);
-  try{const v=(await API.db.ref('profiles/'+id).get()).val();if(v)p=Object.assign({id},p||{},{nick:v.nick,av:v.av,lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,since:+v.since||0,sx:v.sx||sexOf(v.av)})}catch(e){}
+  try{const v=(await API.db.ref('profiles/'+id).get()).val();if(v)p=Object.assign({id},p||{},{nick:v.nick,av:v.av,lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,since:+v.since||0,sx:v.sx||sexOf(v.av),...myOf(v)})}catch(e){}
   if(!p)return;let on=false;try{on=!!(await API.db.ref('presence/'+id).get()).val()}catch(e){}
   // v8.2: بيت الطفل كما يراه، وملخّص تقدّمه (sm)
   let hv=null,sm=null,pf=null;try{pf=(await API.db.ref('profiles/'+id).get()).val()}catch(e){}try{hv=(await API.db.ref('houses/'+id).get()).val()}catch(e){}try{sm=(await API.db.ref('profiles/'+id+'/sm').get()).val()}catch(e){}
@@ -303,6 +303,8 @@ async function kidCard(id){const API=O();let p=(all||[]).find(x=>x.id==id);
       🎯 دقّة إجاباته اليوم: <b>${ac!=null?ar(Math.round(ac*100))+'٪':'—'}</b>${a.q?` (${ar(a.r|0)} صحيحة من ${ar(a.q)})`:''}${a.z?`<br>⚠️ ${ar(a.z)} مباراة بلا أي إجابة صحيحة`:''}<br>
       🔑 الرمز: <b dir="ltr">${esc(p.code)}</b>${p.sx?` · ${p.sx=='g'?'👧 بنت':'👦 ولد'}`:''}
       ${p.since?`<br>📅 سجّل: ${new Date(p.since).toLocaleDateString('ar-IQ')}`:''}
+      <br>🎂 العمر: <b>${p.age?ageTx(p.age)+' سنة':'لم يختره بعد'}</b>
+      ${p.mt||p.mn?`<br>⚔️ ميادين النصر: <b>⭐ ${ar(p.mn)} من ١٢</b> · ${myStars(p)} · 🃏 ${ar(p.mh)}${p.ms.fath>=1?' · 🏅 قائد الرحمة':''} · آخر لعب ${ago(p.mt)}`:''}
       ${p.hist?`<br>✏️ أسماؤه السابقة: <b>${esc(p.hist.split('|').join('، '))}</b>${p.nts?` (آخر تغيير ${ago(p.nts)})`:''}`:''}
       ${b?`<br>⛔ <b style="color:#c43d38">محظور حتى ${new Date(b.until).toLocaleString('ar-IQ',{weekday:'long',hour:'numeric',minute:'2-digit'})}</b>${b.why?` — ${esc(b.why)}`:''}`:''}
       ${cheat(p)?`<br><b style="color:#c0392b">🔢 غيّر أرقامه من خارج التطبيق (${ar(p.sm.tp)} مرّة) ورجّعناها</b>`:''}${wrong(p)?`<br><b style="color:#b06a2c">⚠️ قد يتعمّد الإجابات الخاطئة</b>`:''}</div>
@@ -442,6 +444,7 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
       <button id="tReps" style="grid-column:1/-1"><span>🚩</span><b>بلاغات الأسماء</b><small id="idRepN">⏳</small></button>
       <button id="tYt" style="grid-column:1/-1"><span>📺</span><b>أحدث فيديو للأهل</b><small>ضع رابط فيديو يوتيوب فيظهر في صفحة «للأهل»</small></button>
       <button id="tVoice" style="grid-column:1/-1"><span>🎙️</span><b>صوتي للأطفال</b><small>اقرأ العبارة بصوتك فيسمعها الأطفال عند كل إنجاز</small></button>
+      <button id="tMaydan" style="grid-column:1/-1"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب، النجوم، أبطال الميادين</small></button>
     </div>
     <div class="idbox"><h3>📊 إحصائيات التطبيق</h3><div id="idStats"><p class="tip">⏳</p></div></div>
     <div class="idbox"><h3>📜 آخر ما أرسلته</h3><div id="idNews"><p class="tip">⏳</p></div></div>
@@ -450,11 +453,13 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
   $('#idSubs').onclick=()=>{if(all)openKids()};
   $('#tReps').onclick=()=>{if(all)openKids('rep')};
   $('#tNreq').onclick=()=>openReqs();
+  $('#tMaydan').onclick=()=>{if(all)openMaydan()};
   $('#tFb').onclick=()=>openFb();loadFb(API).then(()=>{const e=$('#idFbN');if(e)e.textContent=fbSum()});
   loadReqs(API).then(()=>{const e=$('#idNreqN');if(e)e.textContent=reqSum()});
   $('#tFind').onclick=()=>{if(!all)return;openKids();setTimeout(()=>{const i=$('#kQ');if(i)i.focus()},150)};
   $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tVoice').onclick=()=>{if(window.Hamas)Hamas.recorder()};$('#tYt').onclick=()=>ytSet(API);
-  await loadKids(API);{const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=(all||[]).filter(x=>!x.seen).length;
+  await loadKids(API);{const e=$('#idMyN'),n=(all||[]).filter(p=>p.mt||p.mn).length;if(e)e.textContent=n?`⚔️ لعبها ${ar(n)} ${n==1?'طفل':n==2?'طفلان':n<=10?'أطفال':'طفلًا'} · النجوم وأبطال الميادين`:'لم يلعبها أحد بعد'}
+  {const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=(all||[]).filter(x=>!x.seen).length;
     const k=(i,v)=>{const e=$('#idK'+i);if(e)e.textContent=ar(v)};k(1,n);k(2,(all||[]).filter(p=>p.since&&Date.now()-p.since<864e5).length);k(3,(all||[]).filter(onNow).length);
     const fr=lastV?(all||[]).filter(fresh).length:0,nb=$('#idNew');
     if(nb&&fr){nb.hidden=false;nb.innerHTML=`<span class="bl">🔔</span> ${fr==1?'مشترك جديد واحد':fr==2?'مشتركان جديدان':ar(fr)+(fr<=10?' مشتركين جدد':' مشتركًا جديدًا')} من آخر مرة فتحت الإدارة ‹`;nb.onclick=()=>openKids('fresh')}
@@ -539,6 +544,39 @@ function openKids(t0){view='kids';tab=t0||'all';q='';lim=40;window.scrollTo(0,0)
   $('#idKBack').onclick=backMain;tabs();
   if(tab=='dl'&&!dlSet)O().db.ref('stats/bookDlBy').get().then(x=>{dlSet=x.val()||{};drawKids()}).catch(()=>{dlSet=false;drawKids()})}
 function backMain(){view='main';window.scrollTo(0,0);panel()}
+/* ⚔️ (v26.4) «ميادين النصر» للمدير: من لعب، نجوم كل محطة، «قائد الرحمة»، و«أبطال الميادين».
+   تطبيق الطفل (maydan.js) ينشر في profiles/$uid: ms «badr:3,uhud:2» · mn مجموع النجوم · mh بطاقات الأبطال · mt آخر لعب. by = سنة الميلاد. */
+const MYB=[['badr','بدر','⚔️'],['uhud','أُحُد','🛡️'],['khandaq','الخندق','⛏️'],['fath','فتح مكة','🕊️']];
+function myOf(v){const ms={};String(v.ms||'').split(',').forEach(x=>{const [k,n]=x.split(':');if(k)ms[k]=Math.min(3,n|0)});
+  return {ms,mn:Math.min(12,v.mn|0),mh:v.mh|0,mt:+v.mt||0,age:v.by?Math.max(1,new Date().getFullYear()-v.by):0}}
+const ageTx=a=>a>=19?'١٩+':ar(a);
+const myStars=p=>MYB.map(([k,n])=>`${n} ${'⭐'.repeat((p.ms||{})[k]||0)||'—'}`).join(' · ');
+const kidsN=n=>n==1?'طفل واحد':n==2?'طفلان':n<=10?`${ar(n)} أطفال`:`${ar(n)} طفلًا`;
+let mtab='top';
+function openMaydan(){view='maydan';window.scrollTo(0,0);show('idara');
+  const A=all||[],pl=A.filter(p=>p.mt||p.mn),wk=pl.filter(p=>p.mt&&Date.now()-p.mt<7*864e5).length,cert=pl.filter(p=>p.ms.fath>=1).length;
+  const small=A.filter(p=>p.age&&p.age<9).length,big=A.filter(p=>p.age>=9).length,noAge=A.filter(p=>!p.age).length;
+  const t=(e,v,l)=>`<div class="idst"><div><span>${e}</span><b>${v}</b></div><small>${l}</small></div>`;
+  const per=MYB.map(([k,n,e])=>{const got=pl.filter(p=>p.ms[k]>=1),full=got.filter(p=>p.ms[k]>=3).length,avg=got.length?got.reduce((a,p)=>a+p.ms[k],0)/got.length:0;
+    return `<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e7d3a3;border-radius:12px;padding:6px 10px;margin:4px 0;text-align:right">
+      <span style="font-size:26px">${e}</span><span style="flex:1"><b>${k=='fath'?'':'غزوة '}${n}</b><br><small>${got.length?`ربحها ${kidsN(got.length)} · معدّل النجوم ${(Math.round(avg*10)/10).toLocaleString('ar-EG')} من ٣ · بثلاث نجوم: ${ar(full)}`:'لم يربحها أحد بعد'}</small></span></div>`}).join('');
+  body().innerHTML=`<div class="idban"><span class="sh">⚔️</span><span><b>ميادين النصر</b><small>لعبة الغزوات للأشبال من ٩ سنين فما فوق</small></span></div>
+    <div class="idsts" style="margin:6px 0">${t('🎮',ar(pl.length),'لعبوها')}${t('📅',ar(wk),'لعبوا هذا الأسبوع')}${t('🏅',ar(cert),'قائد الرحمة')}
+      ${t('🦁',ar(big),'عمرهم ٩ فما فوق')}${t('🌱',ar(small),'أقل من ٩ (ممنوعون)')}${t('❔',ar(noAge),'لم يختاروا العمر')}</div>
+    <div class="idbox"><h3>⭐ النجوم في كل محطة</h3>${per}</div>
+    <div class="jrooms" style="margin:8px 0;flex-wrap:wrap"><button data-mt="top">🏆 أبطال الميادين</button><button data-mt="recent">🕒 آخر من لعب</button><button data-mt="cert">🏅 قادة الرحمة</button></div>
+    <div id="idMy"></div>
+    <p class="tip">تظهر نجوم الطفل هنا بعد أن يرجع من اللعبة إلى «جنّتي الصغيرة» والإنترنت شغّال. اضغط على أي طفل لترى ملفّه.</p>
+    <button class="btn sec" id="idMyBack" style="flex:none;width:100%">‹ رجوع إلى لوحة الإدارة</button>`;
+  const draw=()=>{body().querySelectorAll('[data-mt]').forEach(b=>b.classList.toggle('on',b.dataset.mt==mtab));
+    let rows=mtab=='recent'?pl.filter(p=>p.mt).sort((a,b)=>b.mt-a.mt):mtab=='cert'?pl.filter(p=>p.ms.fath>=1).sort((a,b)=>b.mt-a.mt):pl.slice().sort((a,b)=>(b.mn-a.mn)||(b.mh-a.mh)||(b.mt-a.mt));
+    rows=rows.slice(0,30);const top=mtab=='top';
+    $('#idMy').innerHTML=rows.length?'<div class="idkg">'+rows.map((p,i)=>`<div class="idk ${top&&i<3?'top'+(i+1):''}" data-k="${esc(p.id)}"><span class="rk">${top?(['🥇','🥈','🥉'][i]||ar(i+1)):''}</span><span class="av">${esc(p.av)}</span>
+      <span class="nm"><b>${esc(p.nick)}</b><small class="st1">⭐ ${ar(p.mn)} · 🃏 ${ar(p.mh)} بطاقة${p.ms.fath>=1?' · 🏅 قائد الرحمة':''}${p.age?` · 🎂 ${ageTx(p.age)}`:''}</small><small>${MYB.map(([k,,e])=>`${e}${'⭐'.repeat((p.ms||{})[k]||0)||'—'}`).join(' ')}</small><small class="gn">🕒 آخر لعب ${ago(p.mt)}</small></span></div>`).join('')+'</div>'
+      :`<p class="tip">${mtab=='cert'?'لم يصل أحد إلى فتح مكة بعد':'لم يلعب أحد بعد'}</p>`;
+    $('#idMy').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kidCard(b.dataset.k))};
+  body().querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mtab=b.dataset.mt;draw()});
+  $('#idMyBack').onclick=backMain;draw()}
 /* 📨 (v21.2) طلبات تغيير الأسماء: الطفل يغيّر اسمه مرة واحدة وحده، والتغيير الثاني يصل هنا: nreq/{الطفل} = {from,to,av,t}
    موافقة ← nok/{الطفل}=الاسم (إذن في قواعد Firebase) + رسالة rn تغيّر اسمه في جهازه. رفض ← رسالة nrej تحرّر الاسم المحجوز. */
 let nreqs={};

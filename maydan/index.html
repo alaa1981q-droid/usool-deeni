@@ -217,11 +217,20 @@ const PK='maydan_players_v1',AVS=['🛡️','⚔️','🏹','🐎','🌙','⭐',
 let PL={list:[],cur:null};try{PL=JSON.parse(localStorage.getItem(PK)||'null')||PL}catch(e){}
 let old={};try{old=JSON.parse(localStorage.getItem('maydan_v1')||'{}')}catch(e){} // نجوم ما قبل اللاعبين تذهب لأول لاعب
 let save={};const me=()=>PL.list.find(p=>p.id===PL.cur)||null;
+/* v12 (طلب الشيخ): لاعب واحد لكل طفل = حسابه في «جنّتي الصغيرة» — الاسم والصورة والعمر من التطبيق (لا اسم يُكتب هنا).
+   العمر: سنة الميلاد التقريبية state.by التي يسألها التطبيق أول ما يسجّل الطفل. */
+let APP=null;try{const s=JSON.parse(localStorage.getItem('usul5_progress_v1')||'null');
+  if(s&&s.nick)APP={nm:String(s.nick),av:s.av||'🛡️',age:s.by?Math.max(1,new Date().getFullYear()-s.by):0}}catch(e){}
+if(APP){let p=PL.list.find(x=>x.id==='app');
+  if(!p){const src=PL.list.find(x=>x.nm===APP.nm)||me()||PL.list[0]; // نجومه القديمة (إن لعب باسم مكتوب من قبل) تنتقل لحسابه
+    p={id:'app',s:src?src.s||{}:(Object.keys(old).length?old:{}),c:src?src.c||{}:{},hard:src?!!src.hard:false};PL.list.unshift(p)}
+  p.nm=APP.nm;p.av=APP.av;p.age=APP.age;PL.cur='app';save=p.s||{};}
 const pStars=p=>Object.values(p.s||{}).reduce((a,b)=>a+b,0);
 const rank=n=>n>=6?'قائد الميادين 🏆':n>=4?'قائد':n>=2?'فارس':'جندي';
 const store=()=>{const p=me();if(p)p.s=save;try{localStorage.setItem(PK,JSON.stringify(PL))}catch(e){}};
 function usePlayer(id){PL.cur=id;save=(me()||{}).s||{};store()}
 if(me())save=me().s||{};
+if(APP)store(); // يحفظ لاعب الحساب (ونجومه المنقولة) من أول فتح
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* العمر: اللعبة للأشبال من ٩ سنين فما فوق (طلب الشيخ). أقلّ من ٩ لا يدخل المعارك. ٩–١١ مستوى سهل، ١٣+ يقدر يختار «وضع القائد» */
 const MINAGE=9,AGES=[6,7,8,9,10,11,12,13,14,15,16,17,18,19];
@@ -232,6 +241,10 @@ function askAge(p,done){ // لاعب قديم بلا عمر
   modal('كم عمرك يا '+esc(p.nm)+'؟',['اختر عمرك حتى نجهّز لك اللعبة المناسبة.'],[['✅ تمّ','gold',()=>{if(p.age){store();done()}else askAge(p,done)}]],agesHTML(0),true);
   bindAges(a=>{p.age=a})}
 function players(mode){
+  if(!APP){show('players'); // لم يسجّل في التطبيق بعد: يسجّل هناك أولًا (اسمه وعمره)
+    $('playersIn').innerHTML=`<h1 style="font-size:32px">أهلًا يا بطل 👋</h1>
+      <div class="gate"><div class="big">🏡</div>اكتب اسمك واختر عمرك في تطبيق «جنّتي الصغيرة» أولًا،<br>ثم ارجع إلى «ميادين النصر» فتجد اسمك هنا جاهزًا ⚔️</div>
+      <a class="bt gold" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="../index.html">🏡 اذهب إلى «جنّتي الصغيرة»</a>`;return}
   show('players');let av=AVS[PL.list.length%AVS.length],age=0;
   const list=PL.list.map(p=>`<button class="card pl" data-p="${p.id}"><span class="av">${p.av}</span><span><b>${esc(p.nm)}</b><small style="display:block">${rank(pStars(p))} · ⭐ ${AR(pStars(p))}${p.age?' · '+ageTxt(p.age)+' سنة':''}</small></span><span class="x bt plain" data-del="${p.id}" role="button" aria-label="احذف">🗑</span></button>`).join('');
   $('playersIn').innerHTML=`<h1 style="font-size:34px">مَن يلعب الآن؟</h1>
@@ -384,9 +397,12 @@ function menu(){
   if(!me()){players();return}
   show('menu');
   const p=me(),n=pStars(p);
-  $('meBox').innerHTML=`<span class="av">${p.av}</span><div><b>${esc(p.nm)}</b><small>${rank(n)} · ⭐ ${AR(n)} من ${AR(BATTLES.filter(b=>!b.lock).length*3)}</small></div><button class="bt plain" id="bWho">👥 تبديل</button>`;
-  $('bWho').onclick=()=>players();
+  $('meBox').innerHTML=`<span class="av">${p.av}</span><div><b>${esc(p.nm)}</b><small>${rank(n)} · ⭐ ${AR(n)} من ${AR(BATTLES.filter(b=>!b.lock).length*3)}${p.age?' · '+ageTxt(p.age)+' سنة':''}</small></div>`;
   const appBtn=FROMAPP?`<button class="bt plain" id="bApp" style="width:100%">🏡 رجوع إلى «جنّتي الصغيرة»</button>`:'';
+  if(APP&&!p.age){ // التطبيق لم يسأل عمره بعد
+    $('meExtra').innerHTML=`<div class="gate"><div class="big">🎂</div>اختر عمرك في «جنّتي الصغيرة» أولًا، ثم ارجع إلى الميادين.</div>
+      <a class="bt gold" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="../index.html">🏡 اذهب واختر عمرك</a>`;
+    $('cards').innerHTML='';return}
   if((p.age||0)<MINAGE){ // أقل من ٩ سنين: لا يدخل المعارك
     $('meExtra').innerHTML=`<div class="gate"><div class="big">🦁</div>«ميادين النصر» للأشبال من ٩ سنين فما فوق.<br>اكبر شويّة يا ${esc(p.nm)} وتعال قُد الجيش إن شاء الله 🌱<br>والآن اقرأ قصص الأنبياء والعب في «ركن الصغار» في تطبيق «جنّتي الصغيرة».</div>
       <a class="bt gold" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="../index.html">🏡 اذهب إلى «جنّتي الصغيرة»</a>`;
@@ -430,6 +446,7 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 let G=null;
 function start(b){
   const P=me();if(!P||(P.age||0)<MINAGE||!isOpen(b)){menu();return}
+  P.t=Date.now();store(); // آخر لعب (تراه الإدارة)
   let id=0;
   G={b,t:0,phase:'deploy',speed:1,paused:false,sel:null,ev:{},over:false,
      diff:P.hard?'hard':P.age<=11?'easy':'normal',

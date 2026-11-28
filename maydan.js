@@ -44,8 +44,21 @@ function card(){const body=$q('#wjGamesBody');if(!body||$q('#wjMaydan'))return;
   b.innerHTML='<span class="cup">⚔️</span><span><b>ميادين النصر</b><small>عِش غزوات النبيّ ﷺ، وتعلّم الشورى والطاعة والثبات، وابنِ بيتك في الجنة · للأشبال من ٩ سنين فما فوق</small></span><span class="go">‹</span>';
   b.onclick=()=>{location.href=URL};
   const first=body.querySelector('.bookcard');body.insertBefore(b,first||null)}
-function boot(){card();setTimeout(take,2500)}
+/* v26.4: ملخّص «ميادين النصر» للإدارة في profiles/$uid (مفاتيح صغيرة، لا تحتاج تغيير القواعد):
+   ms = نجوم كل محطة «badr:3,uhud:2,...»، mn = مجموع النجوم، mh = بطاقات الأبطال، mt = آخر لعب */
+const BIDS=['badr','uhud','khandaq','fath'];
+function summary(){let PL=null;try{PL=JSON.parse(localStorage.getItem('maydan_players_v1')||'null')}catch(e){}
+  const L=(PL&&PL.list)||[],p=L.find(x=>x.id==='app')||L.find(x=>x.id===PL.cur)||L[0];if(!p)return null;
+  const s=p.s||{},ms=BIDS.filter(k=>s[k]>0).map(k=>k+':'+Math.min(3,s[k]|0)).join(',');
+  return {ms,mn:BIDS.reduce((a,k)=>a+Math.min(3,s[k]|0),0),mh:Object.keys(p.c||{}).length,mt:+p.t||0}}
+let pubTry=0;
+function publish(){const S=summary();if(!S||(!S.mt&&!S.mn))return;
+  const A=window.OnlineAPI;if(!A||!A.db||!A.profile||!A.me){if(++pubTry<6)setTimeout(publish,10000);return}
+  const k=JSON.stringify(S);let last='';try{last=localStorage.getItem('maydan_pub')||''}catch(e){}
+  if(k===last&&A.profile.mt===S.mt)return;
+  Object.assign(A.profile,S);A.db.ref('profiles/'+A.me).update(S).then(()=>{try{localStorage.setItem('maydan_pub',k)}catch(e){}}).catch(()=>{})}
+function boot(){card();setTimeout(take,2500);setTimeout(publish,6000)}
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(take,800)});
-window.Maydan={take,URL};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(take,800);pubTry=0;setTimeout(publish,3000)}});
+window.Maydan={take,URL,summary,publish};
 })();
