@@ -1140,7 +1140,7 @@ const R3=(()=>{
   function setLite(on){R.setPixelRatio(on?1:Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=!on;if(sun)sun.castShadow=!on;
     if(S)S.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize()}
   R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
-  const cam=new T3.PerspectiveCamera(48,1,.5,1200);
+  const cam=new T3.PerspectiveCamera(52,1,.5,1200);
   let S=null,world=null,ter=null;
   const lab=document.createElement('div');lab.className='l3';
   const camBtn=document.createElement('button');camBtn.className='bt plain hb camb';camBtn.textContent='🎥';camBtn.setAttribute('aria-label','رجّع المنظر');
@@ -1219,12 +1219,12 @@ const R3=(()=>{
     S.background=C(0xcfe0ea);S.fog=new T3.Fog(0xe3cfa6,150,420);
     const sky=new T3.Mesh(new T3.SphereGeometry(600,24,12),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=clamp(p.y/600.,0.,1.);vec3 a=vec3(.89,.81,.65),b=vec3(.36,.56,.8);gl_FragColor=vec4(mix(a,b,pow(h,.45)),1.);}'}));
     world.add(sky);sky.userData.sky=1;
-    world.add(new T3.HemisphereLight(0xfff1d6,0x7a5a36,.55));
+    world.add(new T3.HemisphereLight(0xfff1d6,0x6a4a2a,.42));
     const fill=new T3.DirectionalLight(0xa9c4e8,.28);fill.position.set(-60,40,-50);world.add(fill); // ضوء أزرق خفيف من الجهة الأخرى: يُظهر التجسيم
     // غيوم بعيدة
     {const cc=document.createElement('canvas');cc.width=128;cc.height=64;const x=cc.getContext('2d');for(let i=0;i<9;i++){const gx=20+i*11,gy=34+Math.sin(i*1.7)*8,gr=x.createRadialGradient(gx,gy,2,gx,gy,24);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,64)}
      const ct=new T3.CanvasTexture(cc);for(let i=0;i<9;i++){const s=new T3.Sprite(new T3.SpriteMaterial({map:ct,transparent:true,opacity:.75,depthWrite:false,fog:false}));const a=i/9*Math.PI*2+.3;s.position.set(Math.cos(a)*260,95+Math.sin(i*2.3)*25,Math.sin(a)*260);s.scale.set(120,48,1);world.add(s)}}
-    sun=new T3.DirectionalLight(0xffe2b8,1.05);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-55;sc.right=sc.top=55;sc.near=10;sc.far=260;sun.shadow.bias=-.0008;world.add(sun,sun.target);
+    sun=new T3.DirectionalLight(0xffe2b8,1.25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-55;sc.right=sc.top=55;sc.near=10;sc.far=260;sun.shadow.bias=-.0008;world.add(sun,sun.target);
     // الأرض
     const g=new T3.PlaneGeometry(320,330,210,216);g.rotateX(-Math.PI/2);
     const pos=g.attributes.position,col=new Float32Array(pos.count*3);
@@ -1501,7 +1501,7 @@ const R3=(()=>{
   /* الكاميرا */
   function home(anim){
     const r=$('stage').getBoundingClientRect(),asp=r.width/Math.max(1,r.height);
-    const to={x:0,z:HZ(),r:Math.min(98,70/Math.sqrt(Math.min(1,asp))),phi:.84,th:0};
+    const to={x:0,z:HZ(),r:Math.min(90,62/Math.sqrt(Math.min(1,asp))),phi:1.02,th:0};
     if(anim)fly={...to,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}};else{tgt.set(to.x,0,to.z);Object.assign(sph,to)}
   }
   function HZ(){return {uhud:-2,khandaq:4,fath:0}[bid]??9}
@@ -1520,7 +1520,7 @@ const R3=(()=>{
     if(!fol)return;
     const k=Math.min(1,dt*1.2);tgt.x+=(cx-tgt.x)*k;tgt.z+=(cz-tgt.z)*k;
     if(y1-y0>1.4||x1-x0>1.55)sph.r=Math.min(100,sph.r*(1+dt*.5));
-    if(y0<-.74)sph.phi=Math.max(.45,sph.phi-dt*.35); // الجيش عند طرف الميدان القريب: الكاميرا لا تخرج من الميدان، فتنظر من فوق أكثر
+    if(y0<-.74)sph.phi=Math.max(.85,sph.phi-dt*.35); // (v13) لا تنظر من فوق كثيرًا: يبقى المنظر مجسّمًا
   }
   function flyTo(x,z,r,phi){fly={x,z,r,phi:phi??sph.phi,th:sph.th,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}}}
   function camUpd(dt){
@@ -1530,11 +1530,11 @@ const R3=(()=>{
     sph.r=Math.max(11,Math.min(100,sph.r));sph.phi=Math.max(.28,Math.min(1.3,sph.phi));
     tgt.y=hW(tgt.x,tgt.z)*.5;
     {const ox=sph.r*Math.sin(sph.phi)*Math.sin(sph.th),oz=sph.r*Math.sin(sph.phi)*Math.cos(sph.th); // (v9) الكاميرا نفسها تبقى فوق الميدان، فلا يُرى طرف الخريطة
-     const cx0=Math.max(-55,Math.min(55,tgt.x+ox)),cz0=Math.max(-72,Math.min(72,tgt.z+oz));tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
+     const cx0=Math.max(-80,Math.min(80,tgt.x+ox)),cz0=Math.max(-105,Math.min(105,tgt.z+oz)); /* (v13) مجال أوسع للكاميرا فيبقى المنظر مائلًا مجسّمًا عند أطراف الميدان */tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
      cam.position.set(tgt.x+ox,tgt.y+sph.r*Math.cos(sph.phi),tgt.z+oz)}
     const gh=hW(cam.position.x,cam.position.z)+2;if(cam.position.y<gh)cam.position.y=gh;
     cam.lookAt(tgt);follow(dt);
-    sun.position.set(tgt.x+45,95,tgt.z+35);sun.target.position.copy(tgt);
+    sun.position.set(tgt.x+58,60,tgt.z+28); /* (v13) شمس أخفض = ظلال أطول وتجسيم أوضح */sun.target.position.copy(tgt);
   }
   /* الأسماء فوق الجيوش */
   const pv=new T3.Vector3();
@@ -1571,7 +1571,7 @@ const R3=(()=>{
       if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
       if(tap.btn===2){userT=performance.now()/1000;sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
       if(!tap.pan&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10&&!(tap.u&&G.sel===tap.u))tap.pan=true;
-      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k}});
+      if(tap.pan){userT=performance.now()/1000;const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x+=(dx*c+dy*s*1.25)*k;tgt.z+=(-dx*s+dy*c*1.25)*k/* (v13) الشيخ: يحرّك الإصبع يمينًا فيذهب المنظر يمينًا (كان معكوسًا) */}});
     const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)g2=null;
       if(!tap||!G||G.over){tap=null;return}const T=tap;tap=null;if(T.dig||T.pan||T.btn===2)return;
       const moved=Math.hypot(e.clientX-T.x,e.clientY-T.y)>18;const s=G.sel;if(!s)return;
