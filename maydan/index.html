@@ -452,7 +452,7 @@ function menu(){
   $('meExtra').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt plain" id="bAlbum" style="flex:1">🃏 أبطالي ${AR(nc)}/${AR(Object.keys(HEROES).length)}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٧٫٤</div>`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٧٫٥</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
@@ -1514,7 +1514,7 @@ const R3=(()=>{
   /* (v12) الشيخ: «المقاتلين يصيرون خلف الخيارات ويضيعون» — الكاميرا تتابع جيش المسلمين بهدوء:
      إذا خرجت مجموعة من حافة الشاشة تتحرّك الكاميرا نحو وسط الجيش، وتبتعد قليلًا إن كان الجيش أعرض من الشاشة.
      تتوقّف ٥ ثوانٍ كلما حرّك الطفل المنظر بإصبعه. */
-  let userT=-99,fol=false;const cAdj={p:0,r:0};const BQ=[[0,0],[-.85,0],[.85,0],[-.85,-.92],[0,-.92],[.85,-.92]],bd=new T3.Vector3();const fv=new T3.Vector3();
+  let userT=-99,fol=false;const ROTS=1;const cAdj={p:0,r:0};const BQ=[[0,0],[-.85,0],[.85,0],[-.85,-.92],[0,-.92],[.85,-.92]],bd=new T3.Vector3();const fv=new T3.Vector3();
   function follow(dt){
     if(!G||fly||G.over||duelS||performance.now()/1000-userT<10)return; /* (v13.4) ١٠ ثوانٍ بعد لمسة الطفل */
     const L=G.units.filter(u=>u.side==='m'&&u.st!=='gone');if(!L.length)return;
@@ -1586,7 +1586,11 @@ const R3=(()=>{
       else{tap=null;const [a,b]=[...ptr.values()];g2={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}});
     el.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const prev=ptr.get(e.pointerId);const dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(ptr.size===2&&g2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),my=(a.y+b.y)/2;
-        userT=performance.now()/1000;sph.r*=g2.d/Math.max(1,d);/* (v13.6) الشيخ: «التقريب مو زين، ما أعرف أرجّعه» — الإصبعان للتكبير والتصغير فقط، بلا تدوير ولا ميلان */g2={d,a:an,my};return}
+        userT=performance.now()/1000;let da=an-g2.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
+        /* (v13.7) الشيخ: «رجّع التدوير بإصبعين» — كل حركة بإصبعين تُحسم مرة واحدة: تكبير/تصغير أو تدوير، لا الاثنان معًا (كان سبب الرجفة) */
+        if(!g2.m){g2.z=(g2.z||0)+Math.log(g2.d/Math.max(1,d));g2.t=(g2.t||0)+da;if(Math.abs(g2.t)>.14)g2.m='t';else if(Math.abs(g2.z)>.07)g2.m='z'}
+        if(g2.m==='z')sph.r*=g2.d/Math.max(1,d);else if(g2.m==='t')sph.th+=da*ROTS;
+        g2.d=d;g2.a=an;g2.my=my;return}
       if(!tap)return;
       if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
       if(tap.btn===2){userT=performance.now()/1000;sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
