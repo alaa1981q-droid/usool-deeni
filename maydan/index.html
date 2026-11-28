@@ -1508,7 +1508,7 @@ const R3=(()=>{
   /* (v12) الشيخ: «المقاتلين يصيرون خلف الخيارات ويضيعون» — الكاميرا تتابع جيش المسلمين بهدوء:
      إذا خرجت مجموعة من حافة الشاشة تتحرّك الكاميرا نحو وسط الجيش، وتبتعد قليلًا إن كان الجيش أعرض من الشاشة.
      تتوقّف ٥ ثوانٍ كلما حرّك الطفل المنظر بإصبعه. */
-  let userT=-99,fol=false;const fv=new T3.Vector3();
+  let userT=-99,fol=false;const BQ=[[0,0],[-.85,0],[.85,0],[-.85,-.92],[0,-.92],[.85,-.92]],bd=new T3.Vector3();const fv=new T3.Vector3();
   function follow(dt){
     if(!G||fly||G.over||duelS||performance.now()/1000-userT<5)return;
     const L=G.units.filter(u=>u.side==='m'&&u.st!=='gone');if(!L.length)return;
@@ -1532,11 +1532,15 @@ const R3=(()=>{
     /* (v9) الكاميرا نفسها تبقى فوق الميدان، فلا يُرى طرف الخريطة.
        (v13.1) الشيخ: «الكاميرا تخرج خارج ويصعب رجوعها» — لا تخرج الكاميرا إلى الجبال المحيطة، وإن حجب جبلٌ الجيشَ ارتفعت الكاميرا لتنظر من فوقه */
     const camAt=()=>{const ox=sph.r*Math.sin(sph.phi)*Math.sin(sph.th),oz=sph.r*Math.sin(sph.phi)*Math.cos(sph.th);
-      const cx0=Math.max(-58,Math.min(58,tgt.x+ox)),cz0=Math.max(-78,Math.min(78,tgt.z+oz));tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
+      const cx0=Math.max(-48,Math.min(48,tgt.x+ox)),cz0=Math.max(-64,Math.min(64,tgt.z+oz));tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
       cam.position.set(tgt.x+ox,tgt.y+sph.r*Math.cos(sph.phi),tgt.z+oz)};
-    const blocked=()=>{const P=cam.position;if(hW(P.x,P.z)>P.y-3)return true;
-      for(let t=.08;t<.95;t+=.06){const X=P.x+(tgt.x-P.x)*t,Z=P.z+(tgt.z-P.z)*t,Y=P.y+(tgt.y-P.y)*t;if(hW(X,Z)>Y-1.2)return true}return false};
-    camAt();for(let i=0;i<40&&sph.phi>.3&&blocked();i++){sph.phi-=.03;camAt()}
+    /* (v13.2) نفحص ٦ نقاط من الشاشة (الوسط والأطراف والأسفل): إن غطّاها جبل أو تلّ عالٍ قبل أرض الميدان ترتفع الكاميرا */
+    const blocked=()=>{const P=cam.position;if(hW(P.x,P.z)>P.y-4)return true;cam.lookAt(tgt);cam.updateMatrixWorld();
+      const lim=tgt.y+2.6,tm=P.distanceTo(tgt)*1.05; /* ما وراء الهدف (الجبال البعيدة) لا يحجب */
+      for(const q of BQ){bd.set(q[0],q[1],.5).unproject(cam).sub(P).normalize();
+        for(let t=2;t<tm;t+=2){const X=P.x+bd.x*t,Y=P.y+bd.y*t,Z=P.z+bd.z*t,h=hW(X,Z);if(Y<h){if(h>lim)return true;break}if(Y<lim-4)break}}
+      return false};
+    camAt();{let i=0;for(;i<16&&sph.phi>.3&&blocked();i++){sph.phi-=.06;camAt()}if(i===16||sph.phi<=.3)for(let j=0;j<10&&sph.r>12&&blocked();j++){sph.r=Math.max(11,sph.r*.88);camAt()}}
     const gh=hW(cam.position.x,cam.position.z)+2;if(cam.position.y<gh)cam.position.y=gh;
     cam.lookAt(tgt);follow(dt);
     sun.position.set(tgt.x+58,60,tgt.z+28); /* (v13) شمس أخفض = ظلال أطول وتجسيم أوضح */sun.target.position.copy(tgt);
