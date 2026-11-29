@@ -662,7 +662,12 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       const gl=new T.PointLight(0x7dffb0,1.6,16,1.5);gl.position.set(0,top,0);G.add(gl);hs.visible=gl.visible=false;let ck=-9,on=false;
       anim.push(t=>{if(t-ck>4){ck=t;on=adhanGlow()}hs.visible=gl.visible=on;if(on){const k=.75+Math.sin(t*2.2)*.25;hs.scale.set(5*k+1,5*k+1,1);gl.intensity=1.2+k}})}
     lb.position.set(0,top+.7,0);if(V||!(p==='home'||p==='m'&&LV('m')>0||p==='sc'))G.add(lb); // (v15.5) طلب الشيخ: لا نكتب أسماء الأشياء الواضحة (بيتي، الجامع، مدرستي)
-   if(p==='m')G.position.x+=MDX;G.scale.setScalar(p==='m'?mScale(LV('m')||1):p==='home'&&PAL?1:(BS[p]||1));if(p==='sc'){const k=BS.sc-1;G.position.x-=k*4.6;G.position.z-=k*4.4}if(p==='home'&&PAL)G.scale.set(1,1.2,1)});
+   if(p==='m')G.position.x+=MDX;G.scale.setScalar(p==='m'?mScale(LV('m')||1):p==='home'&&PAL?1:(BS[p]||1));if(p==='sc'){const k=BS.sc-1;G.position.x-=k*4.6;G.position.z-=k*4.4}if(p==='home'&&PAL)G.scale.set(1,1.2,1);
+    // (v27.8) طلب الشيخ: «جدار المكتبة يخترقه الناس» — مدرسة القرآن والمكتبة والحديقة والسبيل في مستواها الكبير كانت تصل إلى الرصيف.
+    // نقيس عرضها الحقيقي (بلا الأشياء المسطّحة) ونبعدها عن الشارع حتى يبدأ جدارها بعد حافة الرصيف.
+    if(/^[kqhs]$/.test(p)&&Math.abs(G.position.x)>S0){const sg=Math.sign(G.position.x),b=new T.Box3();let e=0;G.updateMatrixWorld(true);
+      G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(b.max.y-b.min.y<.3)return;e=Math.max(e,sg>0?G.position.x-b.min.x:b.max.x-G.position.x)});
+      const d=Math.max(0,S1+.7+e-(Math.abs(G.position.x)+DX));if(d>0)G.position.x+=sg*d}});
   // أشجار المدينة (العطشى عليها 💧)
   const th=thirsty(),trees=[];
   TREES.forEach(([x,z],i)=>{const G=new T.Group();G.position.set(x,0,z);G.userData.t=i;S.add(G);tree(0,0,G);trees[i]=G;
@@ -2764,11 +2769,11 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
   // ===== (v17.1) 🚗 سيارة الطفل: يتعلّم السياقة ← رخصة ← سيارة بشرط عمل صالح بصوته ← يسوقها في شوارع المدينة =====
   // تسير السيارة في المسار الخارجي للشارع الرئيسي (x=±LX قديمًا = ±3.08 بعد التوسيع) وفي الشارعين الفرعيين z=±4.6،
   // تقف عند الإشارة الحمراء وخلف السيارات، وتدخل الشارع الرئيسي من الفرعي حين يقف السير. المس الشارع لتذهب، و«🅿️ انزل» لتنزل.
-  const LX=1.578;let myCar=null,drv=0;const cS={x:-11,z:PALZ?-4.75:4.75,h:Math.PI/2,path:[],wait:0,park:1,said:0,pd:null,go:null,gw:0,sp:0,st:0};
+  const LX=1.578;let myCar=null,drv=0;const cS={x:PALZ?-13.5:-11,z:PALZ?-4.75:4.75,h:Math.PI/2,path:[],wait:0,park:1,said:0,pd:null,go:null,gw:0,sp:0,st:0};
   // (v17.6) طلب الشيخ: «السيارة تقف في الشارع وتسحقها السيارات» ← السيارة لا تقف في الشارع الرئيسي أبدًا:
   // مواقف 🅿️ خارج الشارع عند الأماكن (مدخل يعبر الرصيف)، والشارعان الفرعيان z=±4.6 (لا سير فيهما). «انزل» في الشارع = تذهب لأقرب موقف أوّلًا.
   const PADS={sc:{x:-4.75,z:-13},mk:{x:4.75,z:-27.75},pk:{x:-4.75,z:-28.85},hp:{x:4.75,z:43.7}};
-  const SIDEP={get home(){return PALZ?{x:-11,z:-4.6,side:1}:{x:-11,z:4.6,side:1}},m:{x:11,z:4.6,side:1},bl:{x:-12,z:-4.6,side:1},br:{x:12,z:-4.6,side:1}};
+  const SIDEP={get home(){return PALZ?{x:-13.5,z:-4.6,side:1}:{x:-11,z:4.6,side:1}},m:{x:11,z:4.6,side:1},bl:{x:-12,z:-4.6,side:1},br:{x:12,z:-4.6,side:1}};
   if(!V)Object.values(PADS).forEach(p=>{const s=p.x<0?-1:1,G=new T.Group(),nc=Math.abs(fX(p.x)),asp=new T.MeshLambertMaterial({color:night?0x34363b:0x4a4d54}),wl=new T.MeshBasicMaterial({color:night?0xb8b8b8:0xffffff});
     const pl=(w,d,m,x,y,z)=>{const o=new T.Mesh(new T.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;G.add(o);return o};
     pl(3.6,2.5,asp,0,.02,0);pl(S1-R1+.1,2.3,asp,-s*((S1+R1)/2-nc),.026,0);
@@ -2778,7 +2783,7 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
     G.position.set(p.x,0,p.z);G.userData.pad=1;life.g.add(G)});
   const KC={on:false,dir:1,z:0};
   function placeCar(){if(myCar){life.g.remove(myCar);myCar=null}if(V||!CARS.cur)return;const d=CARL.find(c=>c[0]===CARS.cur);if(!d)return;
-    myCar=life.mkCar(CCOL[CARS.col|0][0],d[3],carOpt());myCar.userData.act='mycar';life.g.add(myCar);if(drv)return;cS.x=-11;cS.z=PALZ?-4.75:4.75;cS.h=Math.PI/2;cS.path=[];cS.park=1;cS.pd=null}
+    myCar=life.mkCar(CCOL[CARS.col|0][0],d[3],carOpt());myCar.userData.act='mycar';life.g.add(myCar);if(drv)return;cS.x=PALZ?-13.5:-11;cS.z=PALZ?-4.75:4.75;cS.h=Math.PI/2;cS.path=[];cS.park=1;cS.pd=null}
   // معرض السيارات: نماذج على المنصّات تدور ببطء، وسيارة التعليم في الساحة
   const shows=[];if(!V){[[-2.6,-1.5],[0,-1.5],[2.6,-1.5],[-1.3,1.6],[1.3,1.6]].forEach(([x,z],i)=>{const c=CARL[i],v=life.mkCar(CCOL[[0,1,0,2,0][i]][0],c[3]);v.position.set(SHOW[0]+x,.24,SHOW[1]+z);v.scale.multiplyScalar(.9);life.g.add(v);shows.push(v)})}
   const tCar=V?null:life.mkCar(0xffffff,'sedan');if(tCar){const sg=new T.Mesh(new T.BoxGeometry(.7,.3,.4),new T.MeshStandardMaterial({color:0xffd23f}));sg.position.set(0,1.42,0);tCar.add(sg);tCar.position.set(DRV[0]+4.6*1.12*.9,0,DRV[1]);life.g.add(tCar)}
@@ -2842,7 +2847,7 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
   const fade=document.createElement('div');fade.className='m3fade';fade.hidden=true;ov.appendChild(fade);
   function carAway(r){card('');life.say(myCar,`🚗 إلى مدينة ${short(r.nick)}`,3,2.2);fol=1;foc='kid';driveTo(0,Math.min(cS.z,0)-38,null,()=>{
     fade.innerHTML=`<div>🚗 ${B('في الطريق','في الطريق')} إلى مدينة ${short(r.nick)}…</div>`;fade.hidden=false;fade.style.opacity=0;requestAnimationFrame(()=>fade.style.opacity=1);
-    setTimeout(()=>{drv=0;cS.path=[];cS.go=null;cS.sp=0;cS.pd=null;cS.park=1;cS.x=-11;cS.z=PALZ?-4.6:4.6;cS.h=Math.PI/2;dUI();A.visit(r,1);fade.style.opacity=0;setTimeout(()=>fade.hidden=true,700)},1300)})}
+    setTimeout(()=>{drv=0;cS.path=[];cS.go=null;cS.sp=0;cS.pd=null;cS.park=1;cS.x=SIDEP.home.x;cS.z=PALZ?-4.6:4.6;cS.h=Math.PI/2;dUI();A.visit(r,1);fade.style.opacity=0;setTimeout(()=>fade.hidden=true,700)},1300)})}
   function enterCar(){if(!myCar||busy)return;if(V){A.back();return}drv=1;kid.visible=false;path=[];wander=false;manual=1;fol=1;foc='kid';nearBtn.hidden=true;salBtn.hidden=true;cS.sp=0;
     if(cS.park&&!cS.pd&&Math.abs(cS.x)>2.3){cS.z=sign(cS.z)*4.6}dUI();
     if(CARS.dua!==today())duaCard();else belt()}
@@ -2961,11 +2966,25 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
       if(u.act==='power'){x0=PWR[0]-7;x1=PWR[0]+6.3;z0=PWR[1]-7;z1=PWR[1]+7} // السياج فقط (لا الأبراج والمراوح)
       if(x1>0&&x0<3.05)x0=3.05;if(x0<0&&x1>-3.05)x1=-3.05;if(x1-x0<.4||z1-z0<.4||(x1-x0)*(z1-z0)<1.2)return;const b=[x0,x1,z0,z1,u];OB.push(b);OBm.set(u,b)};
     S.children.forEach(take);life.g.children.forEach(o=>{if(o.userData&&o.userData.act==='park')take(o)});HOUSES.forEach(h=>OB.push([h[0]-2.3,h[0]+2.3,h[1]-2.5,h[1]+2.5,{act:'house'}]))}
-  const obIn=(x,z,m)=>{m=m||0;if(!OB)obst();return OB.find(b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)};
+  const obIn=(x,z,m)=>{m=m||0;if(!OB)obst();const c=carB();if(c&&x>c[0]-m&&x<c[1]+m&&z>c[2]-m&&z<c[3]+m)return c;return OB.find(b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)};
+  // (v27.8) طلب الشيخ: «الطفل يخترق السيارة» — السيارة الواقفة صندوق يلتفّ الطفل حوله (لا حين يقصدها هو)
+  let cBk='',cBv=null;function carB(){if(!myCar||drv||!myCar.visible)return null;const k=cS.x.toFixed(2)+','+cS.z.toFixed(2)+','+cS.h.toFixed(2);if(k===cBk)return cBv;cBk=k;
+    const B=new T.Box3().setFromObject(myCar);if(B.isEmpty())return cBv=null;const hx=(B.max.x-B.min.x)/2+.1,hz=(B.max.z-B.min.z)/2+.1,X=myCar.position.x,Z=myCar.position.z; // المصفوفات قد تكون مرسومة (fX)، فنأخذ الحجم فقط والمركز من الموضع
+    return cBv=[X-hx,X+hx,Z-hz,Z+hz,{act:'mycar'}]}
   // (v26.0) الشيخ: «الطفل يخترق جدار القصر عند تأدية المهام» — مسارات المهام كانت تقطع أرض القصر بخطّ مستقيم (الالتفاف كان للمس الأرض فقط).
   // الآن: إن قطع مشوار أرضَ القصر (صندوق home يغطّي الأرض كلها مع السور) يلتفّ حولها.
-  function palAround(){if(!PALZ||!path.length)return;let px=kid.position.x,pz=kid.position.z;
+  function palAround(){if(!path.length)return;let px=kid.position.x,pz=kid.position.z;
+    carAround();if(!PALZ)return;px=kid.position.x;pz=kid.position.z;
     for(const q of path){const b=segHit(px,pz,q[0],q[1]);if(b&&b[4].p==='home'){detour();return}px=q[0];pz=q[1]}}
+  // (v27.8) خطوة جانبية قصيرة حول السيارة الواقفة: يمرّ الطفل بجانبها ثم يرجع لخطّه
+  function carAround(){const c=carB();if(!c)return;const inC=(x,z)=>x>c[0]&&x<c[1]&&z>c[2]&&z<c[3];let px=kid.position.x,pz=kid.position.z;
+    for(let i=0;i<path.length;i++){const [x1,z1]=path[i];if(inC(px,pz)||inC(x1,z1)){px=x1;pz=z1;continue}
+      const n=Math.max(4,Math.ceil(Math.hypot(x1-px,z1-pz)/.3));let hit=false;for(let k=1;k<n&&!hit;k++){const x=px+(x1-px)*k/n,z=pz+(z1-pz)*k/n;hit=x>c[0]-.2&&x<c[1]+.2&&z>c[2]-.2&&z<c[3]+.2}
+      if(hit){const m=.3,hz=Math.abs(x1-px)>=Math.abs(z1-pz);let pts;
+        if(hz){const d=x1>px?1:-1,xa=d>0?c[0]-.3:c[1]+.3,xb=d>0?c[1]+.3:c[0]-.3,zs=[c[2]-m,c[3]+m].sort((a,b)=>(obIn(xa,a,.1)||obIn(xb,a,.1)?9:0)+Math.abs(a-pz)-(obIn(xa,b,.1)||obIn(xb,b,.1)?9:0)-Math.abs(b-pz))[0];pts=[[xa,pz],[xa,zs],[xb,zs],[xb,z1+(pz-z1)*0]]}
+        else{const d=z1>pz?1:-1,za=d>0?c[2]-.3:c[3]+.3,zb=d>0?c[3]+.3:c[2]-.3,xs=[c[0]-m,c[1]+m].sort((a,b)=>(obIn(a,za,.1)||obIn(a,zb,.1)?9:0)+Math.abs(a-px)-(obIn(b,za,.1)||obIn(b,zb,.1)?9:0)-Math.abs(b-px))[0];pts=[[px,za],[xs,za],[xs,zb],[px,zb]]}
+        path.splice(i,0,...pts);return}
+      px=x1;pz=z1}}
   function segHit(x0,z0,x1,z1){const n=Math.max(4,Math.ceil(Math.hypot(x1-x0,z1-z0)/.4));for(let i=1;i<n;i++){const k=i/n,b=obIn(x0+(x1-x0)*k,z0+(z1-z0)*k,.15);if(b&&!(x0>b[0]&&x0<b[1]&&z0>b[2]&&z0<b[3])&&!(x1>b[0]&&x1<b[1]&&z1>b[2]&&z1<b[3]))return b}return null}
   function detour(){for(let pass=0;pass<4;pass++){let ch=0;let px=kid.position.x,pz=kid.position.z;
       for(let i=0;i<path.length;i++){const [x1,z1]=path[i],b=segHit(px,pz,x1,z1);
