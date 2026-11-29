@@ -177,6 +177,9 @@ const CAT=[3.4,-10.6];
 // الجامع محصور بين طريقين (z=±4.6) فعمقه لا يتجاوز 7.2 (mScale).
 const KS=.85,PS=.7,BS={m:1.85,sc:1.45,home:1.25,k:1.3,q:1.3,s:1.25,h:1.15};
 const mScale=l=>Math.min(BS.m,7.2/(3*(l===2?1.25:l>=3?1.5:1)));
+// (v27.7) طلب الشيخ: «بعض الناس يدخلون بالجدار» — الجامع الكبير (المستوى ٢ و٣) كان جداره يغطّي الرصيف الأيمن (x=2.8) فيمشي الناس فيه.
+// نُبعده عن الشارع بقدر ما يلزم (MDX) حتى يبقى جداره بعد حافة الرصيف، ونقاط بابه تتبعه.
+let MDX=0,MDZ=3.95;const mHW=l=>3*(l===2?1.25:l>=3?1.5:1)*mScale(l)/2,mDX=l=>l>0?Math.max(0,+(S1+.7+mHW(l)-fX(6)).toFixed(2)):0;
 // (v17.1) صورة علم من رمزه (emoji): يُرسم كبيرًا ثم يُقصّ على حدود الألوان ويُمدّ ليملأ القماش
 function flagTex(e){const T=THREE,a=document.createElement('canvas');a.width=a.height=320;const x=a.getContext('2d');x.font='260px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,160,170);
   let X0=320,Y0=320,X1=0,Y1=0;try{const d=x.getImageData(0,0,320,320).data;for(let y=0;y<320;y+=2)for(let k=0;k<320;k+=2)if(d[(y*320+k)*4+3]>200){if(k<X0)X0=k;if(k>X1)X1=k;if(y<Y0)Y0=y;if(y>Y1)Y1=y}}catch(er){}
@@ -213,7 +216,7 @@ function flowers(T,S,L){if(!L.length)return;if(!FWG){const p=new T.SphereGeometr
   [st,pe,ce].forEach(m=>{m.frustumCulled=false;S.add(m)});if(season()==='sp')tufts(T,S,TF)}
 function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.pq:palaceMe());
   const Md=window.Madina,lv=V?V.lv:mLvs(),job=V||ADMF()?null:(Md?Md.st.job:null),need=(p,l)=>Md&&Md.need?Md.need(p,l):'';
-  const LV=p=>Math.max(0,Math.min(3,lv[p]|0));
+  const LV=p=>Math.max(0,Math.min(3,lv[p]|0));MDX=mDX(LV('m'));MDZ=Math.max(3.95,mHW(LV('m')||1)+.3);
   const floors=Math.max(1,Math.min(4,(V?V.f:bFl())|0||1));
   const RN=rainNow(),RBW=rainbowNow(),OC=occNow(),FEST=OC&&OC.k==='sad'?null:festNow(),JOY=!FEST&&OC&&OC.k==='joy'?OC:null;
   // (v11.4) ألوان أزهى: أرض خضراء حتى الأفق، تلال، زهور، فراشات وطيور بالنهار، يراعات بالليل
@@ -659,7 +662,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       const gl=new T.PointLight(0x7dffb0,1.6,16,1.5);gl.position.set(0,top,0);G.add(gl);hs.visible=gl.visible=false;let ck=-9,on=false;
       anim.push(t=>{if(t-ck>4){ck=t;on=adhanGlow()}hs.visible=gl.visible=on;if(on){const k=.75+Math.sin(t*2.2)*.25;hs.scale.set(5*k+1,5*k+1,1);gl.intensity=1.2+k}})}
     lb.position.set(0,top+.7,0);if(V||!(p==='home'||p==='m'&&LV('m')>0||p==='sc'))G.add(lb); // (v15.5) طلب الشيخ: لا نكتب أسماء الأشياء الواضحة (بيتي، الجامع، مدرستي)
-   G.scale.setScalar(p==='m'?mScale(LV('m')||1):p==='home'&&PAL?1:(BS[p]||1));if(p==='sc'){const k=BS.sc-1;G.position.x-=k*4.6;G.position.z-=k*4.4}if(p==='home'&&PAL)G.scale.set(1,1.2,1)});
+   if(p==='m')G.position.x+=MDX;G.scale.setScalar(p==='m'?mScale(LV('m')||1):p==='home'&&PAL?1:(BS[p]||1));if(p==='sc'){const k=BS.sc-1;G.position.x-=k*4.6;G.position.z-=k*4.4}if(p==='home'&&PAL)G.scale.set(1,1.2,1)});
   // أشجار المدينة (العطشى عليها 💧)
   const th=thirsty(),trees=[];
   TREES.forEach(([x,z],i)=>{const G=new T.Group();G.position.set(x,0,z);G.userData.t=i;S.add(G);tree(0,0,G);trees[i]=G;
@@ -931,7 +934,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       anim.push((t,dt)=>{if(SP.on<=0){SP.b.forEach(o=>o.b.visible=false);return}SP.on-=dt;const k=Math.min(1,Math.min(SP.on,24-SP.on)/2.5);
         SP.b.forEach(o=>{o.b.visible=true;const y=(1-k)*7;o.b.position.set(SP.x+Math.cos(o.a)*o.r*(1+(1-k)*6),y+Math.max(0,Math.sin(t*9+o.ph))*.05,SP.z+Math.sin(o.a)*o.r);o.b.rotation.y=o.a+Math.PI;o.b.rotation.x=k>.99?Math.max(0,Math.sin(t*5+o.ph))*.6:0})})}
     // 💝 صندوق الصدقات عند باب الجامع
-    if(LV('m')>0){const SB=new T.Group();SB.position.set(7.6,0,3.3);SB.userData.act='sadaqa';S.add(SB);box(.12,.6,.12,M(0x777777),0,.3,0,SB);box(.55,.45,.4,M(0x1f8a5a),0,.82,0,SB);box(.3,.03,.06,M(0x151515),0,1.055,0,SB);box(.57,.08,.42,M(0xc9a227,{metalness:.6,roughness:.35}),0,1.06,0,SB);
+    if(LV('m')>0){const SB=new T.Group();SB.position.set(7.6+MDX,0,Math.max(3.3,mHW(LV('m'))+.32));SB.userData.act='sadaqa';S.add(SB);box(.12,.6,.12,M(0x777777),0,.3,0,SB);box(.55,.45,.4,M(0x1f8a5a),0,.82,0,SB);box(.3,.03,.06,M(0x151515),0,1.055,0,SB);box(.57,.08,.42,M(0xc9a227,{metalness:.6,roughness:.35}),0,1.06,0,SB);
       if(!V&&!D2.sdq)mark(SB,'💝','#d94f8a',1.9,0,.75)}
     // ❤️ علامة فوق الوالدين عند باب البيت حتى يبرّهما الطفل اليوم
     if(!V&&!night){const br=D2.br||{};if(!(br.s&&br.b&&br.h)){const PM=new T.Group();PM.position.set(PALZ?-3.6:-3.1,0,PALZ?4.6:1);PM.userData.act='parents';S.add(PM);mark(PM,'❤️','#e2504a',2.9,0,.85)}}}
@@ -1224,7 +1227,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       const f=new T.Mesh(new T.PlaneGeometry(.9,.55,6,1),blk);f.position.set(.47,1.2,0);G.add(f);const P=f.geometry.attributes.position,X0=[];for(let i=0;i<P.count;i++)X0.push(P.getX(i));
       anim.push(t=>{for(let i=0;i<P.count;i++){const xx=X0[i]+.45;P.setZ(i,Math.sin(t*3-xx*5+x)*.08*xx)}P.needsUpdate=true})};
     LAMPS.forEach(([x,z])=>flag(x+(x<0?.15:-.15),2.3,z,.9));
-    if(LV('m')>0)flag(6,3.4*mScale(LV('m')),0,1.2);flag(-3.7,0,-1.9,1.3);
+    if(LV('m')>0)flag(6+MDX,3.4*mScale(LV('m')),0,1.2);flag(-3.7,0,-1.9,1.3);
     const ab=new T.Group();ab.position.set(0,0,16.6);S.add(ab);[-2.6,2.6].forEach(x=>box(.12,5.4,.12,M(0x4a4f5a),x,2.7,0,ab));box(5.3,.08,.08,M(0x4a4f5a),0,5.4,0,ab);
     const cl=new T.Mesh(new T.PlaneGeometry(5.1,1.1),blk);cl.position.set(0,4.8,0);ab.add(cl);
     const bn=textSprite(T,OC.b,'rgba(18,18,18,.94)','#ffffff');bn.scale.set(6.6,1.45,1);bn.position.set(0,7.2,16.6);S.add(bn)}
@@ -1784,7 +1787,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     const k=ok[Math.floor(Math.random()*ok.length)],r=Math.random(),kind=r<.45?'man':r<.82?'woman':'kid';
     const P=person(kind,Math.floor(Math.random()*12));P.userData.ped=i+1;umbrella(P,i);
     g.remove(old);old.traverse(x=>{x.geometry&&x.geometry.dispose()});peds[i]=P;
-    const off=(Math.random()-.5)*.35,pts=TRIPS[k].p.map(q=>[q[0]+(Math.abs(q[0])<4?off:0),q[1]+(Math.abs(Math.abs(q[1])-5)<.3?off:0),q[2]]);
+    const off=(Math.random()-.5)*.35,pts=TRIPS[k].p.map(q=>[q[0]+(q[0]===6?MDX:0)+(Math.abs(q[0])<4?off:0),q[1]+(Math.abs(Math.abs(q[1])-5)<.3?off:0),q[2]]);
     Object.assign(u,{kind,h:kind==='kid'?1.7:2.3,trip:k,pts:pts.slice(1),sp:(kind==='kid'?1.15:1)*(.85+Math.random()*.35),v:0,bs:P.scale.x,gr:near(pts[0])?0:1,
       out:near(pts[pts.length-1])||TRIPS[k].end?1:0,fade:0,look:0,greet:0,hold:0,bub:null});P.userData.u=u;
     P.position.set(pts[0][0],0,pts[0][1]);const n=pts[1];P.rotation.y=Math.atan2(n[0]-pts[0][0],n[1]-pts[0][1]);P.scale.setScalar(u.bs);setOp(P,Math.max(.02,u.gr))}
@@ -1849,7 +1852,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   function worshipper(jum,back){const far=jum&&Math.random()<.6,r=far?VR[Math.floor(Math.random()*VR.length)]:(L=>L[Math.floor(Math.random()*L.length)])(PR.filter(q=>!inPal(q))),
       p=person(Math.random()<.65?'man':'woman',Math.floor(Math.random()*9)),o=(Math.random()-.5)*.3;
     let pts=r.map(q=>[q[0]+(Math.abs(q[0])<3?o:0),q[1]]);const left=pts[pts.length-1][0]<0;
-    if(left)pts.push([-2.6+o,4.95,1.4],[2.8+o,4.95]);if(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+(Math.random()-.5)*.8,4.1],[6,3.75]);
+    if(left)pts.push([-2.6+o,4.95,1.4],[2.8+o,4.95]);if(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
     if(back){pts=pts.map(q=>[q[0],q[1]]).reverse();if(left){const k=pts.findIndex(q=>q[0]>2&&Math.abs(q[1]-4.95)<.01);if(k>=0)pts[k][2]=1.4}
       p.userData.bs=p.scale.x;p.scale.setScalar(.01)}
     walk(p,pts,1.4+Math.random()*.4,back?'gone':'enter');const w=walkers[walkers.length-1];w.wor=1;if(left)w.cross=1;if(back)w.grow=0;prN++}
@@ -2244,7 +2247,7 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
   const hpLv=()=>{const c=bCode();return Math.max(0,Math.min(3,+c[5]||0))};
 const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),new T.MeshStandardMaterial({color:k<0?0xe9e2cf:0xd6e8f5,roughness:.8}));b.position.set(k*.34,.42,.06);b.visible=false;kid.add(b);return b});
   const sign=v=>v<0?-1:1;
-  const door=p=>{if(p==='sc')return {x:-2.4,z:-17.6,via:null};if(p==='m')return {x:6,z:3.95,via:4.6};const [x,z]=SPOT[p];return {x:x-sign(x)*(2.2+(BS[p]||1)),z:z+1,via:null}};
+  const door=p=>{if(p==='sc')return {x:-2.4,z:-17.6,via:null};if(p==='m')return {x:6+MDX,z:MDZ,via:4.6};const [x,z]=SPOT[p];return {x:x-sign(x)*(2.2+(BS[p]||1)),z:z+1,via:null}};
   const treeSpot=i=>{const [x,z]=TREES[i];if(Math.abs(x)<4)return {x:x+sign(x)*.9,z,via:null};
     // (v26.0) مع القصر: أشجار يسار الشارع قرب أرض القصر يُوصل إليها من خارج السور (الشارع الجنوبي −٤٫٦، أو شمال السور)
     if(PALZ&&x<-3&&z>-HZ-1.5){if(z>HZNc+.5)return {x:x+1.2,z,via:HZNc+1.1};return {x:Math.min(x+1.2,XLc-.8),z,via:-4.6}}
