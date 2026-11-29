@@ -1991,7 +1991,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       if(c.cb){const sc=c.st.z-2.1*c.dir;if(c.hold>0||c.hold>-8&&walkers.some(w=>w.bus===c&&g.children.includes(w.P))){c.hold-=dt;block=true}else if(!c.done&&!block&&c.v.visible&&h>=6&&h<23&&!o.sleep){const ah=(sc-c.z)*c.dir;if(ah>=0&&ah<=c.sp*dt*1.6+.05){c.z=sc;c.hold=6;c.done=1;block=true;busArrive(c)}}}
       if(c.dir<0&&phase&&c.z>=Z1&&cars.some(s=>s.v.visible&&s.v.position.z>530))block=true; // لا تدخل سيارة فوق الباص لحظة ظهوره
       {const L=sig();if(L!=='g'&&!o.sleep)[-4.6,4.6].forEach(zc=>{const stop=zc-c.dir*1.35,front=c.z+c.dir*(c.cb?3:1.4),ah=(stop-front)*c.dir;if(ah>-.05&&ah<(L==='y'?2.2:3.2)&&!(L==='y'&&ah<.6))block=true})}
-      if(!block)c.z+=c.dir*c.sp*(rush?.45:1)*dt;
+      c.mv=!block;if(!block)c.z+=c.dir*c.sp*(rush?.45:1)*dt;
       if(c.dir>0&&c.z>Z1||c.dir<0&&c.z<Z0){c.z=c.dir>0?Z0:Z1;c.done=0;c.on=trLive(c,rush,trDen());c.v.visible=c.on}c.v.position.z=c.z});
     // (v14.5) الوالدان والجارة بالنهار، والأطفال يلعبون الكرة العصر
     [father,mother].forEach(P=>{P.visible=day&&!o.sleep});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.6:-3.15,0,PALZ?3.75:-.35);mother.position.set(PALZ?-3.6:-3.15,0,PALZ?5.45:2.35)} // (v25.4) مع القصر: الوالدان داخل البوابة لا في السور
@@ -2799,13 +2799,14 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
     else{const dir=t.z>=cz?1:-1,lx=dir*LX;
       if(cS.pd){const s=sign(cS.x);P.push([s*2.45,cz,'rev']);P.push([s*2.25,cz,'gap',dir])}else if(onSide)P.push([sign(cS.x)*2.45,cz,'in']);
       P.push([lx,cz+dir*.8]);
-      if(t.pad){P.push([lx,t.z-dir*1.8]);P.push([sign(t.x)*2.45,t.z]);P.push([t.x,t.z,'park'])}
-      else{P.push([lx,t.z-(t.side?dir*.9:0)]);if(t.side){P.push([sign(t.x)*2.45,t.z]);P.push([t.x,t.z])}}}
+      const cx=sign(t.x)!==sign(lx)?'cx':0;if(t.pad){P.push([lx,t.z-dir*1.8,cx]);P.push([sign(t.x)*2.45,t.z]);P.push([t.x,t.z,'park'])}
+      else{P.push([lx,t.z-(t.side?dir*.9:0),t.side?cx:0]);if(t.side){P.push([sign(t.x)*2.45,t.z]);P.push([t.x,t.z])}}}
     cS.path=P;cS.park=0;cS.said=0;cS.go=go||null;cS.gw=0;if(P.length&&P[0][2]!=='rev'&&P[0][2]!=='gap')cS.pd=null;
     tgtM.position.set(fX(t.pad||t.side?t.x:LX*(t.z>=cz?1:-1)),.06,t.z);if(tgtM.parent!==S)S.add(tgtM);tgtK=1;if(!P.length&&go)setTimeout(go,50)}
   // (v27.9) الشيخ: «الطفل يصطدم بالسيارات» ← قبل دخول الشارع ننتظر خلوّ كل المسارات التي سنعبرها (في الاتجاهين، ومعها الباصات وباص المدرسة)
-  const allCars=()=>life.traffic.filter(c=>c.v.visible).map(c=>({dir:c.dir,z:c.z,h:c.cb?3:1.4,ln:c.v.userData.lane|0})).concat((life.scars||[]).filter(s=>s.v.visible).map(s=>({dir:-1,z:s.v.position.z,h:s===life.scars[0]?2.3:1.4,ln:1})));
-  const trafNear=z=>allCars().some(c=>{const b=(z-c.z)*c.dir;return b>-(c.h+1.6)&&b<12});
+  const allCars=()=>life.traffic.filter(c=>c.v.visible).map(c=>({dir:c.dir,z:c.z,h:c.cb?3:1.4,ln:c.v.userData.lane|0,mv:c.mv!==false})).concat((life.scars||[]).filter(s=>s.v.visible).map(s=>({dir:-1,z:s.v.position.z,h:s===life.scars[0]?2.3:1.4,ln:1,mv:1})));
+  // السيارة الواقفة لا خطر منها (تقف لسيارتنا قبل أن تتحرك)، إلا إن كانت في مكان دخولنا نفسه
+  const trafNear=z=>allCars().some(c=>{const b=(z-c.z)*c.dir;return Math.abs(b)<c.h+1.8||c.mv&&b>0&&b<12});
   // أقرب موقف (الأفضل أمام السيارة في اتجاه سيرها)
   function nearPark(){const L=Object.values(PADS).concat(Object.values(SIDEP)),dir=Math.cos(cS.h)>=0?1:-1;let b=null,bd=1e9;
     L.forEach(p=>{const dz=(p.z-cS.z)*dir,d=Math.abs(p.z-cS.z)+(dz<2.5?40:0);if(d<bd){bd=d;b=p}});return b}
@@ -2815,15 +2816,16 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
     const dirz=Math.abs(dz)>Math.abs(dx)?(dz>0?1:-1):0;
     if(main&&dirz){const L=sig();if(L!=='g')[-4.6,4.6].forEach(zc=>{const stop=zc-dirz*1.35,front=cS.z+dirz*1.4,ah=(stop-front)*dirz;if(ah>-.05&&ah<1.1&&!(L==='y'&&ah<.4))wait='light'});
       allCars().forEach(c=>{if(c.dir===dirz&&(c.ln===1||Math.abs(cS.x)<1.35)){const gp=(c.z-cS.z)*dirz;if(gp>0&&gp<c.h+1.4+1.2)wait=wait||'car'}})}
-    if(fl==='in'&&!main&&d<.35&&sig()!=='r')wait='light';
+    if(Math.abs(cS.x)<2.6&&!dirz&&Math.abs(dx)>.2)allCars().forEach(c=>{const cx=c.dir*(c.ln?LX:.53),ax=(cx-cS.x)*sign(dx);if(ax>-.3&&ax<2.2&&Math.abs(c.z-cS.z)<c.h+1.5)wait=wait||'car'});
+    if(fl==='in'&&!main&&d<.35){if(sig()!=='r')wait='light';else{cS.gw+=dt;if(cS.gw<20&&trafNear(cS.z))wait='gap'}}
     if(evOn)wait='ev';
-    if(fl==='gap'&&d<.35){cS.gw+=dt;if(cS.gw<20&&trafNear(cS.z))wait='gap'}if(fl!=='gap')cS.gw=0;
+    if(fl==='gap'&&d<.35){cS.gw+=dt;if(cS.gw<20&&trafNear(cS.z))wait='gap'}if(fl==='cx'&&d<.35){cS.gw+=dt;if(cS.gw<20&&trafNear(cS.z))wait='gap'}if(fl!=='gap'&&fl!=='in'&&fl!=='cx')cS.gw=0;
     if(wait){if(wait==='light'&&!cS.said){cS.said=1;life.say(myCar,'🚦 '+B('أقف','أقف')+' عند الإشارة الحمراء',3,2.2)}}
     else{cS.said=wait?cS.said:0;const rv=fl==='rev',vmax=rv?1.6:fl==='park'||!main?2.6:cS.go?6.2:runOn?5.6:4.2;cS.sp+=(vmax-cS.sp)*Math.min(1,dt*2.2);if(d<1.2&&(fl==='park'||cS.path.length===1))cS.sp=Math.min(cS.sp,1.2+d*2);
       const sp=cS.sp*dt,mv=Math.min(sp,d);if(d>1e-4){cS.x+=dx/d*mv;cS.z+=dz/d*mv;if(!rv){let a=Math.atan2(dx,dz)-cS.h;a=Math.atan2(Math.sin(a),Math.cos(a));const r=Math.max(-3.2*dt,Math.min(3.2*dt,a));cS.h+=r;cS.st+=((r/dt)*.35-cS.st)*Math.min(1,dt*6)}}
       if(d<=sp+1e-3){const last=cS.path.shift();if(!cS.path.length){cS.sp=0;cS.st=0;if(last&&last[2]==='park')cS.pd={x:cS.x,z:cS.z};const g=cS.go;cS.go=null;
         if(g)g();else{card(`🚗 ${B('وصلتَ','وصلتِ')}! ${B('المس','المسي')} الشارع ${B('لتذهب','لتذهبي')} لمكان آخر، أو «🗺️ مشاويري»`);setTimeout(()=>{if(drv)card('')},2200)}}}}
-    if(wait){cS.sp=0;cS.st*=.9}
+    cS.w=wait;if(wait){cS.sp=0;cS.st*=.9}
     myCar.position.set(cS.x,0,cS.z);myCar.rotation.y=cS.h;if(Math.abs(cS.x)<2.1){KC.on=true;KC.z=cS.z;KC.dir=dirz||(Math.cos(cS.h)>=0?1:-1);KC.x=!dirz||Math.abs(Math.abs(cS.x)-LX)>.3}}
   // (v17.6) أثناء السياقة: شريط سفلي بزرّين (🎥 الكاميرا / 🅿️ انزل)، وزر «🗺️ مشاويري» في مكان «إلى أين؟»
   const dbar=document.createElement('div');dbar.className='m3bar m3dbar';dbar.style.display='none';dbar.innerHTML='<button data-d="cam"></button><button data-d="park"><b>🅿️</b>انزل من السيارة</button>';ov.appendChild(dbar);
