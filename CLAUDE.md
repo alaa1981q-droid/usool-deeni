@@ -12,6 +12,7 @@ App name (chosen by the owner, v2.8): «جنّتي الصغيرة». Children's 
 - Agreed advice: the madhhab question goes to the PARENTS (behind the «للأهل» math gate, wording like «على أي طريقة تصلّي عائلتكم؟», changeable), not to a small child; online contests use shared general questions (akhlaq/prophets/Quran) to avoid arguments between kids; the book lessons «أصول ديني الخمسة» stay as they are with his name (usul al-din five is the Ja'fari framework; Sunni kids get «أركان الإيمان الستة» as a separate section).
 - Code to touch: choice saved in state + profile; salah.js 5 versions (learn/order/voice/tests); adhan.js times per madhhab (Maghrib at sunset for Sunnis, Hanafi Asr shadow 2×, log `prayOpen`); questions tagged by madhhab for exams/wird/contest; house floor 5 «ترتيب الصلاة», mosque test, palace conditions.
 - Phases: (1) parent choice screen + shared general questions; (2) Sunni wudu/prayer; (3) أركان الإيمان + ~80–100 questions per madhhab.
+- Owner could not find «للأهل» (footer-links hidden by wajiha.js CSS; only reachable via global search). Add a visible «👨‍👩‍👧 للأهل» button (e.g. in «☰ المزيد») as part of phase 1.
 - STILL TO ASK him: separate version for each of the 4 Sunni madhhabs, or one «طريقة أهل السنة» with small notes for the differences.
 
 ## Other app of the owner: «تطبيق إدارة المدرسة الأهلية»
