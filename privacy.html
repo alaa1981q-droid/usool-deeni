@@ -43,7 +43,7 @@ a{color:var(--g);font-weight:700}
 
 <section>
 <h2>مقدّمة</h2>
-<p>صُمّم هذا التطبيق للأطفال، ولذلك بُني من أوّله على أن يجمع أقلّ ما يمكن من البيانات. فلا يطلب التطبيق الاسمَ الحقيقيّ للطفل، ولا بريده، ولا رقم هاتفه، ولا صورته، ولا موقعه الجغرافيّ، ولا يعرض أيّ إعلانات، ولا يبيع أيّ بيانات لأحد، ولا يحتوي على محادثة مفتوحة بين الأطفال.</p>
+<p>صُمّم هذا التطبيق للأطفال، ولذلك بُني من أوّله على أن يجمع أقلّ ما يمكن من البيانات. فلا يطلب التطبيق الاسمَ الحقيقيّ للطفل، ولا بريده، ولا رقم هاتفه، ولا صورته، ولا يعرف موقعه الجغرافيّ إلّا إذا شغّل الأهل «تحديد المدينة تلقائيًا» (وهو تقريبيّ ويبقى على الجهاز، كما يأتي)، ولا يعرض أيّ إعلانات، ولا يبيع أيّ بيانات لأحد، ولا يحتوي على محادثة مفتوحة بين الأطفال.</p>
 </section>
 
 <section>
@@ -72,7 +72,7 @@ a{color:var(--g);font-weight:700}
 
 <section>
 <h2>المدينة وأوقات الصلاة والطقس</h2>
-<p>لا يستعمل التطبيق نظام تحديد الموقع (GPS) أبدًا. يختار الطفل أو أهله بلده ومدينته من قائمة، فتُحسب أوقات الأذان على الجهاز، ويُطلب طقس تلك المدينة من خدمة open-meteo المجانية بإرسال إحداثيات المدينة العامّة فقط، دون أيّ معلومة عن الطفل.</p>
+<p>يختار الطفل أو أهله بلده ومدينته من قائمة، فتُحسب أوقات الأذان واتجاه القبلة على الجهاز. وللأهل وحدهم (بعد سؤال حسابيّ وموافقة الجهاز) أن يشغّلوا «تحديد المدينة تلقائيًا»: فيقرأ التطبيق الموقع <b>التقريبيّ</b> عند فتحه فقط (لا متابعة مستمرّة)، ويقرّبه إلى حدود عشرة كيلومترات تقريبًا، ويحفظه على الجهاز وحده لحساب أوقات الصلاة والقبلة، ولا يرسله إلى خوادمنا ولا يُظهره لأحد. ويُطلب طقس المدينة من خدمة open-meteo المجانية بإرسال تلك الإحداثيات العامّة المقرَّبة فقط، دون أيّ معلومة عن الطفل. ويمكن للأهل إطفاؤه في أيّ وقت.</p>
 </section>
 
 <section>
@@ -98,11 +98,11 @@ a{color:var(--g);font-weight:700}
 <section class="en">
 <h2>Privacy Policy (English)</h2>
 <p><b>Jannati Al-Saghira</b> is a children's app that teaches the basics of Islamic belief, based on the book «Usool Deeni Al-Khamsa» by Sheikh Alaa Al-Matouri. Last updated: 26 November 2026.</p>
-<p><b>What we do not collect:</b> no real names, e-mail addresses, phone numbers, photos or GPS location. No ads, no in-app purchases, no sale or sharing of data for marketing, and no free-text chat between children.</p>
+<p><b>What we do not collect:</b> no real names, e-mail addresses, phone numbers or photos; no precise location. No ads, no in-app purchases, no sale or sharing of data for marketing, and no free-text chat between children.</p>
 <p><b>Stored on the device only:</b> lesson progress, daily wird, memorised surahs, prayer log, dhikr counts, the child's house and city, in-app album photos, the name printed on certificates, an optional birthday, and the parents' report (shared only if the parents choose to).</p>
 <p><b>Stored on our server (Google Firebase, anonymous sign-in):</b> a random user ID; a nickname typed by the child (filtered for bad words) and an emoji avatar; boy/girl; an optional country flag; points, level, medals and title; a progress summary visible to the app administrator; the look of the house and city shown to friends; the in-app friends list; online quiz rooms and answers; last-seen time; one weekly message to the administrator (phone numbers and links are blocked) and name reports; an optional progress backup linked to a save code; and, if a teacher uses the class feature, the class name with each child's nickname and points.</p>
 <p><b>Microphone:</b> used only when the child reads a verse or dhikr aloud, or counts dhikr by voice. Audio is not recorded or stored by the app and is not sent to our server. Reading comparison uses the browser's speech-recognition service, which may send audio to its provider (e.g. Google) under that provider's policy; voice counting runs on the device.</p>
-<p><b>Location:</b> never read. The city is picked from a list; prayer times are computed on the device, and weather is requested from open-meteo using only the city's public coordinates.</p>
+<p><b>Location:</b> by default the city is picked from a list. Parents (behind a math question and the device permission) may turn on “automatic city”: the app then reads the <b>approximate</b> location only when it is opened (no tracking), rounds it to about 10 km, and keeps it on the device only, to compute prayer times and the qibla direction. It is never sent to our servers or shown to anyone. Weather is requested from open-meteo using only those rounded public coordinates. Parents can turn it off at any time.</p>
 <p><b>Deleting data:</b> Profile → Log out (or uninstalling) removes all data on the device. To delete server data, send a request inside the app via «More → Message the admin» with the nickname; it is deleted within 30 days.</p>
 <p><b>Contact:</b> through «Message the admin» inside the app. Changes to this policy will be posted on this page.</p>
 </section>

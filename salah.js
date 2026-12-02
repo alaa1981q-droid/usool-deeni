@@ -134,11 +134,12 @@ function hub(){stopV();back=null;setColor();const w=way(),f=fq();title('🕌 و�
     <button class="sli" data-go="os">${tk(f.so)}<span class="e">🧩</span><b>رتّب الصلاة</b><small>تدريب: خطوات الركعة والتشهّد</small></button>
     <button class="sli" data-go="v">${tk(f.sv)}<span class="e">🎤</span><b>قلها بصوتك</b><small>أذكار الصلاة والحمد، والتطبيق يصحّح</small></button>
     <button class="sli" data-go="pr">${tk(todayPray().every(Boolean))}<span class="e">🤲</span><b>سجلّ صلاتي</b><small>صلّيتُ اليوم ${ar(todayPray().filter(Boolean).length)} من ٥</small></button>
+    <button class="sli" data-go="qb"><span class="e">🧭</span><b>اتجاه القبلة</b><small>${window.Adhan?'📍 '+Adhan.city[1]:''} · البوصلة تدلّك على الكعبة</small></button>
     <button class="sli" data-go="tw">${tk(f.wt>=.75)}<span class="e">📝</span><b>اختبار الوضوء</b><small>${f.wt?`أفضل نتيجة: ${ar(Math.round(f.wt*8))} من ٨`:'٨ أسئلة · الجائزة: 💧 عين ماء لبيتك'}</small></button>
     <button class="sli" data-go="ts">${tk(f.st>=.75)}<span class="e">📝</span><b>اختبار الصلاة</b><small>${f.st?`أفضل نتيجة: ${ar(Math.round(f.st*8))} من ٨`:'٨ أسئلة · بعد التعلّم والتسميع: 🕌 مسجد جميل لبيتك'}</small></button>
    </div>
    <p class="tip">⚠️ اسأل أهلك أو إمام مسجدك عن أيّ شيءٍ لم تفهمه، فهم يعلّمونك بالطريقة الصحيحة 🤍</p>`;
-  const go={lw:()=>learn('wudu',0),ls:()=>learn('salah',0),ow:()=>order('wudu'),os:()=>order('salah'),v:voice,pr:pray,tw:()=>test('wudu'),ts:()=>test('salah')};
+  const go={lw:()=>learn('wudu',0),ls:()=>learn('salah',0),ow:()=>order('wudu'),os:()=>order('salah'),v:voice,pr:pray,tw:()=>test('wudu'),ts:()=>test('salah'),qb:()=>{window.Adhan&&Adhan.qibla()}};
   body().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tone(880,.05,'sine',.08);go[b.dataset.go]()});
   window.scrollTo(0,0)}
 

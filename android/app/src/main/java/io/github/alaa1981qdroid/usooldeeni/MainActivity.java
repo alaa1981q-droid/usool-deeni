@@ -7,6 +7,7 @@ import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -39,6 +40,7 @@ public class MainActivity extends Activity {
     private static final String SITE = "https://alaa1981q-droid.github.io/usool-deeni/";
     private static final String SITE_HOST = "alaa1981q-droid.github.io";
     private static final int MIC_REQ = 7;
+    private static final int GEO_REQ = 9;
     private SharedPreferences prefs;
     private boolean noMig = false;   // فشل النقل في هذه الجلسة (لا إنترنت) → نبقى على النسخة الداخلية
     private static final String COLLECT_JS =
@@ -62,6 +64,8 @@ public class MainActivity extends Activity {
     }
     private WebView web;
     private PermissionRequest pendingMic;
+    private GeolocationPermissions.Callback pendingGeo;
+    private String pendingGeoOrigin;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -110,7 +114,18 @@ public class MainActivity extends Activity {
             }
         });
         // المايك: للقراءة بالصوت والصلاة على النبي. نطلب إذن الصوت فقط، ونرفض أي شيء آخر (الكاميرا مثلًا).
+        web.getSettings().setGeolocationEnabled(true);
         web.setWebChromeClient(new WebChromeClient() {
+            // 📍 (v28.0) الموقع التقريبي لأوقات الصلاة والقبلة، فقط بعد أن يشغّله الأهل في التطبيق
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                        pendingGeo = cb; pendingGeoOrigin = origin;
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQ);
+                    } else cb.invoke(origin, true, false);
+                });
+            }
             @Override
             public void onPermissionRequest(final PermissionRequest req) {
                 runOnUiThread(() -> {
@@ -184,6 +199,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        if (code == GEO_REQ) {
+            if (pendingGeo != null) pendingGeo.invoke(pendingGeoOrigin, res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED, false);
+            pendingGeo = null; return;
+        }
         if (code != MIC_REQ || pendingMic == null) return;
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
         else {

@@ -34,16 +34,19 @@ const MORE={'🇸🇦':[['riyadh','الرياض',24.71,46.68],['makkah','مكّ�
   '🇧🇯':[['portonovo','بورتو نوفو',6.50,2.63]],'🇹🇬':[['lome','لومي',6.13,1.22]],'🇨🇮':[['abidjan','أبيدجان',5.36,-4.01]],'🇬🇼':[['bissau','بيساو',11.86,-15.60]],
   '🇸🇷':[['paramaribo','باراماريبو',5.85,-55.20]],'🇬🇾':[['georgetown','جورج تاون',6.80,-58.16]]};
 CITIES.forEach(c=>c[4]='🇮🇶');Object.keys(MORE).forEach(f=>MORE[f].forEach(c=>{c[4]=f;CITIES.push(c)}));
-const city=()=>CITIES.find(c=>c[0]==st.city)||CITIES[0];
+const cityL=()=>CITIES.find(c=>c[0]==st.city)||CITIES[0];
+// (v28.0) 📍 GPS: إذا شغّله الأهل تُحسب الأوقات من موقع الجهاز التقريبي (مقرَّب إلى ٠٫١ درجة ≈ ١١ كم، يبقى على الجهاز)
+const gpsOn=()=>!!(st.gps&&st.gps.on&&st.gps.lat!=null);
+const city=()=>gpsOn()?['gps',st.gps.nm||'موقعي',st.gps.lat,st.gps.lng,st.gps.f||'🇮🇶']:cityL();
 const flagNow=()=>window.Flag?Flag.get():'🇮🇶';
 const citiesOf=f=>{const L=CITIES.filter(c=>c[4]===(f||flagNow()));return L.length?L:CITIES.filter(c=>c[4]==='🇮🇶')};
-function setCity(id){if(!CITIES.some(c=>c[0]===id))return;st.city=id;st.fired={};sv();try{line()}catch(e){}try{window.City3D&&City3D.refresh()}catch(e){}}
+function setCity(id,man){if(!CITIES.some(c=>c[0]===id))return;if(man&&st.gps)st.gps.on=0;st.city=id;st.fired={};sv();try{line()}catch(e){}try{window.City3D&&City3D.refresh()}catch(e){}}
 // إذا تغيّرت الدولة ومدينة الأذان ليست منها: أوّل مدينة (العاصمة) من الدولة الجديدة
-function fitCountry(f){if(city()[4]!==f){const L=citiesOf(f);if(L[0]&&L[0][4]===f)setCity(L[0][0])}}
+function fitCountry(f){if(gpsOn())return;if(city()[4]!==f){const L=citiesOf(f);if(L[0]&&L[0][4]===f)setCity(L[0][0])}}
 // (v17.2) شاشة اختيار المدينة (من «ملفّي»): مدن دولة الطفل فقط
 function pickCity(done){const f=flagNow(),L=citiesOf(f),ov=document.createElement('div');ov.className='flgov';
-  ov.innerHTML=`<div class="in"><h4>📍 مدينتك في ${window.Flag?Flag.name(f):'العراق'} ${f}</h4><p>للأذان وأوقات الصلاة وطقس المدينة 🕌🌦️</p><div class="g">${L.map((c,i)=>`<button data-i="${i}" class="${c[0]===st.city?'on':''}" style="--c:${['#dff5e3','#dcecff','#ffe1ec','#fff3c4','#ece3ff','#d9f5f1'][i%6]};--d:${['#9fd3aa','#9dbde6','#e6a9bf','#e3c56e','#b9a6e6','#94d1c8'][i%6]}"><b>🏙️</b>${c[1]}</button>`).join('')}</div><button class="x">✖ إغلاق</button></div>`;
-  document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.classList.contains('x')){ov.remove();done&&done();return}if(!b)return;setCity(L[+b.dataset.i][0]);ov.remove();done&&done()}}
+  ov.innerHTML=`<div class="in"><h4>📍 مدينتك في ${window.Flag?Flag.name(f):'العراق'} ${f}</h4><p>للأذان وأوقات الصلاة وطقس المدينة 🕌🌦️</p>${gpsBtn()}<div class="g">${L.map((c,i)=>`<button data-i="${i}" class="${!gpsOn()&&c[0]===st.city?'on':''}" style="--c:${['#dff5e3','#dcecff','#ffe1ec','#fff3c4','#ece3ff','#d9f5f1'][i%6]};--d:${['#9fd3aa','#9dbde6','#e6a9bf','#e3c56e','#b9a6e6','#94d1c8'][i%6]}"><b>🏙️</b>${c[1]}</button>`).join('')}</div><button class="x">✖ إغلاق</button></div>`;
+  document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.classList.contains('x')){ov.remove();done&&done();return}if(!b)return;if(b.dataset.gps!=null){ov.remove();gpsAsk(done);return}setCity(L[+b.dataset.i][0],1);ov.remove();done&&done()}}
 const NAMES={fajr:'الفجر',dhuhr:'الظهر',maghrib:'المغرب'};
 
 /* ---------- حساب الأوقات (خوارزمية فلكية معروفة) ---------- */
@@ -118,14 +121,102 @@ function line(){const c=$('#openSalah');if(!c)return;const n=next();if(!n)return
 function settings(){const t=times(new Date());
   modal(`<div style="font-size:46px">🕌</div><h3 style="margin:2px 0">أوقات الأذان</h3>
     <div class="adtimes">${['fajr','dhuhr','maghrib'].map(p=>`<div><b>${hm(t[p])}</b>${NAMES[p]}</div>`).join('')}</div>
-    <p style="font-size:14px;color:var(--muted);margin:4px 0">اختر مدينتك حتى تكون الأوقات صحيحة. إذا كان التطبيق مفتوحًا وقت الأذان يضيء مسجدك ويُرفع الأذان 🤍</p>
-    <p style="font-size:13px;margin:2px 0">🌍 ${window.Flag?Flag.get()+' '+Flag.name():''} · تُغيَّر الدولة من «🏅 ملفّي»</p><div class="adcity">${citiesOf().map(c=>`<button data-c="${c[0]}" class="${c[0]==st.city?'on':''}">${c[1]}</button>`).join('')}</div>
+    <p style="font-size:14px;color:var(--muted);margin:4px 0">📍 <b>${city()[1]}</b> · إذا كان التطبيق مفتوحًا وقت الأذان يضيء مسجدك ويُرفع الأذان 🤍</p>
+    <button class="btn gold" id="adQb" style="width:100%;margin:4px 0">🧭 اتجاه القبلة</button>${gpsBtn()}
+    <p style="font-size:13px;margin:2px 0">🌍 ${window.Flag?Flag.get()+' '+Flag.name():''} · تُغيَّر الدولة من «🏅 ملفّي»</p><div class="adcity">${citiesOf().map(c=>`<button data-c="${c[0]}" class="${!gpsOn()&&c[0]==st.city?'on':''}">${c[1]}</button>`).join('')}</div>
     <div class="nav"><button class="btn sec" id="adSnd">${st.snd?'🔊 صوت الأذان: يعمل':'🔇 صوت الأذان: مطفأ'}</button><button class="btn sec" id="adTest">▶️ جرّب الأذان</button></div>
     <div class="nav"><button class="btn gold" data-close>تمّ ✓</button></div>`,()=>{
-    document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.city=b.dataset.c;sv();line();settings()});
+    document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setCity(b.dataset.c,1);settings()});
+    $('#adQb').onclick=()=>{closeModal();qibla()};const g=document.querySelector('#modalIn [data-gps]');if(g)g.onclick=()=>{closeModal();gpsAsk(settings)};
     $('#adSnd').onclick=()=>{st.snd=st.snd?0:1;sv();if(!st.snd)stopSound();$('#adSnd').textContent=st.snd?'🔊 صوت الأذان: يعمل':'🔇 صوت الأذان: مطفأ'};
     $('#adTest').onclick=()=>{closeModal();fire(next()?next().p:'dhuhr',true)}})}
 // الضغط على سطر الأذان يفتح الإعدادات بدل شاشة الصلاة
 document.addEventListener('click',e=>{if(e.target&&e.target.id=='adNext'){e.stopPropagation();e.preventDefault();settings()}},true);
-window.Adhan={times,next,settings,fire,off,setCity,pickCity,fitCountry,citiesOf,get city(){return city()}};
+/* ---------- (v28.0) 📍 تحديد المدينة تلقائيًا (GPS) — طلب الشيخ ----------
+   - يشغّله الأهل (سؤال حساب)، ويُفحص الموقع كلّما فُتح التطبيق (مرة كل ١٥ دقيقة على الأكثر)، لا متابعة مستمرّة.
+   - الإحداثيات تُقرَّب إلى ٠٫١ درجة (≈ ١١ كم) وتبقى على الجهاز. أقرب مدينة من القائمة تُعطي الاسم.
+   - إذا انتقل الطفل إلى مدينة أخرى: تتحدّث الأوقات ويظهر سطر صغير. اختيار مدينة باليد يطفئ التحديد التلقائي. */
+const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function km(a,b,c,d){const R=6371,x=rad(c-a),y=rad(d-b),h=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function nearest(lat,lng){let best=null,bd=1e9;CITIES.forEach(c=>{const d=km(lat,lng,c[2],c[3]);if(d<bd){bd=d;best=c}});return {c:best,d:bd}}
+function gpsBtn(){return `<button data-gps style="display:block;width:100%;margin:6px 0;border:2px solid #1fa463;border-radius:14px;padding:8px;font:inherit;font-weight:800;font-size:15px;color:#0b5a32;background:linear-gradient(160deg,#fff,#dff5e3);box-shadow:0 4px 0 #8fd1a8,0 6px 12px rgba(0,0,0,.08)">${gpsOn()?'📍 يحدّد مدينتي تلقائيًا ✔ <small style="font-weight:700">(GPS)</small>':'📍 حدّد مدينتي تلقائيًا <small style="font-weight:700">(GPS)</small>'}</button>`}
+let tst=null;
+function toast(t){if(!tst){tst=document.createElement('div');tst.style.cssText='position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;max-width:92vw;padding:9px 14px;border-radius:16px;background:#fff;border:2px solid #1fa463;box-shadow:0 4px 0 #8fd1a8,0 10px 22px rgba(0,0,0,.2);font-weight:800;font-size:14.5px;color:#0b5a32;text-align:center;transition:opacity .4s';document.body.appendChild(tst)}
+  tst.textContent=t;tst.style.opacity=1;tst.style.display='block';clearTimeout(tst._t);tst._t=setTimeout(()=>{tst.style.opacity=0;setTimeout(()=>tst.style.display='none',450)},5000)}
+function gate(title,then){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
+  modal(`<div style="font-size:42px">👨‍👩‍👧</div><h3 style="margin:2px 0">${title}</h3><p>للكبار فقط، اكتب الجواب:<br><b style="font-size:24px">${arN(a)} × ${arN(b)} = ؟</b></p>
+   <input id="adG" inputmode="numeric" autocomplete="off" style="width:120px;text-align:center;font:inherit;font-size:20px;padding:6px;border-radius:12px;border:2px solid #bfe3cc"><div class="fb" id="adGm"></div>
+   <div class="nav"><button class="btn gold" id="adGo">تأكيد</button><button class="btn sec" data-close>رجوع</button></div>`,()=>{
+    const go=()=>{const v=String($('#adG').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(+v===a*b){closeModal();then()}else{const m=$('#adGm');m.className='fb bad';m.textContent='جواب غير صحيح'}};
+    $('#adGo').onclick=go;$('#adG').onkeydown=e=>{if(e.key=='Enter')go()};setTimeout(()=>$('#adG')&&$('#adG').focus(),80)})}
+function gpsAsk(done,ng){const G=ng?(t,f)=>f():gate;
+  if(gpsOn()){modal(`<div style="font-size:46px">📍</div><h3 style="margin:2px 0">التحديد التلقائي يعمل ✔</h3>
+      <p>مدينتك الآن: <b>${city()[1]}</b><br><small>يتحدّث المكان وحده كلّما فتحت التطبيق.</small></p>
+      <div class="nav"><button class="btn gold" id="adGn">🔄 حدّث مكاني الآن</button><button class="btn sec" id="adGf">إطفاء التحديد التلقائي</button></div><div class="nav"><button class="btn sec" data-close>رجوع</button></div>`,()=>{
+      $('#adGn').onclick=()=>{closeModal();locate(1,done)};
+      $('#adGf').onclick=()=>G('إطفاء التحديد التلقائي',()=>{st.gps.on=0;sv();line();try{window.City3D&&City3D.refresh()}catch(e){}toast('📍 رجعنا إلى المدينة المختارة: '+city()[1]);done&&done()})});return}
+  G('تحديد المدينة تلقائيًا',()=>modal(`<div style="font-size:46px">📍</div><h3 style="margin:2px 0">تحديد المدينة تلقائيًا</h3>
+      <p style="font-size:14.5px">يعرف التطبيق مدينتكم من موقع الجهاز، فتكون أوقات الصلاة واتجاه القبلة صحيحة أينما سافرتم.<br>🔒 الموقع <b>تقريبي</b> (بحدود المدينة)، ويبقى على الجهاز ولا يُرسل لأحد.</p>
+      <p style="font-size:13.5px;color:var(--muted)">سيسألكم الجهاز الآن: اضغطوا «سماح».</p>
+      <div class="nav"><button class="btn gold" id="adGy">📍 شغّل التحديد</button><button class="btn sec" data-close>لا، شكرًا</button></div>`,()=>{$('#adGy').onclick=()=>{closeModal();locate(1,done)}}))}
+let busy=0;
+function locate(manual,done){
+  if(!navigator.geolocation){if(manual)modal(`<div style="font-size:44px">📍</div><p>هذا الجهاز لا يدعم تحديد الموقع، فاختاروا مدينتكم من القائمة.</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}
+  if(busy)return;busy=1;if(manual)toast('📍 نبحث عن مدينتكم…');
+  navigator.geolocation.getCurrentPosition(p=>{busy=0;
+    const lat=Math.round(p.coords.latitude*10)/10,lng=Math.round(p.coords.longitude*10)/10,n=nearest(lat,lng);
+    const nm=n.d<30?n.c[1]:n.d<90?'قرب '+n.c[1]:'موقعي الحالي',was=gpsOn()?st.gps.nm:cityL()[1],first=!gpsOn();
+    st.gps={on:1,lat,lng,nm,f:n.c[4],t:Date.now()};st.fired=st.fired||{};sv();line();
+    if(nm!==was){try{window.City3D&&City3D.refresh()}catch(e){}}
+    if(manual||nm!==was)toast(first||manual?'📍 مدينتك: '+nm+' · تحدّثت أوقات الصلاة 🕌':'📍 صرت في '+nm+' · تحدّثت أوقات الصلاة 🕌');
+    done&&done()},
+   e=>{busy=0;if(!manual)return;
+    modal(`<div style="font-size:44px">📍</div><h3 style="margin:2px 0">لم نعرف مكانكم</h3><p style="font-size:14.5px">${e&&e.code===1?'لم يُسمح للتطبيق بمعرفة الموقع. للسماح: افتحوا إعدادات الموبايل ← التطبيقات (أو المتصفّح) ← الأذونات ← الموقع ← سماح، ثم جرّبوا مرة ثانية.':'تأكّدوا أنّ الموقع (GPS) مشغَّل في الموبايل، ثم جرّبوا مرة ثانية.'}<br><small>وإلى ذلك الحين تبقى المدينة المختارة: ${city()[1]}</small></p>
+      <div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`)},
+   {enableHighAccuracy:false,timeout:20000,maximumAge:15*60000})}
+// الفحص التلقائي: عند فتح التطبيق وعند الرجوع إليه (مرة كل ١٥ دقيقة على الأكثر)
+const autoLoc=()=>{if(gpsOn()&&Date.now()-(st.gps.t||0)>15*60000)locate(0)};
+setTimeout(autoLoc,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoLoc,800)});
+
+/* ---------- 🧭 اتجاه القبلة ---------- */
+const KAABA=[21.4225,39.8262];
+function qiblaDeg(lat,lng){if(lat==null){const c=city();lat=c[2];lng=c[3]}const f=rad(lat),fk=rad(KAABA[0]),dl=rad(KAABA[1]-lng);
+  return (deg(Math.atan2(Math.sin(dl)*Math.cos(fk),Math.cos(f)*Math.sin(fk)-Math.sin(f)*Math.cos(fk)*Math.cos(dl)))+360)%360}
+const qcss=document.createElement('style');qcss.textContent=`
+.qbw{position:relative;width:min(70vw,250px);aspect-ratio:1;margin:8px auto 4px}
+.qbd{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#e8f6ee 70%,#cfe9d8);border:4px solid #1fa463;box-shadow:0 5px 0 #8fd1a8,0 12px 24px rgba(0,0,0,.15);transition:transform .25s linear}
+.qbd i{position:absolute;left:50%;top:50%;font-style:normal;font-weight:900;font-size:17px;color:#3d5a4b}
+.qbd .kb{font-size:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.qbd .ln{position:absolute;left:calc(50% - 2px);top:12%;width:4px;height:38%;border-radius:3px;background:linear-gradient(#e0a21b,#f5d36b);transform-origin:50% 100%}
+.qbp{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:30px;z-index:2;color:#0b5a32}
+.qbw.ok .qbd{border-color:#e0a21b;box-shadow:0 5px 0 #e9c14a,0 0 30px rgba(255,200,60,.9)}
+.qbmsg{font-weight:800;font-size:16px;color:#0b5a32;min-height:44px}
+`;document.head.appendChild(qcss);
+let qOff=null;
+function qibla(){const c=city(),q=qiblaDeg(c[2],c[3]),boy=!window.Cups||Cups.sex!='g';
+  const P=(a,r)=>`left:${(50+r*Math.sin(rad(a))).toFixed(2)}%;top:${(50-r*Math.cos(rad(a))).toFixed(2)}%;transform:translate(-50%,-50%)`;
+  const SEC=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'],sec=SEC[Math.round(q/45)%8];
+  modal(`<h3 style="margin:2px 0">🧭 اتجاه القبلة</h3><p style="margin:2px 0;font-size:13.5px">📍 ${c[1]} · القبلة نحو <b>${sec}</b> (${arN(Math.round(q))}° من الشمال)</p>
+    <div class="qbw" id="qbW"><span class="qbp">▲</span><div class="qbd" id="qbD">
+      <span class="ln" style="transform:rotate(${q}deg)"></span>
+      <i style="${P(0,40)};color:#d33">ش</i><i style="${P(90,40)}">ق</i><i style="${P(180,40)}">ج</i><i style="${P(270,40)}">غ</i>
+      <i class="kb" style="${P(q,30)}">🕋</i></div></div>
+    <div class="qbmsg" id="qbM">…</div>
+    <div class="nav"><button class="btn sec" id="qbS" hidden>🧭 شغّل البوصلة</button><button class="btn gold" data-close>تمّ ✓</button></div>`,()=>{
+    const D=$('#qbD'),W=$('#qbW'),M=$('#qbM'),S=$('#qbS');let got=0,was=0;
+    const still=()=>{M.innerHTML=`ضع الموبايل مستويًا، ثم ${boy?'لُفّ':'لُفّي'} حتى يصير السهم ▲ فوق الكعبة 🕋<br><small style="font-weight:700">إذا البوصلة غلط: ${boy?'حرّك':'حرّكي'} الموبايل بالهواء على شكل رقم ٨</small>`};
+    const head=h=>{got=1;D.style.transform=`rotate(${-h}deg)`;let d=((q-h)%360+540)%360-180,ok=Math.abs(d)<6;W.classList.toggle('ok',ok);
+      if(ok){M.innerHTML=`✅ ${boy?'أنت':'أنتِ'} الآن باتجاه القبلة 🤍`;if(!was&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}else still();was=ok};
+    const ang=()=>(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+    const onAbs=e=>{if(e.alpha==null)return;head(((360-e.alpha)+ang())%360)};
+    const onRel=e=>{if(e.webkitCompassHeading!=null)head((e.webkitCompassHeading+ang())%360);else if(e.absolute&&e.alpha!=null)head(((360-e.alpha)+ang())%360)};
+    const start=()=>{window.addEventListener('deviceorientationabsolute',onAbs);window.addEventListener('deviceorientation',onRel)};
+    qOff&&qOff();qOff=()=>{window.removeEventListener('deviceorientationabsolute',onAbs);window.removeEventListener('deviceorientation',onRel);qOff=null};
+    const noCmp=()=>{if(got)return;M.innerHTML=`هذا الجهاز بلا بوصلة 🧭<br><small style="font-weight:700">القبلة من ${c[1]} نحو <b>${sec}</b>. اسأل أهلك عن جهة الشمال، والقبلة على ${arN(Math.round(q))}° منها مع عقارب الساعة.</small>`};
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){M.textContent='اضغط «شغّل البوصلة» واسمح لها 🧭';S.hidden=false;
+      start();S.onclick=()=>{const g=()=>{S.hidden=true;if(!got)still();setTimeout(noCmp,3000)};DeviceOrientationEvent.requestPermission().then(g,g)}}
+    else if(window.DeviceOrientationEvent){start();still();setTimeout(noCmp,3000)}else noCmp();
+    const mo=new MutationObserver(()=>{if(!$('#modal').classList.contains('on')||!$('#qbD')){qOff&&qOff();mo.disconnect()}});mo.observe($('#modal'),{attributes:true,subtree:true,childList:true})})}
+
+window.Adhan={times,next,settings,fire,off,setCity,pickCity,fitCountry,citiesOf,qibla,qiblaDeg,gpsAsk,locate,get gps(){return gpsOn()},get city(){return city()}};
 })();
