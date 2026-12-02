@@ -130,8 +130,7 @@ function settings(){const t=times(new Date());
     $('#adQb').onclick=()=>{closeModal();qibla()};const g=document.querySelector('#modalIn [data-gps]');if(g)g.onclick=()=>{closeModal();gpsAsk(settings)};
     $('#adSnd').onclick=()=>{st.snd=st.snd?0:1;sv();if(!st.snd)stopSound();$('#adSnd').textContent=st.snd?'🔊 صوت الأذان: يعمل':'🔇 صوت الأذان: مطفأ'};
     $('#adTest').onclick=()=>{closeModal();fire(next()?next().p:'dhuhr',true)}})}
-// الضغط على سطر الأذان يفتح الإعدادات بدل شاشة الصلاة
-document.addEventListener('click',e=>{if(e.target&&e.target.id=='adNext'){e.stopPropagation();e.preventDefault();settings()}},true);
+// (v28.2) الضغط على أي مكان في «وضوئي وصلاتي» يفتح شاشة الصلاة دائمًا؛ أوقات الأذان صارت مربّعًا داخلها
 /* ---------- (v28.0) 📍 تحديد المدينة تلقائيًا (GPS) — طلب الشيخ ----------
    - يشغّله الأهل (سؤال حساب)، ويُفحص الموقع كلّما فُتح التطبيق (مرة كل ١٥ دقيقة على الأكثر)، لا متابعة مستمرّة.
    - الإحداثيات تُقرَّب إلى ٠٫١ درجة (≈ ١١ كم) وتبقى على الجهاز. أقرب مدينة من القائمة تُعطي الاسم.
