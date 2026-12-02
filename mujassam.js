@@ -2256,11 +2256,11 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
 const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),new T.MeshStandardMaterial({color:k<0?0xe9e2cf:0xd6e8f5,roughness:.8}));b.position.set(k*.34,.42,.06);b.visible=false;kid.add(b);return b});
   const sign=v=>v<0?-1:1;
   const door=p=>{if(p==='sc')return {x:-2.4,z:-17.6,via:null};if(p==='m')return {x:6+MDX,z:MDZ,via:4.6};const [x,z]=SPOT[p];return {x:x-sign(x)*(2.2+(BS[p]||1)),z:z+1,via:null}};
-  const treeSpot=i=>{const [x,z]=TREES[i];if(Math.abs(x)<4)return {x:x+sign(x)*.9,z,via:null};
+  const treeSpot=i=>{const [x,z]=TREES[i];if(Math.abs(x)<4)return {x:x+sign(x)*.9,z,via:null,ch:1};
     // (v26.0) مع القصر: أشجار يسار الشارع قرب أرض القصر يُوصل إليها من خارج السور (الشارع الجنوبي −٤٫٦، أو شمال السور)
-    if(PALZ&&x<-3&&z>-HZ-1.5){if(z>HZNc+.5)return {x:x+1.2,z,via:HZNc+1.1};return {x:Math.min(x+1.2,XLc-.8),z,via:-4.6}}
-    return {x:x-sign(x)*1.2,z,via:sign(z)*4.6}};
-  const litSpot=i=>{const [x,z]=LITTER[i];return {x,z,via:Math.abs(x)<4?null:z}};
+    if(PALZ&&x<-3&&z>-HZ-1.5){if(z>HZNc+.5)return {x:x+1.2,z,via:HZNc+1.1,ch:1};return {x:Math.min(x+1.2,XLc-.8),z,via:-4.6,ch:1}}
+    return {x:x-sign(x)*1.2,z,via:sign(z)*4.6,ch:1}};
+  const litSpot=i=>{const [x,z]=LITTER[i];return {x,z,via:Math.abs(x)<4?null:z,ch:1}};
   // (v11.4) الطفل يتجوّل وحده بفرح، ويلتفت إليك عندما يقف، ويقفز فرحًا عند الجوائز
   let wander=false,still=0,joyT=0,waveT=0,sparks=[];
   if(night){const kl=new T.PointLight(0xffe2b0,.9,6,1.5);kl.position.set(0,1.6,1);kid.add(kl)}
@@ -2295,13 +2295,19 @@ const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),ne
   // (v13.9) طلب الشيخ: الطفل يعبر الشارع الرئيسي من ممرّ المشاة فقط (z=±4.6)، ويقف عند الرصيف ينظر يمينًا ويسارًا (النقطة الثالثة =1)
   // الأماكن يمين الشارع بلا via يصلها عبر الممرّ الأقرب ثم الرصيف الأيمن (x=2.8)
   function go(to,done,w){if(busy)return;if(inSchool&&!schOK){if(!w)schoolCard();return}if(drv)leaveCar(1);if(window.City3D&&City3D.debugTp&&!w){path=[];at=to;kid.position.set(to.x,0,to.z);card('');if(done)setTimeout(done,50);return} // للتجربة فقط: وصول فوري
-if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
+if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2.8;
     // (v25.0) الشيخ: الطفل يعبر الشارع أكثر من اللازم. كان كل مشوار بطريق جانبي يمرّ بالرصيف الأيسر، فمن مكان في الجهة اليمنى إلى مكان آخر فيها
     // كان يعبر الشارع ذهابًا وإيابًا. الآن: يمشي على رصيف جهته، ولا يعبر إلا إذا كان الهدف في الجهة الأخرى، ومن أقرب عبور مشاة (±٤٫٦)
     const sd=o=>o.x>0?1:-1,sx=o=>sd(o)>0?R:SW,za=at.via!=null?at.via:at.z,zt=to.via!=null?to.via:to.z;
     if(at.via!=null)p.push([at.x,at.via]);p.push([sx(at),za]);
     if(sd(at)!==sd(to)){const zc=[4.6,-4.6].sort((u,v)=>Math.abs(za-u)+Math.abs(zt-u)-Math.abs(za-v)-Math.abs(zt-v))[0];p.push([sx(at),zc,1],[sx(to),zc])}
     p.push([sx(to),zt]);if(to.via!=null)p.push([to.x,to.via]);p.push([to.x,to.z]);
+    // (v28.1) الشيخ: بين مهمّة وأخرى (سقي، تنظيف) كان الطفل يرجع إلى الرصيف ثم يعود. الآن إن كانت المهمّتان في نفس الجهة
+    // يمشي مباشرة من الأولى إلى الثانية (ويلتفّ حول البنايات)، وإن لم يجد طريقًا سالمًا يرجع للطريق القديم
+    const fr={x:kid.position.x,z:kid.position.z};
+    if(!w&&to.ch&&at0.ch&&sd(fr)===sd(to)&&Math.abs(fr.x)>3.05&&Math.abs(to.x)>3.05&&(fr.z-RVZ)*(to.z-RVZ)>0&&Math.abs(fr.z-RVZ)>2.2&&Math.abs(to.z-RVZ)>2.2){
+      path=[[to.x,to.z]];detour();let px=fr.x,pz=fr.z,ok=path.length<=9;for(const q of path){if(!ok)break;if(segHit(px,pz,q[0],q[1])||(Math.abs(q[0])<2.3))ok=false;px=q[0];pz=q[1]}
+      if(ok){at=to;onArrive=done;card('');carAround();return}}
     path=p;at=to;onArrive=done;card('');palAround()}
   function card(html,btns){const c=ui.card;if(!html){c.classList.remove('on');return}c.innerHTML=html+(btns?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div>`:'');
     c.classList.add('on');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=btns[+b.dataset.i][1];card('');f&&f()})}
@@ -2334,6 +2340,8 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
     const kp=kid.position,ks=kSide();
     r.forEach(c=>{const cs=side(c.x);c.d=Math.hypot(c.x-kp.x,c.z-kp.z)+(ks&&cs&&cs!==ks?80:0)});
     return r.sort((a,b)=>a.d-b.d)}
+  // (v28.1) الشيخ: بعد أن يبدأ الطفل مهمّات اليوم يقف مكانه وينتظر المهمّة التالية، ولا يتجوّل حتى ينهيها كلّها
+  const choreWait=()=>{try{const D=day();if(V||!(Object.keys(D.tr||{}).length||Object.keys(D.lt||{}).length||D.cat))return false;return chores().length>0}catch(e){return false}};
   const doChore=c=>{const cs=side(c.x);if(cs)chSide=cs;return c.k==='t'?A.tree(c.i):c.k==='l'?A.litter(c.i):A.cat()};
   // زرّ نوع معيّن: إن كان أقربه في الجهة الأخرى وفي جهتنا عمل آخر، نكمل جهتنا أولًا
   function sideFirst(c,want){if(!c)return false;const ks=kSide(),cs=side(c.x);if(!ks||!cs||cs===ks)return false;
@@ -2388,7 +2396,7 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
     // (v15.7) 👋 سلّم على أقرب جار (أو ردّ على من يسلّم عليك الآن)
     salamNear(){const ps=life.peds,kp=kid.position;let bi=-1,bd=1e9;ps.forEach((P,i)=>{const u=P.userData.u;if(!P.visible||u.fade||u.trip<0&&!u.shep)return;const d=Math.hypot(P.position.x-kp.x,P.position.z-kp.z)-(u.greet>0?1e3:0);if(d<bd){bd=d;bi=i}});
       if(bi<0){card(`🙂 لا أحد في الشارع الآن… ${B('انتظر','انتظري')} قليلًا حتى يمرّ أحد الجيران 👋`);setTimeout(()=>card(''),2400);return}A.salam(bi)},
-    cat(){const D=day();if(D.cat)return;go(door('s'),()=>{busy=1;card(`🥛 ${B('ملأتَ','ملأتِ')} الإناء من السبيل…`);setTimeout(()=>{busy=0;go({x:CAT[0]-.2,z:CAT[1]+1.3,via:null},()=>{D.cat=1;dsv();jewels(3);
+    cat(){const D=day();if(D.cat)return;go(door('s'),()=>{busy=1;card(`🥛 ${B('ملأتَ','ملأتِ')} الإناء من السبيل…`);setTimeout(()=>{busy=0;go({x:CAT[0]-.2,z:CAT[1]+1.3,via:null,ch:1},()=>{D.cat=1;dsv();jewels(3);
       unput(S.userData.cat);S.userData.cat=null;card(`🐱 شربت القطة وقالت: مياو! شكرًا 🤍<br><small>الرحمة بالحيوان من الأخلاق الجميلة</small>`,nextBtn())})},1200)})},
     school(){go(door('q'),()=>card(`🏫 مدرسة القرآن: هيّا ${B('احفظ','احفظي')} سورة مع الشيخ عبد الباسط ⭐`,[['⭐ أنا حافظ صغير',()=>closeTo(()=>{const b=document.getElementById('openHifz');b&&b.click()})],['لاحقًا',null,'sec']]))},
     // (v11.8) 🎒 مدرستي: الذهاب للمدرسة مرة في اليوم 💎5، ثم دعوة لدرس حقيقي من الكتاب
@@ -3211,7 +3219,7 @@ if(path.length&&wander){at=here();path=[]}wander=!!w;const p=[],R=2.8;
       if(joyT>0){joyT-=dt;const k=1.1-joyT;kid.position.y=Math.abs(Math.sin(k*Math.PI*2.7))*.45;L.arms[0].rotation.z=-2.6;L.arms[1].rotation.z=2.6}
       else{kid.position.y=0;const w=waveT%6;L.arms[0].rotation.z*=.85;L.arms[1].rotation.z=w<1.4?2.5+Math.sin(w*12)*.35:L.arms[1].rotation.z*.85}
       // يتجوّل وحده إذا تُرك قليلًا
-      if(still>8&&!manual&&!busy&&!sleeping&&!inSchool&&!ui.card.classList.contains('on')&&!document.querySelector('#modal.on')){still=0;{const L=WP.filter(w=>!(PALZ&&w.np));go(L[Math.floor(Math.random()*L.length)],null,true)}}}
+      if(still>8&&!manual&&!busy&&!choreWait()&&!sleeping&&!inSchool&&!ui.card.classList.contains('on')&&!document.querySelector('#modal.on')){still=0;{const L=WP.filter(w=>!(PALZ&&w.np));go(L[Math.floor(Math.random()*L.length)],null,true)}}}
     if(path.length){still=0;L.arms.forEach(a=>a.rotation.z*=.7)}
     // (v13.7) 👴 جدّو: بالنهار (٨–١٧) ينتظر عند السوق بكيسيه، وأثناء المساعدة يمشي بجانب الطفل، وبعدها يقف عند باب بيته
     {const E=life.elder,hh=hourNow();if(V||sleeping||night||hh<8||hh>=17){E.visible=false}else{E.visible=true;const DD=day(),bg=E.userData.bags;
