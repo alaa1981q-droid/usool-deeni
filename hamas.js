@@ -139,7 +139,8 @@ async function prefetch(){for(const v of VO){const id=vKey(v[0]);if(!vidx[id])co
 let cur=null,lastPlay=0;
 /* play(k): يُسمِع الطفل صوت الشيخ لهذه المناسبة (إن كان مسجّلًا). يرجع true إذا بدأ. */
 const RARE={wel:1,all:1,ram:1,eid:1};
-async function play(k,force){if(!VK(k)||!hasV(k))return false;if(!force&&Date.now()-lastPlay<15000)return false;
+async function play(k,force){if(!VK(k)||!hasV(k))return false;if(k==='all'&&window.Sunna&&Sunna.on)return false; // تسجيل «all» يذكر الإمامة
+if(!force&&Date.now()-lastPlay<15000)return false;
   if(!RARE[k]&&hs.vd===dk())return false; // صوت الشيخ مرة واحدة في اليوم فقط حتى لا يملّ الطفل
   const a=await getAudio(k);if(!a)return false;if(!RARE[k]){hs.vd=dk();hsave()}lastPlay=Date.now();
   if(cur){try{cur.au.pause()}catch(e){}cur.el.remove();cur=null}
@@ -222,8 +223,8 @@ function recorder(){const A=API();if(!A||!A.db){toast('⚠️ تحتاج إنت�
 const SURN={1:'الحمد',114:'الناس',113:'الفلق',112:'التوحيد',111:'المسد',110:'النصر',109:'الكافرون',108:'الكوثر',107:'الماعون',106:'قريش',105:'الفيل',103:'العصر'};
 const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'];
 function certs(){const L=[];
-  try{STAGES.forEach((s,i)=>{if(state.stars[s.id]>0)L.push({id:'st'+i,e:'🏅',t:'المرحلة '+(ORD[i]||arn(i+1)),l:`${B('أتمّ','أتمّت')} المرحلة ${ORD[i]||arn(i+1)} من كتاب «أصول ديني الخمسة»: ${s.title}`})})}catch(e){}
-  try{if(allDone())L.push({id:'all',e:'🏆',t:'الكتاب كلّه',l:`${B('أتمّ','أتمّت')} رحلة «أصول ديني الخمسة» كلّها: التوحيد والعدل والنبوّة والإمامة والمعاد`})}catch(e){}
+  try{STAGES.forEach((s,i)=>{if(state.stars[s.id]>0)L.push({id:'st'+i,e:'🏅',t:'المرحلة '+(ORD[i]||arn(i+1)),l:`${B('أتمّ','أتمّت')} المرحلة ${ORD[i]||arn(i+1)} ${(window.Sunna&&Sunna.on)?'من دروس أصول الدين':'من كتاب «أصول ديني الخمسة»'}: ${s.title}`})})}catch(e){}
+  try{if(allDone())L.push({id:'all',e:'🏆',t:'الكتاب كلّه',l:(window.Sunna&&Sunna.on)?`${B('أتمّ','أتمّت')} رحلة أصول الدين كلّها: أركان الإيمان والتوحيد وأركان الإسلام والنبوّة والخلفاء الراشدون والمعاد`:`${B('أتمّ','أتمّت')} رحلة «أصول ديني الخمسة» كلّها: التوحيد والعدل والنبوّة والإمامة والمعاد`})}catch(e){}
   try{const h=JSON.parse(localStorage.getItem('usul5_hifz_v1')||'{}').done||{};Object.keys(h).forEach(n=>{if(SURN[n])L.push({id:'hz'+n,e:'📖',t:'سورة '+SURN[n],l:`${B('حفظ','حفظت')} سورة ${SURN[n]} من القرآن الكريم`})})}catch(e){}
   const w=(state.wird&&state.wird.best)||0;if(w>=7)L.push({id:'wd'+(w>=30?30:7),e:'🔥',t:'الورد اليومي',l:`${B('داوم','داومت')} على الورد اليومي ${arn(w>=30?30:7)} أيام متتالية`});
   Object.entries(hs.ramY||{}).forEach(([y,n])=>{if(n>=15)L.push({id:'rm'+y,e:'🌙',t:'أبواب رمضان '+arn(y),l:`${B('فتح','فتحت')} ${arn(n)} بابًا من أبواب رمضان بالأعمال الصالحة (${arn(y)} هـ)`})});
@@ -245,7 +246,7 @@ async function drawCert(c){const W=1400,H=990,cv=document.createElement('canvas'
   // زخرفة خفيفة
   x.globalAlpha=.07;for(let i=0;i<9;i++)star(W/2+(i-4)*150,H/2+((i%2)?140:-140),60,'#14794f');x.globalAlpha=1;
   x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
-  x.fillStyle='#14794f';x.font='700 30px Tajawal, sans-serif';x.fillText('🌙 جنّتي الصغيرة · أصول ديني الخمسة',W/2,140);
+  x.fillStyle='#14794f';x.font='700 30px Tajawal, sans-serif';x.fillText('🌙 جنّتي الصغيرة · أصول ديني',W/2,140);
   const tg=x.createLinearGradient(0,170,0,260);tg.addColorStop(0,'#e0b330');tg.addColorStop(1,'#9a6f0c');
   x.fillStyle=tg;x.font='800 92px Tajawal, sans-serif';x.fillText('شهادة تقدير',W/2,255);
   x.fillStyle='#3d4a43';x.font='700 34px Tajawal, sans-serif';x.fillText(`يسرّ الشيخ علاء المطوري أن يمنح ${B('البطل','البطلة')}`,W/2,340);
