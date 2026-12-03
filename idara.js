@@ -153,7 +153,8 @@ setInterval(nextMsg,3000);
 async function inbox(){const API=O();if(!API||!navigator.onLine)return;
   try{await API.init()}catch(e){return}
   if(!API.db||!API.me)return;const d=D();d.newsSeen=d.newsSeen||{};if(!d.newsFrom){d.newsFrom=Date.now()-14*864e5;Aamal.save()}
-  try{const s=(await API.db.ref('news').orderByChild('ts').limitToLast(10).get()).val()||{};
+  try{let s=(await API.db.ref('news').orderByChild('ts').limitToLast(10).get()).val()||{};
+    if(isAdmK()){let ch=0;Object.keys(s).forEach(id=>{if(!d.newsSeen[id]){d.newsSeen[id]=1;ch=1}});if(ch)Aamal.save();pinShow(null);s={}}
     Object.entries(s).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).forEach(([id,v])=>{if(!v||d.newsSeen[id]||(v.ts||0)<d.newsFrom)return;
       d.newsSeen[id]=1;const x=Math.max(0,Math.min(500,v.x|0));if(x){d.xpAdj=(d.xpAdj|0)+x;try{Alqab.soon()}catch(e){}}Aamal.save();queue.push({title:v.title,msg:v.msg,j:Math.min(500,v.j|0),x,em:v.x||v.j&&!v.msg?'🎁':'📢'})});
     pinShow(Object.values(s).filter(v=>v&&+v.pin>Date.now()).sort((a,b)=>(b.ts||0)-(a.ts||0))[0])}catch(e){}
