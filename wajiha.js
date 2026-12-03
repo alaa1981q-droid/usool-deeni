@@ -77,7 +77,7 @@ moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjGm" style="
 $q('#wjGm').onclick=()=>{snd();show('wjGames');scrollTo(0,0)};
 ['#openBook','#openBook2','#openSighar','#dlBook','#dlBook2','#openQisas'].forEach(s=>{const e=$q(s);if(e)moreB.appendChild(e)});
 moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjFr"><span class="cup">👥</span><span><b>أصدقائي</b><small>أضف صديقًا، وزُر بيوت أصدقائك ومدنهم</small></span><span class="go">‹</span></button>
-  <button class="bookcard" id="wjHe"><span class="cup">🏅</span><span><b>أبطال هذا الأسبوع</b><small>من جمع أكثر النقاط هذا الأسبوع؟</small></span><span class="go">‹</span></button>
+  <button class="bookcard" id="wjHe"><span class="cup">🏅</span><span><b>الأبطال</b><small>أبطال الأسبوع والسنة · العالم وبلدي · زُر مدنهم</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjHow"><span class="cup">❓</span><span><b>كيف ألعب؟</b><small>شرح سريع للتطبيق</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjPar" style="border-color:#3aa0d8;box-shadow:0 5px 0 #8cc9ee"><span class="cup">👨‍👩‍👧</span><span><b>للأهل</b><small>تقرير طفلكم، المهمّات، الإعدادات · بمسألة حسابية</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjFb"><span class="cup">📬</span><span><b>راسل الإدارة</b><small>مشكلة أو اقتراح · رسالة واحدة كل أسبوع</small></span><span class="go">‹</span></button>`);

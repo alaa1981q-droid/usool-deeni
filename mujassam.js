@@ -2653,7 +2653,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       // (v19.7) طلب الشيخ: لا بطاقة كبيرة تغطّي المدينة — سطر صغير يظهر ثم يختفي وحده
       go({x:-2.6,z:1,via:null},()=>{const v=fv();
         const give=!v[r.id]&&Object.keys(v).length<FV_MAX;if(give){v[r.id]=1;dsv();jewels(FV_J)}
-        const tt=document.createElement('div');tt.className='m3vt';tt.innerHTML=`🤝 ${B('زرتَ','زرتِ')} ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">زيارة الصديق من الأخلاق الجميلة 🤍</small>`;ov.appendChild(tt);
+        const tt=document.createElement('div');tt.className='m3vt';tt.innerHTML=r.hero?`🌟 ${B('أنت','أنتِ')} في مدينة البطل ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">بناها بالصلاة والحفظ والأعمال الصالحة… ${B('ابنِ','ابني')} مثلها! 🤍</small>`:`🤝 ${B('زرتَ','زرتِ')} ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">زيارة الصديق من الأخلاق الجميلة 🤍</small>`;ov.appendChild(tt);
         setTimeout(()=>{tt.style.opacity=0;setTimeout(()=>tt.remove(),700)},4000)})},
     fhouse(){const r=vr;if(!r)return;closeTo(()=>{if(window.Deco&&Deco.visit)Deco.visit({id:r.id,h:r.h,p:r.p},()=>{show('bayt');Bayt.menu()})})},
     // (v18.7) 👑 مرحلة القصر (بعد الطوابق الخمسة): صلاة على النبي ٣٣ بالصوت + تسبيح ٣٣ بالصوت + اختبار ١٠ أسئلة (النجاح ٨)،
@@ -3270,7 +3270,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     // الأشجار التي تكبر الآن تبقى بحجمها
     old.userData.trees.forEach((G,i)=>{if(G&&S.userData.trees[i])S.userData.trees[i].scale.copy(G.scale)});
     drops.concat(sparks).forEach(d=>{old.remove(d);S.add(d)});dispose(old);showJ()}
-  return {refresh,aVisit:r=>A.aVisit(r),act(k,a){if(V||!A[k])return;if(sleeping){sleepCard();return}if(inSchool){schoolCard();return}try{goBox.hidden=true}catch(e){}follow(()=>A[k](a))},stop(){alive=false;try{sounds.stop()}catch(e){}Object.assign(cam0,foc?HOME:{th,ph,dist});removeEventListener('resize',rs);dispose(S);R.dispose();R.forceContextLoss&&R.forceContextLoss()}}}
+  return {refresh,aVisit:r=>A.aVisit(r),hVisit(r){if(drv)leaveCar(1);card('');inSchool=false;A.visit(r)},act(k,a){if(V||!A[k])return;if(sleeping){sleepCard();return}if(inSchool){schoolCard();return}try{goBox.hidden=true}catch(e){}follow(()=>A[k](a))},stop(){alive=false;try{sounds.stop()}catch(e){}Object.assign(cam0,foc?HOME:{th,ph,dist});removeEventListener('resize',rs);dispose(S);R.dispose();R.forceContextLoss&&R.forceContextLoss()}}}
 
 function dispose(S){S.traverse(o=>{o.geometry&&o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{x.map&&x.map.dispose();x.dispose()})}})}
 
@@ -3322,5 +3322,7 @@ hookBloom();setTimeout(hookBloom,0);addEventListener('load',hookBloom);
 let pendGo=null;function goTo(k,a){if(!webgl())return oldHouse();if(cur){try{cur.act(k,a)}catch(e){}return}pendGo=[k,a];open();const w=()=>{if(cur&&pendGo){const q=pendGo;pendGo=null;setTimeout(()=>{try{cur&&cur.act(q[0],q[1])}catch(e){}},1400)}else if(pendGo&&document.getElementById('m3d'))setTimeout(w,300)};setTimeout(w,300)}
 // (v18.4) المدير يدخل مدينة أي طفل من بطاقته في الإدارة
 function adminVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.aVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
-window.City3D={open,refresh,oldHouse,goTo,adminVisit};
+// (v30.0) زيارة مدينة بطل من قائمة الأبطال (مشاهدة فقط، مثل زيارة الصديق)
+function heroVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.hVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
+window.City3D={open,refresh,oldHouse,goTo,adminVisit,heroVisit};
 })();

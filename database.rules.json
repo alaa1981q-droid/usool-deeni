@@ -295,7 +295,8 @@
       "$week": {
         ".read": "auth != null",
         ".indexOn": [
-          "wins"
+          "wins",
+          "xp"
         ],
         "$uid": {
           ".write": "auth != null && ((auth.uid === $uid && (!root.child('bans/' + auth.uid).exists() || root.child('bans/' + auth.uid + '/until').val() < now)) || root.child('admins/' + auth.uid).val() === true)",
