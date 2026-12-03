@@ -304,6 +304,7 @@ async function kidCard(id){const API=O();let p=(all||[]).find(x=>x.id==id);
       ${on?'🟢 متصل الآن':`🕒 آخر دخول: <b>${ago(p.seen)}</b>`}<br>
       🏆 ${ar(p.wins)} فوز من ${ar(p.games)} مباراة أونلاين<br>
       🎯 دقّة إجاباته اليوم: <b>${ac!=null?ar(Math.round(ac*100))+'٪':'—'}</b>${a.q?` (${ar(a.r|0)} صحيحة من ${ar(a.q)})`:''}${a.z?`<br>⚠️ ${ar(a.z)} مباراة بلا أي إجابة صحيحة`:''}<br>
+      📍 بلده: <b>${pf&&pf.flg?`${esc(pf.flg)} ${esc(window.Flag?Flag.name(pf.flg):'')}`:'لم يختر دولته بعد'}</b>${pf&&pf.cty?` · المدينة: <b>${esc(pf.cty)}</b>`:''}<br>
       🔑 الرمز: <b dir="ltr">${esc(p.code)}</b>${p.sx?` · ${p.sx=='g'?'👧 بنت':'👦 ولد'}`:''}
       ${p.since?`<br>📅 سجّل: ${new Date(p.since).toLocaleDateString('ar-IQ')}`:''}
       <br>🎂 العمر: <b>${p.age?ageTx(p.age)+' سنة':'لم يختره بعد'}</b>

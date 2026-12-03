@@ -452,9 +452,10 @@ function publish(){const API=O();if(!API||!API.profile||!API.db)return;const s=s
   // ملخّص تقدّم الطفل للمدير (v8.2): يُنشر في profiles/$uid/sm
   const c=s.c,sm={st:c.stages|0,sr:c.stars|0,hz:c.hifz|0,pr:c.pray|0,sl:c.sal|0,ts:c.tas|0,wd:c.wird|0,ak:c.akhlaq|0,fq:c.fiqh|0,cu:c.cups|0,fl:c.floors|0,xp:s.x|0,
     j:window.Deco?Deco.j|0:0,dt:window.Aamal&&Aamal.dirt?Aamal.dirt():0,u:window.Binaa?Binaa.code():'',mq:window.Deco&&Deco.owns('d_mosque')?1:0,ttl:s.titles.length,tp:window.Seal?Seal.tampered():0};
-  const flg=window.Flag?Flag.get():'';const key=[s.L,t&&t.id,md,wx,API.profile.nick,API.profile.av,JSON.stringify(sm),flg].join('|');if(key==pubKey)return;pubKey=key;
-  const tt=isAdm()?'👑 مدير جنّتي الصغيرة':t?`${t.e} ${t.n}`:'';Object.assign(API.profile,{lv:s.L,tt,md,sm,flg});
-  API.db.ref('profiles/'+API.me).update({lv:s.L,tt,md,sm,flg}).catch(()=>{});
+  const flg=window.Flag?Flag.get():'';let cty='';try{cty=window.Adhan&&Adhan.city?String(Adhan.city[1]||'').replace(/[<>]/g,'').slice(0,40):''}catch(e){}
+  const key=[s.L,t&&t.id,md,wx,API.profile.nick,API.profile.av,JSON.stringify(sm),flg,cty].join('|');if(key==pubKey)return;pubKey=key;
+  const tt=isAdm()?'👑 مدير جنّتي الصغيرة':t?`${t.e} ${t.n}`:'';Object.assign(API.profile,{lv:s.L,tt,md,sm,flg,cty});
+  API.db.ref('profiles/'+API.me).update({lv:s.L,tt,md,sm,flg,cty}).catch(()=>{});
   // v8.6: المدير لا يدخل أبطال الأسبوع (طلب صاحب التطبيق)، ويُشال اسمه إذا كان موجودًا
   if(isAdm()){API.db.ref(`leader/${w}/${API.me}`).remove().catch(()=>{});const yk=yKey();if(yk)API.db.ref(`leader/${yk}/${API.me}`).remove().catch(()=>{});return}
   // v20.9: السيرفر يقبل زيادة محدودة بحسب الوقت (tx = وقت السيرفر)؛ إذا رُفضت نعيد المحاولة لاحقًا
