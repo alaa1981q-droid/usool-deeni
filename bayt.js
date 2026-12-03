@@ -68,7 +68,10 @@ const MEMO=STAGES.filter(s=>s.memo).map(s=>({w:words(s.memo.a)}));
 const EXTRA=(()=>{const inSeq=new Set(MEMO.flatMap(m=>m.w));const all=[];STAGES.forEach(s=>s.lessons.forEach(l=>(l.verses||[]).forEach(v=>words(v.a).forEach(w=>{if(!inSeq.has(w)&&w.length>3&&!/[\u06D6-\u06ED\u06DD]/.test(w))all.push(w)}))));
   return [...new Set(all)].slice(0,40)})();
 const LEVELS=[
- {name:'أصول الدين الخمسة',floor:'الطابق الأول',icon:'🏠',color:'#14794f',quran:false,
+(window.Sunna&&Sunna.on)?{name:'أركان الإيمان الستة',floor:'الطابق الأول',icon:'🏠',color:'#14794f',quran:false,
+  lines:[['الله','الملائكة','الكتب','الرسل','اليوم الآخر','القدر']],extra:['الصلاة','الصوم','الحج','الزكاة'],
+  speed:46,accel:2,spawn:1.1,maxOn:3,lives:3,time:40,
+  tip:'انتبه! الصلاة والصوم والحج والزكاة من أركان الإسلام، ليست من أركان الإيمان.'}:{name:'أصول الدين الخمسة',floor:'الطابق الأول',icon:'🏠',color:'#14794f',quran:false,
   lines:[['التوحيد','العدل','النبوّة','الإمامة','المعاد']],extra:['الصلاة','الصوم','الحج','الزكاة'],
   speed:46,accel:2,spawn:1.1,maxOn:3,lives:3,time:35,
   tip:'انتبه! الصلاة والصوم والحج والزكاة من فروع الدين، ليست من الأصول.'},
@@ -92,7 +95,7 @@ const LEVELS=[
 LEVELS.forEach(l=>{l.seq=[];l.lineOf=[];l.lines.forEach((ln,i)=>ln.forEach(w=>{l.seq.push(w);l.lineOf.push(i)}));
   l.pool=[...new Set(l.seq.concat(l.extra))]});
 const FLOORMSG=[
- ['مبروك! صار لك بيت 🏠','جمعتَ أصول الدين الخمسة بالترتيب، فبنيتَ الطابق الأول.'],
+ ['مبروك! صار لك بيت 🏠',(window.Sunna&&Sunna.on)?'جمعتَ أركان الإيمان الستة بالترتيب، فبنيتَ الطابق الأول.':'جمعتَ أصول الدين الخمسة بالترتيب، فبنيتَ الطابق الأول.'],
  ['صار بيتك طابقين! 🏡','جمعتَ سورة التوحيد كاملة، فارتفع بيتك طابقًا جديدًا.'],
  ['بيتك ثلاثة طوابق! 🏰','جمعتَ سورة الحمد كاملة. بارك الله فيك يا بطل!'],
  ['قصرك أربعة طوابق! 👑','جمعتَ آيات الحفظ من المراحل الخمس بالترتيب. ما شاء الله، أنت بطلٌ حقيقي!'],
@@ -618,7 +621,7 @@ function drawStrip(hintOn,newIdx){const lv=G.lv,p=Math.min(G.p,lv.seq.length-1),
     if(gi<G.p)return `<span class="w ${gi==newIdx?'new':''}">${w}</span>`;
     if(hintOn&&gi==G.p)return `<span class="w hint">${w}</span>`;
     return `<span class="w hid">◌</span>`}).join(' ');
-  const lb=lv.quran?`الآية ${ar(li+1)} من ${ar(lv.lines.length)} · جمعتَ ${ar(G.p)} من ${ar(lv.seq.length)}`:`رتّب أصول الدين · جمعتَ ${ar(G.p)} من ${ar(lv.seq.length)}`;
+  const lb=lv.quran?`الآية ${ar(li+1)} من ${ar(lv.lines.length)} · جمعتَ ${ar(G.p)} من ${ar(lv.seq.length)}`:`رتّب ${(window.Sunna&&Sunna.on)?"أركان الإيمان":"أصول الدين"} · جمعتَ ${ar(G.p)} من ${ar(lv.seq.length)}`;
   $('#byStrip').innerHTML=`<div class="lb">${lb}</div><div class="q ${lv.quran?'qf':''}">${lv.quran?'﴿':''}${ws}${lv.quran?'﴾':''}</div>`}
 function hint(){if(!G||!G.run||G.hints<=0)return;G.hints--;G.combo=0;drawHud();tone(988,.12,'sine',.12);drawStrip(true);clearTimeout(G.ht);G.ht=setTimeout(()=>G&&drawStrip(),1300)}
 function msg(t,cls){const d=document.createElement('div');d.className='bmsg '+cls;d.textContent=t;G.board.appendChild(d);setTimeout(()=>d.remove(),1100)}

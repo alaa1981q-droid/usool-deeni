@@ -47,7 +47,9 @@ function fitCountry(f){if(gpsOn())return;if(city()[4]!==f){const L=citiesOf(f);i
 function pickCity(done){const f=flagNow(),L=citiesOf(f),ov=document.createElement('div');ov.className='flgov';
   ov.innerHTML=`<div class="in"><h4>📍 مدينتك في ${window.Flag?Flag.name(f):'العراق'} ${f}</h4><p>للأذان وأوقات الصلاة وطقس المدينة 🕌🌦️</p>${gpsBtn()}<div class="g">${L.map((c,i)=>`<button data-i="${i}" class="${!gpsOn()&&c[0]===st.city?'on':''}" style="--c:${['#dff5e3','#dcecff','#ffe1ec','#fff3c4','#ece3ff','#d9f5f1'][i%6]};--d:${['#9fd3aa','#9dbde6','#e6a9bf','#e3c56e','#b9a6e6','#94d1c8'][i%6]}"><b>🏙️</b>${c[1]}</button>`).join('')}</div><button class="x">✖ إغلاق</button></div>`;
   document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.classList.contains('x')){ov.remove();done&&done();return}if(!b)return;if(b.dataset.gps!=null){ov.remove();gpsAsk(done);return}setCity(L[+b.dataset.i][0],1);ov.remove();done&&done()}}
-const NAMES={fajr:'الفجر',dhuhr:'الظهر',maghrib:'المغرب'};
+const NAMES={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+// v28.6: لأهل السنة خمسة أذانات (الفجر ١٨°، المغرب عند الغروب، العصر ظلّ المثل وعند الحنفية المثلين، العشاء ١٧°)
+const SN=()=>!!(window.Madhhab&&Madhhab.get()!=='j'),PL=()=>SN()?['fajr','dhuhr','asr','maghrib','isha']:['fajr','dhuhr','maghrib'];
 
 /* ---------- حساب الأوقات (خوارزمية فلكية معروفة) ---------- */
 const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
@@ -59,14 +61,15 @@ function times(day){const [,,lat,lng]=city();const y=day.getFullYear(),m=day.get
   const jd=367*y-Math.floor(7*(y+Math.floor((m+9)/12))/4)+Math.floor(275*m/9)+d+1721013.5;
   const s0=sun(jd+.5),noon=12-lng/15-s0.eqt;
   const T=(a,t)=>{const s=sun(jd+t/24);const v=(-Math.sin(rad(a))-Math.sin(rad(s.dec))*Math.sin(rad(lat)))/(Math.cos(rad(s.dec))*Math.cos(rad(lat)));return deg(Math.acos(Math.max(-1,Math.min(1,v))))/15};
-  const fajr=noon-T(16,noon-6),magh=noon+T(4,noon+6);
+  const sn=SN(),hn=sn&&Madhhab.get()==='h';
+  const fajr=noon-T(sn?18:16,noon-6),magh=noon+T(sn?.833:4,noon+6);
   // العصر: ظلّ الشيء مثله (للسجلّ فقط)، والعشاء: ١٤ درجة (للسجلّ فقط)
-  const sd=sun(jd+noon/24).dec,asrA=-deg(Math.atan(1/(1+Math.tan(rad(Math.abs(lat-sd)))))),asr=noon+T(asrA,noon+3.5),isha=noon+T(14,noon+7.5);
+  const sd=sun(jd+noon/24).dec,asrA=-deg(Math.atan(1/((hn?2:1)+Math.tan(rad(Math.abs(lat-sd)))))),asr=noon+T(asrA,noon+3.5),isha=noon+T(sn?17:14,noon+7.5);
   const at=h=>new Date(Date.UTC(y,m-1,d)+h*3600e3);
   return {fajr:at(fajr),dhuhr:at(noon+1/60),asr:at(asr),maghrib:at(magh),isha:at(isha)}}
 const hm=t=>t.toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'});
 function next(){const now=new Date();for(let k=0;k<2;k++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),t=times(d);
-  for(const p of ['fajr','dhuhr','maghrib'])if(t[p]>now)return {p,t:t[p]}}return null}
+  for(const p of PL())if(t[p]>now)return {p,t:t[p]}}return null}
 
 /* ---------- الشكل ---------- */
 const css=document.createElement('style');
@@ -109,7 +112,7 @@ function fire(p,test){const boy=!window.Cups||Cups.sex!='g';
 function off(){stopSound();bar.classList.remove('on');document.body.classList.remove('adhan-on');clearTimeout(hideT)}
 // يُرفع الأذان إذا دخل الوقت قبل أقل من ١٠ دقائق، مرة واحدة لكل صلاة في اليوم
 function check(){const now=new Date(),t=times(now),day=now.toDateString();if(st.fired.day!==day)st.fired={day};
-  for(const p of ['fajr','dhuhr','maghrib']){const dt=now-t[p];if(dt>=0&&dt<10*60000&&!st.fired[p]){st.fired[p]=1;sv();fire(p);break}}
+  for(const p of PL()){const dt=now-t[p];if(dt>=0&&dt<10*60000&&!st.fired[p]){st.fired[p]=1;sv();fire(p);break}}
   line()}
 setInterval(check,20000);setTimeout(check,2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
@@ -120,7 +123,7 @@ function line(){const c=$('#openSalah');if(!c)return;const n=next();if(!n)return
   el.textContent=`🕌 أذان ${NAMES[n.p]} ${hm(n.t)} · ${city()[1]}`}
 function settings(){const t=times(new Date());
   modal(`<div style="font-size:46px">🕌</div><h3 style="margin:2px 0">أوقات الأذان</h3>
-    <div class="adtimes">${['fajr','dhuhr','maghrib'].map(p=>`<div><b>${hm(t[p])}</b>${NAMES[p]}</div>`).join('')}</div>
+    <div class="adtimes">${PL().map(p=>`<div><b>${hm(t[p])}</b>${NAMES[p]}</div>`).join('')}</div>
     <p style="font-size:14px;color:var(--muted);margin:4px 0">📍 <b>${city()[1]}</b> · إذا كان التطبيق مفتوحًا وقت الأذان يضيء مسجدك ويُرفع الأذان 🤍</p>
     <button class="btn gold" id="adQb" style="width:100%;margin:4px 0">🧭 اتجاه القبلة</button>${gpsBtn()}
     <p style="font-size:13px;margin:2px 0">🌍 ${window.Flag?Flag.get()+' '+Flag.name():''} · تُغيَّر الدولة من «🏅 ملفّي»</p><div class="adcity">${citiesOf().map(c=>`<button data-c="${c[0]}" class="${!gpsOn()&&c[0]==st.city?'on':''}">${c[1]}</button>`).join('')}</div>

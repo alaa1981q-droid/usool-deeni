@@ -21,7 +21,7 @@ function mPick(done){const c=mGet();
     <div class="nav"><button class="btn sec" data-close>رجوع</button></div>`,
     ()=>{document.querySelectorAll('.mdht').forEach(b=>b.onclick=()=>{const was=mGet()!=='j';mSet(b.dataset.m);closeModal();
       const soon=b.dataset.m!=='j',rl=soon!==was;
-      modal(`<div style="font-size:44px">✅</div><h3 style="margin:2px 0">تم الحفظ: المذهب ${mName()}</h3>${soon?'<p style="font-size:14.5px">صارت دروسه وأسئلته على طريقة أهل السنة: أركان الإيمان، والتوحيد، وأركان الإسلام، والنبوّة، والخلفاء الراشدون والصحابة، والمعاد. أما الوضوء والصلاة على هذه الطريقة فقيد الإعداد وتُضاف قريبًا إن شاء الله.</p>':''}<div class="nav"><button class="btn gold" data-close>تمام</button></div>`,()=>{document.querySelector('#modalIn [data-close]').addEventListener('click',()=>{if(rl){location.reload();return}done&&setTimeout(done,50)})})})})}
+      modal(`<div style="font-size:44px">✅</div><h3 style="margin:2px 0">تم الحفظ: المذهب ${mName()}</h3>${soon?'<p style="font-size:14.5px">صارت دروسه وأسئلته على طريقة أهل السنة: أركان الإيمان، والتوحيد، وأركان الإسلام، والنبوّة، والخلفاء الراشدون والصحابة، والمعاد. والوضوء والصلاة على طريقة أهل السنة مع ملاحظات مذهبكم، وأوقات الأذان الخمسة.</p>':''}<div class="nav"><button class="btn gold" data-close>تمام</button></div>`,()=>{document.querySelector('#modalIn [data-close]').addEventListener('click',()=>{if(rl){location.reload();return}done&&setTimeout(done,50)})})})})}
 window.Madhhab={get:mGet,set:mSet,name:mName,pick:mPick,list:MDH};
 const DAY=864e5,KEEP=21;
 state.act=state.act||{};state.stat=state.stat||{};
