@@ -83,6 +83,23 @@
         if (state.sxp && window.Cups && Cups.sex) { profile.sx = Cups.sex; db.ref('profiles/' + me).update({ sx: Cups.sex }).catch(() => {}); state.sxp = 0; state.nsx = 0; save(); }
         else if (!state.nsx) { state.nsx = 1; save(); setTimeout(() => { try { window.renderHome && (document.getElementById('home') || {}).classList && document.getElementById('home').classList.contains('on') && renderHome(); } catch (e) {} }, 300); }
       } else if (state.nsx || state.sxp) { state.nsx = 0; state.sxp = 0; save(); }
+      // v30.5 (طلب الشيخ: «مسجّل كلشي وما يطلع عندي»): طفل كتب اسمه بلا إنترنت (localSetup) أو كان النت بطيئًا
+      // فبقي اسمه بالجهاز فقط ولا حساب له → يُنشأ حسابه تلقائيًا أول ما يتصل. إذا الاسم مأخوذ نطلب منه تعديله (state.nreg).
+      if (!profile && state.nick && window.Cups && Cups.sex && localStorage.getItem('usul5_adm') !== '1') {
+        try {
+          const nk = String(state.nick).trim().replace(/\s+/g, ' ');
+          if (!badNick(nk) && await claimNick(nk)) {
+            const sx = Cups.sex, code = await claimCode();
+            const np = { wins: 0, games: 0, nick: nk, av: state.av || (sx === 'g' ? AV_G[0] : AV_B[0]), sx, code, own: true, since: now() };
+            if (window.Flag && flagOK()) np.flg = Flag.get();
+            if (state.mdh) np.mdh = state.mdh;
+            if (state.by) np.by = state.by;
+            await db.ref('profiles/' + me).set(Object.assign({}, np, { tg: firebase.database.ServerValue.TIMESTAMP }));
+            profile = np; state.online = true; state.nreg = 0; save();
+            setTimeout(() => { try { refreshLeader(); window.Idara && Idara.welcome && Idara.welcome(nk); } catch (e) {} }, 1500);
+          } else if (!state.nreg) { state.nreg = 1; save(); }
+        } catch (e) {}
+      }
       if (profile) { startPresence(); db.ref('profiles/' + me).update({ seen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); }
       try { ban = (await db.ref('bans/' + me).get()).val(); } catch (e) { ban = null; }
       try { const a = (await db.ref('admins/' + me).get()).val() === true; localStorage.setItem('usul5_adm', a ? '1' : '');
@@ -216,7 +233,7 @@
           if (window.Cups && Cups.setSex) Cups.setSex(sx);
           if (window.Flag) profile.flg = Flag.get();
           if (state.mdh) profile.mdh = state.mdh; // v30.4
-          state.nsx = 0; state.sxp = 0;
+          state.nsx = 0; state.sxp = 0; state.nreg = 0;
           await db.ref('profiles/' + me).set(Object.assign({}, profile, { tg: firebase.database.ServerValue.TIMESTAMP })); // v21.0: tg لازم يبقى (قواعد ضد الغش)
           state.online = true; state.nick = nick; state.av = av; save();
           startPresence(); refreshLeader();
@@ -228,6 +245,7 @@
       };
     };
     draw();
+    if (state.nreg) { const m = $('#nickMsg'); if (m) { m.className = 'fb bad'; m.textContent = 'اسمك «' + (state.nick || '') + '» أخذه طفل آخر 🙂 غيّره قليلًا ثم اضغط حفظ، حتى يصير لك حساب'; } }
   }
   // الإدارة تستطيع تثبيت اسم الطفل أسبوعًا بعد أن تغيّره (idara.js)
   const locked = () => { const t = window.Aamal && Aamal.d && Aamal.d.nickLock; return profile && profile.nick && t && t > Date.now() ? t : 0; };
@@ -756,7 +774,7 @@
      مع الإنترنت: شاشة «اسمي وصورتي» الحقيقية (الاسم محجوز للطفل). بلا إنترنت: نفس الاختيارات تُحفظ بالجهاز،
      وتُكمَّل أونلاين لاحقًا (setupProfile يأخذ الاسم والصورة المحفوظين). تتكرّر عند كل رجوع للرئيسية حتى يكمل. */
   // v30.3: الدولة صارت إجبارية بالتسجيل، والقدماء اللي ما حدّدوا ولد/بنت (state.nsx) أو الدولة يُسألون أول ما يفتحون
-  const needSetup = () => !(state.nick && window.Cups && Cups.sex) || (!isAdmL() && (!flagOK() || !!state.nsx));
+  const needSetup = () => !(state.nick && window.Cups && Cups.sex) || (!isAdmL() && (!flagOK() || !!state.nsx || !!state.nreg));
   let gating = false;
   const goHome = () => { gating = false; renderHome(); show('home'); };
   async function gate() {
@@ -850,6 +868,10 @@
         () => { $('#mQuit').onclick = () => { closeModal(); room.done = true; leaveRoom(); renderHome(); show('home'); }; });
     } else { leaveRoom(); if (window.onlineReturn) { const f = window.onlineReturn; window.onlineReturn = null; f(); return; } renderHome(); show('home'); } };
   // reconnect quietly for invites if the child played online before
-  window.addEventListener('load', () => { try { if (state.online && navigator.onLine) init().catch(() => {}); } catch (e) {} });
+  // v30.5: يتصل كل طفل كتب اسمه (حتى لو سجّل بلا إنترنت) حتى يظهر عند الإدارة، ويعيد المحاولة إذا رجع النت أو رجع للتطبيق
+  const autoInit = () => { try { if ((state.online || state.nick) && navigator.onLine && !(profile && profile.nick)) init().catch(() => {}); } catch (e) {} };
+  window.addEventListener('load', () => { try { if ((state.online || state.nick) && navigator.onLine) init().catch(() => {}); } catch (e) {} });
+  window.addEventListener('online', () => setTimeout(autoInit, 1500));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(autoInit, 2000); });
   window.markOnline = () => { state.online = true; save(); };
 })();
