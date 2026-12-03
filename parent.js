@@ -17,11 +17,11 @@ function mPick(done){const c=mGet();
   modal(`<div style="font-size:44px">🕌</div><h3 style="margin:2px 0">على أي طريقة تصلّي عائلتكم؟</h3>
     <p style="font-size:14.5px;margin:4px 0 10px">نختار للطفل الوضوء والصلاة والأسئلة على طريقة عائلته.</p>
     <div class="mdhg">${MDH.map((x,i)=>`<button class="mdht${x[0]===c?' on':''}" data-m="${x[0]}" style="--c:${['#e3f6e9','#e5f0fd','#fde7ef','#fff4d6','#efe8fb'][i]};--d:${['#a9dcb8','#b4cdee','#f1b8cb','#efd48a','#cdbdf0'][i]}"><span>${x[2]}</span>المذهب ${x[1]}${x[0]===c?'<small>✔ المختار</small>':''}</button>`).join('')}</div>
-    <p style="font-size:12.5px;color:var(--muted);margin:8px 0 2px">دروس كتاب «أصول ديني الخمسة» تبقى للجميع كما هي. ويمكنكم التغيير في أي وقت من هنا.</p>
+    <p style="font-size:12.5px;color:var(--muted);margin:8px 0 2px">المذهب الجعفري يدرس كتاب «أصول ديني الخمسة»، وبقية المذاهب تدرس أركان الإيمان والإسلام. ويمكنكم التغيير في أي وقت من هنا.</p>
     <div class="nav"><button class="btn sec" data-close>رجوع</button></div>`,
-    ()=>{document.querySelectorAll('.mdht').forEach(b=>b.onclick=()=>{mSet(b.dataset.m);closeModal();
-      const soon=b.dataset.m!=='j';
-      modal(`<div style="font-size:44px">✅</div><h3 style="margin:2px 0">تم الحفظ: المذهب ${mName()}</h3>${soon?'<p style="font-size:14.5px">وضوء وصلاة هذه الطريقة قيد الإعداد وتُضاف قريبًا إن شاء الله. وحتى ذلك الحين تكون مسابقاته مع أصدقائه بأسئلة عامة في الأخلاق والأنبياء والقرآن.</p>':''}<div class="nav"><button class="btn gold" data-close>تمام</button></div>`,()=>{document.querySelector('#modalIn [data-close]').addEventListener('click',()=>done&&setTimeout(done,50))})})})}
+    ()=>{document.querySelectorAll('.mdht').forEach(b=>b.onclick=()=>{const was=mGet()!=='j';mSet(b.dataset.m);closeModal();
+      const soon=b.dataset.m!=='j',rl=soon!==was;
+      modal(`<div style="font-size:44px">✅</div><h3 style="margin:2px 0">تم الحفظ: المذهب ${mName()}</h3>${soon?'<p style="font-size:14.5px">صارت دروسه وأسئلته على طريقة أهل السنة: أركان الإيمان، والتوحيد، وأركان الإسلام، والنبوّة، والخلفاء الراشدون والصحابة، والمعاد. أما الوضوء والصلاة على هذه الطريقة فقيد الإعداد وتُضاف قريبًا إن شاء الله.</p>':''}<div class="nav"><button class="btn gold" data-close>تمام</button></div>`,()=>{document.querySelector('#modalIn [data-close]').addEventListener('click',()=>{if(rl){location.reload();return}done&&setTimeout(done,50)})})})})}
 window.Madhhab={get:mGet,set:mSet,name:mName,pick:mPick,list:MDH};
 const DAY=864e5,KEEP=21;
 state.act=state.act||{};state.stat=state.stat||{};

@@ -516,8 +516,9 @@ html.lowfx #home .hero.kid .cl{display:none}
 <div class="celebrate" id="celebrate" role="dialog" aria-live="assertive"><div class="in" id="celebIn"></div></div>
 <div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
 
-<script src="seal.js?v=28.4"></script><!-- ختم التقدّم: لازم يكون أول ملف -->
-<script src="questions.js?v=28.4"></script><!-- غيّر ?v= مع APP_VER حتى لا يأخذ المتصفح نسخة قديمة -->
+<script src="seal.js?v=28.5"></script><!-- ختم التقدّم: لازم يكون أول ملف -->
+<script src="questions.js?v=28.5"></script>
+<script src="sunna.js?v=28.5"></script><!-- غيّر ?v= مع APP_VER حتى لا يأخذ المتصفح نسخة قديمة -->
 <script>
 /* ---------- helpers ---------- */
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -791,6 +792,7 @@ const STAGES=[
    {q:'من تاب وأصلح:', o:['يقبل الله توبته','لا فرصة له','يُعاقَب مرتين'], a:0, r:3}
   ]}
 ];
+if(window.Sunna&&Sunna.on)Sunna.stages(STAGES); // v28.5 مناهج أهل السنة
 const PASS=3; // من ٥
 const GRADE=sc=>sc>=5?'جيد جدًا':sc==4?'شاطر':sc==3?'جيد':'';
 
@@ -909,7 +911,7 @@ function renderPage(){
     if(l.surah){h+=`<ul class="vlist">${l.surah.map((v,k)=>`<li><div><div class="q">${v[0]} ﴿${ar(k+1)}﴾</div><div class="s">${v[1]}</div></div></li>`).join('')}</ul>`}
     if(l.imams){h+=`<ul class="imams">${l.imams.map((n,k)=>`<li><b>${ar(k+1)}</b> ${n}</li>`).join('')}</ul>`}
     if(l.body)h+=l.body.map(t=>`<p>${t}</p>`).join('');
-    if(l.cards)h+=`<div class="mcards">${l.cards.map(c=>`<div class="mc"><b>${c.n}</b>${c.d?`<i>الولادة: ${c.d}</i>`:''}<span>${c.t}</span></div>`).join('')}</div>`;
+    if(l.cards)h+=`<div class="mcards">${l.cards.map(c=>`<div class="mc"><b>${c.n}</b>${c.d?`<i>${c.dl||'الولادة'}: ${c.d}</i>`:''}<span>${c.t}</span></div>`).join('')}</div>`;
     if(l.verses)h+=verseBlock(l.verses);
     h+=boxHTML(l.box)+boxHTML(l.box2)+(l.note?`<p class="mnote">${l.note}</p>`:'')+`</div>`;
   } else if(pg.memo){
@@ -1288,34 +1290,34 @@ document.addEventListener('keydown',e=>{if($('#zoomv').classList.contains('on'))
   if(!$('#reader').classList.contains('on'))return;
   if(e.key=='ArrowLeft')rGo(rCur+1);else if(e.key=='ArrowRight')rGo(rCur-1);else if(e.key=='Escape')closeReader()});
 
-const APP_VER='28.4';
+const APP_VER='28.5';
 $('#verLine').textContent=`الإصدار ${ar(APP_VER).replace('.','٫')} · ${ar(ALLQ.length)} سؤالًا`;
 renderHome();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
-<script src="online.js?v=28.4"></script>
-<script src="bayt.js?v=28.4"></script>
-<script src="nafsak.js?v=28.4"></script>
-<script src="hifz.js?v=28.4"></script>
-<script src="jannah.js?v=28.4"></script>
-<script src="baytrace.js?v=28.4"></script>
-<script src="wird.js?v=28.4"></script>
-<script src="sawt.js?v=28.4"></script>
-<script src="salah.js?v=28.4"></script>
-<script src="adhan.js?v=28.4"></script>
-<script src="alqab.js?v=28.4"></script>
-<script src="binaa.js?v=28.4"></script>
-<script src="madina.js?v=28.4"></script>
-<script src="mujassam.js?v=28.4"></script>
-<script src="idara.js?v=28.4"></script>
-<script src="parent.js?v=28.4"></script>
-<script src="qisas.js?v=28.4"></script>
-<script src="bookdl.js?v=28.4"></script>
-<script src="ramz.js?v=28.4"></script>
-<script src="sighar.js?v=28.4"></script>
-<script src="wajiha.js?v=28.4"></script>
-<script src="maydan.js?v=28.4"></script>
-<script src="hamas.js?v=28.4"></script>
+<script src="online.js?v=28.5"></script>
+<script src="bayt.js?v=28.5"></script>
+<script src="nafsak.js?v=28.5"></script>
+<script src="hifz.js?v=28.5"></script>
+<script src="jannah.js?v=28.5"></script>
+<script src="baytrace.js?v=28.5"></script>
+<script src="wird.js?v=28.5"></script>
+<script src="sawt.js?v=28.5"></script>
+<script src="salah.js?v=28.5"></script>
+<script src="adhan.js?v=28.5"></script>
+<script src="alqab.js?v=28.5"></script>
+<script src="binaa.js?v=28.5"></script>
+<script src="madina.js?v=28.5"></script>
+<script src="mujassam.js?v=28.5"></script>
+<script src="idara.js?v=28.5"></script>
+<script src="parent.js?v=28.5"></script>
+<script src="qisas.js?v=28.5"></script>
+<script src="bookdl.js?v=28.5"></script>
+<script src="ramz.js?v=28.5"></script>
+<script src="sighar.js?v=28.5"></script>
+<script src="wajiha.js?v=28.5"></script>
+<script src="maydan.js?v=28.5"></script>
+<script src="hamas.js?v=28.5"></script>
 <script>/* (v21.5) إذا لم يُعرف الجهاز من مواصفاته: نقيس سرعة الرسم مرّة على الرئيسية؛ أقل من ٣٢ إطارًا بالثانية = تلفون بسيط */
 (function(){var K='jannah_lowfx';try{if(localStorage.getItem(K)!==null||document.documentElement.classList.contains('lowfx'))return}catch(e){return}
 addEventListener('load',function(){setTimeout(function(){var h=document.getElementById('home');if(document.hidden||!h||!h.classList.contains('on'))return;
