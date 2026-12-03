@@ -96,6 +96,17 @@ const ITEMS=[
  {id:'d_khandaq',cat:'deeds',name:'مِعوَل التعاون',e:'⛏️',deed:'احفر الخندق مع المسلمين في غزوة الخندق في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)',layer:'front',at:[[250,306,15]]},
  {id:'d_rahma',cat:'deeds',name:'حمامة الرحمة',e:'🕊️',deed:'اختر الرحمة يوم فتح مكة في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)',layer:'back',at:[[300,140,16]],anim:'fly'},
  {id:'d_noor',  cat:'deeds',name:'نورٌ على بيتك',e:'✨',deed:'صلِّ على محمد وآل محمد ٥٠٠ مرة',layer:'back',at:[[110,130,18],[250,120,16],[180,58,22],[60,92,14]],anim:'twinkle'},
+ // (v29.6) مزايا المستويات: زينة لا تُشترى، يمنحها alqab.js عند الوصول إلى المستوى (LVIT)
+ {id:'d_lv5', cat:'deeds',name:'نجمة البطل فوق بيتك',e:'⭐',deed:'اوصل إلى المستوى ٥ (نجمة لامعة)',layer:'back',at:[[178,34,24]],anim:'twinkle'},
+ {id:'d_lv9', cat:'deeds',name:'دوّامة خيل في حديقتك',e:'🎠',deed:'اوصل إلى المستوى ٩ (شمس مشرقة)',layer:'front',at:[[264,304,22]]},
+ {id:'d_lv13',cat:'deeds',name:'صقر الهدى يحلّق فوق بيتك',e:'🦅',deed:'اوصل إلى المستوى ١٣ (صقر الهدى)',layer:'back',at:[[124,78,22]],anim:'fly'},
+ {id:'d_lv17',cat:'deeds',name:'نافورة الثبات',e:'⛲',deed:'اوصل إلى المستوى ١٧ (جبل الثبات)',layer:'front',at:[[300,308,24]]},
+ {id:'d_lv19',cat:'deeds',name:'درع الحارس',e:'🛡️',deed:'اوصل إلى المستوى ١٩ (حارس الدين)',layer:'back',at:[[66,206,20]]},
+ {id:'d_lv23',cat:'deeds',name:'ألعاب نارية فوق بيتك',e:'🎆',deed:'اوصل إلى المستوى ٢٣ (سراج الليل)',layer:'back',at:[[70,46,24],[300,38,20]],anim:'twinkle'},
+ {id:'d_lv25',cat:'deeds',name:'جوهرة نادرة في حديقتك',e:'💎',deed:'اوصل إلى المستوى ٢٥ (جوهرة نادرة)',layer:'front',at:[[150,318,18]],anim:'twinkle'},
+ {id:'d_lv31',cat:'deeds',name:'ناقة أصيلة',e:'🐪',deed:'اوصل إلى المستوى ٣١ (بحر العطاء)',layer:'front',at:[[342,300,26]]},
+ {id:'d_lv34',cat:'deeds',name:'فراشات ذهبية',e:'🦋',deed:'اوصل إلى المستوى ٣٤ (حمامة السلام)',layer:'back',at:[[150,112,14],[232,92,12]],anim:'fly'},
+ {id:'d_lv37',cat:'deeds',name:'راية النصر فوق بيتك',e:'🚩',deed:'اوصل إلى المستوى ٣٧ (راية النصر)',layer:'back',at:[[200,16,22]],anim:'bob'},
  // هدايا الأصدقاء فقط
  {id:'g_balloon',cat:'gift',name:'بالونات',      e:'🎈',gift:1,layer:'front',at:[[72,206,20],[60,218,18],[84,222,17]],anim:'bob'},
  {id:'g_bear',   cat:'gift',name:'دبدوب',        e:'🧸',gift:1,layer:'front',at:[[150,306,18]]},
@@ -208,7 +219,7 @@ function gardenSVG(g,layer){g=cleanG(g);let gi=0,si=0;const out=[];
 /* (v21.6) قاعدة houses تقبل i حتى ٤٠٠ حرف فقط؛ الطفل الذي يملك أغلب الزينة يتجاوزها (≈٤٦٦) فيُرفض حفظ بيته كلّه بصمت،
    ويبقى أصدقاؤه يرون بيتًا قديمًا (مثلًا بلا القصر). إن طالت القائمة تُنشر برموز قصيرة: «~» ثم رقم كل زينة في ICODE (أساس ٣٦)،
    والمسجد يبقى باسمه الكامل لأنه يُفحص بالاسم. ICODE ثابتة: أضف الجديد في آخرها فقط، ولا تحذف ولا ترتّب. */
-const ICODE='tulips sunfl tree grapes palm2 pine apple cat fish swan peacock deer horse birds butter moon clouds lights candles glow bench lamps sparkle bike car racecar fbox curt gdoor ivy carpet sofa frame clock plantin fruits shelf desk quran globe candle bed teddy train nlight kite_r prayrug rahl misbaha lant_r aqua d_rose d_birds d_lamps d_star d_spring d_mosque d_street d_street2 d_palms d_fruit d_h1 d_h3 d_h6 d_h12 d_noor g_balloon g_bear g_rose g_rabbit g_bird g_kite'.split(' ');
+const ICODE='tulips sunfl tree grapes palm2 pine apple cat fish swan peacock deer horse birds butter moon clouds lights candles glow bench lamps sparkle bike car racecar fbox curt gdoor ivy carpet sofa frame clock plantin fruits shelf desk quran globe candle bed teddy train nlight kite_r prayrug rahl misbaha lant_r aqua d_rose d_birds d_lamps d_star d_spring d_mosque d_street d_street2 d_palms d_fruit d_h1 d_h3 d_h6 d_h12 d_noor g_balloon g_bear g_rose g_rabbit g_bird g_kite d_lv5 d_lv9 d_lv13 d_lv17 d_lv19 d_lv23 d_lv25 d_lv31 d_lv34 d_lv37'.split(' ');
 function lookItems(L){let a=String(L.i||'').split(',');if(a[0]&&a[0][0]=='~'){a[0]=a[0].slice(1);a=a.map(c=>c=='d_mosque'?c:ICODE[parseInt(c,36)]||'')}
   return a.filter(id=>id&&IT[id])}
 function packI(ids){ids=ids.filter(id=>IT[id]);let t=ids.join(',');if(t.length<=400)return t;
