@@ -67,6 +67,9 @@ const lvJ=L=>Math.max(10,r5(10*L+.375*L*L)), rungAt=L=>LEVELS.find(l=>l[0]===L),
 const FRAMES=[[3,'f1','إطار أخضر لصورتك'],[7,'f2','إطار أزرق لامع'],[11,'f3','إطار فضّي'],[15,'f4','إطار ذهبي'],[21,'f5','إطار قوس قزح يدور'],[28,'f6','إطار الألماس يلمع'],[40,'f7','إطار التاج الملكي']];
 const LVIT=[[5,'d_lv5'],[9,'d_lv9'],[13,'d_lv13'],[17,'d_lv17'],[19,'d_lv19'],[23,'d_lv23'],[25,'d_lv25'],[31,'d_lv31'],[34,'d_lv34'],[37,'d_lv37']];
 const frOf=L=>{let f='';FRAMES.forEach(x=>{if(L>=x[0])f=x[1]});return f};
+/* (v30.2) شارة المستوى: لون حسب درجة الإطار + رمز لقب المستوى، ثلاثية الأبعاد ولامعة (الشيخ: «المستوى هو اللي يرفع الطفل… يبين ويفتخر بيه») */
+const tierOf_=L=>{let t=0;FRAMES.forEach((x,i)=>{if(L>=x[0])t=i+1});return t};
+const lvB=(L,big)=>{L=L|0;if(!L)return '';return `<span class="lvb t${tierOf_(L)}${big?' big':''}"><i>${lvName(L)[1]}</i><span><em>المستوى</em><b>${ar(L)}</b></span></span>`};
 const avF=(av,L)=>{const f=frOf(L|0);return f?`<span class="avf ${f}">${av}${f=='f7'?'<i class="crn">👑</i>':''}</span>`:av};
 /* ميزة المستوى L (إن وُجدت): {e,n,html} — html = صورة الطفل بالإطار أو أيقونة الزينة */
 function perkOf(L){const fr=FRAMES.find(x=>x[0]===L);if(fr)return {e:'🖼️',n:fr[2],k:'fr',html:avF(isAdm()?'🏙️':esc(myAv()),L)};
@@ -150,6 +153,20 @@ css.textContent=`
 .hfr .av{font-size:30px;line-height:1.2;display:block}.hfr b{display:block;font-size:11.5px;line-height:1.3;height:30px;overflow:hidden}.hfr small{font-size:11px;color:#14794f;font-weight:800}
 .hfr .on{position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:#1fa463;border:2px solid #fff}
 .hfr.add{border-style:dashed;color:var(--green)}.hfr.add .av{font-size:28px}
+.lvb{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;position:relative;overflow:hidden;border-radius:20px;padding:2px 10px 2px 3px;color:#fff;background:var(--g);box-shadow:0 3px 0 var(--d),0 4px 8px #0002,inset 0 2px 0 #fff8;text-shadow:0 1px 0 #0004;line-height:1;margin:3px 0;white-space:nowrap}
+.lvb i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:inset 0 -2px 0 #0002,0 1px 2px #0003;font-size:16px;text-shadow:none}
+.lvb>span{display:flex;align-items:baseline;gap:4px}.lvb em{font-style:normal;font-size:11.5px;font-weight:800;opacity:.95}.lvb b{font-size:19px!important;font-weight:900!important;color:#fff!important;line-height:1!important}
+.lvb.big{padding:3px 14px 3px 4px;border-radius:24px}.lvb.big i{width:34px;height:34px;font-size:21px}.lvb.big em{font-size:13.5px}.lvb.big b{font-size:25px!important}
+.lvb.t0{--g:linear-gradient(180deg,#6fcf97,#2e9e62);--d:#1f6e44}.lvb.t1{--g:linear-gradient(180deg,#5fd88a,#16984a);--d:#0e6a33}
+.lvb.t2{--g:linear-gradient(180deg,#5cb8ff,#1f6fd6);--d:#154e98}.lvb.t3{--g:linear-gradient(180deg,#c9d3dc,#7d8b99);--d:#58636e}
+.lvb.t4{--g:linear-gradient(180deg,#ffd75a,#e09a0c);--d:#a86d00}.lvb.t5{--g:linear-gradient(90deg,#ff5d5d,#ffa424,#f5c800,#3fca62,#2fb0ff,#6a6cff,#c25bff);--d:#7d3fb0}
+.lvb.t6{--g:linear-gradient(135deg,#7fd8ff,#3fa2e8 45%,#9b8cff);--d:#3c5fb5}.lvb.t7{--g:linear-gradient(180deg,#8e4bd6,#5a1f9e);--d:#3a0f6e}.lvb.t7 em,.lvb.t7 b{color:#ffe27a!important}
+.lvb.t4::after,.lvb.t5::after,.lvb.t6::after,.lvb.t7::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:lvsh 3.2s ease-in-out infinite}
+@keyframes lvsh{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.lvb::after{animation:none!important;display:none}}html.lowfx .lvb::after{display:none}
+.hher small.hlvl{white-space:normal!important;line-height:1.9}
+.hpro .lv.t2{background:#1f6fd6}.hpro .lv.t3{background:#7d8b99}.hpro .lv.t4{background:linear-gradient(#ffd75a,#e09a0c)}.hpro .lv.t5{background:linear-gradient(90deg,#ff5d5d,#f5c800,#2fb0ff,#c25bff)}.hpro .lv.t6{background:linear-gradient(135deg,#7fd8ff,#9b8cff)}.hpro .lv.t7{background:#5a1f9e;color:#ffe27a}
+.hpro .lv{font-size:14px!important;padding:0 7px!important}
 .hher{display:flex;flex-direction:column;gap:5px}
 .hher div{display:flex;align-items:center;gap:8px;background:#fafdfb;border-radius:12px;padding:2px 8px;font-size:14px}
 .hher div.me{background:#fff8e0;outline:2px solid var(--gold)}
@@ -297,7 +314,7 @@ let fcache=null,hcache=null,loading=false,lastLoad=0,frOpen=false;
 try{const c=J('usul5_social_v1');fcache=c.f||null;hcache=c.h||null}catch(e){}
 function drawHome(){const s=snap(),ln=lvName(s.L),t=shownTitle(s),f=(s.x-need(s.L))/(need(s.L+1)-need(s.L));
   const meds=MEDALS.filter(m=>s.tiers[m.id]).sort((a,b)=>s.tiers[b.id]-s.tiers[a.id]).slice(0,3).map(m=>TIERS[s.tiers[m.id]-1].e+m.e).join(' ');
-  home.innerHTML=`<button class="hpro" id="hProf"><span class="av">${isAdm()?avHTML():avF(esc(myAv()),s.L)}<span class="lv">${ar(s.L)}</span></span>
+  home.innerHTML=`<button class="hpro" id="hProf"><span class="av">${isAdm()?avHTML():avF(esc(myAv()),s.L)}<span class="lv t${tierOf_(s.L)}">${ar(s.L)}</span></span>
     <span class="nm"><b>${nameTag(myName(),isAdm())}</b><small>${ln[1]} ${ln[2]} · المستوى ${ar(s.L)}${t?` · ${t.e} ${t.n}`:''}</small><div class="xpbar"><i style="width:${Math.round(f*100)}%"></i></div></span>
     <span class="md">${meds||'🏅'}</span></button>
    <button class="hfbtn" id="hFrBtn"><span class="e">👥</span><span class="nm"><b>أصدقائي</b><small id="hFrSum">${frSum()}</small></span><span class="go">‹</span></button>
@@ -351,7 +368,7 @@ function drawFriends(){const prof=O()&&O().profile,el=$('#aqBody');
   el.innerHTML=`<button class="btn gold" id="frAdd" style="flex:none;width:100%">➕ أضف صديقًا</button>
     ${code?`<div class="code-card" style="margin-top:10px"><small>رمزك — ${B('أعطه','أعطيه')} لصديقك ليضيفك</small><b dir="ltr">${esc(code)}</b></div>`:''}
     <div class="flist" style="margin-top:6px">${!fcache?`<p class="hnote">${navigator.onLine?'<span class="spin">⏳</span> جارٍ تحميل أصدقائك…':'📡 لا يوجد إنترنت الآن'}</p>`
-      :fcache.length?fcache.map(r=>`<button class="frow" data-fr="${esc(r.id)}" style="width:100%;text-align:right;color:inherit"><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><span class="who-n"><b>${nameTag(r.nick,r.adm)}</b><small>${r.on?'🟢 متصل الآن':'⚪ غير متصل'}${r.lv?` · ⭐ المستوى ${ar(r.lv)}`:''}${r.tt?' · '+esc(r.tt):''}</small></span><span class="go" style="color:var(--gold);font-size:22px">‹</span></button>`).join('')
+      :fcache.length?fcache.map(r=>`<button class="frow" data-fr="${esc(r.id)}" style="width:100%;text-align:right;color:inherit"><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><span class="who-n"><b>${nameTag(r.nick,r.adm)}</b><small>${r.on?'🟢 متصل الآن':'⚪ غير متصل'}${r.lv?` · ${lvB(r.lv)}`:''}${r.tt?' · '+esc(r.tt):''}</small></span><span class="go" style="color:var(--gold);font-size:22px">‹</span></button>`).join('')
       :`<p class="hnote">لا أصدقاء بعد 🤝 ${B('اضغط','اضغطي')} «أضف صديقًا» ${B('واكتب','واكتبي')} رمز صديقك.</p>`}</div>`;
   $('#frAdd').onclick=()=>{window.onlineReturn=openFriends;O().openAdd()};
   el.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>friendCard(b.dataset.fr))}
@@ -360,11 +377,11 @@ function heroesHTML(full){const src=full&&hrP==='y'?ycache:hcache,fl=window.Flag
   if(full&&hrP==='y'&&!ycache)return `<p class="hnote">${navigator.onLine?'<span class="spin">⏳</span> جارٍ تحميل أبطال السنة…':'📡 لا يوجد إنترنت الآن'}</p>`;
   if(full&&src){const L=hrC==='my'?src.filter(r=>r.flg===fl):src;if(!L.length)return `<p class="hnote">لا أبطال ${hrC==='my'?'من بلدك ':''}بعد. ${B('كن','كوني')} الأول! 🌟</p>`;
     const me=O()&&O().me,fr=new Set((fcache||[]).map(x=>x.id));
-    return `<div class="hher">${L.slice(0,30).map((r,i)=>`<div class="${r.id==me?'me':''}" data-hr="${esc(r.id)}"><span class="rk">${medal(i)}</span><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><b>${hrC==='all'&&r.flg?`<i class="hfl">${esc(r.flg)}</i>`:''}${nameTag(r.nick,r.adm)}<small style="display:block;color:#8a5a00;font-size:11.5px">${r.lv?`⭐${ar(r.lv)} `:''}${r.xp?`✨ ${ar(r.xp)} `:''}${r.wins&&hrP==='w'?`🏆 ${ar(r.wins)}`:''}</small></b>${r.id==me?'':`<span class="hbt"><button data-hv="${esc(r.id)}" title="زُر مدينته">🏙️</button>${fr.has(r.id)?'':`<button data-hf="${esc(r.id)}" title="اطلب الصداقة">🤝</button>`}</span>`}</div>`).join('')}</div>`}
+    return `<div class="hher">${L.slice(0,30).map((r,i)=>`<div class="${r.id==me?'me':''}" data-hr="${esc(r.id)}"><span class="rk">${medal(i)}</span><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><b>${hrC==='all'&&r.flg?`<i class="hfl">${esc(r.flg)}</i>`:''}${nameTag(r.nick,r.adm)}<small class="hlvl" style="display:block;color:#8a5a00;font-size:11.5px">${r.lv?lvB(r.lv)+' ':''}<span style="white-space:nowrap">${r.xp?`✨ ${ar(r.xp)} `:''}${r.wins&&hrP==='w'?`🏆 ${ar(r.wins)}`:''}</span></small></b>${r.id==me?'':`<span class="hbt"><button data-hv="${esc(r.id)}" title="زُر مدينته">🏙️</button>${fr.has(r.id)?'':`<button data-hf="${esc(r.id)}" title="اطلب الصداقة">🤝</button>`}</span>`}</div>`).join('')}</div>`}
   if(!hcache)return `<p class="hnote">${state.online?'⏳':'العب وتعلّم واعمل الخير لتصير من أبطال الأسبوع! 🌟'}</p>`;
   if(!hcache.length)return `<p class="hnote">لا أبطال بعد هذا الأسبوع. ${B('كن','كوني')} الأول! 🌟</p>`;
   const me=O()&&O().me;
-  return `<div class="hher">${hcache.slice(0,30).map((r,i)=>`<div class="${r.id==me?'me':''}" data-hr="${esc(r.id)}"><span class="rk">${medal(i)}</span><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><b>${nameTag(r.nick,r.adm)}${r.lv||r.tt?`<small style="display:block;color:#8a5a00;font-size:11.5px">${r.lv?`⭐${ar(r.lv)} `:''}${esc(r.tt||'')}</small>`:''}</b><small>${r.xp?`✨ ${ar(r.xp)}`:''}${r.wins?` 🏆 ${ar(r.wins)}`:''}</small></div>`).join('')}</div>
+  return `<div class="hher">${hcache.slice(0,30).map((r,i)=>`<div class="${r.id==me?'me':''}" data-hr="${esc(r.id)}"><span class="rk">${medal(i)}</span><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><b>${nameTag(r.nick,r.adm)}${r.lv||r.tt?`<small class="hlvl" style="display:block;color:#8a5a00;font-size:11.5px">${r.lv?lvB(r.lv)+' ':''}${esc(r.tt||'')}</small>`:''}</b><small>${r.xp?`✨ ${ar(r.xp)}`:''}${r.wins?` 🏆 ${ar(r.wins)}`:''}</small></div>`).join('')}</div>
    <p class="hnote">الترتيب بالأعمال الصالحة والتعلّم والانتصارات هذا الأسبوع · يبدأ من جديد كل جمعة</p>`}
 async function loadSocial(force){if(loading||!navigator.onLine||!O()||!state.online)return;if(!force&&Date.now()-lastLoad<60000&&fcache)return;
   loading=true;lastLoad=Date.now();
@@ -385,7 +402,7 @@ async function friendCard(id){const r=(fcache||[]).find(x=>x.id==id);if(!r)retur
   let p={};try{p=(await API.db.ref('profiles/'+id).get()).val()||{}}catch(e){}
   const md=String(p.md||'').split(',').filter(Boolean).map(x=>{const [k,t]=x.split(':');const m=MEDALS.find(m=>m.id==k);return m&&t>0?`<span title="${m.n}">${TIERS[t-1].e}${m.e}</span>`:''}).join(' ');
   modal(`<div style="font-size:60px;line-height:1.2">${esc(p.av||r.av)}</div><h3 style="margin:2px 0">${nameTag(p.nick||r.nick,p.adm===true)}</h3>
-    <p style="margin:2px 0">${p.lv?`<span class="aqlv">⭐ المستوى ${ar(p.lv)}</span>`:''} ${p.tt?`<span class="aqtt">${esc(p.tt)}</span>`:''}</p>
+    <p style="margin:2px 0">${p.lv?lvB(p.lv,1):''} ${p.tt?`<span class="aqtt">${esc(p.tt)}</span>`:''}</p>
     ${md?`<p style="font-size:22px;margin:6px 0">${md}</p>`:''}<p style="margin:2px 0;color:var(--muted);font-size:14px">${r.on?'🟢 متصل الآن':'⚪ غير متصل'} · 🏆 ${ar(p.wins||0)} فوز</p>
     <div class="nav"><button class="btn gold" id="fcCh" ${r.on?'':'disabled'}>⚔️ تحدَّه</button><button class="btn" id="fcHouse" style="background:#2f6fd0;box-shadow:0 5px 0 #1d4e9e">🏙️ مدينته</button></div>${isAdm()?`<div class="nav"><button class="btn" id="fcGift" style="background:linear-gradient(160deg,#f6b33d,#e0731f);box-shadow:0 5px 0 #a8551a">👑 💎 أهدِه جواهر من المدير</button></div>`:''}<div class="nav"><button class="btn sec" data-close>رجوع</button></div>${p.adm===true||isAdm()?'':`<button class="rzlink" id="fcRep" style="display:block;margin:6px auto 0;font-size:13px;opacity:.75">🚩 بلّغ عن اسم غير لائق</button>`}`,()=>{
     $('#fcCh').onclick=()=>{closeModal();API.challenge(id)};
@@ -418,7 +435,7 @@ document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest
   const API=O(),id=d.dataset.hr,r=(hcache||[]).concat(ycache||[]).find(x=>x.id==id);if(!r||!API||id==API.me||r.adm)return;
   const f=(fcache||[]).find(x=>x.id==id);if(f)return friendCard(id);
   modal(`<div style="font-size:60px;line-height:1.2">${esc(r.av)}</div><h3 style="margin:2px 0">${esc(r.nick)}</h3>
-    <p style="margin:2px 0">${r.lv?`<span class="aqlv">⭐ المستوى ${ar(r.lv)}</span>`:''} ${r.tt?`<span class="aqtt">${esc(r.tt)}</span>`:''}</p>
+    <p style="margin:2px 0">${r.lv?lvB(r.lv,1):''} ${r.tt?`<span class="aqtt">${esc(r.tt)}</span>`:''}</p>
     <p style="margin:4px 0;color:var(--muted);font-size:14px">${r.xp?`✨ ${ar(r.xp)} نقطة هذا الأسبوع`:''}${r.wins?` · 🏆 ${ar(r.wins)}`:''}</p>
     <div class="nav"><button class="btn" id="hrCity" style="background:#2f6fd0;box-shadow:0 5px 0 #1d4e9e">🏙️ ${B('زُر','زوري')} مدينته</button><button class="btn gold" id="hrFr">🤝 ${B('اطلب','اطلبي')} الصداقة</button></div><div class="nav"><button class="btn sec" data-close>رجوع</button></div>
     ${isAdm()?'':`<button class="rzlink" id="hrRep" style="display:block;margin:6px auto 0;font-size:13px;opacity:.75">🚩 بلّغ عن اسم غير لائق</button>`}`,()=>{
