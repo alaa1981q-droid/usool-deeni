@@ -75,6 +75,11 @@
       else if (profile && state.by && profile.by !== state.by) { profile.by = state.by; db.ref('profiles/' + me).update({ by: state.by }).catch(() => {}); }
       // v23.4: ولد/بنت يؤخذ دائمًا مما اختاره الطفل في «اسمي وصورتي» (كان زرّ في «اختبر نفسك» يقلبه بالخطأ)
       if (profile && profile.sx && window.Cups && Cups.sex !== profile.sx) Cups.setSex(profile.sx);
+      // v30.3 (طلب الشيخ): القدماء اللي ما حدّدوا ولد/بنت بحسابهم لازم يختارون أول ما يفتحون التطبيق
+      if (profile && profile.nick && !profile.sx && localStorage.getItem('usul5_adm') !== '1') {
+        if (state.sxp && window.Cups && Cups.sex) { profile.sx = Cups.sex; db.ref('profiles/' + me).update({ sx: Cups.sex }).catch(() => {}); state.sxp = 0; state.nsx = 0; save(); }
+        else if (!state.nsx) { state.nsx = 1; save(); setTimeout(() => { try { window.renderHome && (document.getElementById('home') || {}).classList && document.getElementById('home').classList.contains('on') && renderHome(); } catch (e) {} }, 300); }
+      } else if (state.nsx || state.sxp) { state.nsx = 0; state.sxp = 0; save(); }
       if (profile) { startPresence(); db.ref('profiles/' + me).update({ seen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); }
       try { ban = (await db.ref('bans/' + me).get()).val(); } catch (e) { ban = null; }
       try { const a = (await db.ref('admins/' + me).get()).val() === true; localStorage.setItem('usul5_adm', a ? '1' : '');
@@ -136,12 +141,20 @@
     $('#banHome').onclick = () => { renderHome(); show('home'); };
   }
 
+  /* v30.3: الدولة إجبارية بالتسجيل (تُختار مرة واحدة، Flag في alqab.js) */
+  const isAdmL = () => { try { return localStorage.getItem('usul5_adm') === '1'; } catch (e) { return false; } };
+  const flagOK = () => !window.Flag || !Flag.locked || Flag.locked();
+  const flagRow = sx => { const ok = flagOK(), g = sx === 'g';
+    return `<div class="pick-h">🏳️ دولتي</div><div style="text-align:center"><button id="flgPick" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `<b style="font-size:30px;vertical-align:middle">${Flag.get()}</b> ${esc(Flag.name())} ✓` : `👆 ${g ? 'اختاري' : 'اختر'} دولتك`}</button></div>
+      <div class="fb" id="flgMsg" style="font-size:13.5px;text-align:center">${ok ? 'دولتك تظهر بجانب اسمك وفي «أبطال بلدي» 🌷' : `لازم ${g ? 'تختارين' : 'تختار'} دولتك قبل أن ${g ? 'تكملي' : 'تكمل'}`}</div>`; };
+  const flagWire = (sx, redraw) => { const b = $('#flgPick'); if (b) b.onclick = () => { if (!window.Flag) return; Flag.pick(f => { try { window.Adhan && Adhan.fitCountry && Adhan.fitCountry(f); } catch (e) {} redraw(); }); }; };
+  const flagNeed = (sx, redraw) => { const m = $('#flgMsg'); if (m) { m.className = 'fb bad'; m.textContent = sx === 'g' ? 'اختاري دولتك أولًا 👆' : 'اختر دولتك أولًا 👆'; } const b = $('#flgPick'); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.click(); } };
   function setupProfile() {
     setHead('✏️ اسمي وصورتي');
     // الطفل يكتب اسمه المستعار بنفسه، واللقب (شاطر العقيدة، نجم الصلاة...) يأتي تلقائيًا من مستواه (alqab.js)
     // ولد أو بنت: يختاره الطفل عند التسجيل، والصور تظهر حسب اختياره
-    let sx = (window.Cups && Cups.sex) || (profile && profile.sx) || '';
-    if (!sx && profile && profile.av) sx = AV_G.includes(profile.av) ? 'g' : AV_B.includes(profile.av) ? 'b' : '';
+    const mustSx = profile && profile.nick && !profile.sx && !isAdmL();
+    let sx = mustSx ? '' : (window.Cups && Cups.sex) || (profile && profile.sx) || '';
     let av = (profile && profile.av) || state.av || '', own = (profile && profile.nick) || state.nick || '';
     const list = () => sx === 'g' ? AV_G : AV_B;
     const draw = () => {
@@ -150,7 +163,9 @@
         <h2 style="text-align:center">${sx === 'g' ? 'مرحبًا يا بطلة! 👋' : 'مرحبًا يا بطل! 👋'}</h2>
         ${!profile && window.Ramz ? `<div style="text-align:center"><button class="rzlink" id="rzOld">🔑 عندي رمز حفظ من موبايل قديم</button></div>` : ''}
         <div class="pick-h">أنا…</div>
+        ${mustSx && !sx ? `<p style="text-align:center;font-weight:900;color:#b4471f;margin:4px 0">🌷 قبل أن تكمل: هل أنت ولد أم بنت؟</p>` : ''}
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
+        ${sx ? flagRow(sx) : ''}
         ${sx ? `<p style="text-align:center;color:var(--muted)">اختر${sx === 'g' ? 'ي' : ''} صورتك واكتب${sx === 'g' ? 'ي' : ''} اسمك الذي يراه أصدقاؤك.<br>ولقبك يأتي وحده من شطارتك: بالعقيدة، بالصلاة، بالقرآن، بالتحديات… 🌟</p>
         <div class="preview"><span class="av">${av}</span><b id="nickPrev">${esc(own || 'اسمك هنا')}</b></div>
         <div class="pick-h">صورتك</div><div class="chips">${list().map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
@@ -167,9 +182,11 @@
       if ($('#rzOld')) $('#rzOld').onclick = () => Ramz.openRestore();
       body().querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sx = b.dataset.sx; draw(); });
       if (!sx) return;
+      flagWire(sx, draw);
       body().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; draw(); });
       $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; };
       $('#saveProf').onclick = async () => {
+        if (!flagOK()) return flagNeed(sx, draw);
         $('#saveProf').disabled = true;
         try {
           const why = locked() ? '' : badNick(own); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#saveProf').disabled = false; $('#ownNick').focus(); return; }
@@ -194,6 +211,8 @@
           if (!profile || !profile.since) extra.since = now();
           profile = Object.assign({ wins: 0, games: 0 }, profile || {}, { nick, av, sx, code, own: isOwn }, extra);
           if (window.Cups && Cups.setSex) Cups.setSex(sx);
+          if (window.Flag) profile.flg = Flag.get();
+          state.nsx = 0; state.sxp = 0;
           await db.ref('profiles/' + me).set(Object.assign({}, profile, { tg: firebase.database.ServerValue.TIMESTAMP })); // v21.0: tg لازم يبقى (قواعد ضد الغش)
           state.online = true; state.nick = nick; state.av = av; save();
           startPresence(); refreshLeader();
@@ -732,7 +751,8 @@
   /* v21.1: إجباري من أول دخول — ولد أو بنت + صورة + اسم (طلب صاحب التطبيق).
      مع الإنترنت: شاشة «اسمي وصورتي» الحقيقية (الاسم محجوز للطفل). بلا إنترنت: نفس الاختيارات تُحفظ بالجهاز،
      وتُكمَّل أونلاين لاحقًا (setupProfile يأخذ الاسم والصورة المحفوظين). تتكرّر عند كل رجوع للرئيسية حتى يكمل. */
-  const needSetup = () => !(state.nick && window.Cups && Cups.sex);
+  // v30.3: الدولة صارت إجبارية بالتسجيل، والقدماء اللي ما حدّدوا ولد/بنت (state.nsx) أو الدولة يُسألون أول ما يفتحون
+  const needSetup = () => !(state.nick && window.Cups && Cups.sex) || (!isAdmL() && (!flagOK() || !!state.nsx));
   let gating = false;
   const goHome = () => { gating = false; renderHome(); show('home'); };
   async function gate() {
@@ -741,7 +761,7 @@
     body().innerHTML = `<div class="handoff"><div class="big spin">🌐</div><p>لحظة…</p></div>`;
     try {
       await Promise.race([init(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]);
-      if (profile && profile.nick && (profile.sx || window.Cups && Cups.sex)) { // طفل مسجّل من قبل: نأخذ بياناته بدون سؤال
+      if (profile && profile.nick && (profile.sx || isAdmL() && window.Cups && Cups.sex) && (flagOK() || isAdmL())) { // طفل مسجّل من قبل: نأخذ بياناته بدون سؤال
         const sx = (window.Cups && Cups.sex) || profile.sx; if (window.Cups && Cups.setSex) Cups.setSex(sx);
         state.nick = profile.nick; state.av = profile.av; save(); return goHome();
       }
@@ -749,13 +769,14 @@
     } catch (e) { localSetup(); }
   }
   function localSetup() {
-    let sx = (window.Cups && Cups.sex) || '', av = state.av || '', own = state.nick || '';
+    let sx = state.nsx ? '' : (window.Cups && Cups.sex) || '', av = state.av || '', own = state.nick || '';
     const draw = () => {
       const list = sx === 'g' ? AV_G : AV_B; if (sx && !list.includes(av)) av = list[0];
       body().innerHTML = `<div class="card" style="flex:none">
         <h2 style="text-align:center">${sx === 'g' ? 'مرحبًا يا بطلة! 👋' : 'مرحبًا يا بطل! 👋'}</h2>
         <div class="pick-h">أنا…</div>
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
+        ${sx ? flagRow(sx) : ''}
         ${sx ? `<div class="preview"><span class="av">${av}</span><b id="nickPrev">${esc(own || 'اسمك هنا')}</b></div>
         <div class="pick-h">صورتك</div><div class="chips">${list.map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
         <div class="pick-h">✏️ اسمك</div>
@@ -764,9 +785,12 @@
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
       body().querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sx = b.dataset.sx; draw(); });
       if (!sx) return;
+      flagWire(sx, draw);
       body().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; draw(); });
       $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; };
       $('#saveProf').onclick = () => {
+        if (!flagOK()) return flagNeed(sx, draw);
+        if (state.nsx) { state.nsx = 0; state.sxp = 1; } // يُرفع للحساب أول ما يرجع الإنترنت
         const why = badNick(own); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#ownNick').focus(); return; }
         if (window.Cups && Cups.setSex) Cups.setSex(sx);
         state.nick = own.trim().replace(/\s+/g, ' '); state.av = av; save(); toast('حُفظ اسمك وصورتك ✓'); goHome();
