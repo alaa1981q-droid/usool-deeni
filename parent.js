@@ -6,6 +6,23 @@ function ytLast(){const el=document.getElementById('pgYt');if(!el)return;const A
   A.db.ref('voices/yt').get().then(s=>{const v=s.val();if(!v||typeof v.a!='string'||!v.a.startsWith('yt:'))return;const [id,t]=v.a.slice(3).split('|');if(!/^[\w-]{11}$/.test(id))return;
     const e=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     el.innerHTML=`<a class="pyv" href="https://youtu.be/${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><span><small>🆕 أحدث فيديو من قناتنا</small><b>${e(t)}</b><i>▶️ شاهده الآن</i></span></a>`}).catch(()=>{})}
+/* v28.4 «المذاهب الخمسة» — المرحلة الأولى: الأهل يختارون طريقة صلاة العائلة (خلف قفل الحساب).
+   الافتراضي 'j' = الطريقة الحالية في التطبيق. المحتوى الخاص بكل مذهب يُضاف في المراحل القادمة. */
+const MDH=[['j','الجعفري','🕌'],['h','الحنفي','📗'],['m','المالكي','📘'],['s','الشافعي','📙'],['b','الحنبلي','📕']];
+const mGet=()=>MDH.some(x=>x[0]===state.mdh)?state.mdh:'j';
+const mName=k=>(MDH.find(x=>x[0]===(k||mGet()))||MDH[0])[1];
+function mSet(k){if(!MDH.some(x=>x[0]===k))return;state.mdh=k;save();
+  try{const A=window.OnlineAPI,u=A&&A.auth&&A.auth.currentUser;if(A&&A.db&&u)A.db.ref('profiles/'+u.uid+'/mdh').set(k).catch(()=>{})}catch(e){}}
+function mPick(done){const c=mGet();
+  modal(`<div style="font-size:44px">🕌</div><h3 style="margin:2px 0">على أي طريقة تصلّي عائلتكم؟</h3>
+    <p style="font-size:14.5px;margin:4px 0 10px">نختار للطفل الوضوء والصلاة والأسئلة على طريقة عائلته.</p>
+    <div class="mdhg">${MDH.map((x,i)=>`<button class="mdht${x[0]===c?' on':''}" data-m="${x[0]}" style="--c:${['#e3f6e9','#e5f0fd','#fde7ef','#fff4d6','#efe8fb'][i]};--d:${['#a9dcb8','#b4cdee','#f1b8cb','#efd48a','#cdbdf0'][i]}"><span>${x[2]}</span>المذهب ${x[1]}${x[0]===c?'<small>✔ المختار</small>':''}</button>`).join('')}</div>
+    <p style="font-size:12.5px;color:var(--muted);margin:8px 0 2px">دروس كتاب «أصول ديني الخمسة» تبقى للجميع كما هي. ويمكنكم التغيير في أي وقت من هنا.</p>
+    <div class="nav"><button class="btn sec" data-close>رجوع</button></div>`,
+    ()=>{document.querySelectorAll('.mdht').forEach(b=>b.onclick=()=>{mSet(b.dataset.m);closeModal();
+      const soon=b.dataset.m!=='j';
+      modal(`<div style="font-size:44px">✅</div><h3 style="margin:2px 0">تم الحفظ: المذهب ${mName()}</h3>${soon?'<p style="font-size:14.5px">وضوء وصلاة هذه الطريقة قيد الإعداد وتُضاف قريبًا إن شاء الله. وحتى ذلك الحين تكون مسابقاته مع أصدقائه بأسئلة عامة في الأخلاق والأنبياء والقرآن.</p>':''}<div class="nav"><button class="btn gold" data-close>تمام</button></div>`,()=>{document.querySelector('#modalIn [data-close]').addEventListener('click',()=>done&&setTimeout(done,50))})})})}
+window.Madhhab={get:mGet,set:mSet,name:mName,pick:mPick,list:MDH};
 const DAY=864e5,KEEP=21;
 state.act=state.act||{};state.stat=state.stat||{};
 const dkey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -26,6 +43,7 @@ css.textContent=`
 .pbars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#c9d8cf;min-height:4px}.pbars span.on i{background:linear-gradient(#3fbf6f,#14794f)}
 .pyv{display:flex;gap:10px;align-items:center;margin:10px 0 4px;padding:8px;border-radius:16px;background:#fff;border:2px solid #ffd0cc;text-decoration:none;color:#3a2a2a;box-shadow:0 4px 0 #f0b4ae,0 8px 14px #0002,inset 0 2px 0 #fff}.pyv img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#eee}.pyv span{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:right}.pyv small{font-size:12px;font-weight:800;color:#e2231a}.pyv b{font-size:15px;font-weight:900;line-height:1.35}.pyv i{font-style:normal;font-size:13px;font-weight:800;color:#e2231a}
 .pyt{display:block;margin:10px 0 4px;padding:11px 12px;border-radius:16px;background:linear-gradient(180deg,#ff5a4f,#e2231a);color:#fff;font-weight:900;font-size:17px;text-decoration:none;text-align:center;box-shadow:0 4px 0 #a5140e,0 8px 14px #0002,inset 0 2px 0 #ffffff55}.pyt small{display:block;font-size:12.5px;font-weight:700;opacity:.92}.pyt:active{transform:translateY(3px);box-shadow:0 1px 0 #a5140e}
+.mdhg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdht{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;border:2px solid var(--d);background:var(--c);font:inherit;font-weight:900;font-size:16px;color:#2c3a33;cursor:pointer;box-shadow:0 4px 0 var(--d),0 8px 14px #0001,inset 0 2px 0 #fff}.mdht span{font-size:26px}.mdht small{font-size:12px;color:#14794f}.mdht.on{outline:3px solid #1fa463}.mdht:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.mdht:first-child{grid-column:1/-1}
 .ptip{background:#fff8e6;border:2px solid #f2d88a;border-radius:16px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.8;text-align:right}
 `;
 document.head.appendChild(css);
@@ -89,13 +107,14 @@ function report(){
     <div class="ptip">${tips(d).map(x=>'• '+x).join('<br>')}</div>
     <p style="font-size:12px;color:var(--muted);margin:4px 0">الأرقام محفوظة على هذا الجهاز فقط، وتبدأ من يوم تحديث التطبيق.</p>
     <div class="nav"><button class="btn gold" id="pgTask">📝 مهمة لطفلي</button><button class="btn gold" id="pgRem">🔔 تذكير يومي</button></div>
+    <button class="btn gold" id="pgMdh" style="width:100%;margin-top:8px">🕌 طريقة صلاة العائلة: <b>المذهب ${mName()}</b> ✏️<small style="display:block;font-size:12px;font-weight:700">الوضوء والصلاة والأسئلة على طريقة عائلتكم</small></button>
     <button class="btn sec" id="pgGps" style="width:100%;margin-top:6px">📍 تحديد المدينة تلقائيًا (GPS): <b>${window.Adhan&&Adhan.gps?'شغّال ✔':'مطفأ'}</b><small style="display:block;font-size:12px;font-weight:700">لأوقات الصلاة والقبلة أينما سافرتم · موقع تقريبي يبقى على الجهاز</small></button>
     <button class="btn sec" id="pgLow" style="width:100%;margin-top:6px">📱 وضع التلفونات البسيطة: <b>${window.isLow&&isLow()?'شغّال ✔':'مطفأ'}</b><small style="display:block;font-size:12px;font-weight:700">إذا التطبيق يعلّق: يوقف الحركات الزخرفية ويخفّف المدينة</small></button>
     <div id="pgYt"></div>
     <a class="pyt" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener">📺 قناتنا على YouTube<small>شرح التطبيق ودروس من الكتاب</small></a>
     <a href="privacy.html" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:14px;font-weight:700;color:var(--muted);margin:4px 0">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn gold" id="pgSend">📤 أرسل التقرير</button><button class="btn sec" data-close>إغلاق</button></div>`,
-    ()=>{ytLast();$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};$('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};$('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
+    ()=>{ytLast();$('#pgMdh').onclick=()=>mPick(report);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};$('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};$('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
         document.documentElement.classList.toggle('lowfx',on);$('#pgLow b').textContent=on?'شغّال ✔':'مطفأ'};$('#pgSend').onclick=()=>{const t=text(d);
       if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}})}
 function gate(){

@@ -308,7 +308,7 @@
      ids = قائمة اللاعبين ساعة البدء (يكتبها المضيف) حتى ترى كل الهواتف نفس اللاعبين. */
   const SEATS = ['guest', 's2', 's3'];
   const clean = v => String(v == null ? '' : v).replace(/[<>]/g, '');
-  const meP = () => ({ nick: profile.nick, av: profile.av, ms: maxStage(), on: true });
+  const meP = () => ({ nick: profile.nick, av: profile.av, ms: maxStage(), md: (window.Madhhab ? Madhhab.get() : 'j'), on: true });
   async function createRoom(guest, max) {
     const ref = db.ref('rooms').push();
     await ref.set({ host: me, guest: guest || null, max: max || 2, state: 'wait', t: firebase.database.ServerValue.TIMESTAMP,
@@ -445,7 +445,9 @@
     room.starting = true;
     if (room.pin) db.ref('quick/' + room.pin).remove();
     const lim = Math.min(...ids.map(i => r.players[i].ms || 0));
-    const qs = pickFresh(ALLQ.filter(q => q.st <= lim && PLAYABLE(q)), N_Q).map(q => { const p = toPlay(q); return { q: clean(p.q), verse: clean(p.verse), src: clean(p.src), o: p.o.map(clean), a: p.a, fixed: !!p.fixed, st: q.st }; });
+    // v28.4: إذا اللاعبون ليسوا كلّهم على الطريقة الجعفرية → أسئلة عامة مشتركة فقط (أخلاق، أنبياء، قرآن) حتى لا يصير جدال بين الأطفال
+    const gen = ids.some(i => (r.players[i].md || 'j') !== 'j');
+    const qs = pickFresh(ALLQ.filter(q => (gen ? q.g : q.st <= lim) && PLAYABLE(q)), N_Q).map(q => { const p = toPlay(q); return { q: clean(p.q), verse: clean(p.verse), src: clean(p.src), o: p.o.map(clean), a: p.a, fixed: !!p.fixed, st: q.st }; });
     roomRef.update({ qs, ids, start: now() + LEAD_MS, state: 'play' }).catch(() => { room && (room.starting = false); });
   }
   function drawLobby(r) {
