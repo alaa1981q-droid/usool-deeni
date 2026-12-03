@@ -117,15 +117,30 @@ function report(){
     ()=>{ytLast();$('#pgMdh').onclick=()=>mPick(report);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};$('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};$('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
         document.documentElement.classList.toggle('lowfx',on);$('#pgLow b').textContent=on?'شغّال ✔':'مطفأ'};$('#pgSend').onclick=()=>{const t=text(d);
       if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}})}
-function gate(){
+function gate(next){
   const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
   modal(`<div style="font-size:46px">👨‍👩‍👧</div><h3 style="margin:2px 0">للأهل فقط</h3><p>اكتب الجواب حتى تفتح التقرير:<br><b style="font-size:24px">${ar(a)} × ${ar(b)} = ؟</b></p>
     <div class="pgate"><input id="pgIn" inputmode="numeric" autocomplete="off"></div><div class="fb" id="pgMsg"></div>
     <div class="nav"><button class="btn gold" id="pgOk">افتح</button><button class="btn sec" data-close>رجوع</button></div>`,
     ()=>{const go=()=>{const v=String($('#pgIn').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
-      if(+v===a*b){closeModal();report()}else{$('#pgMsg').className='fb bad';$('#pgMsg').textContent='جواب غير صحيح، جرّب مرة ثانية'}};
+      if(+v===a*b){closeModal();typeof next=='function'?setTimeout(next,60):report()}else{$('#pgMsg').className='fb bad';$('#pgMsg').textContent='جواب غير صحيح، جرّب مرة ثانية'}};
       $('#pgOk').onclick=go;$('#pgIn').onkeydown=e=>{if(e.key=='Enter')go()}})}
 const btn=document.createElement('button');btn.className='link-btn';btn.id='parentBtn';btn.textContent='👨‍👩‍👧 للأهل';btn.onclick=gate;
 const foot=document.querySelector('#home .footer-links');if(foot)foot.appendChild(btn);
-window.Parent={report,gate};
+/* v28.9 الشيخ: «الأب لازم يعرف أكو مذاهب» — شريط للأهل تحت الواجهة حتى يختاروا طريقة صلاة العائلة (أو «لاحقًا» ٣ أيام) */
+const mnCss=document.createElement('style');mnCss.textContent=`#mdhNote{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:right;cursor:pointer;padding:9px 12px;border-radius:18px;color:#0b4d31;
+ border:2px solid #1fa463;background:linear-gradient(160deg,#fff,#e6f6ec);box-shadow:0 4px 0 #9fd3aa,0 8px 16px rgba(31,164,99,.15),inset 0 2px 0 #fff;margin:0 0 8px}
+#mdhNote .e{font-size:30px;flex:none}#mdhNote .t{flex:1;min-width:0}#mdhNote b{display:block;font-size:15.5px}#mdhNote small{display:block;font-size:12.5px;font-weight:700;color:#2d6a4b;line-height:1.6}
+#mdhNote .x{flex:none;border:0;background:#fff;border-radius:10px;padding:4px 8px;font:inherit;font-size:12px;font-weight:800;color:#6b7c72;box-shadow:0 2px 0 #cfe3d6}`;
+document.head.appendChild(mnCss);
+function mNote(){let el=document.getElementById('mdhNote');const later=+(localStorage.getItem('usul5_mdhLater')||0);
+  if(state.mdh||Date.now()<later||(window.isAdm&&isAdm())){if(el)el.remove();return}
+  const h=document.querySelector('#home .hero');if(!h)return;
+  if(!el){el=document.createElement('div');el.id='mdhNote';el.setAttribute('role','button')}
+  if(el.previousElementSibling!==h)h.after(el);
+  el.innerHTML=`<span class="e">🕌</span><span class="t"><b>للأهل: التطبيق لكل المذاهب الإسلامية</b><small>الجعفري، الحنفي، المالكي، الشافعي، الحنبلي — اضغطوا هنا واختاروا طريقة عائلتكم، فتتغيّر الدروس والوضوء والصلاة والأسئلة.</small></span><button class="x" aria-label="لاحقًا">لاحقًا</button>`;
+  el.onclick=e=>{if(e.target.closest('.x')){e.stopPropagation();localStorage.setItem('usul5_mdhLater',Date.now()+3*864e5);el.remove();return}
+    gate(()=>mPick(mNote))}}
+setTimeout(mNote,1200);setInterval(mNote,4000);
+window.Parent={report,gate,mNote};
 })();
