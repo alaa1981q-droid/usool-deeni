@@ -312,8 +312,8 @@ function drawHeroes(){const a=$('#hHeSum');if(!a)return;
    ومن قائمة الأبطال: 🏙️ زور مدينته (مشاهدة فقط) و🤝 اطلب صداقته بضغطة واحدة. */
 const HTTL='🏅 الأبطال';
 let hrP=(J('usul5_hrtab')||{}).p==='y'?'y':'w',hrC=(J('usul5_hrtab')||{}).c==='my'?'my':'all',ycache=null,yLoad=0;
-const hYear=()=>{try{return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric'}).formatToParts(new Date()).find(p=>p.type=='year').value||0}catch(e){return 0}};
-const yKey=()=>{const y=hYear();return y?'y'+y:''};
+const hYear=()=>new Date().getFullYear();   // (v30.1) طلب صاحب التطبيق: أبطال السنة بالسنة الميلادية (تبدأ ١ كانون الثاني)
+const yKey=()=>{const y=hYear();return y?'g'+y:''};
 async function loadYear(force){const API=O(),k=yKey();if(!API||!API.db||!k||!navigator.onLine)return;if(!force&&ycache&&Date.now()-yLoad<60000)return;yLoad=Date.now();
   try{const s=(await API.db.ref('leader/'+k).orderByChild('xp').limitToLast(220).get()).val()||{};
     ycache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:Math.min((v.xp|0)*5,v.yx|0||(v.xp|0)*5),k:v.xp|0,lv:v.lv|0,flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''}))
@@ -323,7 +323,7 @@ function drawHeroesPage(){const fl=window.Flag?Flag.get():'🇮🇶',fn=window.F
   $('#aqBody').innerHTML=`<div class="hrtabs"><button data-hp="w" class="${hrP=='w'?'on':''}">📅 أبطال الأسبوع</button><button data-hp="y" class="${hrP=='y'?'on':''}">🏆 أبطال السنة</button></div>
    <div class="hrtabs c"><button data-hc="all" class="${hrC=='all'?'on':''}">🌍 العالم</button><button data-hc="my" class="${hrC=='my'?'on':''}">${fl} ${esc(fn)}</button></div>
    <div class="hbox" style="margin-top:6px">${heroesHTML(1)}</div>
-   <p class="hnote">${hrP=='w'?'الترتيب بالأعمال الصالحة والتعلّم والانتصارات هذا الأسبوع · يبدأ من جديد كل جمعة':`أبطال السنة الهجرية ${yr?ar(yr)+' هـ':''} · تُجمع نقاط الأسابيع كلها`}<br>🏙️ ${B('زُر','زوري')} مدينة البطل ${B('وابنِ','وابني')} مثلها بأعمالك الصالحة 🌷</p>`;
+   <p class="hnote">${hrP=='w'?'الترتيب بالأعمال الصالحة والتعلّم والانتصارات هذا الأسبوع · يبدأ من جديد كل جمعة':`أبطال سنة ${yr?ar(yr):''} · تُجمع نقاط الأسابيع كلها`}<br>🏙️ ${B('زُر','زوري')} مدينة البطل ${B('وابنِ','وابني')} مثلها بأعمالك الصالحة 🌷</p>`;
   $('#aqBody').querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{hrP=b.dataset.hp;hrSave();drawHeroesPage();if(hrP==='y')loadYear().then(()=>{if($('#aqTitle').textContent==HTTL)drawHeroesPage()})});
   $('#aqBody').querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>{hrC=b.dataset.hc;hrSave();drawHeroesPage()})}
 function hrSave(){try{localStorage.setItem('usul5_hrtab',JSON.stringify({p:hrP,c:hrC}))}catch(e){}}
@@ -442,7 +442,7 @@ function publish(){const API=O();if(!API||!API.profile||!API.db)return;const s=s
   if(isAdm()){API.db.ref(`leader/${w}/${API.me}`).remove().catch(()=>{});const yk=yKey();if(yk)API.db.ref(`leader/${yk}/${API.me}`).remove().catch(()=>{});return}
   // v20.9: السيرفر يقبل زيادة محدودة بحسب الوقت (tx = وقت السيرفر)؛ إذا رُفضت نعيد المحاولة لاحقًا
   if(wx>0)API.db.ref(`leader/${w}/${API.me}`).update({nick:API.profile.nick,av:API.profile.av,xp:Math.min(20000,wx),lv:Math.min(200,s.L),tt,flg,tx:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{pubKey=''});
-  // (v30.0) أبطال السنة الهجرية: leader/y1448 — xp مقسوم على ٥ (قاعدة السيرفر: حد ٢٠٠٠٠ وزيادة محدودة بالوقت)، ونرفعه على دفعات
+  // (v30.0) أبطال السنة (v30.1 ميلادية): leader/g2026 — xp مقسوم على ٥ (قاعدة السيرفر: حد ٢٠٠٠٠ وزيادة محدودة بالوقت)، ونرفعه على دفعات
   const yk=yKey();if(!yk)return;
   if(!a.yr||a.yr.y!==yk){a.yr={y:yk,base:a.wk.base,s:0,t:0};Aamal.save()}
   const yx=Math.max(0,s.x-a.yr.base),tg=Math.min(20000,Math.ceil(yx/5));if(!yx||tg<=(a.yr.s|0))return;
