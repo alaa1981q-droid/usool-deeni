@@ -134,7 +134,7 @@ const HOUSES=(()=>{const L=[];const row=(x,za,zb)=>{const n=Math.floor(Math.abs(
 const nearHs=(x,z)=>HOUSES.some(h=>Math.abs(x-h[0])<3.6&&Math.abs(z-h[1])<3.6)||x<-3&&x>-16&&z<-45&&z>-64||x>4&&x<18.5&&z<-43.5&&z>-71;
 const CRK='usul5_cars_v1';let CARS={};try{CARS=JSON.parse(localStorage.getItem(CRK)||'{}')||{}}catch(e){}
 const crsv=()=>{try{localStorage.setItem(CRK,JSON.stringify(CARS))}catch(e){}};
-const VSAL={k:'sal',p:'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ',e:'💚',n:'الصلاة على محمد وآل محمد'},VTAS={k:'tas',p:'سُبْحَانَ اللَّهِ',e:'📿',n:'التسبيح'};
+const VSAL={k:'sal',p:SL('اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ'),e:'💚',n:SL('الصلاة على محمد وآل محمد')},VTAS={k:'tas',p:'سُبْحَانَ اللَّهِ',e:'📿',n:'التسبيح'};
 // [id، رمز، الاسم، الشكل، العمل الصوتي، العدد] — الأولى جائزة الرخصة
 const CARL=[['c1','🚙','سيارتي الصغيرة','mini',VSAL,10],['c2','🚗','سيارة العائلة','sedan',VTAS,33],['c3','🏎️','السيارة الرياضية','sport',VSAL,33],['c4','🚙','الجيب الكبير','suv',VTAS,50],['c5','✨','السيارة الذهبية','gold',VSAL,100]];
 // (v20.4) 🔧 كراج السيارة: كل قطعة تُفتح مرة واحدة بعمل صالح بصوتك، ثم يبدّل الطفل خياراتها مجّانًا
@@ -2660,7 +2660,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     // ثم يبني العمّال القصر. الرسوب: إعادة بعد ٣ دقائق. المدير قصره جاهز دائمًا.
     palace(){if(palaceMe()){A.qHub();return}
       if(bFl()<5){card(`👑 <b>حوّل بيتك إلى قصر!</b><br><small>${B('أكمل','أكملي')} طوابق بيتك الخمسة أولًا في «🏗️ لعبة طوابق البيت» (عندك ${arn(bFl())} من ٥) 🤍</small>`,[['🏗️ لعبة الطوابق',()=>closeTo(()=>oldHouse('game'))],['لاحقًا',null,'sec']]);return}
-      const st=[[QS.sal,'💚 الصلاة على محمد وآل محمد ٣٣ مرة بصوتك'],[QS.tas,'📿 سبحان اللَّه ٣٣ مرة بصوتك'],[QS.test,'📝 اختبار القصر: ٨ صحيحة من ١٠']],nx=st.findIndex(x=>!x[0]);
+      const st=[[QS.sal,SL('💚 الصلاة على محمد وآل محمد ٣٣ مرة بصوتك')],[QS.tas,'📿 سبحان اللَّه ٣٣ مرة بصوتك'],[QS.test,'📝 اختبار القصر: ٨ صحيحة من ١٠']],nx=st.findIndex(x=>!x[0]);
       const go1=nx===0?()=>voiceDeed(VSAL,33,'👑 القصر · الخطوة الأولى',()=>{QS.sal=1;qsv();jewels(5);A.palace()}):nx===1?()=>voiceDeed(VTAS,33,'👑 القصر · الخطوة الثانية',()=>{QS.tas=1;qsv();jewels(5);A.palace()}):()=>A.qTest();
       const wait=nx===2&&QS.tt&&Date.now()-QS.tt<180e3;
       card(`👑 <b>المرحلة السادسة: حوّل بيتك إلى قصر!</b><br><small>قصر كبير فيه بستان وحديقة بنافورة وحرّاس 💂</small><br><small style="line-height:1.9;display:block;text-align:right">${st.map(x=>(x[0]?'✅ ':'⬜ ')+x[1]).join('<br>')}</small>${wait?`<small style="color:#a0522d">⏳ ${B('راجع','راجعي')} دروسك… ${B('تستطيع','تستطيعين')} الاختبار بعد ${arn(Math.ceil((180e3-(Date.now()-QS.tt))/60e3))} دقيقة</small>`:''}`,
@@ -2681,7 +2681,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         card(`🎉 <b>مبارك! صار ${B('بيتك','بيتكِ')} قصرًا في الجنة 👑</b><br><small>فيه بستان وحديقة كبيرة بنافورة، وحرّاس يحرسونه 💂 · 💎 +٥٠</small>`,[['الحمد لله',null]])}},900)},
     // (v23.7) 👑 لوحة القصر: الدرجات + حيّ الخير + قصر في الجنة
     qHub(){const lv=palLv(),sn=SDL.filter(k=>sdLv(k)>=3).length,jn=jannahMe(),td=QS.lt===tdS();
-      const st=[[lv>=2,'👑 القصر الذهبي: الصلاة على محمد وآل محمد ٥٠ مرة بصوتك'],[lv>=3,'✨ قصر الأنوار: سبحان اللَّه ٥٠ مرة بصوتك'],[sn>=4,`🤲 حيّ الخير: ٤ صدقات جارية (${arn(sn)} من ٤)`],[jn,'🌿 قصر في الجنة']];
+      const st=[[lv>=2,SL('👑 القصر الذهبي: الصلاة على محمد وآل محمد ٥٠ مرة بصوتك')],[lv>=3,'✨ قصر الأنوار: سبحان اللَّه ٥٠ مرة بصوتك'],[sn>=4,`🤲 حيّ الخير: ٤ صدقات جارية (${arn(sn)} من ٤)`],[jn,'🌿 قصر في الجنة']];
       const bt=[];if(lv<3){if(td)bt.push(['⏳ الدرجة التالية غدًا',()=>card(`⏳ ${B('رفعتَ','رفعتِ')} ${B('قصرك','قصركِ')} اليوم ✔<br><small>درجة واحدة في اليوم… ${B('تعال','تعالي')} غدًا 🤍</small>`,[['حسنًا',null,'sec']]),'sec']);
         else bt.push(['⬆️ '+PLN[lv+1],()=>voiceDeed(lv===1?VSAL:VTAS,50,PLN[lv+1],()=>palUp())])}
       if(sn<4)bt.push(['🤲 حيّ الخير',()=>follow(()=>A.sdNext())]);else if(!jn)bt.push(['🌿 قصر في الجنة',()=>A.jannah()]);

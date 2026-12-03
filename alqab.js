@@ -26,7 +26,7 @@ const MEDALS=[
  {id:'fiqh',  e:'🕌',n:'فقيه الوضوء والصلاة',k:'fiqh',  at:[2,4,6,7],     u:'خطوة في «وضوئي وصلاتي»',go:'salah'},
  {id:'hifz',  e:'📖',n:'الحافظ الصغير',      k:'hifz',  at:[1,3,6,12],    u:'سورة حفظتها',           go:'hifz'},
  {id:'tilawa',e:'🎤',n:'القارئ',             k:'tilawa',at:[10,40,120,300],u:'آية قرأتها بصوتك',      go:'hifz'},
- {id:'sal',   e:'💚',n:'المصلّي على النبي',  k:'sal',   at:[10,100,500,1500],u:'صلاة على النبي وآله', go:'sal'},
+ {id:'sal',   e:'💚',n:'المصلّي على النبي',  k:'sal',   at:[10,100,500,1500],u:SL('صلاة على النبي وآله'), go:'sal'},
  {id:'tas',   e:'📿',n:'المسبّح',            k:'tas',   at:[10,100,330,1000],u:'تسبيحة',              go:'tas'},
  {id:'champ', e:'⚔️',n:'بطل التحديات',       k:'wins',  at:[1,5,15,40],   u:'فوز في التحدّي أونلاين',go:'online'},
  {id:'akhlaq',e:'🌷',n:'صاحب الأخلاق',       k:'akhlaq',at:[1,4,10,25],   u:'جولة ممتازة في «اختبر نفسك»',go:'nafsak'},
@@ -46,7 +46,7 @@ const TITLES=[
  {id:'faqih',e:'💧',n:'يعرف وضوءه وصلاته',    c:c=>c.fiqh2,      how:'انجح في اختبارَي الوضوء والصلاة'},
  {id:'hafiz',e:'📖',n:'حافظ القرآن الصغير',    c:c=>c.hifz>=5,    how:'احفظ ٥ سور'},
  {id:'qari', e:'🎤',n:'القارئ الصغير',         c:c=>c.tilawa>=40, how:'سمّع ٤٠ آية بصوتك'},
- {id:'muhib',e:'💚',n:'كثير الصلوات',       c:c=>c.sal>=100,   how:'صلِّ على النبي وآله ١٠٠ مرة'},
+ {id:'muhib',e:'💚',n:'كثير الصلوات',       c:c=>c.sal>=100,   how:SL('صلِّ على النبي وآله ١٠٠ مرة')},
  {id:'khuluq',e:'🌷',n:'صاحب الخُلق الجميل',   c:c=>c.akhlaq>=4,  how:'٤ جولات ممتازة في «اختبر نفسك»'},
  {id:'muwa', e:'🔥',n:'المواظب على الورد',     c:c=>c.wird>=7,    how:'سلسلة ٧ أيام في الورد اليومي'},
  {id:'jannah',e:'👑',n:'جامع الكؤوس',            c:c=>c.cups>=40,   how:'اجمع ٤٠ كأسًا'}];
@@ -83,7 +83,7 @@ const AREAS=[
  {id:'qr',n:'القرآن',e:'📖',m:['hifz','tilawa'],t:['صديق القرآن','حافظ القرآن'],go:'hifz',how:'احفظ السور وسمّعها بصوتك'},
  {id:'ch',n:'التحديات',e:'⚔️',m:['champ'],t:['مقدام التحديات','سيّد الميدان'],go:'contest',how:'العب التحديات أونلاين وافز'},
  {id:'ak',n:'الأخلاق',e:'🌷',m:['akhlaq'],t:['صاحب الخُلق','زينة الأخلاق'],go:'nafsak',how:'أجب إجابات ممتازة في «اختبر نفسك»'},
- {id:'dk',n:'الذكر',e:'💚',m:['sal','tas'],t:['الذاكر الصغير','محبّ النبي وآله'],go:'sal',how:'صلِّ على النبي وآله وسبّح الله بصوتك'}];
+ {id:'dk',n:'الذكر',e:'💚',m:['sal','tas'],t:['الذاكر الصغير',SL('محبّ النبي وآله')],go:'sal',how:SL('صلِّ على النبي وآله وسبّح الله بصوتك')}];
 const areaTier=(a,s)=>Math.max(...a.m.map(id=>s.tiers[id]|0));
 function autoTitle(s){const r=AREAS.map(a=>({a,t:areaTier(a,s)})).filter(x=>x.t>0).sort((x,y)=>y.t-x.t);
   if(!r.length)return null;const strong=r.filter(x=>x.t>=2);
@@ -507,7 +507,7 @@ function doBtns(){const a=Aamal,tp=window.Salah?Salah.todayPray().filter(Boolean
    <button data-do="hifz"${P()}><span>🎤</span>سمّعني آية</button>
    <button data-do="nafsak"${P()}><span>🌷</span>اختبر أخلاقي</button>`}
 /* (v29.5) 🪜 مستوياتي: سلّم الألقاب — ما أخذه الطفل ملوّن، والقادم رمادي مقفل، وبطاقة «المستوى القادم» فيها جوائزه وأسرع طريق إليه */
-const FAST=[['hifz','📖','احفظ سورة',15],['map','📚','أكمل مرحلة من الكتاب',10],['wird','🔥','وردك اليومي',4],['pray','🕌','سجّل صلاة صلّيتها',3],['sal','💚','صلِّ على النبي وآله ١٠ مرات',4],['tas','📿','سبّح ١٠ مرات',3]];
+const FAST=[['hifz','📖','احفظ سورة',15],['map','📚','أكمل مرحلة من الكتاب',10],['wird','🔥','وردك اليومي',4],['pray','🕌','سجّل صلاة صلّيتها',3],['sal','💚',SL('صلِّ على النبي وآله ١٠ مرات'),4],['tas','📿','سبّح ١٠ مرات',3]];
 function openLevels(ret){stopVc();show('alqab');aqBack=ret||null;$('#aqTitle').textContent='🪜 مستوياتي';
   const s=snap(),L=s.L,nx=L+1,left=need(nx)-s.x,f=Math.max(0,Math.min(1,(s.x-need(L))/(need(nx)-need(L)))),cur=lvName(L),nr=LEVELS.find(l=>l[0]>L),isR=nr&&nr[0]===nx;
   const ci=LEVELS.indexOf(cur);
@@ -539,7 +539,7 @@ function goTo(g,ret){const click=s=>{const e=$(s);e&&e.click()};
     online:()=>{window.onlineReturn=openProfile;openOnline()},map:goHome})[g]()}
 
 /* ---------- عدّاد الصلاة على النبي والتسبيح بالصوت ---------- */
-const PHR={sal:{t:'💚 صلِّ على النبي وآله',p:'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ',e:'💚',why:'«من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا»'},
+const PHR={sal:{t:SL('💚 صلِّ على النبي وآله'),p:SL('اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ'),e:'💚',why:'«من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا»'},
   tas:{t:'📿 سبّح الله',p:'سُبْحَانَ اللَّهِ',e:'📿',why:'التسبيح يملأ بيتك في الجنة بالخير 🌳'}};
 function streetLine(){const n=Aamal.salWin(),own=k=>window.Deco&&Deco.owns&&Deco.owns(k);
   const tgt=n>=1000?0:n>=500?1000:500;

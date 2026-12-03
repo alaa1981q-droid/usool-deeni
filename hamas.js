@@ -389,8 +389,8 @@ function door(d){const h=ramNow();if(!h||d>h.d)return;const o=ramDoors(h.y);
      <div class="hmgrid c2" style="grid-template-columns:1fr">${opts.map((x,k)=>`<button class="hmt" style="${PAL(k)};font-size:16px;padding:10px" data-o="${k}">${esc(x.t)}</button>`).join('')}</div><div class="fb" id="hmFb"></div>`,()=>{
       document.querySelectorAll('#modalIn [data-o]').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.o];
         if(x.ok){try{Voice.chime()}catch(e){}setTimeout(finish,300)}else{b.disabled=true;b.style.opacity=.45;const f=$q('#hmFb');f.className='fb bad';f.textContent=B('حاول مرة ثانية 🌱','حاولي مرة ثانية 🌱')}})});return}
-  const sal=ty=='sal',ph=sal?'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ':'سُبْحَانَ اللَّهِ';
-  modal(`<h3 style="margin:2px 0">🚪 باب اليوم ${arn(d)}: ${sal?'الصلاة على محمد وآل محمد':'التسبيح'} ×١٠</h3><div id="hmVc"></div><div class="nav"><button class="btn sec" id="hmRB">رجوع</button></div>`,()=>{
+  const sal=ty=='sal',ph=sal?SL('اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ'):'سُبْحَانَ اللَّهِ';
+  modal(SL(`<h3 style="margin:2px 0">🚪 باب اليوم ${arn(d)}: ${sal?'الصلاة على محمد وآل محمد':'التسبيح'} ×١٠</h3><div id="hmVc"></div><div class="nav"><button class="btn sec" id="hmRB">رجوع</button></div>`),()=>{
     $q('#hmRB').onclick=()=>{try{Voice.stop()}catch(e){}openRam()};
     try{Voice.counter($q('#hmVc'),{phrase:ph,target:10,emoji:sal?'💚':'📿',onDone:()=>{try{Voice.stop()}catch(e){}try{Aamal.add&&Aamal.add(sal?'sal':'tas',10)}catch(e){}setTimeout(finish,500)}})}catch(e){finish()}})}
 function ramTile(){let t=$q('#hmRam');const h=ramNow(),p=preRam();

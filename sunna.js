@@ -1,3 +1,4 @@
+window.SL=window.SL||(s=>s);
 /* v28.5 «المذاهب الخمسة» — المرحلة الثالثة (قُدّمت بطلب الشيخ): محتوى الطفل الذي اختار أهلُه أحد مذاهب أهل السنة.
    يُحمَّل بعد questions.js وقبل السكربت الرئيسي.
    - المرحلة ٠ «البداية»: أركان الإيمان الستة بدل بيت الأصول الخمسة (سورتا الحمد والتوحيد كما في الكتاب).
@@ -264,5 +265,11 @@ if(on){
 if(on){document.documentElement.classList.add('sunni');const st=document.createElement('style');
   st.textContent='html.sunni #openBook,html.sunni #openBook2,html.sunni #openSighar,html.sunni #dlBook,html.sunni #dlBook2{display:none!important}';
   document.head.appendChild(st)}
-window.Sunna={on,md:MD,stages,NEWQ};
+/* صيغة الصلاة على النبي: للطفل السني كما يقولها أهل السنة (طلب الشيخ ٢٠٢٦-١٢-٠٣) — SL(نص) يبدّل الصيغة في أي نص */
+const SALJ='اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ',SALS='اللّٰهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ وَعَلَىٰ آلِهِ وَصَحْبِهِ أَجْمَعِينَ';
+window.SL=s=>(!on||typeof s!=='string')?s:s.split(SALJ).join(SALS)
+  .replace(/اللهم صلِّ على محمد وآل محمد/g,'اللهم صلِّ على سيدنا محمد وعلى آله وصحبه أجمعين')
+  .replace(/محمد وآل محمد/g,'سيدنا محمد وآله وصحبه').replace(/النبي وآله(?! وصحبه)/g,'النبي وآله وصحبه');
+if(on&&typeof QEXTRA!=='undefined')QEXTRA.forEach(q=>{if(q.o)q.o=q.o.map(SL)});
+window.Sunna={on,md:MD,stages,NEWQ,SAL:on?SALS:SALJ};
 })();

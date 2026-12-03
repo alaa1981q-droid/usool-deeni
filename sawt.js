@@ -38,7 +38,7 @@ window.Aamal={get d(){return as},save:asave,dirt:dirtNow,cleanOne,cleanAll(){as.
     const jw={sal:5,tas:5}[k];if(jw&&window.Deco&&Deco.challenge&&Deco.challenge(jw*n,'g_'+k))setTimeout(()=>jwBanner(jw*n),m>0?2700:350);
     return m}};
 // [الرمز، الاسم، حرف الحفظ، الحد اليومي، اسم العمل]
-const GROW={sal:['🌹','وردة','a',3,'الصلاة على النبي وآله'],tas:['🐦','عصفور','b',3,'التسبيح'],pray:['🌷','زهرة','c',5,'صلاة صلّيتها'],
+const GROW={sal:['🌹','وردة','a',3,SL('الصلاة على النبي وآله')],tas:['🐦','عصفور','b',3,'التسبيح'],pray:['🌷','زهرة','c',5,'صلاة صلّيتها'],
   ayah:['⭐','نجمة','d',4,'آيات قرأتها بصوتك'],fiqh:['🌳','شجرة','e',3,'تعلّم الوضوء والصلاة'],hifz:['🌴','نخلة','f',2,'سورة حفظتها'],
   akhlaq:['🦋','فراشة','g',2,'خُلقٌ جميل'],wird:['🍎','تفاحة','h',1,'الورد اليومي'],dars:['🌻','دوّار شمس','i',3,'درس نجحت فيه'],win:['🏵️','وردة الأبطال','j',3,'فوز في تحدٍّ'],ctst:['🎈','بالون','k',4,'تحدٍّ لعبته']};
 function jwBanner(n){const d=document.createElement('div');d.className='ctbanner b3';d.style.cssText='font-size:18px;top:14%;white-space:normal;max-width:90vw;text-align:center';d.textContent='💎 +'+(typeof ar=='function'?ar(n):n)+' ماسات لبيتك في الجنة! بارك الله فيك';document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
