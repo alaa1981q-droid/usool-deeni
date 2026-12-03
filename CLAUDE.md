@@ -25,6 +25,10 @@ App name (chosen by the owner, v2.8): «جنّتي الصغيرة». Children's 
 
 - v29.2 (owner screenshot: «وين الرسالة؟ أريدها بالواجهة دائمًا»): `#mdhNote` is now ALWAYS on home under the hero, also for the admin: full green strip until the family chooses (or «لاحقًا» 3 days), then a compact strip «🕌 طريقة صلاة العائلة: المذهب X · التطبيق لكل المذاهب الإسلامية الخمسة — للأهل: اضغطوا هنا للتغيير» → math gate → mPick. Redrawn only when its key changes (`el.dataset.k`).
 
+## PENDING owner requests (saved 2026-12-03, owner: «احفظ طلبي عندك»)
+- «نكمل جوجل»: Google still shows the old title. New title is live («جنّتي الصغيرة — تعلّم دينك: أصوله وفروعه للأطفال», owner: we teach usul AND furu). Owner is travelling; when he is back at his COMPUTER: find which of his ~3 Google accounts owns the Search Console property; if none, add URL-prefix https://alaa1981q-droid.github.io/ with his main account via HTML tag (he pastes the meta tag → add to index.html of both repos → he clicks Verify), then «Request indexing» for / and /usool-deeni/. (Mobile deep links to /search-console/inspect gave 404.)
+- Owner is reviewing all Sunni content (sunna.js questions incl. v29.1 per-madhhab ones, salah.js `WAYS.sn`) with his Sunni test account and will report corrections; he will also report any problem he notices while using the app.
+
 ## Other app of the owner: «تطبيق إدارة المدرسة الأهلية»
 When the owner says «تطبيق إدارة المدرسة الأهلية» he means the school accounts app for his friend's school (مدرسة الأوائل), NOT this kids app. It lives in repo `alaa1981q-droid/alaa1981q-droid.github.io`, folder `madrasa/` (live: https://alaa1981q-droid.github.io/madrasa/); read that repo's CLAUDE.md first (attach it with add_repo if it is not in the session).
 
