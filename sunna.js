@@ -269,7 +269,8 @@ if(on){document.documentElement.classList.add('sunni');const st=document.createE
 const SALJ='اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ',SALS='اللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ وَعَلَىٰ آلِهِ وَصَحْبِهِ أَجْمَعِينَ';
 window.SL=s=>(!on||typeof s!=='string')?s:s.split(SALJ).join(SALS)
   .replace(/اللهم صلِّ على محمد وآل محمد/g,'اللهم صلِّ وسلِّم على سيدنا محمد وعلى آله وصحبه أجمعين')
-  .replace(/محمد وآل محمد/g,'سيدنا محمد وآله وصحبه').replace(/النبي وآله(?! وصحبه)/g,'النبي وآله وصحبه');
+  .replace(/محمد وآل محمد/g,'سيدنا محمد وآله وصحبه').replace(/النبي وآله(?! وصحبه)/g,'النبي وآله وصحبه')
+  .replace(/(صلّ?ى الله عليه وآله)(?! وسلم)/g,'$1 وسلم');
 if(on&&typeof QEXTRA!=='undefined')QEXTRA.forEach(q=>{if(q.o)q.o=q.o.map(SL)});
 window.Sunna={on,md:MD,stages,NEWQ,SAL:on?SALS:SALJ};
 })();
