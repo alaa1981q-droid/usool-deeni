@@ -117,6 +117,12 @@ const VO=[
  ['eid','🎉','في العيد',
   'عيدكم مبارك يا بطل! تقبّل الله صيامك وأعمالك، وكل عامٍ وأنت بخير.',
   'عيدكم مبارك يا بطلة! تقبّل الله صيامكِ وأعمالكِ، وكل عامٍ وأنتِ بخير.']];
+/* v29.0 الشيخ: «صوتي لا يطلع لأهل السنة… تسجيل خاص لهم». الطفل السني يسمع فقط تسجيلات _s / _sg (لا يسمع تسجيلات الأطفال الجعفريين). */
+const VSN={all:['مبارك يا بطل! أكملتَ دروس أصول دينك كلّها. صرتَ تعرف ربّك ونبيّك ودينك، وتحبّ الصحابة الكرام. بارك الله فيك.',
+  'مبارك يا بطلة! أكملتِ دروس أصول دينكِ كلّها. صرتِ تعرفين ربّكِ ونبيّكِ ودينكِ، وتحبّين الصحابة الكرام. بارك الله فيكِ.']};
+const SUN=()=>!!(window.Sunna&&Sunna.on);
+const SXI={b:'',g:'_g',s:'_s',sg:'_sg'};
+const vText=(v,sx)=>sx=='s'?(VSN[v[0]]||[v[3]])[0]:sx=='sg'?(VSN[v[0]]||[0,v[4]])[1]:sx=='g'?v[4]:v[3];
 const VK=k=>VO.find(v=>v[0]==k);
 let vidx=hs.vi||{};   // آخر فهرس معروف: {key: time}
 let idxLoaded=false;
@@ -125,7 +131,7 @@ let dbp=null;
 const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('jannah_voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 async function iget(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
 async function iput(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
-const vKey=k=>(!boy()&&vidx[k+'_g'])?k+'_g':k;
+const vKey=k=>SUN()?((!boy()&&vidx[k+'_sg'])?k+'_sg':k+'_s'):(!boy()&&vidx[k+'_g'])?k+'_g':k;
 const hasV=k=>!!vidx[vKey(k)];
 async function getAudio(k){const id=vKey(k),t=vidx[id];if(!t)return null;
   const c=await iget(id);if(c&&c.t===t)return c.a;
@@ -139,8 +145,7 @@ async function prefetch(){for(const v of VO){const id=vKey(v[0]);if(!vidx[id])co
 let cur=null,lastPlay=0;
 /* play(k): يُسمِع الطفل صوت الشيخ لهذه المناسبة (إن كان مسجّلًا). يرجع true إذا بدأ. */
 const RARE={wel:1,all:1,ram:1,eid:1};
-async function play(k,force){if(!VK(k)||!hasV(k))return false;if(k==='all'&&window.Sunna&&Sunna.on)return false; // تسجيل «all» يذكر الإمامة
-if(!force&&Date.now()-lastPlay<15000)return false;
+async function play(k,force){if(!VK(k)||!hasV(k))return false;if(!force&&Date.now()-lastPlay<15000)return false;
   if(!RARE[k]&&hs.vd===dk())return false; // صوت الشيخ مرة واحدة في اليوم فقط حتى لا يملّ الطفل
   const a=await getAudio(k);if(!a)return false;if(!RARE[k]){hs.vd=dk();hsave()}lastPlay=Date.now();
   if(cur){try{cur.au.pause()}catch(e){}cur.el.remove();cur=null}
@@ -166,13 +171,15 @@ function recorder(){const A=API();if(!A||!A.db){toast('⚠️ تحتاج إنت�
     const n=VO.filter(v=>ix[v[0]]).length;
     ov.innerHTML=`<button class="x">✖ رجوع</button><h2>🎙️ صوتي للأطفال</h2>
      <div class="note">اختر المناسبة، ستظهر لك العبارة مكتوبة، <b>اضغط على المايك مع الاستمرار واقرأها</b>، ثم ارفع إصبعك. تسمعها، وإذا أعجبتك اضغط «احفظ» فتصل لكل الأطفال.<br>تستطيع أن تقول كلامك أنت أيضًا، العبارة للمساعدة فقط. 👦 للأولاد، و👧 للبنات (اختياري: إذا لم تسجّل للبنات يسمعن تسجيل الأولاد).<br>سجّلتَ <b>${arn(n)}</b> من ${arn(VO.length)}.</div>
-     <div class="hmgrid">${VO.map((v,i)=>`<button class="hmt ${ix[v[0]]?'ok':''}" style="${PAL(i)}" data-k="${v[0]}"><span class="e">${v[1]}</span>${v[2]}<span class="st ${ix[v[0]]?'':'no'}">${ix[v[0]]?'✅ مسجّل':'⏺ لم يُسجّل'}${ix[v[0]+'_g']?' · 👧✅':''}</span></button>`).join('')}</div>`;
+     <div class="hmgrid">${VO.map((v,i)=>`<button class="hmt ${ix[v[0]]?'ok':''}" style="${PAL(i)}" data-k="${v[0]}"><span class="e">${v[1]}</span>${v[2]}<span class="st ${ix[v[0]]?'':'no'}">${ix[v[0]]?'✅ مسجّل':'⏺ لم يُسجّل'}${ix[v[0]+'_g']?' · 👧✅':''}${ix[v[0]+'_s']||ix[v[0]+'_sg']?' · 🟢 سنّي✅':''}</span></button>`).join('')}</div>`;
     ov.querySelector('.x').onclick=close;
     ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sx='b';one(b.dataset.k)})}
-  function one(k){stopAll();curK=k;blob=null;mode='';const v=VK(k),id=k+(sx=='g'?'_g':''),has=!!vidx[id];
+  function one(k){stopAll();curK=k;blob=null;mode='';const v=VK(k),id=k+SXI[sx],has=!!vidx[id];
     ov.innerHTML=`<button class="x">› القائمة</button><h2>${v[1]} ${v[2]}</h2>
      <div class="hmsel"><button data-sx="b" class="${sx=='b'?'on':''}">👦 للأولاد</button><button data-sx="g" class="${sx=='g'?'on':''}">👧 للبنات</button></div>
-     <div class="hvtext">${esc(sx=='g'?v[4]:v[3])}</div>
+     <div class="hmsel"><button data-sx="s" class="${sx=='s'?'on':''}">👦 أولاد أهل السنة</button><button data-sx="sg" class="${sx=='sg'?'on':''}">👧 بنات أهل السنة</button></div>
+     ${sx=='s'||sx=='sg'?'<div class="note" style="margin:4px 0">🟢 هذا التسجيل يسمعه فقط الأطفال الذين اختار أهلهم مذهبًا من مذاهب أهل السنة. وإذا لم تسجّل للبنات يسمعن تسجيل الأولاد.</div>':''}
+     <div class="hvtext">${esc(vText(v,sx))}</div>
      <button class="hvmic" id="hvMic" aria-label="سجّل">🎤</button>
      <div class="hvlv"><i id="hvLv"></i></div>
      <div class="hvst" id="hvSt">${has?'✅ عندك تسجيل محفوظ لهذه المناسبة':'اضغط المايك مع الاستمرار واقرأ العبارة'}</div>
@@ -209,7 +216,7 @@ function recorder(){const A=API();if(!A||!A.db){toast('⚠️ تحتاج إنت�
     let au=null;$q('#hvPl').onclick=()=>{if(au)au.pause();au=new Audio(url);au.play().catch(()=>{})};
     $q('#hvRe').onclick=()=>{if(au)au.pause();one(curK)};
     $q('#hvSv').onclick=()=>{if(au)au.pause();const b=$q('#hvSv');b.disabled=true;b.textContent='⏳ يُرسل…';
-      const fr=new FileReader();fr.onload=async()=>{const a=fr.result,id=curK+(sx=='g'?'_g':''),t=Date.now();
+      const fr=new FileReader();fr.onload=async()=>{const a=fr.result,id=curK+SXI[sx],t=Date.now();
         if(a.length>240000){b.disabled=false;b.textContent='✅ احفظ وأرسل للأطفال';$q('#hvSt').textContent='⚠️ التسجيل طويل، اجعله أقصر';return}
         try{await A.db.ref('voices/'+id).set({a,t});await A.db.ref('voicesIdx/'+id).set(t);vidx[id]=t;hs.vi=vidx;hsave();await iput(id,{t,a});
           toast('✅ حُفظ صوتك ووصل للأطفال');list()}
