@@ -69,6 +69,9 @@
       db.ref('.info/serverTimeOffset').on('value', s => { off = s.val() || 0; });
       const p = await withTimeout(db.ref('profiles/' + me).once('value'), 20000, 'db');
       profile = p.val();
+      // v30.4: عقدة بلا اسم (مثلًا اختار الأهل «طريقة الصلاة» قبل أن يسجّل الطفل اسمه) ليست حسابًا مسجّلًا
+      if (profile && !profile.nick) profile = null;
+      else if (profile && state.mdh && profile.mdh !== state.mdh) { profile.mdh = state.mdh; db.ref('profiles/' + me).update({ mdh: state.mdh }).catch(() => {}); }
       if (profile && profile.nick && (state.nick !== profile.nick || state.av !== profile.av)) { state.nick = profile.nick; state.av = profile.av; save(); }
       // v26.4: العمر (سنة الميلاد by) — من الحساب إلى الجهاز، أو من الجهاز إلى الحساب
       if (profile && profile.by && !state.by) { state.by = profile.by; save(); }
@@ -212,6 +215,7 @@
           profile = Object.assign({ wins: 0, games: 0 }, profile || {}, { nick, av, sx, code, own: isOwn }, extra);
           if (window.Cups && Cups.setSex) Cups.setSex(sx);
           if (window.Flag) profile.flg = Flag.get();
+          if (state.mdh) profile.mdh = state.mdh; // v30.4
           state.nsx = 0; state.sxp = 0;
           await db.ref('profiles/' + me).set(Object.assign({}, profile, { tg: firebase.database.ServerValue.TIMESTAMP })); // v21.0: tg لازم يبقى (قواعد ضد الغش)
           state.online = true; state.nick = nick; state.av = av; save();

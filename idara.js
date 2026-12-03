@@ -235,11 +235,13 @@ const onNow=p=>(p.on&&Date.now()-p.on<10*60000)||plNow(p);
 // v10.7: «الجديد» = سجّل خلال آخر ٢٤ ساعة فقط
 const fresh=p=>p.since>Math.max(lastV,Date.now()-864e5);
 const JOPT=[0,10,25,50,100,200,500,1000].map(n=>`<option value="${n}">${n?`💎 ${ar(n)} جوهرة`:'بلا جواهر'}</option>`).join('');
-let all=null,heroes=null,tab='all',q='';
+let all=null,half=[],heroes=null,tab='all',q='';
 const key=r=>Math.max(r.xp|0,(r.wins|0)*10);
 async function loadKids(API){
   if(!heroes){try{const s=(await API.db.ref('leader/'+API.week()).get()).val()||{};heroes=Object.entries(s).map(([id,v])=>({id,...v})).filter(r=>!r.adm&&r.id!=API.me).sort((a,b)=>key(b)-key(a)).slice(0,15)}catch(e){heroes=[]}}
   if(!all){try{const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>({id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0,...myOf(v)}))}catch(e){all=[]}}
+  // v30.4: من ليس له اسم لم يسجّل بعد (فتح التطبيق فقط، أو اختار الأهل طريقة الصلاة) — يُعرض وحده، لا مع المشتركين
+  if(all&&!all._s){half=all.filter(p=>p.nick=='؟');all=all.filter(p=>p.nick!='؟');all._s=1}
   try{bans=(await API.db.ref('bans').get()).val()||{}}catch(e){bans={}}
   try{reps=(await API.db.ref('reports').get()).val()||{}}catch(e){reps={}}}
 // 🚩 بلاغات الأسماء (v20.7): reports/{الطفل}/{المبلِّغ} = {n: الاسم وقت البلاغ, t}
@@ -263,13 +265,13 @@ function ago(t){if(!t)return 'لم يُسجَّل بعد';const m=Math.round((Da
   const w=(n,one,two,few,many)=>n==1?one:n==2?two:n<=10?`${ar(n)} ${few}`:`${ar(n)} ${many}`;
   if(m<2)return 'الآن';if(m<60)return 'قبل '+w(m,'دقيقة','دقيقتين','دقائق','دقيقة');const h=Math.round(m/60);if(h<24)return 'قبل '+w(h,'ساعة','ساعتين','ساعات','ساعة');
   const d=Math.round(h/24);return d<30?'قبل '+w(d,'يوم','يومين','أيام','يومًا'):new Date(t).toLocaleDateString('ar-IQ')}
-function kidRow(r,i){const p=all&&all.find(x=>x.id==r.id)||{};const lv=r.lv||p.lv,tt=r.tt||p.tt,b=banOf(r.id),w=r.wins||p.wins,on=onNow(p)||(p.seen&&Date.now()-p.seen<180000);
+function kidRow(r,i){const p=all&&all.find(x=>x.id==r.id)||half.find(x=>x.id==r.id)||{};const lv=r.lv||p.lv,tt=r.tt||p.tt,b=banOf(r.id),w=r.wins||p.wins,on=onNow(p)||(p.seen&&Date.now()-p.seen<180000);
   const rk=i!=null?(['🥇','🥈','🥉'][i]||ar(i+1)):'';
   const sub=esc(tt||'');
   const st=[lv?`⭐ ${ar(lv)}`:'',r.xp?`✨ ${ar(r.xp)}`:'',w?`🏆 ${ar(w)}`:''].filter(Boolean).join('  ');
   const gn=gone(p);
   return `<div class="idk ${i!=null&&i<3?'top'+(i+1):''} ${gn?'gone':''}" data-k="${esc(r.id)}"><span class="rk">${rk}</span><span class="av">${esc(p.av||r.av)}${on?'<i class="on"></i>':''}</span>
-    <span class="nm"><b>${esc(p.nick||r.nick)}${b?' ⛔':''}${cheat(p)?' 🔢':''}${wrong(p)?' ⚠️':''}${gn?' 💤':''}</b>${gn?`<small class="gn">💤 غائب منذ ${ar(goneDays(p))} يومًا</small>`:''}${tab=='pnow'?(plNow(p)?`<small class="gn" style="color:#14794f">🎮 يلعب مباراة الآن · بدأ ${ago(p.pl)}</small>`:`<small class="gn" style="color:#14794f">🟢 داخل التطبيق الآن</small>`):''}${tab=='hz'?`<small class="gn" style="color:#14794f">📖 حفظ ${ar(p.hz)} ${p.hz>2&&p.hz<11?'سور':'سورة'}</small>`:''}${tab=='pr'?`<small class="gn" style="color:#14794f">🕌 ${ar(p.pr)} صلاة</small>`:''}${(tab=='new'||tab=='fresh')&&p.since?`<small class="gn" style="color:#14794f">🆕 سجّل ${ago(p.since)}</small>`:''}${repN(r.id)?`<small class="gn" style="color:#c43d38">🚩 بلّغ عن اسمه ${ar(repN(r.id))}</small>`:''}${tab=='names'&&p.hist?`<small class="gn">✏️ كان: ${esc(p.hist.split('|').join('، '))} · ${ago(p.nts)}</small>`:''}${st?`<small class="st1">${st}</small>`:''}${sub?`<small>${sub}</small>`:''}</span>
+    <span class="nm"><b>${(p.nick||r.nick)=='؟'?'❔ بلا اسم بعد':esc(p.nick||r.nick)}${b?' ⛔':''}${cheat(p)?' 🔢':''}${wrong(p)?' ⚠️':''}${gn?' 💤':''}</b>${gn?`<small class="gn">💤 غائب منذ ${ar(goneDays(p))} يومًا</small>`:''}${tab=='pnow'?(plNow(p)?`<small class="gn" style="color:#14794f">🎮 يلعب مباراة الآن · بدأ ${ago(p.pl)}</small>`:`<small class="gn" style="color:#14794f">🟢 داخل التطبيق الآن</small>`):''}${tab=='hz'?`<small class="gn" style="color:#14794f">📖 حفظ ${ar(p.hz)} ${p.hz>2&&p.hz<11?'سور':'سورة'}</small>`:''}${tab=='pr'?`<small class="gn" style="color:#14794f">🕌 ${ar(p.pr)} صلاة</small>`:''}${(tab=='new'||tab=='fresh')&&p.since?`<small class="gn" style="color:#14794f">🆕 سجّل ${ago(p.since)}</small>`:''}${repN(r.id)?`<small class="gn" style="color:#c43d38">🚩 بلّغ عن اسمه ${ar(repN(r.id))}</small>`:''}${tab=='names'&&p.hist?`<small class="gn">✏️ كان: ${esc(p.hist.split('|').join('، '))} · ${ago(p.nts)}</small>`:''}${st?`<small class="st1">${st}</small>`:''}${sub?`<small>${sub}</small>`:''}</span>
     <button class="gb" data-g="${esc(r.id)}" aria-label="جائزة">🎁</button></div>`}
 /* 📋 تفاصيل تقدّم الطفل للمدير: مربعات صغيرة مجسّمة */
 function kidDetails(sm,HL){const u=String((sm&&sm.u)||(HL&&HL.u)||'00000'),W=['لا يوجد','خشبي','حجري','رخامي'],G=['لم تُزرع','خضراء','ورود وممرّ','نافورة'];
@@ -400,6 +402,7 @@ function buildFor(id,p,hv){const API=O(),M=window.Madina;if(!M)return;const lv=M
 function drawKids(){const el=$('#idKids');if(!el)return;let rows=[],num=false;
   const fl=FL[tab],hd=$('#kHd');if(hd)hd.remove();
   if(fl)el.insertAdjacentHTML('beforebegin',`<div id="kHd" class="idfh">${fl[0]}</div>`);
+  if(tab=='half')el.insertAdjacentHTML('beforebegin',`<div id="kHd" class="idfh">❔ لم يكملوا التسجيل · ${ar(half.length)}<br><small style="font-weight:600">فتحوا التطبيق (أو اختار أهلهم طريقة الصلاة) لكن الطفل لم يكتب اسمه في «اسمي وصورتي». يظهرون مع المشتركين حين يكتبون اسمهم.</small></div>`);
   if(tab=='dl'&&dlSet===false){el.innerHTML=`<p class="tip">لرؤية أسماء من نزّلوا الكتاب يجب تحديث قواعد Firebase مرة واحدة (أرسلها لك Claude).<br>العدد الكلّي ظاهر في الإحصائيات.</p>`;return}
   if(tab=='dl'&&dlSet===null){el.innerHTML='<p class="tip">⏳</p>';return}
   if(fl){rows=(all||[]).filter(fl[1]).sort(fl[2]);num=tab=='lv'||tab=='play';$('#kHd').textContent=`${fl[0]} · ${ar(rows.length)}`}
@@ -410,6 +413,7 @@ function drawKids(){const el=$('#idKids');if(!el)return;let rows=[],num=false;
   else if(tab=='gone'){rows=(all||[]).filter(gone).sort((a,b)=>a.seen-b.seen)}
   else if(tab=='names'){rows=(all||[]).filter(p=>p.hist).sort((a,b)=>b.nts-a.nts)}
   else if(tab=='rep'){rows=(all||[]).filter(p=>repN(p.id)).sort((a,b)=>repN(b.id)-repN(a.id))}
+  else if(tab=='half'){rows=half.slice().sort((a,b)=>(b.seen||b.since||0)-(a.seen||a.since||0))}
   else if(tab=='recent'){rows=(all||[]).filter(p=>p.seen).sort((a,b)=>b.seen-a.seen).slice(0,30)}
   else{const t=q.trim().replace(/[أإآ]/g,'ا');rows=(all||[]).filter(r=>!t||String(r.nick).replace(/[أإآ]/g,'ا').includes(t)||String(r.code).toUpperCase()==t.toUpperCase()).sort((a,b)=>(b.seen||0)-(a.seen||0))}
   const total=rows.length;rows=rows.slice(0,lim);
@@ -460,11 +464,11 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
   $('#tFind').onclick=()=>{if(!all)return;openKids();setTimeout(()=>{const i=$('#kQ');if(i)i.focus()},150)};
   $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tVoice').onclick=()=>{if(window.Hamas)Hamas.recorder()};$('#tYt').onclick=()=>ytSet(API);
   await loadKids(API);{const e=$('#idMyN'),n=(all||[]).filter(p=>p.mt||p.mn).length;if(e)e.textContent=n?`⚔️ لعبها ${ar(n)} ${n==1?'طفل':n==2?'طفلان':n<=10?'أطفال':'طفلًا'} · النجوم وأبطال الميادين`:'لم يلعبها أحد بعد'}
-  {const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=(all||[]).filter(x=>!x.seen).length;
+  {const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=half.length;
     const k=(i,v)=>{const e=$('#idK'+i);if(e)e.textContent=ar(v)};k(1,n);k(2,(all||[]).filter(p=>p.since&&Date.now()-p.since<864e5).length);k(3,(all||[]).filter(onNow).length);
     const fr=lastV?(all||[]).filter(fresh).length:0,nb=$('#idNew');
     if(nb&&fr){nb.hidden=false;nb.innerHTML=`<span class="bl">🔔</span> ${fr==1?'مشترك جديد واحد':fr==2?'مشتركان جديدان':ar(fr)+(fr<=10?' مشتركين جدد':' مشتركًا جديدًا')} من آخر مرة فتحت الإدارة ‹`;nb.onclick=()=>openKids('fresh')}
-    if(c)c.innerHTML=`💤 غائبون شهرًا أو أكثر: ${ar(g)}${u?` · ❔ بلا تسجيل دخول: ${ar(u)}`:''}`;
+    if(c){c.innerHTML=`💤 غائبون شهرًا أو أكثر: ${ar(g)}${u?`<br><button id="idHalf" style="margin-top:5px;background:#fff8e1;color:#7a5200;border:1.5px solid #e7c66b;border-radius:12px;padding:5px 12px;font:inherit;font-weight:800;box-shadow:0 3px 0 #c9a23a">❔ فتحوا التطبيق ولم يكتبوا اسمهم بعد: ${ar(u)} ‹</button>`:''}`;const hb=$('#idHalf');if(hb)hb.onclick=()=>openKids('half')}
     const rq=$('#idRepN');if(rq)rq.textContent=repSum();
     const sn=$('#idSubsN');if(sn)sn.textContent=`${ar(n)} طفل · ☀️ ${ar((all||[]).filter(p=>p.seen&&Date.now()-p.seen<864e5).length)} اليوم`}
   stats(API);

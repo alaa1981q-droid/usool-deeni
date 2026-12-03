@@ -12,7 +12,7 @@ const MDH=[['j','الجعفري','🕌'],['h','الحنفي','📗'],['m','ال�
 const mGet=()=>MDH.some(x=>x[0]===state.mdh)?state.mdh:'j';
 const mName=k=>(MDH.find(x=>x[0]===(k||mGet()))||MDH[0])[1];
 function mSet(k){if(!MDH.some(x=>x[0]===k))return;state.mdh=k;save();
-  try{const A=window.OnlineAPI,u=A&&A.auth&&A.auth.currentUser;if(A&&A.db&&u)A.db.ref('profiles/'+u.uid+'/mdh').set(k).catch(()=>{})}catch(e){}}
+  try{const A=window.OnlineAPI,u=A&&A.auth&&A.auth.currentUser;if(A&&A.db&&u&&A.profile&&A.profile.nick)A.db.ref('profiles/'+u.uid+'/mdh').set(k).catch(()=>{})}catch(e){}}
 function mPick(done){const c=mGet();
   modal(`<div style="font-size:44px">🕌</div><h3 style="margin:2px 0">على أي طريقة تصلّي عائلتكم؟</h3>
     <p style="font-size:14.5px;margin:4px 0 10px">نختار للطفل الوضوء والصلاة والأسئلة على طريقة عائلته.</p>
