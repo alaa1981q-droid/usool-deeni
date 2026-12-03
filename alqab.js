@@ -59,6 +59,8 @@ function xpOf(c){let x=c.deeds*3+c.stars*5+c.stages*10+c.hifz*15+c.tilawa*2+c.pr
 const need=L=>15*L*(L-1); // XP لبداية المستوى L
 const lvOf=x=>{let L=1;while(x>=need(L+1))L++;return L};
 const lvName=L=>{let r=LEVELS[0];LEVELS.forEach(l=>{if(L>=l[0])r=l});return r};
+// (v29.5) جائزة كل مستوى: جواهر تكبر مع المستوى، ومع كل لقب جديد ٥٠ جوهرة زيادة (الشيخ: «يشوف شنو يجي بالمستوى الجاي»)
+const lvJ=L=>5+L, rungAt=L=>LEVELS.find(l=>l[0]===L), lvPrize=L=>lvJ(L)+(rungAt(L)&&L>1?50:0);
 function snap(){const c=C(),x=xpOf(c),L=lvOf(x),tiers={};MEDALS.forEach(m=>tiers[m.id]=tierOf(m,c));
   return {c,x,L,tiers,titles:TITLES.filter(t=>t.c(c)).map(t=>t.id)}}
 // الجوائز في البيت بحسب الأعمال
@@ -188,6 +190,28 @@ css.textContent=`
 .aqts button span{font-size:22px;flex:none}
 .aqts button.on{outline:2.5px solid #f2b632}.aqts button.lock{opacity:.6;filter:grayscale(.5)}
 .aqpane[hidden]{display:none}
+button.aqlv{border:0;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.lvgo{display:block;margin:8px auto 2px;border:0;font:inherit;font-weight:800;font-size:15px;color:#7a4b00;background:#fff4d6;border-radius:16px;padding:7px 14px;box-shadow:0 4px 0 #e0a526,0 6px 12px rgba(200,150,30,.15),inset 0 2px 0 #fff}
+.lvgo:active,.lvfast button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0a526}
+.lvnext{background:linear-gradient(160deg,#fff8e0,#fff 75%);border-radius:22px;padding:10px 12px 12px;text-align:center;box-shadow:0 5px 0 #efd27a,0 10px 20px rgba(200,150,30,.15),inset 0 2px 0 #fff}
+.lvnext .h{font-size:19px;font-weight:800;color:#14794f}.lvnext .h b{font-size:24px}
+.lvh{font-weight:800;font-size:15.5px;margin:10px 0 6px;color:#7a4b00}
+.lvgs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.lvg{flex:1;min-width:84px;max-width:130px;background:#e5f1ff;border-radius:16px;padding:6px 4px;box-shadow:0 4px 0 #a9c7ee,inset 0 2px 0 #fff}
+.lvg.gold{background:#fff1c9;box-shadow:0 4px 0 #e0a526,inset 0 2px 0 #fff}
+.lvg span{display:block;font-size:30px;line-height:1.2}.lvg b{display:block;font-size:15px}.lvg small{font-size:12px;color:#5d6b63;font-weight:700}
+.lvsm{margin:8px 0 0;font-size:14px;color:#8a5a00}
+.lvfast{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvfast button{background:var(--c);border:0;border-radius:16px;padding:6px 3px;font:inherit;font-size:12.5px;font-weight:800;color:#3d5a4b;line-height:1.35;box-shadow:0 4px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.85)}
+.lvfast button span{display:block;font-size:26px;line-height:1.2}.lvfast button i{display:block;font-style:normal;color:#14794f}
+.lvlist{display:flex;flex-direction:column;gap:8px}
+.lvr{display:flex;align-items:center;gap:10px;background:var(--c);border-radius:18px;padding:7px 12px;box-shadow:0 4px 0 var(--d),0 6px 12px rgba(0,0,0,.05),inset 0 2px 0 rgba(255,255,255,.85)}
+.lvr .e{font-size:32px;line-height:1;flex:none;width:40px;text-align:center}.lvr .tx{flex:1;min-width:0}
+.lvr b{display:block;font-size:16px}.lvr small{display:block;font-size:12.5px;color:#5d6b63;font-weight:700}
+.lvr .st{flex:none;font-weight:800;font-size:13px;color:#14794f}
+.lvr.cur{--c:#fff1c9!important;--d:#e0a526!important;outline:3px solid #f2b632;transform:scale(1.02)}
+.lvr.lock{--c:#eef0ef!important;--d:#c9cfcc!important;color:#8a938e}
+.lvr.lock b i{font-style:normal;filter:grayscale(1);opacity:.55}.lvr.lock small{color:#9aa39e}
 
 .aqdo button{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 2px;font-size:13px;font-weight:700;color:var(--ink);position:relative}
 .aqdo button span{display:block;font-size:28px;line-height:1.3}.aqdo button i{position:absolute;top:-6px;left:-4px;font-style:normal}
@@ -387,11 +411,13 @@ function check(){const s=snap(),a=A();
   if(!up&&!rows.length){a.seen={L:s.L,tiers:s.tiers,titles:s.titles,tt:(autoTitle(s)||{}).id||''};Aamal.save();publish();return}
   if(busy()){pending=true;clearTimeout(soonT);soonT=setTimeout(check,3000);return}
   const seenL=seen.L;pending=false;a.seen={L:s.L,tiers:s.tiers,titles:s.titles,tt:(autoTitle(s)||{}).id||''};Aamal.save();publish();
+  let gotJ=0;if(up&&seenL>0){for(let L=seenL+1;L<=Math.min(s.L,seenL+5);L++)gotJ+=lvPrize(L);try{if(gotJ&&window.Deco)Deco.addJ(gotJ)}catch(e){}}
+  if(gotJ)rows.unshift(`<div class="row" style="background:#eaf6ff"><span>💎</span>جائزة المستوى: <b>+${ar(gotJ)}</b> جوهرة</div>`);
   const ln=lvName(s.L);
   try{fanfare();confetti()}catch(e){}
   modal(`<div class="lvup"><div class="big">${up?ln[1]:'🏅'}</div><h3 style="margin:2px 0;color:#14794f">${up?`ارتفعت درجتك! المستوى ${ar(s.L)}`:B('مبروك! ربحتَ جديدًا','مبروك! ربحتِ جديدًا')}</h3>
     ${up&&lvName(seenL)!==ln?`<p style="margin:0 0 6px;font-weight:800;color:#8a5a00">${B('صرتَ','صرتِ')} ${ln[2]} ${ln[1]}</p>`:up&&LEVELS.find(l=>l[0]>s.L)?`<p style="margin:0 0 6px;color:#8a5a00">${B('استمرّ','استمرّي')} حتى المستوى ${ar(LEVELS.find(l=>l[0]>s.L)[0])} ${B('لتصير','لتصيري')} ${LEVELS.find(l=>l[0]>s.L)[2]} ${LEVELS.find(l=>l[0]>s.L)[1]}</p>`:''}${rows.join('')}
-    <div class="nav"><button class="btn gold" id="lvMy">🏅 ملفّي</button><button class="btn sec" data-close>الحمد لله 🤲</button></div></div>`,()=>{$('#lvMy').onclick=()=>{closeModal();openProfile()}});
+    <div class="nav"><button class="btn gold" id="lvMy">🪜 مستوياتي</button><button class="btn sec" data-close>الحمد لله 🤲</button></div></div>`,()=>{$('#lvMy').onclick=()=>{closeModal();openProfile();openLevels(openProfile)}});
   if($('#home').classList.contains('on'))drawHome()}
 const soon=()=>{clearTimeout(soonT);soonT=setTimeout(check,1200)};
 
@@ -409,9 +435,10 @@ function openProfile(){stopVc();aqBack=null;show('alqab');$('#aqTitle').textCont
   const prof=O()&&O().profile;
   $('#aqBody').innerHTML=`<div class="aqhead"><div class="av">${avHTML()}</div><h2>${nameTag(myName(),isAdm())} <button class="aqflag" id="aqFlag" aria-label="علم دولتي">${window.Flag?Flag.get():''}</button></h2>
     <button class="aqloc" id="aqLoc">📍 ${window.Flag?Flag.name():'العراق'} · ${window.Adhan&&Adhan.city?Adhan.city[1]:'بغداد'} <i>✏️ دولتي ومدينتي</i></button>
-    <span class="aqlv">${ln[1]} المستوى ${ar(s.L)} · ${ln[2]}</span><br>${t?`<span class="aqtt">${t.e} ${t.n}</span>`:''}
+    <button class="aqlv" id="aqLv">${ln[1]} المستوى ${ar(s.L)} · ${ln[2]}</button><br>${t?`<span class="aqtt">${t.e} ${t.n}</span>`:''}
     <div class="xpbar" style="margin:8px 10px 2px;height:12px"><i style="width:${Math.round(f*100)}%"></i></div>
     <small style="color:var(--muted)">✨ ${ar(s.x)} نقطة · باقي ${ar(need(s.L+1)-s.x)} للمستوى ${ar(s.L+1)}</small>
+    <button class="lvgo" id="aqLadder">🪜 مستوياتي: ما أخذتُه وما ينتظرني 🎁</button>
     <div class="nav" style="margin-top:6px"><button class="btn sec" id="aqOn" style="padding:8px">${prof||state.nick?'✏️ غيّر اسمي وصورتي':'✏️ اكتب اسمك واختر صورتك'}</button></div></div>
    <div class="aqsec">🤲 ${B('أعمالك','أعمالكِ')} اليوم</div>
    <div class="aqdo">${doBtns()}</div>
@@ -422,6 +449,7 @@ function openProfile(){stopVc();aqBack=null;show('alqab');$('#aqTitle').textCont
    <div class="aqpane" data-pane="t" ${aqTab=='t'?'':'hidden'}><div class="aqts">${TITLES.map((x,i)=>{const own=s.titles.includes(x.id);return `<button data-t="${x.id}" style="${PAL(i)}" class="${own?'on':'lock'}"><span>${own?x.e:'🔒'}</span>${x.n}</button>`}).join('')}</div></div>`;
   $('#aqBody').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tone(880,.05,'sine',.08);aqTab=b.dataset.tab;
     $('#aqBody').querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('#aqBody').querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==aqTab)});
+  $('#aqLv').onclick=$('#aqLadder').onclick=()=>{tone(880,.05,'sine',.08);openLevels(openProfile)};
   bindDo($('#aqBody'),openProfile);
   $('#aqBody').querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{tone(880,.05,'sine',.08);goTo(DGO[b.dataset.dg],openProfile)});
   const hh=$('#aqHouse');if(hh){hh.style.cursor='pointer';hh.onclick=()=>view3D()};
@@ -447,6 +475,29 @@ function doBtns(){const a=Aamal,tp=window.Salah?Salah.todayPray().filter(Boolean
    <button data-do="salah"${P()}><span>🕌</span>وضوئي وصلاتي</button>
    <button data-do="hifz"${P()}><span>🎤</span>سمّعني آية</button>
    <button data-do="nafsak"${P()}><span>🌷</span>اختبر أخلاقي</button>`}
+/* (v29.5) 🪜 مستوياتي: سلّم الألقاب — ما أخذه الطفل ملوّن، والقادم رمادي مقفل، وبطاقة «المستوى القادم» فيها جوائزه وأسرع طريق إليه */
+const FAST=[['hifz','📖','احفظ سورة',15],['map','📚','أكمل مرحلة من الكتاب',10],['wird','🔥','وردك اليومي',4],['pray','🕌','سجّل صلاة صلّيتها',3],['sal','💚','صلِّ على النبي وآله ١٠ مرات',4],['tas','📿','سبّح ١٠ مرات',3]];
+function openLevels(ret){stopVc();show('alqab');aqBack=ret||null;$('#aqTitle').textContent='🪜 مستوياتي';
+  const s=snap(),L=s.L,nx=L+1,left=need(nx)-s.x,f=Math.max(0,Math.min(1,(s.x-need(L))/(need(nx)-need(L)))),cur=lvName(L),nr=LEVELS.find(l=>l[0]>L),isR=nr&&nr[0]===nx;
+  const ci=LEVELS.indexOf(cur);
+  const gifts=[`<div class="lvg"><span>💎</span><b>+${ar(lvJ(nx))}</b><small>جواهر لبيتك</small></div>`]
+    .concat(isR?[`<div class="lvg gold"><span>${nr[1]}</span><b>${nr[2]}</b><small>لقبك الجديد</small></div>`,`<div class="lvg"><span>🎉</span><b>+${ar(50)}</b><small>هدية اللقب</small></div>`]:[]);
+  const rows=LEVELS.map((l,i)=>{const to=LEVELS[i+1]?LEVELS[i+1][0]-1:0,rng=to&&to>l[0]?`المستوى ${ar(l[0])}–${ar(to)}`:to?`المستوى ${ar(l[0])}`:`المستوى ${ar(l[0])} وما بعده`;
+    const st=i<ci?'done':i===ci?'cur':'lock',pz=l[0]>1?`🎁 💎 ${ar(lvPrize(l[0]))}`:'🌱 البداية';
+    return `<div class="lvr ${st}" ${st=='cur'?'id="lvCur"':''} style="${PAL(i)}"><span class="e">${st=='lock'?'🔒':l[1]}</span><span class="tx"><b>${st=='lock'?`<i>${l[1]}</i> `:''}${l[2]}</b><small>${rng} · ${pz}</small></span>
+      <span class="st">${st=='done'?'✅':st=='cur'?`📍 ${B('أنت هنا','أنتِ هنا')}`:''}</span></div>`}).join('');
+  $('#aqBody').innerHTML=`<div class="lvnext"><div class="h">⬆️ المستوى القادم: <b>${ar(nx)}</b></div>
+     <div class="xpbar" style="height:13px;margin:6px 4px 3px"><i style="width:${Math.round(f*100)}%"></i></div>
+     <small>${B('باقي لك','باقي لكِ')} <b>${ar(left)}</b> نقطة ✨</small>
+     <div class="lvh">🎁 ماذا ينتظرك في المستوى ${ar(nx)}؟</div><div class="lvgs">${gifts.join('')}</div>
+     ${!isR&&nr?`<p class="lvsm">وبعدها عند المستوى ${ar(nr[0])} ${B('تصير','تصيرين')} <b>${nr[1]} ${nr[2]}</b> + 💎 ${ar(lvPrize(nr[0]))}</p>`:''}
+     ${!nr?`<p class="lvsm">👑 ${B('وصلتَ','وصلتِ')} أعلى الألقاب! وكل مستوى جديد يعطيك جواهر 💎</p>`:''}
+     <div class="lvh">🚀 أسرع طريق إلى المستوى القادم</div>
+     <div class="lvfast">${FAST.map(([g,e,n,x],i)=>`<button data-fg="${g}" style="${PAL(i)}"><span>${e}</span>${n}<i>+${ar(x)} ✨</i></button>`).join('')}</div></div>
+   <div class="aqsec" style="margin:14px 0 8px">🪜 سلّم ألقابي</div><div class="lvlist">${rows}</div>
+   <p class="hnote" style="text-align:center">الملوّن = ${B('أخذتَه','أخذتِه')} ✅ · الرمادي = ينتظرك 🔒</p>`;
+  $('#aqBody').querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{tone(880,.05,'sine',.08);goTo(b.dataset.fg,()=>openLevels(ret))});
+  const c=$('#lvCur');if(c)setTimeout(()=>{try{c.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},600)}
 function bindDo(el,ret){el.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{tone(880,.05,'sine',.08);goTo(b.dataset.do,ret)})}
 function goTo(g,ret){const click=s=>{const e=$(s);e&&e.click()};
   ({sal:()=>count('sal',ret),tas:()=>count('tas',ret),pray:()=>window.Salah&&Salah.openPray(),salah:()=>window.Salah&&Salah.open(),
@@ -510,7 +561,7 @@ if(window.Deco&&Deco.menuHook){const orig=Deco.menuHook;Deco.menuHook=function(B
   const box=document.createElement('div');box.className='dbuild';
   box.innerHTML=`<h4>🤲 ${B('ابنِ','ابني')} بيتك بالأعمال الصالحة · ${ar(own)}/${ar(all)} جائزة</h4><div class="aqdo">${doBtns()}</div>`;
   const jb=B0.querySelector('.jbar');(jb||hb).after(box);bindDo(box,()=>{show('bayt');Bayt.menu()});soon()}}
-window.Alqab={reload:()=>loadSocial(true),report:(id,n,a)=>reportName(id,n,a),soon,check,openProfile,snap,deedFor(id){const m={d_rose:'sal',d_palms:'sal',d_noor:'sal',d_birds:'tas',d_lamps:'pray',d_fruit:'pray',d_star:'hifz',d_spring:'salah',d_mosque:'salah'};goTo(m[id]||'salah',()=>{show('bayt');Bayt.menu()})}};
+window.Alqab={levels:r=>openLevels(r),reload:()=>loadSocial(true),report:(id,n,a)=>reportName(id,n,a),soon,check,openProfile,snap,deedFor(id){const m={d_rose:'sal',d_palms:'sal',d_noor:'sal',d_birds:'tas',d_lamps:'pray',d_fruit:'pray',d_star:'hifz',d_spring:'salah',d_mosque:'salah'};goTo(m[id]||'salah',()=>{show('bayt');Bayt.menu()})}};
 
 /* ---------- ربط الأحداث ---------- */
 // اختبر نفسك: الجولة الممتازة (كأسان أو أكثر) = عمل خُلقي
