@@ -44,6 +44,10 @@ body.night .bhouse::before{content:'🌙';position:absolute;right:3%;top:1%;widt
 .idk .nm small.st1{color:#14794f;font-size:14.5px;white-space:pre}
 .idk .stt{font-size:14px;font-weight:800;color:#3d5a4b;text-align:center;white-space:pre;flex:none;background:#f1f7f3;border-radius:12px;padding:4px 8px}
 .idk .gb{flex:none;width:44px;height:44px;border-radius:14px;border:0;font-size:22px;background:linear-gradient(#f59a3c,#e0731f);box-shadow:0 3px 0 #a8551a;color:#fff}
+.idcty{background:linear-gradient(160deg,#fff,#f3f8ff);border:1.5px solid #cfe0f3;box-shadow:0 3px 0 #cfe0f3;border-radius:16px;padding:6px 8px 8px;margin-bottom:8px;text-align:center}.idcty>b{display:block;font-size:15px;color:#1d3d6e;margin-bottom:5px}
+.idcty>div{display:flex;gap:6px}.idcty button{flex:1;border:0;border-radius:14px;padding:5px 2px;font:inherit;background:var(--c);box-shadow:0 4px 0 var(--d),0 4px 8px #0002,inset 0 2px 0 #fff9;color:#22324d;line-height:1.15}
+.idcty button i{font-style:normal;font-size:22px;display:block}.idcty button em{font-style:normal;font-weight:900;font-size:18px;display:block}.idcty button small{font-weight:800;font-size:12.5px}.idcty button.on{outline:3px solid #1fa463}
+.idcb{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}.idcb button,.idcb span{border:0;border-radius:12px;padding:4px 9px;font:inherit;font-size:13.5px;font-weight:800;background:#fff;color:#0b3d27;box-shadow:0 3px 0 #bfe3cc,0 2px 5px #0001}.idcb b{color:#c96a2a}
 .idfh{font-size:17px;font-weight:800;color:#0b3d27;background:linear-gradient(160deg,#fff,#e8f6ee);border:1.5px solid #bfe3cc;box-shadow:0 3px 0 #bfe3cc;border-radius:14px;padding:6px 10px;margin-bottom:8px;text-align:center}
 .idsubs{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:10px 14px;border-radius:20px;text-align:right;color:inherit;
  background:linear-gradient(160deg,#fff 0%,#e7f1fd 90%);border:2px solid #bcd5f3;box-shadow:0 5px 0 #bcd5f3,0 8px 14px rgba(20,60,90,.1),inset 0 1px 0 #fff}
@@ -239,7 +243,7 @@ let all=null,half=[],heroes=null,tab='all',q='';
 const key=r=>Math.max(r.xp|0,(r.wins|0)*10);
 async function loadKids(API){
   if(!heroes){try{const s=(await API.db.ref('leader/'+API.week()).get()).val()||{};heroes=Object.entries(s).map(([id,v])=>({id,...v})).filter(r=>!r.adm&&r.id!=API.me).sort((a,b)=>key(b)-key(a)).slice(0,15)}catch(e){heroes=[]}}
-  if(!all){try{const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>({id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0,...myOf(v)}))}catch(e){all=[]}}
+  if(!all){try{const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>({id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0,flg:typeof v.flg=='string'?v.flg:'',cty:typeof v.cty=='string'?v.cty.slice(0,40):'',...myOf(v)}))}catch(e){all=[]}}
   // v30.4: من ليس له اسم لم يسجّل بعد (فتح التطبيق فقط، أو اختار الأهل طريقة الصلاة) — يُعرض وحده، لا مع المشتركين
   if(all&&!all._s){half=all.filter(p=>p.nick=='؟');all=all.filter(p=>p.nick!='؟');all._s=1}
   try{bans=(await API.db.ref('bans').get()).val()||{}}catch(e){bans={}}
@@ -271,7 +275,7 @@ function kidRow(r,i){const p=all&&all.find(x=>x.id==r.id)||half.find(x=>x.id==r.
   const st=[lv?`⭐ ${ar(lv)}`:'',r.xp?`✨ ${ar(r.xp)}`:'',w?`🏆 ${ar(w)}`:''].filter(Boolean).join('  ');
   const gn=gone(p);
   return `<div class="idk ${i!=null&&i<3?'top'+(i+1):''} ${gn?'gone':''}" data-k="${esc(r.id)}"><span class="rk">${rk}</span><span class="av">${esc(p.av||r.av)}${on?'<i class="on"></i>':''}</span>
-    <span class="nm"><b>${(p.nick||r.nick)=='؟'?'❔ بلا اسم بعد':esc(p.nick||r.nick)}${b?' ⛔':''}${cheat(p)?' 🔢':''}${wrong(p)?' ⚠️':''}${gn?' 💤':''}</b>${gn?`<small class="gn">💤 غائب منذ ${ar(goneDays(p))} يومًا</small>`:''}${tab=='pnow'?(plNow(p)?`<small class="gn" style="color:#14794f">🎮 يلعب مباراة الآن · بدأ ${ago(p.pl)}</small>`:`<small class="gn" style="color:#14794f">🟢 داخل التطبيق الآن</small>`):''}${tab=='hz'?`<small class="gn" style="color:#14794f">📖 حفظ ${ar(p.hz)} ${p.hz>2&&p.hz<11?'سور':'سورة'}</small>`:''}${tab=='pr'?`<small class="gn" style="color:#14794f">🕌 ${ar(p.pr)} صلاة</small>`:''}${(tab=='new'||tab=='fresh')&&p.since?`<small class="gn" style="color:#14794f">🆕 سجّل ${ago(p.since)}</small>`:''}${repN(r.id)?`<small class="gn" style="color:#c43d38">🚩 بلّغ عن اسمه ${ar(repN(r.id))}</small>`:''}${tab=='names'&&p.hist?`<small class="gn">✏️ كان: ${esc(p.hist.split('|').join('، '))} · ${ago(p.nts)}</small>`:''}${st?`<small class="st1">${st}</small>`:''}${sub?`<small>${sub}</small>`:''}</span>
+    <span class="nm"><b>${p.flg&&p.flg!='🇮🇶'?esc(p.flg)+' ':''}${(p.nick||r.nick)=='؟'?'❔ بلا اسم بعد':esc(p.nick||r.nick)}${b?' ⛔':''}${cheat(p)?' 🔢':''}${wrong(p)?' ⚠️':''}${gn?' 💤':''}</b>${gn?`<small class="gn">💤 غائب منذ ${ar(goneDays(p))} يومًا</small>`:''}${tab=='pnow'?(plNow(p)?`<small class="gn" style="color:#14794f">🎮 يلعب مباراة الآن · بدأ ${ago(p.pl)}</small>`:`<small class="gn" style="color:#14794f">🟢 داخل التطبيق الآن</small>`):''}${tab=='hz'?`<small class="gn" style="color:#14794f">📖 حفظ ${ar(p.hz)} ${p.hz>2&&p.hz<11?'سور':'سورة'}</small>`:''}${tab=='pr'?`<small class="gn" style="color:#14794f">🕌 ${ar(p.pr)} صلاة</small>`:''}${(tab=='new'||tab=='fresh')&&p.since?`<small class="gn" style="color:#14794f">🆕 سجّل ${ago(p.since)}</small>`:''}${repN(r.id)?`<small class="gn" style="color:#c43d38">🚩 بلّغ عن اسمه ${ar(repN(r.id))}</small>`:''}${tab=='names'&&p.hist?`<small class="gn">✏️ كان: ${esc(p.hist.split('|').join('، '))} · ${ago(p.nts)}</small>`:''}${st?`<small class="st1">${st}</small>`:''}${sub?`<small>${sub}</small>`:''}</span>
     <button class="gb" data-g="${esc(r.id)}" aria-label="جائزة">🎁</button></div>`}
 /* 📋 تفاصيل تقدّم الطفل للمدير: مربعات صغيرة مجسّمة */
 function kidDetails(sm,HL){const u=String((sm&&sm.u)||(HL&&HL.u)||'00000'),W=['لا يوجد','خشبي','حجري','رخامي'],G=['لم تُزرع','خضراء','ورود وممرّ','نافورة'];
@@ -406,7 +410,11 @@ function drawKids(){const el=$('#idKids');if(!el)return;let rows=[],num=false;
   if(tab=='half')el.insertAdjacentHTML('beforebegin',`<div id="kHd" class="idfh">❔ لم يكملوا التسجيل · ${ar(half.length)}<br><small style="font-weight:600">فتحوا التطبيق (أو اختار أهلهم طريقة الصلاة) لكن الطفل لم يكتب اسمه في «اسمي وصورتي». يظهرون مع المشتركين حين يكتبون اسمهم.</small></div>`);
   if(tab=='dl'&&dlSet===false){el.innerHTML=`<p class="tip">لرؤية أسماء من نزّلوا الكتاب يجب تحديث قواعد Firebase مرة واحدة (أرسلها لك Claude).<br>العدد الكلّي ظاهر في الإحصائيات.</p>`;return}
   if(tab=='dl'&&dlSet===null){el.innerHTML='<p class="tip">⏳</p>';return}
-  if(fl){rows=(all||[]).filter(fl[1]).sort(fl[2]);num=tab=='lv'||tab=='play';$('#kHd').textContent=`${fl[0]} · ${ar(rows.length)}`}
+  if(tab.startsWith('c:')){const f=tab.slice(2);rows=(all||[]).filter(p=>p.flg==f).sort(bySeen);el.insertAdjacentHTML('beforebegin',`<div id="kHd" class="idfh">${esc(f)} من ${esc(flN(f))} · ${ar(rows.length)}</div>`)}
+  else if(fl){rows=(all||[]).filter(fl[1]).sort(fl[2]);num=tab=='lv'||tab=='play';$('#kHd').textContent=`${fl[0]} · ${ar(rows.length)}`;
+    if(tab=='ar'||tab=='fo'||tab=='iq'){const m={};rows.forEach(p=>{const k=tab=='iq'?(p.cty||'❔ لم تُعرف مدينته بعد'):p.flg;m[k]=(m[k]||0)+1});
+      const ks=Object.keys(m).sort((a,b)=>m[b]-m[a]);
+      if(ks.length)$('#kHd').insertAdjacentHTML('beforeend',`<div class="idcb">${ks.map(k=>tab=='iq'?`<span>📍 ${esc(k)} <b>${ar(m[k])}</b></span>`:`<button data-cf="${esc(k)}">${esc(k)} ${esc(flN(k))} <b>${ar(m[k])}</b></button>`).join('')}</div>`)}}
   else if(tab=='heroes'){rows=heroes||[];num=true}
   else if(tab=='top'){rows=(all||[]).slice().sort((a,b)=>(b.lv-a.lv)||(b.wins-a.wins)).slice(0,20);num=true}
   else if(tab=='sus'){rows=(all||[]).filter(wrong).sort((a,b)=>(accOf(a)||0)-(accOf(b)||0))}
@@ -420,6 +428,7 @@ function drawKids(){const el=$('#idKids');if(!el)return;let rows=[],num=false;
   const total=rows.length;rows=rows.slice(0,lim);
   el.innerHTML=rows.length?'<div class="idkg">'+rows.map((r,i)=>kidRow(r,num?i:null)).join('')+'</div>'+(total>rows.length?`<button class="btn sec" id="kMore" style="flex:none;width:100%;margin-top:8px">⬇️ عرض المزيد (باقي ${ar(total-rows.length)})</button>`:'')+(tab=='all'?`<p class="tip" style="margin:4px 0">${q.trim()?`النتائج: ${ar(total)}`:`كل المشتركين: ${ar(total)} · الأحدث دخولًا أولًا`}</p>`:''):`<p class="tip">${tab=='all'?(q?'لا يوجد طفل بهذا الاسم':`عدد الأطفال: ${ar((all||[]).length)} — اكتب اسمًا للبحث`):tab=='sus'?'لا أحد مشبوه 👍':tab=='gone'?'لا أحد غائب أكثر من شهر 👍':tab=='names'?'لم يغيّر أحد اسمه بعد':tab=='rep'?'لا توجد بلاغات 👍':'لا أحد بعد'}</p>`;
   const mo=$('#kMore');if(mo)mo.onclick=()=>{lim+=40;drawKids()};
+  document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{tab='c:'+b.dataset.cf;lim=40;drawKids()});
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-g]'))return;kidCard(b.dataset.k)});
   el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const id=b.dataset.g,r=rows.find(x=>x.id==id)||{},p=(all||[]).find(x=>x.id==id)||{};giftTo(id,r.nick||p.nick,r.av||p.av)})}
 function giftTo(uid,nick,av){const API=O();
@@ -529,6 +538,10 @@ async function report(API){const L=all||[],t=Date.now(),D1=864e5,c=f=>ar(L.filte
 /* 👥 صفحة المشتركين: كل الأطفال (حتى لو صاروا ألفًا) بصفحات من ٤٠، مع بحث وتبويبات */
 let view='main',lim=40,dlSet=null;
 // الفلاتر التي تفتحها مربعات الإحصائيات
+/* (v31.8) طلب الشيخ: المشتركون حسب البلد — العراقيون، العرب، الأجانب، ومن أي دولة جاؤوا */
+const ARABF=()=>(window.Flag?Flag.list:[]).slice(0,22).map(f=>f[0]),
+  cOf=p=>!p.flg?'':p.flg=='🇮🇶'?'iq':ARABF().includes(p.flg)?'ar':'fo',
+  flN=f=>window.Flag?Flag.name(f):f;
 const DAY=864e5,ago_=p=>p.seen?Date.now()-p.seen:Infinity,bySeen=(a,b)=>(b.seen||0)-(a.seen||0);
 const FL={b:['👦 الأولاد',p=>p.sx=='b',bySeen],g:['👧 البنات',p=>p.sx=='g',bySeen],nosx:['❔ لم يختاروا ولد أو بنت',p=>!p.sx,bySeen],
   now:['🟢 داخلين الآن',onNow,bySeen],d1:['☀️ دخلوا اليوم',p=>ago_(p)<DAY,bySeen],d7:['📅 دخلوا هذا الأسبوع',p=>ago_(p)<7*DAY,bySeen],
@@ -536,11 +549,15 @@ const FL={b:['👦 الأولاد',p=>p.sx=='b',bySeen],g:['👧 البنات',p
   fresh:['🔔 الجدد اليوم من آخر مرة فتحت الإدارة',p=>lastV&&fresh(p),(a,b)=>b.since-a.since],new:['🆕 الجدد اليوم (آخر ٢٤ ساعة)',p=>p.since&&Date.now()-p.since<DAY,(a,b)=>b.since-a.since],
   play:['🎮 لعبوا أونلاين (الأكثر لعبًا أولًا)',p=>p.games>0,(a,b)=>b.games-a.games||b.wins-a.wins],
   lv:['⭐ كل الأطفال حسب المستوى',p=>true,(a,b)=>(b.lv-a.lv)||bySeen(a,b)],
+  iq:['🇮🇶 المشتركون العراقيون',p=>p.flg=='🇮🇶',bySeen],ar:['🌙 المشتركون العرب (من غير العراق)',p=>cOf(p)=='ar',bySeen],fo:['🌍 المشتركون الأجانب (غير العرب)',p=>cOf(p)=='fo',bySeen],nofl:['❔ لم يختاروا دولتهم بعد',p=>!p.flg,bySeen],
   dl:['📥 نزّلوا الكتاب',p=>dlSet&&dlSet[p.id],bySeen],ban:['⛔ المحظورون الآن',p=>!!banOf(p.id),bySeen]};
+function cRow(){const A=all||[],n=k=>A.filter(p=>cOf(p)==k).length,nf=A.filter(p=>!p.flg).length;
+  return `<div class="idcty"><b>🌍 المشتركون حسب البلد</b><div><button data-tab="iq" style="--c:#dff5e3;--d:#9fd3aa"><i>🇮🇶</i><em>${ar(n('iq'))}</em><small>العراقيون</small></button><button data-tab="ar" style="--c:#fff3c4;--d:#e3c56e"><i>🌙</i><em>${ar(n('ar'))}</em><small>العرب</small></button><button data-tab="fo" style="--c:#dcecff;--d:#9dbde6"><i>🌍</i><em>${ar(n('fo'))}</em><small>الأجانب</small></button>${nf?`<button data-tab="nofl" style="--c:#ece3ff;--d:#b9a6e6"><i>❔</i><em>${ar(nf)}</em><small>بلا دولة</small></button>`:''}</div></div>`}
 function openKids(t0){view='kids';tab=t0||'all';q='';lim=40;window.scrollTo(0,0);
   body().innerHTML=`<div class="idban"><span class="sh">👥</span><span><b>المشتركون</b><small>${ar((all||[]).length)} طفل · اضغط على أي طفل لترى ملفّه</small></span></div>
     <input class="inp" id="kQ" placeholder="🔎 ابحث باسم الطفل أو رمزه" style="text-align:right;margin-bottom:6px">
     <div class="jrooms" style="margin-bottom:8px;flex-wrap:wrap"><button data-tab="all">👥 الكل</button><button data-tab="heroes">🏅 الأبطال</button><button data-tab="top">⭐ المميّزون</button><button data-tab="names">✏️ غيّروا أسماءهم</button><button data-tab="gone">💤 غائبون</button><button data-tab="sus">⚠️ يتعمّدون الغلط</button><button data-tab="cheat">🔢 غيّروا أرقامهم</button><button data-tab="rep">🚩 بلاغات</button></div>
+    ${cRow()}
     <div id="idKids"></div>
     <p class="tip">بطل الأسبوع يأخذ تلقائيًا 💎١٠٠ (والثاني ٦٠ والثالث ٣٠) عند بداية الأسبوع الجديد.</p>
     <button class="btn sec" id="idKBack" style="flex:none;width:100%">‹ رجوع إلى لوحة الإدارة</button>`;
