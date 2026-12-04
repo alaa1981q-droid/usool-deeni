@@ -84,6 +84,8 @@ const FARM=[-17.8,0],FARM_IN={x:-17.8,z:2.2,via:4.6};
 // (v19.0) طلب الشيخ: «غيّر مكان المكتبة حتى يكبر القصر» — مع القصر: المكتبة تنتقل شمالًا [-7,14] والشيخ معها، الشارع الفرعي الأيسر z=4.6 يُزال،
 // وأرض القصر تمتدّ شمالًا إلى HZNc (10.3) والبوابة في وسطها عند z=4.6 (مقابل ممرّ المشاة). الطرق اليسرى تمرّ من z=-4.6 (VN).
 const XLP=-21.8;let XLc=-14.4,HZNc=3.55,PALZ=false;const VN=()=>PALZ?-4.6:4.6,PZC=()=>PALZ?(HZNc-3.55)/2:0;
+// (v31.2) أقصى يسار يمشي فيه الناس على الرصيف بمحاذاة سور البيت/القصر (مرسوم ≈5.85، ووجه السور 6.44): لا أحد يلامس الجدار
+const WLX=-2.64,wallX=q=>q[0]<WLX&&q[0]>XF-.4&&q[1]>-HZ-.6&&q[1]<HZNc+.6?[WLX,q[1],q[2]].slice(0,q.length):q;
 const inPal=pts=>PALZ&&pts.some(q=>q[0]<-3.1&&q[0]>-22.3&&q[1]>-4.1&&q[1]<HZNc+.5);
 function farmAt(pal){PALZ=!!pal;FARM[0]=pal?-29:-17.8;FARM[1]=pal?-1.5:0;FARM_IN.x=pal?-24.4:FARM[0];FARM_IN.z=pal?-1.5:FARM[1]+2.2;FARM_IN.via=pal?-4.6:4.6;XLc=pal?XLP:-14.4;HZNc=pal?10.3:3.55;
   SPOT.k[0]=pal?-8.7:-6;SPOT.k[1]=pal?14:9;SHK[1]=pal?13.3:8.3;LITTER[0][0]=pal?-2.5:-16.3;LITTER[0][1]=pal?11:4.6}
@@ -1852,7 +1854,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
 
   // مشاة (طلاب ينزلون/يصعدون، ومصلّون)
   let walkers=[];
-  function walk(P,pts,sp,end){P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
+  function walk(P,pts,sp,end){pts=pts.map(q=>wallX(q));P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
   function dropKids(stopZ,leave){for(let i=0;i<3;i++){const p=person('kid',Math.floor(Math.random()*12));const a=[-1.9,stopZ+(i-1)*.7],b=[-2.6,-17.6],c=[-4.6,-17.4];
     p.visible=false;setTimeout(()=>{p.visible=true;walk(p,leave?[c,b,a]:[a,b,c],1.6,'gone')},i*450)}}
   // (v13.9) طرق الطلاب: كلها تعبر الشارع من ممرّ المشاة (z=±4.95) مع وقفة «انظر يمينًا ويسارًا» عند الرصيف
@@ -2076,7 +2078,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // (v19.2) الدفع لا يُنزل أحدًا من الرصيف إلى الشارع (إلا عند ممرّ المشاة)
     for(const a of L){if(!a.P||!a.mv||a.ox)continue;const P=a.P,x0=Math.abs(a.x0);if(x0>=2.16&&x0<3.2&&Math.abs(P.position.x)<2.16&&Math.abs(Math.abs(P.position.z)-4.9)>1)P.position.x=(a.x0<0?-1:1)*2.16
       // (v25.4) طلب الشيخ: «ناس تدخل بجدار القصر» → الدفع لا يُدخل أحدًا من الرصيف الأيسر في سور البيت/القصر (XF) ولا من بوابته
-      if(a.x0>XF&&P.position.x<-2.72&&P.position.z>-HZ-.5&&P.position.z<HZNc+.5)P.position.x=Math.min(a.x0,-2.72)}}
+      // (v31.2) الشيخ: «بعض الناس يخترقون جدار القصر أو يمشون بنصف الجدار» — الحدّ كان -2.72 (مرسوم ≈6.04) فيلامس الجسم وجه السور (6.44)؛ صار ثابتًا WLX
+      if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX}}
   // ================= (v15.4) 🎡 مدينة الألعاب =================
   // دولاب هواء كبير، دوّامة بخيول، زحليقة، ميزان (سيسو)، كشك غزل البنات، أعلام ملوّنة وبالونات عند البوابة.
   // يوم الفتح: الألعاب تدور والأطفال يركبون ويلعبون، وعائلات تأتي من الطريق والقرية وتدخل، وأخرى تخرج. غير ذلك: متوقفة ولوحة «مغلقة».
