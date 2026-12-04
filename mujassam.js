@@ -1768,7 +1768,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   // (v15.1) طلب الشيخ: حركة الناس انسيابية طبيعية، لا أحد يروح ويرجع بنفس المكان. كل جار يخرج من مكان (باب بيت، قرية، سوق، أول الشارع)
   // ويمشي إلى مكان معيّن (الجامع، السوق، القرى، المزرعة، آخر الشارع) ثم يغيب، وبعد قليل يخرج شخص غيره من مكان آخر.
   // TRIPS: [نقاط المسار [x,z,وقفة]], شرط (m = يحتاج الجامع), يظهر من باب (1) أو من بعيد (0)، يدخل/يغيب في النهاية
-  const VL=VIL.map(([x,z])=>[x+4,z]),L2=-2.6,R2=2.8,Ze=4.95;
+  const VL=VIL.map(([x,z])=>[x+4,z]),L2=-2.6,R2=2.8,Ze=4.6; // (v31.4) العبور في وسط ممرّ المشاة (كان 4.95 على حافته فيخرج بعضهم منه)
   const TRIPS=[
     {p:[[-4.5,NBZ],[L2,NBZ],[L2,6],[L2,Ze,1.5],[R2,Ze],[R2,4.1],[6,4.1],[6,3.75]],m:1},            // بيت جدّو ← الجامع
     {p:[[6,3.75],[6,4.1],[R2,4.1],[R2,6],[R2,NBZ],[4.6,NBZ]],m:1},                                    // الجامع ← بيت الجار
@@ -1867,13 +1867,13 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     p.visible=false;setTimeout(()=>{p.visible=true;walk(p,leave?[c,b,a]:[a,b,c],1.6,'gone')},i*450)}}
   // (v13.9) طرق الطلاب: كلها تعبر الشارع من ممرّ المشاة (z=±4.95) مع وقفة «انظر يمينًا ويسارًا» عند الرصيف
   const CROSS=[
-    {pts:[[-2.4,-17.6],[-2.6,-6],[-2.6,-4.95,1.6],[2.8,-4.95],[3.3,-6],[3.3,-70]],end:'gone',grow:1},
-    {pts:[[2.6,10],[2.8,9.2],[2.8,4.95,1.6],[-2.6,4.95],[-2.6,60]],end:'gone',grow:1},
-    {pts:[[3.3,-70],[3.3,-6],[2.8,-4.95,1.6],[-2.6,-4.95],[-2.6,-16],[-2.4,-17.6]],end:'enter'},
-    {pts:[[-2.6,60],[-2.6,6],[-2.6,4.95,1.6],[2.8,4.95],[2.8,9.2],[2.6,10]],end:'enter'}];
+    {pts:[[-2.4,-17.6],[-2.6,-6],[-2.6,-4.6,1.6],[2.8,-4.6],[3.3,-6],[3.3,-70]],end:'gone',grow:1},
+    {pts:[[2.6,10],[2.8,9.2],[2.8,4.6,1.6],[-2.6,4.6],[-2.6,60]],end:'gone',grow:1},
+    {pts:[[3.3,-70],[3.3,-6],[2.8,-4.6,1.6],[-2.6,-4.6],[-2.6,-16],[-2.4,-17.6]],end:'enter'},
+    {pts:[[-2.6,60],[-2.6,6],[-2.6,4.6,1.6],[2.8,4.6],[2.8,9.2],[2.6,10]],end:'enter'}];
   let crT=4,crI=0;
   function crossers(r){const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const p=person('kid',Math.floor(Math.random()*12));p.userData.bs=p.scale.x;p.visible=false;
-    const off=(i-(n-1)/2)*.3,pts=r.pts.map(q=>{const dx=Math.abs(q[0])<4?0:off;return [q[0]+(Math.abs(q[0])<4&&Math.abs(Math.abs(q[1])-4.95)<.1?0:0)+dx,q[1]+(Math.abs(Math.abs(q[1])-4.95)<.1?off:0),q[2]]});
+    const off=(i-(n-1)/2)*.3,pts=r.pts.map(q=>{const dx=Math.abs(q[0])<4?0:off;return [q[0]+(Math.abs(q[0])<4&&Math.abs(Math.abs(q[1])-4.6)<.1?0:0)+dx,q[1]+(Math.abs(Math.abs(q[1])-4.6)<.1?off:0),q[2]]});
     setTimeout(()=>{p.visible=true;if(r.grow)p.scale.setScalar(.01);walk(p,pts,1.5,r.end);const w=walkers[walkers.length-1];w.cross=1;if(r.grow)w.grow=0},i*650)}}
   // (v14.0) طلب الشيخ: المصلّون لا يمشون في وسط الشارع. يمشون على الأرصفة (x=±2.7)، وإذا جاؤوا من يسار الطريق الرئيسي
   // يقفون عند ممرّ المشاة (z=4.95) وينظرون يمينًا ويسارًا ثم يعبرون، والسيارات تقف لهم، ثم يمشون على رصيف الجامع إلى بابه.
@@ -1883,8 +1883,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   function worshipper(jum,back){const far=jum&&Math.random()<.6,r=far?VR[Math.floor(Math.random()*VR.length)]:(L=>L[Math.floor(Math.random()*L.length)])(PR.filter(q=>!inPal(q))),
       p=person(Math.random()<.65?'man':'woman',Math.floor(Math.random()*9)),o=(Math.random()-.5)*.3;
     let pts=r.map(q=>[q[0]+(Math.abs(q[0])<3?o:0),q[1]]);const left=pts[pts.length-1][0]<0;
-    if(left)pts.push([-2.6+o,4.95,1.4],[2.8+o,4.95]);if(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
-    if(back){pts=pts.map(q=>[q[0],q[1]]).reverse();if(left){const k=pts.findIndex(q=>q[0]>2&&Math.abs(q[1]-4.95)<.01);if(k>=0)pts[k][2]=1.4}
+    if(left)pts.push([-2.6+o,4.6,1.4],[2.8+o,4.6]);if(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
+    if(back){pts=pts.map(q=>[q[0],q[1]]).reverse();if(left){const k=pts.findIndex(q=>q[0]>2&&Math.abs(q[1]-4.6)<.01);if(k>=0)pts[k][2]=1.4}
       p.userData.bs=p.scale.x;p.scale.setScalar(.01)}
     walk(p,pts,1.4+Math.random()*.4,back?'gone':'enter');const w=walkers[walkers.length-1];w.wor=1;if(left)w.cross=1;if(back)w.grow=0;prN++}
   // (v14.5) 👨‍👩‍👦 والدا الطفل عند باب البيت (بالنهار): الأمّ تحمل أكياسًا، والأب يستقبله
@@ -2087,6 +2087,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     for(const a of L){if(!a.P||!a.mv||a.ox)continue;const P=a.P,x0=Math.abs(a.x0);if(x0>=2.16&&x0<3.2&&Math.abs(P.position.x)<2.16&&Math.abs(Math.abs(P.position.z)-4.9)>1)P.position.x=(a.x0<0?-1:1)*2.16
       // (v25.4) طلب الشيخ: «ناس تدخل بجدار القصر» → الدفع لا يُدخل أحدًا من الرصيف الأيسر في سور البيت/القصر (XF) ولا من بوابته
       // (v31.2) الشيخ: «بعض الناس يخترقون جدار القصر أو يمشون بنصف الجدار» — الحدّ كان -2.72 (مرسوم ≈6.04) فيلامس الجسم وجه السور (6.44)؛ صار ثابتًا WLX
+      // (v31.4) الشيخ: «ناس تعبر من غير منطقة العبور» → من في الشارع قرب الممرّ لا يخرج عن خطوطه البيضاء (z ‎3.95…5.25، بهامش جسمه)
+      {const az=Math.abs(P.position.z);if(Math.abs(P.position.x)<2.16&&Math.abs(az-4.6)<1.4){const sz=P.position.z<0?-1:1;P.position.z=sz*Math.max(4.28,Math.min(4.92,az))}}
       if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX}}
   // ================= (v15.4) 🎡 مدينة الألعاب =================
   // دولاب هواء كبير، دوّامة بخيول، زحليقة، ميزان (سيسو)، كشك غزل البنات، أعلام ملوّنة وبالونات عند البوابة.
