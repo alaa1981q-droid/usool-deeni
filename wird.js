@@ -53,8 +53,10 @@ function maxStage(){let m=0;STAGES.forEach((s,i)=>{if(unlocked(i))m=i});return m
 wc.onclick=()=>{tone(880,.05,'sine',.08);
   if(state.wird.last==today()){week('🔥 أكملتَ ورد اليوم','ارجع غدًا لورد جديد، ولا تقطع السلسلة 🌙');return}
   const d=due().slice(0,2),ms=maxStage(),ids=new Set(d.map(q=>q.id));
-  const fresh=pickFresh(ALLQ.filter(q=>!q.g&&q.st<=ms&&!ids.has(q.id)),5-d.length);
-  startMode('daily',shuffle(d.concat(fresh)),'📅 وردي اليومي')};
+  // (v31.0) للبنات: سؤال واحد كل يوم من أسئلة «حجابي تاجي» داخل الورد
+  const hj=(window.Hijab&&Hijab.girl())?pickFresh(ALLQ.filter(q=>q.gl&&!ids.has(q.id)),1):[];
+  const fresh=pickFresh(ALLQ.filter(q=>!q.g&&q.st<=ms&&!ids.has(q.id)),5-d.length-hj.length);
+  startMode('daily',shuffle(d.concat(fresh,hj)),hj.length?'📅 وردي اليومي · 🧕 فيه سؤال حجابي':'📅 وردي اليومي')};
 rc.onclick=()=>{tone(880,.05,'sine',.08);const d=due();
   if(!d.length){modal(`<div style="font-size:50px">🧠</div><h3 style="margin:4px 0">لا مراجعة الآن</h3><p>${boy()?'صحّحتَ':'صحّحتِ'} أخطاءك! ستعود بعد أيام لتتأكد أنها ثبتت في ذاكرتك.</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}
   startMode('review',shuffle(d).slice(0,8),'🔁 أراجع أخطائي')};
