@@ -1555,11 +1555,14 @@ function makeKid(){const T=THREE,G=new T.Group(),M=(c)=>new T.MeshStandardMateri
 const WXK='usul5_wx_v1';let WX=null,wxBusy=0;try{WX=JSON.parse(localStorage.getItem(WXK)||'null')}catch(e){}
 function wxCity(){try{return Adhan.city}catch(e){return null}}
 function wxNow(){if(window.City3D&&City3D.debugWx)return City3D.debugWx;const c=wxCity();return WX&&c&&WX.c===c[0]&&Date.now()-WX.t<3*3600e3?WX:null}
-const wRainy=w=>w.code>=51&&w.code<=67||w.code>=80&&w.code<=82||w.code>=95||w.pr>.15,wSnowy=w=>w.code>=71&&w.code<=77||w.code===85||w.code===86;
-function wxFetch(){const c=wxCity();if(!c||wxBusy||navigator.onLine===false||WX&&WX.c===c[0]&&Date.now()-WX.t<30*60e3||!window.fetch)return;wxBusy=1;
-  fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[2]+'&longitude='+c[3]+'&current=temperature_2m,weather_code,cloud_cover,precipitation&hourly=precipitation&past_hours=3&forecast_hours=1&timezone=auto')
+// (v31.6) طلب الشيخ: «أربيل مشمسة والمطر مستمر في جنّتي». رمز الطقس من النموذج وحده قد يقول «زخّات/رعد» والسماء صافية،
+// فلا نُمطر إلا إذا كانت كمية المطر الفعلية الآن (pr) أو في الساعة الماضية (h1) حقيقية؛ البيانات القديمة بلا h1 لا تُمطر برمزها وحده.
+const wCodeR=w=>w.code>=51&&w.code<=67||w.code>=80&&w.code<=82||w.code>=95,wWet=w=>(+w.pr||0)>=.1||(+w.h1||0)>=.2;
+const wRainy=w=>(+w.pr||0)>=.3||wCodeR(w)&&wWet(w),wSnowy=w=>(w.code>=71&&w.code<=77||w.code===85||w.code===86)&&wWet(w),wThun=w=>w.code>=95&&wRainy(w);
+function wxFetch(){const c=wxCity();if(!c||wxBusy||navigator.onLine===false||WX&&WX.c===c[0]&&WX.h1!=null&&Date.now()-WX.t<20*60e3||!window.fetch)return;wxBusy=1;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[2]+'&longitude='+c[3]+'&current=temperature_2m,weather_code,cloud_cover,precipitation&hourly=precipitation&past_hours=3&forecast_hours=1&timezone=auto',{cache:'no-store'})
     .then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.current)return;const u=j.current,pp=(j.hourly&&j.hourly.precipitation)||[];
-      WX={c:c[0],t:Date.now(),code:u.weather_code|0,cc:u.cloud_cover|0,tp:Math.round(u.temperature_2m),pr:+u.precipitation||0,past:pp.slice(0,-1).reduce((a,b)=>a+(+b||0),0)};
+      WX={c:c[0],t:Date.now(),code:u.weather_code|0,cc:u.cloud_cover|0,tp:Math.round(u.temperature_2m),pr:+u.precipitation||0,past:pp.slice(0,-1).reduce((a,b)=>a+(+b||0),0),h1:+pp[pp.length-2]||0};
       try{localStorage.setItem(WXK,JSON.stringify(WX))}catch(e){}}).catch(()=>{}).then(()=>{wxBusy=0})}
 // كثرة الغيوم: 0 صافية، 1 عادية، 2 غائمة
 function cloudLv(){const w=wxNow();if(!w)return 1;return w.cc>=60?2:w.cc<15?0:1}
@@ -2363,8 +2366,8 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     el.title=m[1];el.setAttribute('aria-label','سعادة مدينتي '+h+'٪');el.innerHTML=`<span class="e">${m[0]}</span><b>${arn(h)}٪</b>`}
   // (v14.0) 🌦️ شارة صغيرة بطقس مدينة الطفل الحقيقي الآن (تظهر فقط إذا جُلب الطقس)
   function showWx(){const el=ov.querySelector('.m3wx'),w=wxNow(),c=wxCity();if(!el)return;if(!w||!c||V){el.hidden=true;return}
-    const e=w.code>=95?'⛈️':wSnowy(w)?'❄️':wRainy(w)?'🌧️':w.cc>=60?'☁️':w.cc>=25?(night?'☁️':'⛅'):(night?'🌙':'☀️');
-    const tx=w.code>=95?'رعد ومطر':wSnowy(w)?'ثلج':wRainy(w)?'مطر':w.cc>=60?'غائم':w.cc>=25?'غيوم قليلة':night?'صافٍ':'مشمس';
+    const e=wThun(w)?'⛈️':wSnowy(w)?'❄️':wRainy(w)?'🌧️':w.cc>=60?'☁️':w.cc>=25?(night?'☁️':'⛅'):(night?'🌙':'☀️');
+    const tx=wThun(w)?'رعد ومطر':wSnowy(w)?'ثلج':wRainy(w)?'مطر':w.cc>=60?'غائم':w.cc>=25?'غيوم قليلة':night?'صافٍ':'مشمس';
     el.hidden=false;el.innerHTML=`<span>${e}</span><b dir="ltr">${arn(w.tp)}°</b>`;el.onclick=()=>card(`<b>${e} الجوّ الآن في ${c[1]}: ${tx}، ${arn(w.tp)}°</b><br><small>مدينتك هنا تعيش نفس الجوّ الحقيقي عندكم 🌍 — إذا أمطرت عندكم تمطر هنا.<br>تتغيّر المدينة من «🕌 أوقات الأذان».</small>`,[['حسنًا']])}
   wxFetch();setTimeout(showWx,50);
   const showJ=()=>{ui.j.textContent="💎 "+arn(window.Deco?Deco.j:0);drawHp()};showJ();
