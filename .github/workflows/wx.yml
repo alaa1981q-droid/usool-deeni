@@ -1,0 +1,32 @@
+name: Real weather (METAR) for the 3D city
+# (v31.7) يجلب الرصد الحقيقي من المطارات القريبة من مدن التطبيق ويحدّث ملف wx.json في فرع wx فقط (لا يمسّ main).
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: wx, cancel-in-progress: false }
+jobs:
+  wx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: python3 tools/wx.py
+      - name: Update wx.json on branch wx
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          if ! gh api "repos/$R/branches/wx" >/dev/null 2>&1; then
+            gh api -X POST "repos/$R/git/refs" -f ref=refs/heads/wx -f sha="$(git rev-parse HEAD)" >/dev/null
+          fi
+          SHA=$(gh api "repos/$R/contents/wx.json?ref=wx" --jq .sha 2>/dev/null || true)
+          B64=$(base64 -w0 wx.json)
+          if [ -n "$SHA" ]; then
+            gh api -X PUT "repos/$R/contents/wx.json" -f branch=wx -f message="weather update" -f content="$B64" -f sha="$SHA" >/dev/null
+          else
+            gh api -X PUT "repos/$R/contents/wx.json" -f branch=wx -f message="weather update" -f content="$B64" >/dev/null
+          fi

@@ -1554,12 +1554,22 @@ function makeKid(){const T=THREE,G=new T.Group(),M=(c)=>new T.MeshStandardMateri
 // نجلب الطقس من open-meteo (مجاني بلا مفتاح) كل ٣٠ دقيقة؛ إذا لا إنترنت يرجع للطريقة القديمة (يوم مطر من كل خمسة تقريبًا).
 const WXK='usul5_wx_v1';let WX=null,wxBusy=0;try{WX=JSON.parse(localStorage.getItem(WXK)||'null')}catch(e){}
 function wxCity(){try{return Adhan.city}catch(e){return null}}
-function wxNow(){if(window.City3D&&City3D.debugWx)return City3D.debugWx;const c=wxCity();return WX&&c&&WX.c===c[0]&&Date.now()-WX.t<3*3600e3?WX:null}
+// (v31.7) الشيخ: «حدّثتها ونفس الشي، المطر مستمر وما بيه مطر بالخارج». النماذج كانت تتوقّع رعدًا (حتى تطبيق الطقس في موبايله)
+// والسماء غائمة جزئيًا. الأساس الآن هو الرصد الحقيقي من أقرب مطار (METAR، ≤ 60 كم، عمره ≤ ٣ ساعات) يجلبه wx.yml كل ٢٠ دقيقة
+// إلى فرع wx (tools/wx.py)؛ open-meteo يبقى للحرارة وللمدن البعيدة عن المطارات.
+const OBK='usul5_obs_v1',OBU='https://raw.githubusercontent.com/alaa1981q-droid/usool-deeni/wx/wx.json';let OB=null,obBusy=0;try{OB=JSON.parse(localStorage.getItem(OBK)||'null')}catch(e){}
+function obsFetch(){if(obBusy||navigator.onLine===false||OB&&Date.now()-OB.f<15*60e3||!window.fetch)return;obBusy=1;
+  fetch(OBU+'?t='+Math.floor(Date.now()/3e5),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.s))return;OB={f:Date.now(),s:j.s};try{localStorage.setItem(OBK,JSON.stringify(OB))}catch(e){}}).catch(()=>{}).then(()=>{obBusy=0})}
+function obsAt(c){if(!OB||!c||Date.now()-OB.f>6*3600e3)return null;let b=null,bd=60;const now=Date.now()/1e3,p=Math.PI/180;
+  for(const s of OB.s){if(now-s[2]>3*3600)continue;const h=Math.sin((s[0]-c[2])*p/2)**2+Math.cos(c[2]*p)*Math.cos(s[0]*p)*Math.sin((s[1]-c[3])*p/2)**2,d=12742*Math.asin(Math.sqrt(h));if(d<bd){bd=d;b=s}}return b}
+function wxNow(){if(window.City3D&&City3D.debugWx)return City3D.debugWx;const c=wxCity(),w=WX&&c&&WX.c===c[0]&&Date.now()-WX.t<3*3600e3?WX:null,o=obsAt(c);
+  if(!o)return w;const k=o[3],cc=o[4],wet=k==='r'||k==='t'||k==='s';
+  return {c:c[0],src:'obs',code:k==='t'?95:k==='s'?71:k==='r'?61:cc>=85?3:cc>=50?2:cc>=15?1:0,cc,tp:w?w.tp:o[5]!=null?o[5]:15,pr:wet?.5:0,h1:wet?.5:0,past:wet||o[6]?.5:0}}
 // (v31.6) طلب الشيخ: «أربيل مشمسة والمطر مستمر في جنّتي». رمز الطقس من النموذج وحده قد يقول «زخّات/رعد» والسماء صافية،
 // فلا نُمطر إلا إذا كانت كمية المطر الفعلية الآن (pr) أو في الساعة الماضية (h1) حقيقية؛ البيانات القديمة بلا h1 لا تُمطر برمزها وحده.
 const wCodeR=w=>w.code>=51&&w.code<=67||w.code>=80&&w.code<=82||w.code>=95,wWet=w=>(+w.pr||0)>=.1||(+w.h1||0)>=.2;
 const wRainy=w=>(+w.pr||0)>=.3||wCodeR(w)&&wWet(w),wSnowy=w=>(w.code>=71&&w.code<=77||w.code===85||w.code===86)&&wWet(w),wThun=w=>w.code>=95&&wRainy(w);
-function wxFetch(){const c=wxCity();if(!c||wxBusy||navigator.onLine===false||WX&&WX.c===c[0]&&WX.h1!=null&&Date.now()-WX.t<20*60e3||!window.fetch)return;wxBusy=1;
+function wxFetch(){obsFetch();const c=wxCity();if(!c||wxBusy||navigator.onLine===false||WX&&WX.c===c[0]&&WX.h1!=null&&Date.now()-WX.t<20*60e3||!window.fetch)return;wxBusy=1;
   fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[2]+'&longitude='+c[3]+'&current=temperature_2m,weather_code,cloud_cover,precipitation&hourly=precipitation&past_hours=3&forecast_hours=1&timezone=auto',{cache:'no-store'})
     .then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.current)return;const u=j.current,pp=(j.hourly&&j.hourly.precipitation)||[];
       WX={c:c[0],t:Date.now(),code:u.weather_code|0,cc:u.cloud_cover|0,tp:Math.round(u.temperature_2m),pr:+u.precipitation||0,past:pp.slice(0,-1).reduce((a,b)=>a+(+b||0),0),h1:+pp[pp.length-2]||0};
