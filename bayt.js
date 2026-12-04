@@ -16,6 +16,11 @@ function qStages(){return Q_ST().map((S,i)=>`<button class="blv ${S.ok?'':'locke
 const BKEY='usul5_bayt_v1';
 let bs={done:0,best:0,stars:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem(BKEY)||'null');if(s&&typeof s.done=='number')bs=Object.assign(bs,s)}catch(e){}
+// (v31.3) طلب الشيخ: «أغلب الأطفال لا يكبّرون بيتهم» → كل طابق جديد يعطي هدية مرة واحدة ويفتح شيئًا يحبّه الطفل (السيارة، الكراج، المستوى الثالث للمدينة، القصر).
+// bs.fg = آخر طابق أخذ هديته (الأطفال القدامى يبدؤون من طوابقهم الحالية، فلا هدايا بأثر رجعي)
+if(typeof bs.fg!=='number')bs.fg=bs.done;
+const FPERK=[[20,'🏙️ بيتك ظهر في مدينتك المجسّمة، وأصدقاؤك يرونه'],[30,'🚗 انفتحت السيارة: بعد رخصة السياقة تكون سيارتك جائزة'],
+  [40,'🚗 سيارة العائلة والسيارة الرياضية · 🛞 عجلات وخطوط لسيارتك · 🏙️ المستوى الثالث لبنايات مدينتك'],[50,'🚙 الجيب الكبير · 💡 نيون وحامل فوق السيارة'],[60,'✨ السيارة الذهبية · 👑 المرحلة السادسة: حوّل بيتك إلى قصر']];
 const bsave=()=>{try{localStorage.setItem(BKEY,JSON.stringify(bs))}catch(e){}};
 // (v23.9) طلب الشيخ: بيت المدير مكتمل دائمًا — الطوابق الخمسة بثلاث نجوم في صفحة الطوابق أيضًا (كانت تظهر حقيقته ٤ من ٥)
 const admFull=()=>{try{if(!(window.isAdm&&isAdm()))return;if(bs.done<5||bs.stars.some(x=>x<3)){bs.done=5;bs.stars=[3,3,3,3,3];bsave()}if(cs.n<40){cs.n=40;csave()}}catch(e){}};
@@ -590,7 +595,7 @@ function menu(){admFull();G=null;clearTimeout(autoT);const B=$('#byBody');
   if(window.Deco)Deco.menuHook(B);
   // v8.2: لا نُميل الصورة هنا حتى يلمس الطفل كلّ جزء من بيته وحده (السور، الحديقة، الأشجار)
   B.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lv,why=lockWhy(i);
-    if(why){tone(200,.15,'square',.08);modal(`<div style="font-size:50px">🔒</div><h3 style="margin:4px 0">${LEVELS[i].floor} مقفول</h3><p>${why}</p>${cs.n<FLOOR_CUPS[i]?'<p style="font-size:15px;color:var(--muted)">اجمع الكؤوس من «اختبر نفسك» و«مسابقة الأبطال»، أو أعد بناء الطوابق بنجوم أكثر ⭐</p>':''}<div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}
+    if(why){tone(200,.15,'square',.08);modal(`<div style="font-size:50px">🔒</div><h3 style="margin:4px 0">${LEVELS[i].floor} مقفول</h3><p>${why}</p>${cs.n<FLOOR_CUPS[i]?'<p style="font-size:15px;color:var(--muted)">اجمع الكؤوس من «اختبر نفسك» و«مسابقة الأبطال»، أو أعد بناء الطوابق بنجوم أكثر ⭐</p>':''}<div class="nav">${cs.n<FLOOR_CUPS[i]&&$('#openNafsak')?'<button class="btn gold" id="byCupGo">🧠 اختبر نفسك واربح كؤوسًا</button><button class="btn sec" data-close>حسنًا</button>':'<button class="btn gold" data-close>حسنًا</button>'}</div>`,()=>{const g=$('#byCupGo');if(g)g.onclick=()=>{closeModal();$('#openNafsak').click()}});return}
     sTap();play(i,0)})}
 
 /* ---------- game ---------- */
@@ -693,10 +698,12 @@ function finish(){if(G.net){stop();G.net.finish(G);return}
   const h=$('#byHouse');h.innerHTML=houseSVG(i+1,-1,0,true,true);h.classList.remove('grow');void h.offsetWidth;h.classList.add('grow');
   const [t,p]=FLOORMSG[i],total=G.score,race=G.race;
   const jw=window.Deco?Deco.floorJewels(G.score-G.start):'';
+  let pk='';if(!(window.isAdm&&isAdm())&&i+1>bs.fg){const P=FPERK[i];bs.fg=i+1;bsave();try{window.Deco&&Deco.addJ(P[0])}catch(e){}
+    pk=`<div class="cupbox" style="background:linear-gradient(135deg,#fff8dc,#e6f9ec);border:2px solid #f0c94a"><b>🎁</b><span style="text-align:right">هدية ${LEVELS[i].floor}: 💎 +${ar(P[0])}<br><small style="font-weight:800;color:#14794f">${P[1]}</small></span></div>`}
   const nextWhy=last?'':lockWhy(i+1);
   const res=`<div class="bres"><div><b>${'⭐'.repeat(stars)}</b>التقييم</div><div><b>+${ar(tBonus)}</b>بقية الوقت</div><div><b>+${ar(lBonus)}</b>القلوب</div><div><b>${ar(total)}</b>المجموع</div></div>`;
   const cupNote=cr.got?cupsHTML(cr):`<div class="cupbox"><b>🏆</b>${stars<3?'اربح نجومًا أكثر في هذا الطابق لتربح كأسًا ⭐':'أخذتَ كل كؤوس هذا الطابق. أكمل السباق كاملًا لتربح كأسين!'}</div>`;
-  modal(`<div class="bhouse" style="margin-bottom:6px">${houseSVG(i+1,-1,0,true,true)}</div><h3 style="margin:4px 0">${t}</h3><p style="margin:2px 0 4px">${p}</p>${res}${cupNote}${jw}
+  modal(`<div class="bhouse" style="margin-bottom:6px">${houseSVG(i+1,-1,0,true,true)}</div><h3 style="margin:4px 0">${t}</h3><p style="margin:2px 0 4px">${p}</p>${res}${cupNote}${jw}${pk}
     ${last?`<p style="margin:4px 0;font-weight:800;color:#14794f">${newBest?'🏆 رقم قياسي جديد!':`أفضل نتيجة: ${ar(bs.best)}`}</p>`:nextWhy?`<p style="margin:4px 0;font-weight:800;color:#b06a2c">🔒 الطابق التالي ${nextWhy}.<br><small style="font-weight:500;color:var(--muted)">اجمع الكؤوس من «اختبر نفسك» و«مسابقة الأبطال»، أو أعد البناء بنجوم أكثر.</small></p>`:`<div style="font-size:14px;color:var(--muted)">المرحلة التالية تبدأ تلقائيًا…</div><div class="bauto"><i></i></div>`}
     <div class="nav">${last?`<button class="btn gold" id="byRe">🏁 سباق جديد</button>`:nextWhy?`<button class="btn gold" id="byRe">🔁 أعد هذا الطابق</button>`:`<button class="btn gold" id="byNext">انطلق الآن ⬆️</button>`}<button class="btn sec" id="byMenu">بيتي</button></div>`,()=>{
     $('#byMenu').onclick=()=>{clearTimeout(autoT);closeModal();menu()};
@@ -766,5 +773,15 @@ function wideView(){const look=window.Deco?Object.assign(Deco.myLook(),{wide:1,e
   setTimeout(()=>{const h=$('#wvH');if(h)h.style.opacity=0},4000)}
 document.addEventListener('click',e=>{const h=e.target&&e.target.closest&&e.target.closest('#byBody .bhouse');if(!h||G||e.target.closest('[data-up]'))return;sTap();wideView()});
 
+// (v31.3) بعد احتفال إتمام مرحلة من الدروس: «ابنِ طابق بيتك بما تعلّمته» (مرّة في اليوم، بلا إجبار)
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#celebOk')))return;setTimeout(()=>{try{
+  if((window.isAdm&&isAdm())||bs.done>=LEVELS.length)return;const d=new Date().toDateString();if(bs.ak===d||$('#modal').classList.contains('on'))return;bs.ak=d;bsave();
+  const g=window.Cups&&Cups.sex==='g',Bx=(m,f)=>g?f:m,P=FPERK[bs.done];
+  modal(`<div style="font-size:50px">🏗️</div><h3 style="margin:4px 0">${Bx('أحسنت','أحسنتِ')}! ${Bx('تعلّمتَ','تعلّمتِ')} درسًا جديدًا 🌟</h3><p>${Bx('بيتك','بيتكِ')} في الجنة ينتظر <b>«${LEVELS[bs.done].floor}»</b><br>${Bx('ابنِه','ابنيه')} بما ${Bx('تعلّمته','تعلّمتِه')}، وهديته 💎 ${ar(P[0])}</p>
+    <div class="nav"><button class="btn gold" id="flAsk">🏗️ ${Bx('ابنِ','ابني')} الآن</button><button class="btn sec" data-close>لاحقًا</button></div>`,()=>{$('#flAsk').onclick=()=>{closeModal();Floors.open()}})}catch(x){}},700)});
+// (v31.3) فتح الطابق التالي مباشرة من أي مكان (المدينة، الحمامة، بعد الدروس…). القفل (الكؤوس) يظهر كما هو.
+window.Floors={get n(){admFull();return bs.done},max:LEVELS.length,name:i=>(LEVELS[i]||{}).floor||'',perk:FPERK,
+  open(){try{const x=document.querySelector('.m3x');if(document.body.classList.contains('m3on')&&x)x.click()}catch(e){}try{if(window.City3D&&City3D.oldHouse)City3D.oldHouse('game');else{menu();show('bayt')}}catch(e){}
+    if(bs.done<LEVELS.length)setTimeout(()=>{const t=document.querySelector('#byBody [data-lv="'+bs.done+'"]');if(t)t.click()},350)}};
 window.Bayt={get hk(){return HK},houseSVG,wideView,mosqueParts,walkers,menu,LEVELS,begin:()=>begin(),stop:()=>{stop();G=null},play:(i,net)=>{show('bayt');play(i,0,false,net)},get G(){return G},get done(){admFull();return bs.done},get cups(){return cs.n},rankOf,RANKS,sTap,sStar,sLine,VW,VH,GY,FX,FW,DX,fy};
 })();

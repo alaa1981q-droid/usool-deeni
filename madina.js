@@ -34,7 +34,9 @@ const fromCode=c=>{const lv={};ORDER.forEach((k,i)=>lv[k]=Math.max(0,Math.min(3,
 const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${ar(h)}:${ar(String(m).padStart(2,'0'))}:${ar(String(x).padStart(2,'0'))}`:`${ar(m)}:${ar(String(x).padStart(2,'0'))}`};
 const tm=m=>m>=60?(m==60?'ساعة':m==120?'ساعتان':`${ar(m/60)} ساعات`):m==1?'دقيقة':m==2?'دقيقتان':m<=10?`${ar(m)} دقائق`:`${ar(m)} دقيقة`;
 // هل المستوى التالي مفتوح؟ يرجع '' أو نص ما يجب فعله
-function needFor(p,L){const P=PARTS[p];if(L>=3)return '';const have=C()[P.k]|0,n=P.at[L];return have>=n?'':P.how(n)+` (عندك ${ar(have)})`}
+function needFor(p,L){const P=PARTS[p];if(L>=3)return '';
+  // (v31.3) طلب الشيخ: تشجيع بناء الطوابق → المستوى الثالث لبنايات المدينة يحتاج بيتًا من ٣ طوابق (من وصله قبل يبقى له)
+  if(L===2&&!(window.isAdm&&isAdm())){const f=window.Bayt?Bayt.done|0:0;if(f<3)return `${B('ابنِ','ابني')} بيتك حتى ٣ طوابق في «🏗️ لعبة طوابق البيت» (عندك ${ar(f)})`}const have=C()[P.k]|0,n=P.at[L];return have>=n?'':P.how(n)+` (عندك ${ar(have)})`}
 
 /* ---------- الشكل ---------- */
 const css=document.createElement('style');
@@ -239,7 +241,7 @@ function open(p){const P=PARTS[p];if(!P)return;stopVc();const L=st.lv[p]|0,job=s
   const why=needFor(p,L);
   if(why)return modal(`<div class="bnm"><div style="font-size:48px">🔒</div><h3 style="margin:2px 0">${L?'تطوير':'بناء'} ${P.n}</h3>${lvs}
     <div class="nx"><b>⬆️ المستوى ${ar(L+1)}: ${P.lv[L][0]}</b><small>حتى ${B('تفتحه','تفتحيه')}: ${why}</small></div>
-    <p style="font-size:14px;color:var(--muted)">المدينة تُبنى بالأعمال الصالحة الحقيقية 🤍</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div></div>`);
+    <p style="font-size:14px;color:var(--muted)">المدينة تُبنى بالأعمال الصالحة الحقيقية 🤍</p><div class="nav">${/طوابق/.test(why)&&window.Floors?`<button class="btn gold" id="mdFl">🏗️ ${B('ابنِ','ابني')} ${Floors.name(Floors.n)}</button>`:''}<button class="btn ${/طوابق/.test(why)?'sec':'gold'}" data-close>حسنًا</button></div></div>`,()=>{const b=document.getElementById('mdFl');if(b)b.onclick=()=>{closeModal();Floors.open()}});
   const [nm,jw,D,n,mins]=P.lv[L],busy=!!job,have=window.Deco?Deco.j:0;
   modal(`<div class="bnm"><div style="font-size:48px">${P.e}</div><h3 style="margin:2px 0">${L?'طوّر':'ابنِ'} ${P.n}</h3>${lvs}
     <div class="nx"><b>⬆️ المستوى ${ar(L+1)}: ${nm}</b><small>👷 ${B('اختر','اختاري')} طريقة البناء 👇</small></div>

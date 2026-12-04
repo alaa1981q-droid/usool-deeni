@@ -333,7 +333,7 @@ const hYear=()=>new Date().getFullYear();   // (v30.1) طلب صاحب التط�
 const yKey=()=>{const y=hYear();return y?'g'+y:''};
 async function loadYear(force){const API=O(),k=yKey();if(!API||!API.db||!k||!navigator.onLine)return;if(!force&&ycache&&Date.now()-yLoad<60000)return;yLoad=Date.now();
   try{const s=(await API.db.ref('leader/'+k).orderByChild('xp').limitToLast(220).get()).val()||{};
-    ycache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:Math.min((v.xp|0)*5,v.yx|0||(v.xp|0)*5),k:v.xp|0,lv:v.lv|0,flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''}))
+    ycache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:Math.min((v.xp|0)*5,v.yx|0||(v.xp|0)*5),k:v.xp|0,lv:v.lv|0,fl:Math.min(5,v.fl|0),flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''}))
       .filter(r=>!r.adm&&!(isAdm()&&r.id==API.me)).sort((a,b)=>b.k-a.k||b.xp-a.xp).slice(0,200)}catch(e){if(!ycache)ycache=[]}}
 function openHeroes(){stopVc();aqBack=null;show('alqab');$('#aqTitle').textContent=HTTL;drawHeroesPage();loadSocial(true);if(hrP==='y')loadYear(1).then(()=>{if($('#aqTitle').textContent==HTTL)drawHeroesPage()})}
 function drawHeroesPage(){const fl=window.Flag?Flag.get():'🇮🇶',fn=window.Flag?Flag.name():'العراق',yr=hYear();
@@ -377,7 +377,7 @@ function heroesHTML(full){const src=full&&hrP==='y'?ycache:hcache,fl=window.Flag
   if(full&&hrP==='y'&&!ycache)return `<p class="hnote">${navigator.onLine?'<span class="spin">⏳</span> جارٍ تحميل أبطال السنة…':'📡 لا يوجد إنترنت الآن'}</p>`;
   if(full&&src){const L=hrC==='my'?src.filter(r=>r.flg===fl):src;if(!L.length)return `<p class="hnote">لا أبطال ${hrC==='my'?'من بلدك ':''}بعد. ${B('كن','كوني')} الأول! 🌟</p>`;
     const me=O()&&O().me,fr=new Set((fcache||[]).map(x=>x.id));
-    return `<div class="hher">${L.slice(0,30).map((r,i)=>`<div class="${r.id==me?'me':''}" data-hr="${esc(r.id)}"><span class="rk">${medal(i)}</span><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><b>${hrC==='all'&&r.flg?`<i class="hfl">${esc(r.flg)}</i>`:''}${nameTag(r.nick,r.adm)}<small class="hlvl" style="display:block;color:#8a5a00;font-size:11.5px">${r.lv?lvB(r.lv)+' ':''}<span style="white-space:nowrap">${r.xp?`✨ ${ar(r.xp)} `:''}${r.wins&&hrP==='w'?`🏆 ${ar(r.wins)}`:''}</span></small></b>${r.id==me?'':`<span class="hbt"><button data-hv="${esc(r.id)}" title="زُر مدينته">🏙️</button>${fr.has(r.id)?'':`<button data-hf="${esc(r.id)}" title="اطلب الصداقة">🤝</button>`}</span>`}</div>`).join('')}</div>`}
+    return `<div class="hher">${L.slice(0,30).map((r,i)=>`<div class="${r.id==me?'me':''}" data-hr="${esc(r.id)}"><span class="rk">${medal(i)}</span><span class="av">${avF(esc(r.av),r.adm?0:r.lv)}</span><b>${hrC==='all'&&r.flg?`<i class="hfl">${esc(r.flg)}</i>`:''}${nameTag(r.nick,r.adm)}<small class="hlvl" style="display:block;color:#8a5a00;font-size:11.5px">${r.lv?lvB(r.lv)+' ':''}<span style="white-space:nowrap">${r.fl?`🏠 ${ar(r.fl)} `:''}${r.xp?`✨ ${ar(r.xp)} `:''}${r.wins&&hrP==='w'?`🏆 ${ar(r.wins)}`:''}</span></small></b>${r.id==me?'':`<span class="hbt"><button data-hv="${esc(r.id)}" title="زُر مدينته">🏙️</button>${fr.has(r.id)?'':`<button data-hf="${esc(r.id)}" title="اطلب الصداقة">🤝</button>`}</span>`}</div>`).join('')}</div>`}
   if(!hcache)return `<p class="hnote">${state.online?'⏳':'العب وتعلّم واعمل الخير لتصير من أبطال الأسبوع! 🌟'}</p>`;
   if(!hcache.length)return `<p class="hnote">لا أبطال بعد هذا الأسبوع. ${B('كن','كوني')} الأول! 🌟</p>`;
   const me=O()&&O().me;
@@ -391,7 +391,7 @@ async function loadSocial(force){if(loading||!navigator.onLine||!O()||!state.onl
       const v=p.val()||{};return {id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt?String(v.tt).slice(0,30):'',on:!!pr.val(),adm:v.adm===true}}catch(e){return null}}));
     fcache=rows.filter(Boolean).sort((a,b)=>(b.on-a.on)||(b.lv-a.lv));
     const s=(await API.db.ref('leader/'+API.week()).get()).val()||{};
-    hcache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:v.xp|0,wins:v.wins|0,lv:v.lv|0,flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''})).filter(r=>!r.adm&&!(isAdm()&&r.id==API.me)).sort((a,b)=>(Math.max(b.xp,b.wins*10)-Math.max(a.xp,a.wins*10))).slice(0,200);
+    hcache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:v.xp|0,wins:v.wins|0,lv:v.lv|0,fl:Math.min(5,v.fl|0),flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''})).filter(r=>!r.adm&&!(isAdm()&&r.id==API.me)).sort((a,b)=>(Math.max(b.xp,b.wins*10)-Math.max(a.xp,a.wins*10))).slice(0,200);
     if(hrP==='y')await loadYear();
     try{localStorage.setItem('usul5_social_v1',JSON.stringify({f:fcache,h:hcache}))}catch(e){}
     if($('#home').classList.contains('on')){const a=$('#hFrSum');if(a)a.textContent=frSum();drawHeroes()}
@@ -444,7 +444,7 @@ document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest
     const b=$('#hrRep');if(b)b.onclick=()=>reportName(id,r.nick,r.av)})});
 
 /* ---------- نشر المستوى والأوسمة للأصدقاء + نقاط الأسبوع ---------- */
-let pubKey='';
+let pubKey='';const flN=()=>{try{return Math.max(0,Math.min(5,window.Bayt?Bayt.done|0:0))}catch(e){return 0}}; // (v31.3) طوابق بيته تظهر بجانب اسمه في الأبطال
 function publish(){const API=O();if(!API||!API.profile||!API.db)return;const s=snap(),t=shownTitle(s);
   const md=MEDALS.filter(m=>s.tiers[m.id]).map(m=>m.id+':'+s.tiers[m.id]).join(',');
   const a=A(),w=API.week();if(!a.wk||a.wk.w!==w){a.wk={w,base:s.x};Aamal.save()}
@@ -453,20 +453,20 @@ function publish(){const API=O();if(!API||!API.profile||!API.db)return;const s=s
   const c=s.c,sm={st:c.stages|0,sr:c.stars|0,hz:c.hifz|0,pr:c.pray|0,sl:c.sal|0,ts:c.tas|0,wd:c.wird|0,ak:c.akhlaq|0,fq:c.fiqh|0,cu:c.cups|0,fl:c.floors|0,xp:s.x|0,
     j:window.Deco?Deco.j|0:0,dt:window.Aamal&&Aamal.dirt?Aamal.dirt():0,u:window.Binaa?Binaa.code():'',mq:window.Deco&&Deco.owns('d_mosque')?1:0,ttl:s.titles.length,tp:window.Seal?Seal.tampered():0};
   const flg=window.Flag?Flag.get():'';let cty='';try{cty=window.Adhan&&Adhan.city?String(Adhan.city[1]||'').replace(/[<>]/g,'').slice(0,40):''}catch(e){}
-  const key=[s.L,t&&t.id,md,wx,API.profile.nick,API.profile.av,JSON.stringify(sm),flg,cty].join('|');if(key==pubKey)return;pubKey=key;
+  const key=[flN(),s.L,t&&t.id,md,wx,API.profile.nick,API.profile.av,JSON.stringify(sm),flg,cty].join('|');if(key==pubKey)return;pubKey=key;
   const tt=isAdm()?'👑 مدير جنّتي الصغيرة':t?`${t.e} ${t.n}`:'';Object.assign(API.profile,{lv:s.L,tt,md,sm,flg,cty});
   API.db.ref('profiles/'+API.me).update({lv:s.L,tt,md,sm,flg,cty}).catch(()=>{});
   // v8.6: المدير لا يدخل أبطال الأسبوع (طلب صاحب التطبيق)، ويُشال اسمه إذا كان موجودًا
   if(isAdm()){API.db.ref(`leader/${w}/${API.me}`).remove().catch(()=>{});const yk=yKey();if(yk)API.db.ref(`leader/${yk}/${API.me}`).remove().catch(()=>{});return}
   // v20.9: السيرفر يقبل زيادة محدودة بحسب الوقت (tx = وقت السيرفر)؛ إذا رُفضت نعيد المحاولة لاحقًا
-  if(wx>0)API.db.ref(`leader/${w}/${API.me}`).update({nick:API.profile.nick,av:API.profile.av,xp:Math.min(20000,wx),lv:Math.min(200,s.L),tt,flg,tx:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{pubKey=''});
+  if(wx>0)API.db.ref(`leader/${w}/${API.me}`).update({nick:API.profile.nick,av:API.profile.av,xp:Math.min(20000,wx),lv:Math.min(200,s.L),tt,flg,fl:flN(),tx:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{pubKey=''});
   // (v30.0) أبطال السنة (v30.1 ميلادية): leader/g2026 — xp مقسوم على ٥ (قاعدة السيرفر: حد ٢٠٠٠٠ وزيادة محدودة بالوقت)، ونرفعه على دفعات
   const yk=yKey();if(!yk)return;
   if(!a.yr||a.yr.y!==yk){a.yr={y:yk,base:a.wk.base,s:0,t:0};Aamal.save()}
   const yx=Math.max(0,s.x-a.yr.base),tg=Math.min(20000,Math.ceil(yx/5));if(!yx||tg<=(a.yr.s|0))return;
   const room=a.yr.t?350+Math.floor((Date.now()-a.yr.t)/3600):500,nx=Math.min(tg,(a.yr.s|0)+room);
   if(nx<tg)pubKey='';   // بقي جزء: نكمل في النشر القادم
-  API.db.ref(`leader/${yk}/${API.me}`).update({nick:API.profile.nick,av:API.profile.av,xp:nx,yx:Math.min(yx,nx*5),lv:Math.min(200,s.L),tt,flg,tx:firebase.database.ServerValue.TIMESTAMP})
+  API.db.ref(`leader/${yk}/${API.me}`).update({nick:API.profile.nick,av:API.profile.av,xp:nx,yx:Math.min(yx,nx*5),lv:Math.min(200,s.L),tt,flg,fl:flN(),tx:firebase.database.ServerValue.TIMESTAMP})
     .then(()=>{a.yr.s=nx;a.yr.t=Date.now();Aamal.save()}).catch(()=>{pubKey=''})}
 
 /* ---------- الاحتفال: ارتفعت درجتك / وسام جديد / لقب جديد / جائزة للبيت ---------- */

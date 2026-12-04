@@ -183,6 +183,9 @@ const DOVE=`<svg viewBox="0 0 64 64"><ellipse cx="30" cy="38" rx="17" ry="12" fi
 function nextTip(){const nm=nick(),ya=nm?`يا ${nm}`:B('يا بطل','يا بطلة'),g=todayG(),st=(typeof state!='undefined'&&state.wird)||{};
   const L=[];const h=new Date().getHours();
   if(st.last!==dk())L.push([`السلام عليكم ${ya} 🕊️ ${B('وردك','وردكِ')} اليومي ينتظرك، لا ${B('تقطع','تقطعي')} السلسلة 🔥`,()=>$q('#openWird').click(),'🔥 افتح وردي']);
+  // (v31.3) طلب الشيخ: تشجيع بناء الطوابق — تذكير مرّة في اليوم إن لم يكتمل البيت
+  try{const F=window.Floors,n=F?F.n:5;if(n<5&&J.fl!==dk()&&!(window.isAdm&&isAdm())){const P=F.perk[n]||[0,''];
+    L.push([`${ya}، ${B('بيتك','بيتكِ')} في الجنة ينتظر «${F.name(n)}» 🏗️ العمّال جاهزون! هديته 💎${AR(P[0])}${n===1?' ويفتح لك السيارة 🚗':''}`,()=>F.open(),'🏗️ '+B('ابنِ','ابني')+' بيتك',()=>{J.fl=dk();jsv()}])}}catch(e){}
   if(J.ay!==dk())L.push([`${ya}، اليوم عندنا آية جميلة 📖 ${B('اقرأها','اقرئيها')} معي واربح ثمرة لشجرتك`,ayahOpen,'📖 آية اليوم']);
   if(!g.pray)L.push([`${ya}، هل صلّيت اليوم؟ 🕌 سجّل صلاتك لتنبت زهرة في شجرتك`,()=>window.Salah&&Salah.openPray(),'🕌 سجلّ صلاتي']);
   if(!g.hifz&&h>=15)L.push([`${ya}، ${B('احفظ','احفظي')} اليوم آيةً من سورة قصيرة ⭐ الحفظ أغلى كنز`,()=>$q('#openHifz').click(),'⭐ أنا حافظ صغير']);
@@ -190,7 +193,7 @@ function nextTip(){const nm=nick(),ya=nm?`يا ${nm}`:B('يا بطل','يا بط
   return L[0]}
 let dove,bub,bubT=0,said='';
 function bubble(force){if(!onHome())return;const t=nextTip();if(!force&&said===t[0])return;said=t[0];
-  bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,9000)}
+  bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;if(t[3])t[3]();bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,9000)}
 function doveInit(){if(dove)return;dove=document.createElement('button');dove.className='jmdove';dove.setAttribute('aria-label','الحمامة الرفيقة');dove.innerHTML=DOVE;
   bub=document.createElement('div');bub.className='jmbub';bub.hidden=true;document.body.append(dove,bub);dove.onclick=()=>{if(!bub.hidden){bub.hidden=true;return}bubble(1)};
   setTimeout(()=>bubble(),2500)}
