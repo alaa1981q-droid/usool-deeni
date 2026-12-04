@@ -1439,9 +1439,26 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
         [[-5,-4,-5,4],[5,-4,5,4],[-5,-4,5,-4],[-5,4,5,4]].forEach(([x1,z1,x2,z2])=>box(Math.abs(x2-x1)||.03,.04,Math.abs(z2-z1)||.03,M(0xff6b3a),(x1+x2)/2,.5,(z1+z2)/2,G));
         box(.12,1.6,.12,wd,-1,.8,4.3,G);box(.12,1.6,.12,wd,1,.8,4.3,G);box(2.6,1.2,.08,M(0xffffff),0,1.8,4.32,G);
         label(V?'🏠 أرض دار الأيتام':'🏠 هنا تُبنى دار الأيتام',0,2.9,4.3,.62,G);return}
-      // سور خشبي قصير ملوّن، مفتوح من الأمام عند الممرّ
-      for(let x=-5.3;x<=5.31;x+=.55){[-5.7,5.7].forEach(z=>{if(z>0&&Math.abs(x)<1.1)return;box(.1,.55,.1,M(FC[Math.round((x+6)/.55)%5]),x,.28,z,G)})}
-      for(let z=-5.7;z<=5.71;z+=.55)[-5.3,5.3].forEach(x=>box(.1,.55,.1,M(FC[Math.round((z+6)/.55)%5]),x,.28,z,G));
+      // (v32.3) طلب الشيخ: «جدار حلو ويتطوّر» — السور يكبر مع الطوابق: ١ أوتاد خشب ملوّنة · ٢ طابوق بحافّة بيضاء · ٣ جدار ملوّن بأعمدة
+      //  · ٤ + فوانيس وأحواض ورد · ٥ رخام أبيض بحافّة ذهبية وبوابة ذهبية. وعلى البوابة دائمًا لوحة «دار الأيتام»
+      {const WX=5.3,WZ=5.7,GX=1.4,wt=lv,gold=M(0xf5c518,{roughness:.45,emissive:0x6b4c00,emissiveIntensity:.25}),wcol=[0,0x8f6238,0xc0603a,0xfff0dc,0xfff0dc,0xfbfaf6][wt],wh=[0,.55,.7,.95,.95,1.1][wt],
+          wm=M(wcol,{roughness:wt>=5?.35:.8}),cap=wt>=5?gold:M(0xffffff),pil=M(wt>=5?0xffffff:wt>=3?0xf6e3c4:0xa84f2e),lmp=M(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.8:.3});
+        const segs=[[-WX,-WZ,WX,-WZ],[-WX,-WZ,-WX,WZ],[WX,-WZ,WX,WZ],[-WX,WZ,-GX,WZ],[GX,WZ,WX,WZ]],posts=[];
+        segs.forEach(([x1,z1,x2,z2],si)=>{const len=Math.hypot(x2-x1,z2-z1),hz=z1===z2;
+          if(wt===1){for(let d=0;d<=len+.01;d+=.55){const x=x1+(x2-x1)*d/len,z=z1+(z2-z1)*d/len;box(.1,.55,.1,M(FC[(si*7+Math.round(d/.55))%5]),x,.28,z,G)}box(hz?len:.06,.06,hz?.06:len,M(0xffffff),(x1+x2)/2,.42,(z1+z2)/2,G);return}
+          box(hz?len:.22,wh,hz?.22:len,wm,(x1+x2)/2,wh/2,(z1+z2)/2,G);box(hz?len+.06:.3,.08,hz?.3:len+.06,cap,(x1+x2)/2,wh+.04,(z1+z2)/2,G);
+          if(wt===2)for(let d=.3;d<len;d+=.6){const x=x1+(x2-x1)*d/len,z=z1+(z2-z1)*d/len;box(hz?.03:.24,wh-.1,hz?.24:.03,M(0xe8d9c4),x,wh/2,z,G)} // خطوط الطابوق
+          if(wt>=3){const n=Math.max(1,Math.round(len/1.3));for(let k=0;k<n;k++){const a=(k+.5)/n,x=x1+(x2-x1)*a,z=z1+(z2-z1)*a,pc=M(wt>=5?0xf3e9d2:FC[(si+k)%5]);
+            const pn=box(hz?len/n-.35:.03,wh-.35,hz?.03:len/n-.35,pc,x+(hz?0:(x1<0?.12:-.12)),wh/2,z+(hz?(z1<0?.12:-.12):0),G);pn.castShadow=false;const pn2=box(hz?len/n-.35:.03,wh-.35,hz?.03:len/n-.35,pc,x+(hz?0:(x1<0?-.12:.12)),wh/2,z+(hz?(z1<0?-.12:.12):0),G);pn2.castShadow=false}
+            for(let k=0;k<=n;k++)posts.push([x1+(x2-x1)*k/n,z1+(z2-z1)*k/n])}});
+        if(wt>=3){const seen={};posts.forEach(([x,z])=>{const key=x.toFixed(1)+','+z.toFixed(1);if(seen[key])return;seen[key]=1;box(.36,wh+.25,.36,pil,x,(wh+.25)/2,z,G);box(.44,.1,.44,cap,x,wh+.3,z,G);
+          if(wt>=4){add(new T.SphereGeometry(.13,10,8),lmp,x,wh+.48,z,G).castShadow=false}else add(new T.SphereGeometry(.1,8,6),cap,x,wh+.42,z,G)})}
+        if(wt>=4)[[-3.3,WZ],[3.3,WZ],[-WX,0],[WX,0],[0,-WZ]].forEach(([x,z],i)=>{box(Math.abs(z)===WZ?.9:.3,.16,Math.abs(z)===WZ?.3:.9,M(0x8f6238),x,wh+.13,z,G);for(let k=0;k<3;k++){const f=add(new T.SphereGeometry(.09,8,6),M([0xff6fa5,0xffd23f,0xb07cff][(k+i)%3]),x+(Math.abs(z)===WZ?(k-1)*.28:0),wh+.27,z+(Math.abs(z)===WZ?0:(k-1)*.28),G);f.castShadow=false}});
+        // البوابة: عمودان وقوس عليه الاسم
+        const gh=wt>=5?2.9:wt>=3?2.6:2.35,gp=wt>=5?gold:wt>=3?pil:M(0x8f6238);[-GX,GX].forEach(x=>{box(.4,gh,.4,gp,x,gh/2,WZ,G);box(.5,.12,.5,cap,x,gh+.06,WZ,G)});
+        box(2*GX+.7,.86,.24,wt>=5?gold:M(wt>=3?0xffffff:0xa0522d),0,gh-.35,WZ,G);
+        if(wt>=5){const ar=add(new T.TorusGeometry(GX,.09,8,24,Math.PI),gold,0,gh+.1,WZ,G);add(new T.SphereGeometry(.2,12,10),gold,0,gh+GX+.2,WZ,G)}
+        [1,-1].forEach(k=>{const sg=new T.Mesh(new T.PlaneGeometry(2*GX+.5,.74),new T.MeshBasicMaterial({map:textSprite(T,'🏠 دار الأيتام','rgba(255,255,255,.97)','#b0124f').material.map,transparent:true}));sg.position.set(0,gh-.35,WZ+k*.13);if(k<0)sg.rotation.y=Math.PI;G.add(sg)})}
       const W=7,D=4.4,bz=-2.2,H=lv*FH;box(W+.3,.3,D+.3,M(0xc9b9a0),0,.15,bz,G);box(W,H,D,cr,0,.3+H/2,bz,G);
       for(let f=0;f<lv;f++){const y=.3+f*FH,fc=M(FC[f]);box(W+.12,.28,D+.12,fc,0,y+FH-.14,bz,G);
         for(let x=-W/2+.85;x<W/2-.5;x+=1.3){if(f===0&&Math.abs(x)<1.2)continue;[1,-1].forEach(k=>{const w=box(.7,.85,.05,gl,x,y+1.0,bz+k*(D/2+.01),G);w.castShadow=false;[-1,1].forEach(q=>box(.2,.85,.06,fc,x+q*.47,y+1.0,bz+k*(D/2+.02),G))})}
@@ -1462,6 +1479,8 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
         [-.5,.5].forEach((x,i)=>{const pv=new T.Group();pv.position.set(x,2,0);sw.add(pv);[-.14,.14].forEach(d=>add(new T.CylinderGeometry(.012,.012,1.5,4),M(0x555555),d,-.75,0,pv));box(.36,.05,.2,M(i?0x2f6fd0:0xffd23f),0,-1.5,0,pv);anim.push(t=>{pv.rotation.x=Math.sin(t*2+i*1.7)*(lv>=1&&!night?.45:.05)})})}
       {const sl=new T.Group();sl.position.set(-3.7,0,2.6);G.add(sl);const yl=M(0xffc21a),bl=M(0x2f6fd0);[-.35,.35].forEach(x=>box(.06,1.4,.06,bl,x,.7,-.8,sl));box(.8,.08,.6,bl,0,1.4,-.8,sl);
         const ld=box(.06,1.5,.06,bl,0,.7,-1.3,sl);ld.rotation.x=.2;const s1=box(.62,.05,2.1,yl,0,.78,.25,sl);s1.rotation.x=.62;[-.31,.31].forEach(x=>{const r=box(.05,.14,2.1,yl,x,.86,.25,sl);r.rotation.x=.62})}
+      {const ry=.3+H+.2,bw=4.6;[-1.6,1.6].forEach(x=>box(.1,1.1,.1,M(0x555555),x,ry+.55,fz-.35,G));box(bw+.2,1.06,.1,new T.MeshBasicMaterial({color:0xfff5f8}),0,ry+1.05,fz-.38,G);
+        const sg=new T.Mesh(new T.PlaneGeometry(bw,.95),new T.MeshBasicMaterial({map:textSprite(T,'🏠 دار الأيتام','rgba(255,255,255,0)','#b0124f').material.map,transparent:true}));sg.position.set(0,ry+1.05,fz-.32);G.add(sg)} // (v32.3) لوحة كبيرة على السطح نحو الشارع
       if(lv>=3){const bn=M(0xffffff);[[-W/2+.4,FC[2]],[W/2-.4,FC[3]]].forEach(([x,c])=>{add(new T.CylinderGeometry(.03,.03,1.1,6),bn,x,.3+H+.75,bz,G);const fl=box(.5,.3,.02,M(c),x+.26,.3+H+1.1,bz,G);fl.castShadow=false})}
       if(lv>=5){const sun=M(0xffd23f,{emissive:0xffb000,emissiveIntensity:.4});add(new T.CylinderGeometry(.9,.9,.12,24),M(0x9fdcae),0,.3+H+.27,bz,G);add(new T.SphereGeometry(.35,14,10),sun,0,.3+H+.6,bz,G)}};
     const mkY=(lv,vis)=>{const G=new T.Group();G.position.set(YTP[0],0,YTP[1]);G.rotation.y=-Math.PI/2;G.userData.act='yatim';S.add(G);ytB(G,lv);if(!vis)G.visible=false;return G};
@@ -2486,7 +2505,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function ytUp(){const n=ytLv()+1;YT.f=n;YT.d=tdS();ytsv();busy=1;let i=0;try{lookPt(YTP[0],YTP[1])}catch(e){}card(`👷 العمّال يبنون الطابق ${arn(n)} من دار الأيتام… 🔨`);
     const tk=setInterval(()=>{i++;card(`👷 العمّال يبنون الطابق ${arn(n)} من دار الأيتام… ${'🧱'.repeat(i)}`);try{tone(440+i*60,.08,'square',.05)}catch(e){}if(i<3)return;clearInterval(tk);busy=0;
       nxShow('yt');jewels(5);try{confetti()}catch(e){}try{Aamal.grow('akhlaq')}catch(e){}try{Deco.pub()}catch(e){}ytMkUp();
-      card(`🎉 <b>${n>=YTM?'اكتملت دار الأيتام بطوابقها الخمسة!':'اكتمل الطابق '+arn(n)+' من دار الأيتام!'}</b> 💎 +٥<br><small>صار للأطفال الأيتام مكانٌ أوسع يعيشون فيه بفرح 🤍<br>والآن تعطيك الدار <b>كل يوم 💎 ${arn(ytJ(n))}</b>${n<YTM?' · ومع الطابق التالي 💎 '+arn(ytJ(n+1)):''}</small>`,
+      card(`🎉 <b>${n>=YTM?'اكتملت دار الأيتام بطوابقها الخمسة!':'اكتمل الطابق '+arn(n)+' من دار الأيتام!'}</b> 💎 +٥<br><small>صار للأطفال الأيتام مكانٌ أوسع يعيشون فيه بفرح 🤍<br>${n>=2?'🧱 وسور الدار صار أجمل من قبل ✨<br>':''}والآن تعطيك الدار <b>كل يوم 💎 ${arn(ytJ(n))}</b>${n<YTM?' · ومع الطابق التالي 💎 '+arn(ytJ(n+1)):''}</small>`,
         [['🏠 الدار',()=>A.yatim(1)],['الحمد لله',null,'sec']])},800)}
   const PLN=['','👑 القصر','👑 القصر الذهبي','✨ قصر الأنوار'];
   function palUp(){const nl=palLv()+1;QS.lv=nl;QS.lt=tdS();qsv();busy=1;let i=0;try{lookPt(SPOT.home[0]-2,SPOT.home[1])}catch(e){}
