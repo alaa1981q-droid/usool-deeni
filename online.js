@@ -71,6 +71,8 @@
       profile = p.val();
       // v30.4: عقدة بلا اسم (مثلًا اختار الأهل «طريقة الصلاة» قبل أن يسجّل الطفل اسمه) ليست حسابًا مسجّلًا
       if (profile && !profile.nick) profile = null;
+      if (profile && profile.code) { if (await hideCode(profile.code)) db.ref('profiles/' + me + '/code').remove().catch(() => {}); }
+      else if (profile) { try { const pc = (await db.ref('pcode/' + me).get()).val(); if (pc) { profile.code = pc; codeHid = true; } } catch (e) {} }
       else if (profile && state.mdh && profile.mdh !== state.mdh) { profile.mdh = state.mdh; db.ref('profiles/' + me).update({ mdh: state.mdh }).catch(() => {}); }
       if (profile && profile.nick && (state.nick !== profile.nick || state.av !== profile.av)) { state.nick = profile.nick; state.av = profile.av; save(); }
       // v26.4: العمر (سنة الميلاد by) — من الحساب إلى الجهاز، أو من الجهاز إلى الحساب
@@ -94,7 +96,8 @@
             if (window.Flag && flagOK()) np.flg = Flag.get();
             if (state.mdh) np.mdh = state.mdh;
             if (state.by) np.by = state.by;
-            await db.ref('profiles/' + me).set(Object.assign({}, np, { tg: firebase.database.ServerValue.TIMESTAMP }));
+            await hideCode(code);
+            await db.ref('profiles/' + me).set(Object.assign(pubP(np), { tg: firebase.database.ServerValue.TIMESTAMP }));
             profile = np; state.online = true; state.nreg = 0; save();
             setTimeout(() => { try { refreshLeader(); window.Idara && Idara.welcome && Idara.welcome(nk); } catch (e) {} }, 1500);
           } else if (!state.nreg) { state.nreg = 1; save(); }
@@ -234,7 +237,8 @@
           if (window.Flag) profile.flg = Flag.get();
           if (state.mdh) profile.mdh = state.mdh; // v30.4
           state.nsx = 0; state.sxp = 0; state.nreg = 0;
-          await db.ref('profiles/' + me).set(Object.assign({}, profile, { tg: firebase.database.ServerValue.TIMESTAMP })); // v21.0: tg لازم يبقى (قواعد ضد الغش)
+          await hideCode(code);
+          await db.ref('profiles/' + me).set(Object.assign(pubP(profile), { tg: firebase.database.ServerValue.TIMESTAMP })); // v21.0: tg لازم يبقى (قواعد ضد الغش)
           state.online = true; state.nick = nick; state.av = av; save();
           startPresence(); refreshLeader();
           if (isNew && window.Idara && Idara.welcome) Idara.welcome(nick);
@@ -282,6 +286,16 @@
     if (BAD.some(w => glued.some(p => p.includes(w))) || BAD_W.some(w => words.includes(w) || words.includes('ال' + w))) return 'هذا الاسم غير لائق 🌷 اختر اسمًا جميلًا يليق بك';
     return '';
   }
+  // v32.5 (أمان): رمز الصديق كان داخل profiles/$uid، وهذه يقرؤها أي حساب يعرف الـuid (والأبطال يكشفون الـuid)،
+  // فكان أي غريب يقدر يضيف نفسه صديقًا لأي طفل. الآن الرمز في pcode/$uid (يقرؤه صاحبه والمدير فقط) ويُحذف من الملف العام.
+  // إذا القواعد الجديدة لم تُنشر بعد يبقى الرمز في الملف كالسابق حتى لا ينكسر شيء.
+  let codeHid = false;
+  async function hideCode(c) {
+    if (!c) return false;
+    try { await db.ref('pcode/' + me).set(c); codeHid = true; } catch (e) { codeHid = false; }
+    return codeHid;
+  }
+  const pubP = p => { const o = Object.assign({}, p); if (codeHid) delete o.code; return o; };
   async function claimCode() {
     for (let i = 0; i < 8; i++) {
       let c = ''; for (let k = 0; k < 6; k++) c += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];

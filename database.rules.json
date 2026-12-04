@@ -89,6 +89,14 @@
         ".validate": "!newData.exists() || ($code.length === 6 && newData.isString())"
       }
     },
+    "pcode": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.isString() && newData.val().length === 6 && root.child('codes/' + newData.val()).val() === $uid)"
+      }
+    },
     "saves": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
@@ -444,7 +452,7 @@
         ".write": "auth != null && (data.exists() ? data.child('t').val() === auth.uid : newData.child('t').val() === auth.uid)",
         ".validate": "!newData.exists() || ($c.length === 5 && newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('n').val().matches(/^[^<>]*$/) && newData.child('t').isString())",
         "$other": {
-          ".validate": "$other.length <= 4 && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 40))"
+          ".validate": "$other.length <= 4 && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[^<>]*$/)))"
         }
       }
     },
