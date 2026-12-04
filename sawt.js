@@ -163,8 +163,11 @@ css.textContent=`
 .vx .tx .w{display:inline-block;margin:0 2px;border-radius:8px;padding:0 3px;transition:background .3s,color .3s}
 .vx .tx .w.ok{background:#d9f5e3;color:#0e7a3e}.vx .tx .w.no{background:#fde2e0;color:#c43d38}
 .vx .tx.hide .w:not(.ok):not(.no){filter:blur(8px)}
-.vtap{display:block;margin:6px auto 2px;border:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13.5px;font-family:inherit;background:#fff3c4;color:#6b5200;box-shadow:0 3px 0 #e3c56e,0 4px 10px rgba(0,0,0,.08),inset 0 1px 0 #fff}
-.vsaid{display:block;margin:8px auto 4px;border:none;border-radius:20px;padding:14px 26px;font-weight:800;font-size:20px;font-family:inherit;background:linear-gradient(#4fd17a,#1fa463);color:#fff;box-shadow:0 5px 0 #137a46,0 8px 16px rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.35)}.vsaid:active{transform:translateY(3px);box-shadow:0 2px 0 #137a46}
+.valt{margin:8px auto 2px;padding:8px;border-radius:16px;background:#fff8e1;box-shadow:0 3px 0 #e3c56e,inset 0 1px 0 #fff}.vat{font-size:13px;font-weight:700;color:#6b5200;margin-bottom:6px;line-height:1.6}
+.valt button,.vqo,.vqn{display:inline-block;margin:3px;border:none;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;font-family:inherit;background:#dcecff;color:#1d3f6e;box-shadow:0 3px 0 #9dbde6,0 4px 8px rgba(0,0,0,.08),inset 0 1px 0 #fff}
+.valt .vj,.valt .vjy{background:#ece3ff;color:#4a2b8a;box-shadow:0 3px 0 #b9a6e6,0 4px 8px rgba(0,0,0,.08),inset 0 1px 0 #fff}
+.vqz{padding:4px}.vqh{font-size:13px;font-weight:700;color:#13958c;margin-bottom:6px}.vqq{font-size:17px;font-weight:800;margin:6px 0 10px;line-height:1.7}.vqo{display:block;width:100%;margin:6px 0;font-size:15.5px;padding:10px;background:#dff5e3;color:#14532d;box-shadow:0 3px 0 #9fd3aa,inset 0 1px 0 #fff}
+.vqo.ok{background:#1fa463;color:#fff}.vqo.no{background:#fde2e0;color:#c43d38}.vqm{min-height:22px;font-weight:700;margin-top:4px}
 .vmic{width:96px;height:96px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#4fd1c5,#13958c);color:#fff;font-size:44px;margin:8px auto 4px;display:grid;place-items:center;box-shadow:0 6px 0 #0d6b65;position:relative}
 .vmic:active{transform:translateY(3px);box-shadow:0 3px 0 #0d6b65}
 .vmic.on{background:radial-gradient(circle at 35% 30%,#ff8a80,#e2504a);box-shadow:0 6px 0 #a8332e;animation:pulse 1s infinite}
@@ -257,12 +260,13 @@ function listenLoop({onText,onFail}){let stopped=false,rec=null,finals=[],quick=
     try{rec.start()}catch(e){stopped=true;onFail('start')}};
   go();
   return {stop(){stopped=true;clearTimeout(wd);if(rec){try{rec.abort()}catch(e){}rec=null}}}}
+const altQ=t=>Math.min(8,3+Math.floor(t/15)),altJ=t=>t*5; // (v32.1) بديل المايك: عدد الأسئلة وثمن الجواهر
 function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,doneF=false,useSR=canCorrect(),fails=0;
   const nw=words(phrase).length;
   el.innerHTML=`<div class="vx"><div class="tx" style="font-size:24px">${phrase}</div>
     <div class="vcount" id="vcN">${ar(0)}</div><div class="vbeads">${Array.from({length:target},(_,k)=>`<i data-b="${k}"></i>`).join('')}</div>
     <button class="vmic" aria-label="ابدأ"><span class="ring"></span>🎤</button>
-    <button class="vtap">👆 ${B('المايك لا يعمل؟ عُدّ بإصبعك','المايك لا يعمل؟ عُدّي بإصبعكِ')}</button>
+    <div class="valt"><div class="vat">${B('المايك لا يعمل عندك؟','المايك لا يعمل عندكِ؟')}</div><button class="vq">📝 ${B('أجب','أجيبي')} ${ar(altQ(target))} أسئلة بدلها</button><button class="vj">💎 بالجواهر (${ar(altJ(target))})</button></div>
     <div class="vmsg">${B('اضغط المايك وقلها بصوتك، ثم اسكت لحظة بين كل مرة','اضغطي المايك وقوليها بصوتك، ثم اسكتي لحظة بين كل مرة')}</div>
     <div class="vheard" style="min-height:20px;font-size:13px;color:#6b7c72"></div></div>`;
   const mic=el.querySelector('.vmic'),ring=el.querySelector('.ring'),msg=el.querySelector('.vmsg'),hd=el.querySelector('.vheard');
@@ -288,12 +292,23 @@ function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,done
     warm();try{mic.classList.add('on');say(B('أسمعك… قلها الآن 👂','أسمعكِ… قوليها الآن 👂'),'mid');
       if(useSR&&canCorrect())startSR();else await startVad()}
     catch(e){mic.classList.remove('on');vh=null;say(micHelp(e),'bad')}};
-  // (v32.0) طلب الشيخ: «بعض الأجهزة المايك ما يشتغل… دائمًا نخلي خيار آخر ويا الصوت» → العدّ بالإصبع: يقولها الطفل بلسانه ثم يضغط «قلتُها»
-  const tapB=el.querySelector('.vtap');let lastTap=0;const gap=Math.max(900,nw*300);
-  tapB.onclick=()=>{if(doneF)return;halt();mic.style.display='none';hd.textContent='';
-    tapB.outerHTML=`<button class="vsaid">✔ ${B('قلتُها','قلتُها')}</button>`;const sb=el.querySelector('.vsaid');
-    say(B('قلها بلسانك كاملة، ثم اضغط «قلتُها» — واللَّه يرى صدقك 🤍','قوليها بلسانكِ كاملة، ثم اضغطي «قلتُها» — واللَّه يرى صدقكِ 🤍'),'mid');
-    sb.onclick=()=>{if(doneF)return;const t=Date.now();if(t-lastTap<gap){say(B('على مهلك… قلها كاملة ثم اضغط 🤍','على مهلكِ… قوليها كاملة ثم اضغطي 🤍'),'mid');return}lastTap=t;bump(1);if(!doneF)say(B('أحسنت! قلها مرّة أخرى ثم اضغط 👆','أحسنتِ! قوليها مرّة أخرى ثم اضغطي 👆'),'mid')}};
+  // (v32.1) طلب الشيخ: «بعض الأجهزة المايك ما يشتغل… دائمًا خيار آخر ويا الصوت» — لكن ليس زرًّا يُضغط وخلاص:
+  //  📝 أسئلة من بنك الأسئلة (لازم يجيب عددًا منها صحيحًا) أو 💎 جواهر غالية (٥ لكل مرّة) حتى يفضّل الأسئلة أو الصلاة على النبي بصوته
+  const alt=el.querySelector('.valt'),altDone=()=>{if(doneF)return;doneF=true;halt();try{tone(784,.15,'triangle',.14);fly(emoji)}catch(e){}onDone&&onDone(0)};
+  el.querySelector('.vq').onclick=()=>{if(doneF)return;halt();const need=altQ(target);let L=[];try{L=QBANK.filter(q=>(q.t==='mcq'&&q.o&&q.o.length>1&&q.o.length<=4||q.t==='tf')&&String(q.q).length<160)}catch(e){}
+    if(L.length<need){altDone();return}for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}let i=0,ok=0;
+    const box=el.querySelector('.vx');const ask=()=>{if(ok>=need){box.innerHTML=`<div class="vqz"><b style="color:#1fa463;font-size:19px">🎉 ${B('أحسنت! أجبتَ','أحسنتِ! أجبتِ')} ${ar(need)} أسئلة صحيحة</b></div>`;altDone();return}
+      const q=L[i++%L.length],op=q.t==='tf'?[['✔ صحيح',q.a===true],['✖ خطأ',q.a===false]]:q.o.map((o,k)=>[o,k===q.a]).sort(()=>Math.random()-.5);
+      box.innerHTML=`<div class="vqz"><div class="vqh">📝 ${B('أجب','أجيبي')} ${ar(need)} أسئلة صحيحة · ✔ ${ar(ok)} من ${ar(need)}</div><div class="vqq">${q.q}${q.t==='tf'?'<br><small>(صحيح أم خطأ؟)</small>':''}</div>${op.map((o,k)=>`<button class="vqo" data-k="${k}">${o[0]}</button>`).join('')}<div class="vqm"></div></div>`;
+      box.querySelectorAll('.vqo').forEach(b=>b.onclick=()=>{box.querySelectorAll('.vqo').forEach(x=>x.disabled=true);const r=op[+b.dataset.k][1],m=box.querySelector('.vqm');
+        if(r){ok++;b.classList.add('ok');try{tone(660,.1,'triangle',.12)}catch(e){}m.innerHTML='✔ صحيح!';setTimeout(ask,900)}
+        else{b.classList.add('no');const c=op.find(x=>x[1]);m.innerHTML=`✖ الجواب الصحيح: <b>${c?c[0]:''}</b><br><button class="vqn">التالي ⬅️</button>`;m.querySelector('.vqn').onclick=ask}})};ask()};
+  el.querySelector('.vj').onclick=()=>{if(doneF)return;const c=altJ(target),have=window.Deco?Deco.j|0:0;
+    if(have<c){alt.querySelector('.vat').innerHTML=`💎 ${B('جواهرك','جواهركِ')} ${ar(have)} ولا تكفي (تحتاج ${ar(c)}) — ${B('أجب','أجيبي')} الأسئلة بدلها 📝`;return}
+    alt.innerHTML=`<div class="vat">${B('متأكّد؟','متأكّدة؟')} ستدفع 💎 ${ar(c)} جوهرة<br><small>الصلاة على النبي بصوتك أو الأسئلة بلا جواهر 🤍</small></div><button class="vjy">💎 نعم، ادفع ${ar(c)}</button><button class="vjn">لا، رجوع</button>`;
+    alt.querySelector('.vjn').onclick=()=>{alt.innerHTML=`<div class="vat">${B('المايك لا يعمل عندك؟','المايك لا يعمل عندكِ؟')}</div><button class="vq">📝 ${B('أجب','أجيبي')} ${ar(altQ(target))} أسئلة بدلها</button>`;alt.querySelector('.vq').onclick=el.__vq};
+    alt.querySelector('.vjy').onclick=()=>{try{Deco.takeJ(c)}catch(e){}alt.innerHTML=`<div class="vat">💎 −${ar(c)} ✔</div>`;altDone()}};
+  el.__vq=el.querySelector('.vq').onclick;
   return {stop(){halt()}}}
 
 window.Voice={norm,compare,hear,vad,reciteBox,counter,canCorrect,countPhrase,stop:stopAll,fly,chime};
