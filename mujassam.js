@@ -3377,5 +3377,5 @@ let pendGo=null;function goTo(k,a){if(!webgl())return oldHouse();if(cur){try{cur
 function adminVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.aVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
 // (v30.0) زيارة مدينة بطل من قائمة الأبطال (مشاهدة فقط، مثل زيارة الصديق)
 function heroVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.hVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
-window.City3D={open,refresh,oldHouse,goTo,adminVisit,heroVisit};
+window.City3D={open,refresh,oldHouse,goTo,adminVisit,heroVisit,occ:()=>occNow(),fest:()=>festNow()};
 })();
