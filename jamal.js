@@ -64,6 +64,7 @@ html.lowfx .screen.on{animation:none}
 .hero.jm-sad{filter:saturate(.55)}
 .hero.jm-sad .jmocc{background:#2b2b2b;color:#fff}
 .hero.jm-ram .jmocc{background:#1f3b73;color:#ffe08a}
+.jmocc.tap{cursor:pointer}.jmocc.tap::after{content:' ‹';opacity:.6}.hero.jm-next .jmocc{background:#fff7d6;color:#7a5200}.hero.jm-hij .jmocc{font-size:13.5px}
 /* الفرحة */
 .celebrate .in{position:relative;overflow:hidden;box-shadow:0 0 0 4px #fff3c4,0 0 40px 10px rgba(255,210,80,.55)}
 .celebrate .in>*{position:relative;z-index:1}
@@ -105,20 +106,32 @@ function icons(){Object.keys(ICO).forEach(id=>{const b=document.getElementById(i
 
 /* ---------- ٣ زينة المناسبات ---------- */
 function occ(){const C=window.City3D;if(!C||!C.occ)return null;let o=null,f=null;try{o=C.occ();f=C.fest()}catch(e){}
-  if(o&&o.k==='sad')return {k:'sad',t:o.b};
-  if(f==='eid')return {k:'eid',t:'🎉 عيدٌ مبارك'};
-  if(f==='ramadan')return {k:'ram',t:'🌙 رمضان كريم'};
-  if(o&&o.k==='joy')return {k:'joy',t:o.b};return null}
+  if(o&&o.k==='sad')return {k:'sad',t:o.b,ti:o.t,msg:o.msg};
+  if(f==='eid')return {k:'eid',t:'🎉 عيدٌ مبارك',ti:'🎉 عيدٌ مبارك',msg:'العيد يوم فرح وشكر للَّه: نلبس الجديد، ونصل الأرحام، ونفرّح الصغار والفقراء 🤍'};
+  if(f==='ramadan')return {k:'ram',t:'🌙 رمضان كريم',ti:'🌙 شهر رمضان المبارك',msg:'شهر الصيام والقرآن والخير: نصوم، ونقرأ القرآن، ونساعد الفقراء، ونُكثر من الدعاء 🤲'};
+  if(o&&o.k==='joy')return {k:'joy',t:o.b,ti:o.t,msg:o.msg};return null}
+/* (v32.7، طلب الشيخ: «مناسبات دينية تطلع بالواجهة… مع رسمة جنّتي الصغيرة») إذا ماكو مناسبة اليوم تظهر المناسبة القادمة
+   داخل الرسمة نفسها (بلا خانة جديدة): «🔜 بعد ٦ أيام: …»، وإن بعدت أكثر من ٤٥ يومًا يظهر التاريخ الهجري. تنضغط فتظهر قصّتها. */
+let HF=null;const hjOf=dt=>{try{HF=HF||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'});const p=HF.formatToParts(dt);return {m:+p.find(x=>x.type=='month').value,d:+p.find(x=>x.type=='day').value}}catch(e){return null}};
+const HMN=['محرّم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوّال','ذو القعدة','ذو الحجّة'];
+function nextOcc(){const C=window.City3D;let L=[];try{L=(C&&C.occList&&C.occList())||[]}catch(e){}
+  const X=[[9,1,'🌙 بداية شهر رمضان','🌙 شهر رمضان المبارك','شهر الصيام والقرآن والخير: نستعدّ له بالفرح والنيّة الصالحة 🤲'],[10,1,'🎉 عيد الفطر','🎉 عيد الفطر المبارك','يوم فرح بعد الصيام: نشكر اللَّه، ونزور الأهل، ونفرّح الفقراء 🤍'],[12,10,'🐑 عيد الأضحى','🐑 عيد الأضحى المبارك','عيد الحجّاج والأضاحي: نتذكّر طاعة النبي إبراهيم عليه السلام، ونطعم الفقراء من الأضحية 🤍']];
+  const A=L.map(o=>[o[0],o[1],o[4],o[5],o[6]]).concat(X);const t=new Date();
+  for(let i=1;i<=45;i++){const h=hjOf(new Date(t.getTime()+i*864e5));if(!h)return null;const o=A.find(o=>o[0]===h.m&&o[1]===h.d);if(o)return {n:i,t:o[2],ti:o[3],msg:o[4]}}return null}
+function occCard(o){if(typeof modal!='function')return;modal(`<div style="font-size:46px">${o.k==='sad'?'🖤':o.k==='next'?'🗓️':'🌙'}</div><h3 style="margin:2px 0">${o.ti||o.t}</h3>${o.k==='next'?`<p style="margin:2px 0;font-weight:800;color:#1f7a4c">${o.when}</p>`:''}<p style="line-height:1.9">${o.msg||''}</p><div class="nav"><button class="btn gold" data-close>حسنًا 🤍</button></div>`)}
 let occK='?';
-function occDraw(){const h=$q('#home .hero');if(!h)return;const o=occ(),k=o?o.k+o.t:'';if(k===occK)return;occK=k;
-  h.classList.remove('jm-sad','jm-ram','jm-eid','jm-joy');['.jmocc','.jmdeco'].forEach(s=>{const e=h.querySelector(s);e&&e.remove()});if(!o)return;
+function occDraw(){const h=$q('#home .hero');if(!h)return;let o=occ();
+  if(!o){const n=nextOcc();if(n)o={k:'next',t:(n.n==1?'🗓️ غدًا: ':'🗓️ بعد '+AR(n.n)+' '+(n.n<=10?'أيام':'يومًا')+': ')+n.t,ti:n.ti,msg:n.msg,when:n.n==1?'غدًا إن شاء اللَّه':'بعد '+AR(n.n)+' '+(n.n<=10?'أيام':'يومًا')+' إن شاء اللَّه'};
+    else{const d=hjOf(new Date());if(d)o={k:'hij',t:'🗓️ '+AR(d.d)+' '+HMN[d.m-1]}}}
+  const k=o?o.k+o.t:'';if(k===occK)return;occK=k;
+  h.classList.remove('jm-sad','jm-ram','jm-eid','jm-joy','jm-next','jm-hij');['.jmocc','.jmdeco'].forEach(s=>{const e=h.querySelector(s);e&&e.remove()});if(!o)return;
   h.classList.add('jm-'+o.k);const t=document.createElement('div');t.className='jmocc';t.textContent=o.t;const h1=h.querySelector('h1');h.insertBefore(t,h1);
-  if(o.k==='sad')return;const d=document.createElement('div');d.className='jmdeco';
+  if(o.msg){t.classList.add('tap');t.setAttribute('role','button');t.onclick=e=>{e.stopPropagation();occCard(o)}}
+  if(o.k==='sad'||o.k==='next'||o.k==='hij')return;const d=document.createElement('div');d.className='jmdeco';
   const L=o.k==='ram'?['🏮','🌙','🏮','⭐','🏮']:o.k==='eid'?['🎈','🎀','🎈','✨','🎈']:['✨','🌟','💡','🌟','✨'];
   d.innerHTML=L.map((e,i)=>`<i style="left:${8+i*20}%;font-size:${o.k==='ram'?26:22}px;animation-delay:${-i*.5}s">${e}</i>`).join('')+
    (o.k==='eid'||o.k==='joy'?['🎈','🎈','🎈','🎈'].map((e,i)=>`<i class="bl" style="left:${12+i*24}%;font-size:26px;animation-delay:${-i*2.2}s;filter:hue-rotate(${i*80}deg)">${e}</i>`).join(''):'');
   h.insertBefore(d,h.firstChild.nextSibling)}
-
 /* ---------- ٤ شجرة أعمالي اليوم ---------- */
 function todayG(){const a=window.Aamal&&Aamal.d;if(!a||a.gDay!==dk())return {};return a.gToday||{}}
 const SLOTS=[[48,14],[36,18],[60,18],[28,27],[44,25],[56,27],[70,28],[22,38],[36,35],[50,35],[64,37],[76,40],[30,46],[44,44],[58,45],[70,48],[40,52],[54,53],[26,52],[66,55],[48,22],[34,42],[62,32],[52,46]];
