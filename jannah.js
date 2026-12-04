@@ -95,6 +95,8 @@ const ITEMS=[
  {id:'d_thabat',cat:'deeds',name:'صخرة الثبات',e:'⛰️',deed:'اثبت مع المؤمنين في أُحُد في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)',layer:'back',at:[[316,270,24]]},
  {id:'d_khandaq',cat:'deeds',name:'مِعوَل التعاون',e:'⛏️',deed:'احفر الخندق مع المسلمين في غزوة الخندق في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)',layer:'front',at:[[250,306,15]]},
  {id:'d_rahma',cat:'deeds',name:'حمامة الرحمة',e:'🕊️',deed:'اختر الرحمة يوم فتح مكة في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)',layer:'back',at:[[300,140,16]],anim:'fly'},
+ {id:'d_khayma',cat:'deeds',name:'خيمة الشورى',e:'⛺',deed:'اربح رتبة جديدة في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)',layer:'front',at:[[118,302,17]]},
+ {id:'d_rayah',cat:'deeds',name:'برج الراية',e:'🚩',deed:'أكمل رحلة الغزوات كلّها في لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق)، فترتفع الراية في مدينتك',layer:'back',at:[[36,170,20]]},
  {id:'d_noor',  cat:'deeds',name:'نورٌ على بيتك',e:'✨',deed:SL('صلِّ على محمد وآل محمد ٥٠٠ مرة'),layer:'back',at:[[110,130,18],[250,120,16],[180,58,22],[60,92,14]],anim:'twinkle'},
  // (v29.6) مزايا المستويات: زينة لا تُشترى، يمنحها alqab.js عند الوصول إلى المستوى (LVIT)
  {id:'d_lv5', cat:'deeds',name:'نجمة البطل فوق بيتك',e:'⭐',deed:'اوصل إلى المستوى ٥ (نجمة لامعة)',layer:'back',at:[[178,34,24]],anim:'twinkle'},
@@ -220,7 +222,7 @@ function gardenSVG(g,layer){g=cleanG(g);let gi=0,si=0;const out=[];
 /* (v21.6) قاعدة houses تقبل i حتى ٤٠٠ حرف فقط؛ الطفل الذي يملك أغلب الزينة يتجاوزها (≈٤٦٦) فيُرفض حفظ بيته كلّه بصمت،
    ويبقى أصدقاؤه يرون بيتًا قديمًا (مثلًا بلا القصر). إن طالت القائمة تُنشر برموز قصيرة: «~» ثم رقم كل زينة في ICODE (أساس ٣٦)،
    والمسجد يبقى باسمه الكامل لأنه يُفحص بالاسم. ICODE ثابتة: أضف الجديد في آخرها فقط، ولا تحذف ولا ترتّب. */
-const ICODE='tulips sunfl tree grapes palm2 pine apple cat fish swan peacock deer horse birds butter moon clouds lights candles glow bench lamps sparkle bike car racecar fbox curt gdoor ivy carpet sofa frame clock plantin fruits shelf desk quran globe candle bed teddy train nlight kite_r prayrug rahl misbaha lant_r aqua d_rose d_birds d_lamps d_star d_spring d_mosque d_street d_street2 d_palms d_fruit d_h1 d_h3 d_h6 d_h12 d_noor g_balloon g_bear g_rose g_rabbit g_bird g_kite d_lv5 d_lv9 d_lv13 d_lv17 d_lv19 d_lv23 d_lv25 d_lv31 d_lv34 d_lv37 d_hijab'.split(' ');
+const ICODE='tulips sunfl tree grapes palm2 pine apple cat fish swan peacock deer horse birds butter moon clouds lights candles glow bench lamps sparkle bike car racecar fbox curt gdoor ivy carpet sofa frame clock plantin fruits shelf desk quran globe candle bed teddy train nlight kite_r prayrug rahl misbaha lant_r aqua d_rose d_birds d_lamps d_star d_spring d_mosque d_street d_street2 d_palms d_fruit d_h1 d_h3 d_h6 d_h12 d_noor g_balloon g_bear g_rose g_rabbit g_bird g_kite d_lv5 d_lv9 d_lv13 d_lv17 d_lv19 d_lv23 d_lv25 d_lv31 d_lv34 d_lv37 d_hijab d_shura d_thabat d_khandaq d_rahma d_khayma d_rayah'.split(' ');
 function lookItems(L){let a=String(L.i||'').split(',');if(a[0]&&a[0][0]=='~'){a[0]=a[0].slice(1);a=a.map(c=>c=='d_mosque'?c:ICODE[parseInt(c,36)]||'')}
   return a.filter(id=>id&&IT[id])}
 function packI(ids){ids=ids.filter(id=>IT[id]);let t=ids.join(',');if(t.length<=400)return t;
@@ -500,8 +502,11 @@ let pubT=0;
 function publishSoon(){clearTimeout(pubT);pubT=setTimeout(publish,1200)}
 // (v20.8) آخر ما نُشر فعلًا (بصمة + وقت): إن تغيّر البيت ولم يُنشر (بلا إنترنت أو قبل الاتصال) يُنشر وحده لاحقًا
 const HPK='usul5_hpub_v1';
+// (v31.8) «برج الراية» في المدينة: ١ = أكمل محطات ميادين النصر الست، ٢ = رتبة «قائد الميادين» (١٢ نجمة فأكثر)
+const myR=()=>{try{const PL=JSON.parse(localStorage.getItem('maydan_players_v1')||'null'),L=(PL&&PL.list)||[],p=L.find(x=>x.id==='app');if(!p)return 0;const s=p.s||{},B=['badr','uhud','khandaq','khaybar','hunayn','fath'];
+  if(!B.every(k=>s[k]>=1))return 0;return B.reduce((a,k)=>a+Math.min(3,s[k]|0),0)>=12?2:1}catch(e){return 0}};
 const houseData=A=>{const L=Deco.myLook(),AF=ADM(); // (v19.9) مدينة المدير مكتملة دائمًا، فيُنشر بيته مكتملًا (٥ طوابق، قصر، كل المباني) ليراه الأصدقاء كما يراه هو
-  return {f:AF?5:Bayt.done,c:Bayt.cups,p:L.p,w:L.w,i:packI(String(L.i||'').split(',')),g:L.g||'',u:AF?'333333':L.u||'',m:AF?'33333':window.Madina?Madina.code():'',q:AF||window.Qasr&&Qasr.done?1:0,ql:AF?3:window.Qasr&&Qasr.lv|0||0,sd:AF?'3333':window.Qasr&&Qasr.sd||'0000',qj:AF||window.Qasr&&Qasr.jn?1:0,n:A.profile.nick,a:A.profile.av}};
+  return {f:AF?5:Bayt.done,c:Bayt.cups,p:L.p,w:L.w,i:packI(String(L.i||'').split(',')),g:L.g||'',u:AF?'333333':L.u||'',m:AF?'33333':window.Madina?Madina.code():'',q:AF||window.Qasr&&Qasr.done?1:0,ql:AF?3:window.Qasr&&Qasr.lv|0||0,sd:AF?'3333':window.Qasr&&Qasr.sd||'0000',qj:AF||window.Qasr&&Qasr.jn?1:0,mr:AF?2:myR(),n:A.profile.nick,a:A.profile.av}};
 function publish(){if(!ready())return;const A=O();
   const d=houseData(A);
   const sig=A.me+'|'+JSON.stringify(d);

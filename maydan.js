@@ -1,4 +1,4 @@
-/* maydan.js (v26.2) — ربط لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق) ببيت الطفل في الجنة.
+/* maydan.js (v31.8: رتب، تحدّي اليوم، الذكر، برج الراية) — ربط لعبة «ميادين النصر» (للأشبال ٩ سنين فما فوق) ببيت الطفل في الجنة.
    اللعبة على نفس الموقع (alaa1981q-droid.github.io/maydan/) تكتب مفاتيح ما ربحه الطفل في localStorage «maydan_gifts».
    هنا نقرأها ونعطي لكل مفتاح معروف هديته مرة واحدة فقط (المحفوظ في Aamal.d.mdg المختوم بـ seal.js)،
    والجوائز ثابتة في الجدول R، فلا يقدر أحد أن يزيدها بتعديل القائمة. في تطبيق الأندرويد (APK) اللعبة تفتح من الموقع،
@@ -25,8 +25,18 @@ const R={
   khaybar_quiz:[10,['تعلّمتَ سيرة غزوة خيبر','تعلّمتِ سيرة غزوة خيبر'],'📖'],
   hunayn_back:[10,['جمعتَ المسلمين حول النبيّ ﷺ يوم حُنَين','جمعتِ المسلمين حول النبيّ ﷺ يوم حُنَين'],'📣'],
   hunayn_win:[20,['رجعتَ بعد الهزيمة فجاء النصر يوم حُنَين','رجعتِ بعد الهزيمة فجاء النصر يوم حُنَين'],'🏳️'],
-  hunayn_quiz:[10,['تعلّمتَ سيرة غزوة حُنَين','تعلّمتِ سيرة غزوة حُنَين'],'📖']
+  hunayn_quiz:[10,['تعلّمتَ سيرة غزوة حُنَين','تعلّمتِ سيرة غزوة حُنَين'],'📖'],
+  // (v31.8) رتب القائد وإكمال الرحلة
+  mrank_1:[15,'رتبة جديدة في ميادين النصر: فارس','🐎'],
+  mrank_2:[25,'رتبة جديدة في ميادين النصر: قائد','⚔️','d_khayma'],
+  mrank_3:[50,'رتبة جديدة في ميادين النصر: قائد الميادين','🏆'],
+  maydan_all:[50,['أكملتَ رحلة الغزوات كلّها، فارتفع «برج الراية» في مدينتك','أكملتِ رحلة الغزوات كلّها، فارتفع «برج الراية» في مدينتك'],'🚩','d_rayah']
 };
+/* (v31.8) مفاتيح يومية: تحدّي اليوم (١٠) وذكر الله قبل المعركة (٣)، تُقبل فقط إن كان تاريخها اليوم أو أمس أو غدًا */
+const RD={mdaily:[10,['أنجزتَ تحدّي اليوم في ميادين النصر','أنجزتِ تحدّي اليوم في ميادين النصر'],'🎯'],mdhikr:[3,['ذكرتَ الله بصوتك قبل المعركة','ذكرتِ الله بصوتك قبل المعركة'],'🤲']};
+const dk=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+function rOf(k){if(R[k])return R[k];const m=/^(mdaily|mdhikr)_(\d{8})$/.exec(k);if(!m)return null;
+  const n=new Date(),ok=[-1,0,1].some(o=>dk(new Date(n.getFullYear(),n.getMonth(),n.getDate()+o))==+m[2]);return ok?RD[m[1]]:null}
 const $q=s=>document.querySelector(s),Bx=(m,g)=>window.Cups&&Cups.sex==='g'?g:m;
 let wait=null;
 function busy(){const m=$q('#modal'),c=$q('#celebrate');if((m&&m.classList.contains('on'))||(c&&c.classList.contains('on')))return true;
@@ -34,10 +44,11 @@ function busy(){const m=$q('#modal'),c=$q('#celebrate');if((m&&m.classList.conta
 function take(){
   if(!window.Aamal||!window.Deco||typeof modal!=='function')return;
   let q=[];try{q=JSON.parse(localStorage.getItem(QK)||'[]')||[]}catch(e){}
-  const d=Aamal.d;d.mdg=d.mdg||{};const fresh=q.filter(k=>R[k]&&!d.mdg[k]);if(!fresh.length)return;
+  const d=Aamal.d;d.mdg=d.mdg||{};const t0=dk(new Date(Date.now()-3*864e5));for(const k in d.mdg){const m=/_(\d{8})$/.exec(k);if(m&&/^md(aily|hikr)_/.test(k)&&+m[1]<t0)delete d.mdg[k]} // ننظّف المفاتيح اليومية القديمة
+  const fresh=q.filter(k=>rOf(k)&&!d.mdg[k]);if(!fresh.length)return;
   if(busy()){clearTimeout(wait);wait=setTimeout(take,4000);return}
   let j=0;const rows=[];
-  fresh.forEach(k=>{const r=R[k];d.mdg[k]=1;j+=r[0];rows.push(`<div class="row"><span>${r[2]}</span>${Array.isArray(r[1])?Bx(r[1][0],r[1][1]):r[1]} · 💎 ${r[0]}</div>`);
+  fresh.forEach(k=>{const r=rOf(k);d.mdg[k]=1;j+=r[0];rows.push(`<div class="row"><span>${r[2]}</span>${Array.isArray(r[1])?Bx(r[1][0],r[1][1]):r[1]} · 💎 ${r[0]}</div>`);
     if(r[3]&&Deco.grant(r[3])){const it=Deco.item(r[3]);rows.push(`<div class="row" style="background:#e3f7ea"><span>${it.e}</span>جائزة لبيتك: ${it.name} 🏡</div>`)}});
   Aamal.save();Deco.addJ(j);
   try{Aamal.grow('dars',Math.min(3,fresh.length))}catch(e){}   // 🌻 «درس نجحت فيه» في حديقة الأعمال + النقاط

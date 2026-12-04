@@ -153,6 +153,9 @@ const CARL=[['c1','🚙','سيارتي الصغيرة','mini',VSAL,10],['c2','�
 // (v20.4) 🔧 كراج السيارة: كل قطعة تُفتح مرة واحدة بعمل صالح بصوتك، ثم يبدّل الطفل خياراتها مجّانًا
 const GUP=[['rim','🛞','العجلات',[['s','فضية'],['g','ذهبية'],['b','سوداء']],VTAS,10],['glow','💡','نيون تحت السيارة',[[0,'مطفأ'],[1,'سماوي'],[2,'وردي'],[3,'أخضر'],[4,'ذهبي'],[5,'بنفسجي']],VSAL,10],
   ['stripe','🏁','خطوط رياضية',[[0,'بلا'],[1,'خطوط']],VTAS,10],['roof','🧳','فوق السقف',[['','لا شيء'],['rack','حامل أمتعة'],['wing','جناح رياضي']],VSAL,10]];
+// (v31.8) برج الراية: ١ = أكمل محطات ميادين النصر الست، ٢ = قائد الميادين (١٢ نجمة فأكثر)
+const myMR=()=>{try{const PL=JSON.parse(localStorage.getItem('maydan_players_v1')||'null'),L=(PL&&PL.list)||[],p=L.find(x=>x.id==='app');if(!p)return 0;const s=p.s||{},B=['badr','uhud','khandaq','khaybar','hunayn','fath'];
+  if(!B.every(k=>s[k]>=1))return 0;return B.reduce((a,k)=>a+Math.min(3,s[k]|0),0)>=12?2:1}catch(e){return 0}};
 const carMud=()=>!ADMF()&&dirtLv()>=1&&CARS.wash!==today();
 const carOpt=()=>{const u=CARS.up||{};return {rim:u.rim||'s',glow:u.glow|0,stripe:!!u.stripe,roof:u.roof||'',mud:carMud()}};
 const CCOL=[[0xe2504a,'أحمر'],[0x2f6fd0,'أزرق'],[0x1fa463,'أخضر'],[0xffc21a,'أصفر'],[0xf4f4f4,'أبيض'],[0x26282c,'أسود'],[0xff8fb8,'وردي'],[0x8f6bff,'بنفسجي']];
@@ -1247,6 +1250,15 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     if(!ram){// بالونات العيد في الساحة والسوق
       [[PLZ[0]-2.2,PLZ[1]+2.6],[PLZ[0]+2.4,PLZ[1]-2.4],[MKX+.6,-14.6],[-3.2,1.6],[-3.3,-12]].forEach(([x,z],k)=>{for(let i=0;i<5;i++){const c=cols[(i+k)%cols.length],h=2.3+(i%3)*.35,b=ell(.24,.85,1,.85,M(c,{roughness:.35}),x+(i-2)*.18,h,z+(i%2)*.15);b.castShadow=false;
         const s=add(new T.CylinderGeometry(.006,.006,h,3),M(0xffffff),x+(i-2)*.09,h/2,z);s.castShadow=false;anim.push(t=>{b.position.y=h+Math.sin(t*1.3+i+k)*.08})}})}}
+  // ---- 🚩 (v31.8) «برج الراية»: من أكمل رحلة «ميادين النصر» يرتفع في زاوية بيته برجٌ عليه راية خضراء تخفق (ذهبي لقائد الميادين) ----
+  {const MR=V?(V.mr|0):ADMF()?2:myMR();if(MR>0){const G=new T.Group();G.position.set(XLc+.75,0,-HZ+.6);S.add(G);
+    const gold=MR>1,st=M(gold?0xe8c25a:0xd9c39a),bd=new T.MeshStandardMaterial({color:0xd4a62a,metalness:.6,roughness:.35,emissive:night?0x3a2a06:0});
+    box(1,.5,1,M(0xb7a990),0,.25,0,G);add(new T.CylinderGeometry(.3,.42,3.6,8),st,0,2.3,0,G);[1.2,2.4,3.7].forEach(y=>add(new T.CylinderGeometry(.44,.44,.1,8),bd,0,y,0,G));
+    add(new T.CylinderGeometry(.48,.36,.3,8),st,0,4.2,0,G);add(new T.CylinderGeometry(.03,.03,2.2,6),M(0x8a6a3a),0,5.4,0,G);
+    if(gold){const cr=new T.Mesh(new T.TorusGeometry(.16,.04,6,14,Math.PI*1.4),bd);cr.position.set(0,6.62,0);cr.rotation.z=-.7;G.add(cr)}else add(new T.SphereGeometry(.08,8,6),bd,0,6.55,0,G);
+    const f=new T.Mesh(new T.PlaneGeometry(1.4,.85,8,2),new T.MeshStandardMaterial({color:0x1f9a5d,side:T.DoubleSide,roughness:.8,emissive:night?0x0a3a1e:0}));f.position.set(.72,5.95,0);f.castShadow=true;G.add(f);
+    const P=f.geometry.attributes.position,X0=[];for(let i=0;i<P.count;i++)X0.push(P.getX(i));
+    anim.push(t=>{for(let i=0;i<P.count;i++){const xx=X0[i]+.7;P.setZ(i,Math.sin(t*3.2-xx*4)*.1*xx)}P.needsUpdate=true})}}
   // ---- 🖤 (v14.6) المناسبات الحزينة: أقمشة سوداء فوق الشارع، رايات سود على الأعمدة وفوق الجامع، ولافتة سوداء بالأبيض ----
   if(OC&&OC.k==='sad'){const blk=new T.MeshStandardMaterial({color:0x111111,roughness:.9,side:T.DoubleSide}),rope=M(0x333333),pg=new T.BufferGeometry();
     pg.setAttribute('position',new T.Float32BufferAttribute([-.14,0,0,.14,0,0,0,-.34,0],3));pg.computeVertexNormals();
@@ -2699,7 +2711,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         f.slice(0,6).map(r=>[`${v[r.id]?'✔':n<FV_MAX?'💎':'🏙️'} ${short(r.nick)}`,()=>A.visit(r)]).concat([['إلغاء',null,'sec']]));
       ui.card.querySelector('.row').style.flexWrap='wrap'},
     visit(r,byCar){if(drv&&carTrip){carTrip=0;carAway(r);return}carTrip=0;adm=null;vr=r;const AF=!!(r.adm||r.p&&r.p.adm||r.h&&r.h.adm); // (v19.9) مدينة المدير تظهر للزائر مكتملة كما يراها هو
-      V={lv:Madina.fromCode(AF?'33333':r.m||'00000'),f:AF?5:r.f,u:AF?'333333':r.u||'',nick:short(r.nick),flg:r.p&&r.p.flg,pq:AF||!!(r.h&&r.h.q),pl:AF?3:(r.h&&r.h.ql)|0,sd:AF?'3333':String((r.h&&r.h.sd)||''),pj:AF||!!(r.h&&r.h.qj),sx:r.p&&r.p.sx,dt:0};
+      V={lv:Madina.fromCode(AF?'33333':r.m||'00000'),f:AF?5:r.f,u:AF?'333333':r.u||'',nick:short(r.nick),flg:r.p&&r.p.flg,pq:AF||!!(r.h&&r.h.q),pl:AF?3:(r.h&&r.h.ql)|0,sd:AF?'3333':String((r.h&&r.h.sd)||''),pj:AF||!!(r.h&&r.h.qj),mr:AF?2:(r.h&&r.h.mr)|0,sx:r.p&&r.p.sx,dt:0};
       at=byCar?(PALZ?{x:-12,z:-3.9,via:-4.6}:{x:-10.2,z:3.9,via:4.6}):{x:0,z:-15,via:null};kid.position.set(at.x,0,at.z);kid.visible=true;path=[];refresh();setBar();
       ui.msg.textContent=`🏙️ ${B('أنت','أنتِ')} الآن في مدينة ${V.nick} 🤍`;{const mt=ui.msg.textContent;setTimeout(()=>{if(ui.msg.textContent===mt)ui.msg.textContent=''},4000)}
       // (v19.7) طلب الشيخ: لا بطاقة كبيرة تغطّي المدينة — سطر صغير يظهر ثم يختفي وحده
@@ -2752,7 +2764,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         all?[['🌿 '+B('حوّل','حوّلي')+' قصري',()=>jnGo()],['لاحقًا',null,'sec']]:[['حسنًا',null,'sec']]);const r=ui.card.querySelector('.row');if(r)r.style.flexWrap='wrap'},
     guards(){const g=life.palG&&life.palG[0];if(g)life.say(g,'وعليكم السلام'+yaN()+' 💂',3,2.4);card(`💂 حرّاس ${V?'قصر '+V.nick:B('قصرك','قصركِ')} يحرسونه ليلًا ونهارًا 🤍`);setTimeout(()=>card(''),2200)},
     // (v18.4) 👑 المدير يدخل مدينة أي مشترك: يرى بناياته وبيته وسوره وحديقته ووسخ بيته، بلا جواهر ولا مهمّات
-    aVisit(r){if(drv)leaveCar(1);card('');inSchool=false;adm=r;vr={id:r.id,h:r.h,p:r.p,nick:r.nick};V={lv:Madina.fromCode(r.m||'00000'),f:r.f|0||1,u:r.u||'',nick:short(r.nick),flg:r.flg,dt:r.dt|0,pq:!!(r.h&&r.h.q),pl:(r.h&&r.h.ql)|0,sd:String((r.h&&r.h.sd)||''),pj:!!(r.h&&r.h.qj),sx:r.sx||(r.p&&r.p.sx)};
+    aVisit(r){if(drv)leaveCar(1);card('');inSchool=false;adm=r;vr={id:r.id,h:r.h,p:r.p,nick:r.nick};V={lv:Madina.fromCode(r.m||'00000'),f:r.f|0||1,u:r.u||'',nick:short(r.nick),flg:r.flg,dt:r.dt|0,pq:!!(r.h&&r.h.q),pl:(r.h&&r.h.ql)|0,sd:String((r.h&&r.h.sd)||''),pj:!!(r.h&&r.h.qj),mr:(r.h&&r.h.mr)|0,sx:r.sx||(r.p&&r.p.sx)};
       at={x:-2.6,z:6,via:null};kid.position.set(at.x,0,at.z);kid.visible=true;path=[];busy=0;refresh();setBar();try{cityView()}catch(e){}
       // (v18.6) طلب الشيخ: لا تفتح بطاقة الإنجازات وحدها عند الدخول (تغطّي المدينة)؛ تُفتح من زر «📋 إنجازاته» فقط، وسطر الاسم يختفي بعد ٤ ثوانٍ
       ui.msg.textContent=`👑 مدينة ${V.nick} · ${B('أنت','أنتِ')} تشاهدها كمدير`;const mt=ui.msg.textContent;setTimeout(()=>{if(ui.msg.textContent===mt)ui.msg.textContent=''},4000)},
