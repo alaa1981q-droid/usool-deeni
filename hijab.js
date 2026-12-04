@@ -111,8 +111,9 @@ function hub(){const ci=colI(),done=hb.d===dk(),ng=nextGift();
     <button style="${PAL(1)}" id="hjQ">❓ أسئلة حجابي<small>${hb.qd===dk()?'ربحتِ جائزتها اليوم ✅':'٥ من ٦ صحيحة = 💎١٥'}</small></button>
     <button style="${PAL(2)}" id="hjL">📖 أتعلّم عن حجابي<small>٥ دروس قصيرة</small></button>
     <button style="${PAL(3)}" id="hjC">🎨 لون حجابي<small>يظهر عليكِ في مدينتك</small></button>
+    ${hb.n>=15?`<button style="${PAL(4)};grid-column:1/-1" id="hjCt">📜 شهادة «بطلة العفاف»</button>`:''}
    </div><div class="nav"><button class="btn sec" data-close>رجوع</button></div>`,()=>{
-    $q('#hjT').onclick=task;$q('#hjQ').onclick=quiz;$q('#hjL').onclick=()=>lesson(0);$q('#hjC').onclick=()=>colors(hub)})}
+    $q('#hjT').onclick=task;$q('#hjQ').onclick=quiz;$q('#hjL').onclick=()=>lesson(0);$q('#hjC').onclick=()=>colors(hub);const ct=$q('#hjCt');if(ct)ct.onclick=()=>{try{const c=Hamas.certs().find(c=>c.id=='hj15');if(c)Hamas.showCert(c)}catch(e){}}})}
 
 function colors(back){let ci=colI();
   const draw=()=>M(`<h3 style="margin:2px 0">🎨 اختاري لون حجابك</h3><div style="text-align:center">${doll(ci,1)}</div>
@@ -138,10 +139,10 @@ function task(){const d=dk();
 function gifts(){const n=hb.n,L=['💎 +٥ لبيتك في الجنة'];
   COL.forEach(c=>{if(c[3]&&c[3]===n)L.push('🎨 لون حجاب جديد: '+c[0])});
   if(n>=7&&!hb.g7){hb.g7=1;let ok=false;try{ok=Deco.grant('d_hijab')}catch(e){}L.push('🌼 زينة جديدة في بيتك: «ياسمينة الحجاب»')}
-  if(n>=15&&!hb.g15){hb.g15=1;addJ(50);L.push('👑 تاجٌ لدميتك و💎 ٥٠ — أنتِ بطلة العفاف!')}
+  let cert=0;if(n>=15&&!hb.g15){hb.g15=1;addJ(50);cert=1;L.push('👑 تاجٌ لدميتك و💎 ٥٠ و📜 شهادة «بطلة العفاف» باسمك!')}
   hsave();party();
   M(`<div style="text-align:center">${doll(colI(),1)}</div><h3 style="margin:2px 0">ما شاء الله! أحسنتِ 🌸</h3><p style="font-size:15px;line-height:1.8">${L.join('<br>')}</p>
-   <p style="margin:2px 0;font-size:13px">الحجاب طاعةٌ لله، تقبّل الله منكِ 🤍</p><div class="nav"><button class="btn gold" id="hjB">🧕 حجابي تاجي</button><button class="btn sec" data-close>الحمد لله 🤲</button></div>`,()=>{$q('#hjB').onclick=hub})}
+   <p style="margin:2px 0;font-size:13px">الحجاب طاعةٌ لله، تقبّل الله منكِ 🤍</p><div class="nav">${cert?'<button class="btn gold" id="hjCt">📜 شهادتي</button>':''}<button class="btn gold" id="hjB">🧕 حجابي تاجي</button><button class="btn sec" data-close>الحمد لله 🤲</button></div>`,()=>{$q('#hjB').onclick=hub;const ct=$q('#hjCt');if(ct)ct.onclick=()=>{try{const c=Hamas.certs().find(c=>c.id=='hj15');if(c)Hamas.showCert(c)}catch(e){}}})}
 
 function lesson(i){const L=LS(),x=L[i];
   M(`<div style="font-size:46px">${x[0]}</div><h3 style="margin:2px 0">${x[1]} <small style="font-size:13px">(${arn(i+1)} من ${arn(L.length)})</small></h3><div class="hjtx">${esc(x[2])}</div>
@@ -174,5 +175,5 @@ function tile(){const home=$q('#home');if(!home)return;let t=$q('#hjTile');
 const boot=()=>{tile();setInterval(tile,3000)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.Hijab={girl,open:hub,HQ,col3:()=>girl()?COL[colI()][2]:null,get st(){return hb}};
+window.Hijab={girl,today:()=>dk(),open:hub,HQ,col3:()=>girl()?COL[colI()][2]:null,get st(){return hb}};
 })();

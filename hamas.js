@@ -235,6 +235,7 @@ function certs(){const L=[];
   try{const h=JSON.parse(localStorage.getItem('usul5_hifz_v1')||'{}').done||{};Object.keys(h).forEach(n=>{if(SURN[n])L.push({id:'hz'+n,e:'📖',t:'سورة '+SURN[n],l:`${B('حفظ','حفظت')} سورة ${SURN[n]} من القرآن الكريم`})})}catch(e){}
   const w=(state.wird&&state.wird.best)||0;if(w>=7)L.push({id:'wd'+(w>=30?30:7),e:'🔥',t:'الورد اليومي',l:`${B('داوم','داومت')} على الورد اليومي ${arn(w>=30?30:7)} أيام متتالية`});
   Object.entries(hs.ramY||{}).forEach(([y,n])=>{if(n>=15)L.push({id:'rm'+y,e:'🌙',t:'أبواب رمضان '+arn(y),l:`${B('فتح','فتحت')} ${arn(n)} بابًا من أبواب رمضان بالأعمال الصالحة (${arn(y)} هـ)`})});
+  try{if(window.Hijab&&Hijab.girl()&&Hijab.st.n>=15)L.push({id:'hj15',e:'🧕',t:'بطلة العفاف',l:'داومت على مهمة «حجابي تاجي» '+arn(Hijab.st.n)+' يومًا، فكان حجابها تاجًا وطاعةً لربّها'})}catch(e){}
   if(cardsN()>=CARDS.length)L.push({id:'cards',e:'🃏',t:'البطاقات كلّها',l:`${B('جمع','جمعت')} بطاقات «جنّتي الصغيرة» كلّها بأعماله الصالحة`.replace('بأعماله',B('بأعماله','بأعمالها'))});
   return L}
 function askName(then){modal(`<div style="font-size:46px">✏️</div><h3 style="margin:2px 0">ما ${B('اسمك','اسمكِ')}؟</h3><p>نكتبه على ${B('شهادتك','شهادتكِ')}</p><input class="hminp" id="hmNm" maxlength="30" placeholder="الاسم">

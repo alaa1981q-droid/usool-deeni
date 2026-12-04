@@ -96,7 +96,7 @@ function report(){
     <div class="prow"><span>نسبة الإجابات الصحيحة</span><b>${d.q?ar(d.acc)+'٪':'—'}</b></div>
     <div class="prow"><span>أيام الورد اليومي</span><b>${ar(d.wirdN)} من ٧</b></div>
     <div class="prow"><span>أيام متتالية بالورد</span><b>${ar(d.streak)}</b></div>
-    <div class="prow"><span>الصلوات المسجّلة</span><b>${ar(d.prayN)}</b></div>
+    <div class="prow"><span>الصلوات المسجّلة</span><b>${ar(d.prayN)}</b></div>${window.Hijab&&Hijab.girl()?`<div class="prow"><span>🧕 أيام مهمة الحجاب</span><b>${ar(Hijab.st.n|0)}</b></div>`:''}
     <div class="prow"><span>المراحل المكتملة</span><b>${ar(d.done)} من ${ar(STAGES.length)}</b></div>
     <div class="prow"><span>سور محفوظة</span><b>${ar(d.hifz)}</b></div>
     <div class="prow"><span>قصص أنبياء قرأها</span><b>${ar(d.qisas)}</b></div>

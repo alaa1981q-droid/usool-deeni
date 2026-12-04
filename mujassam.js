@@ -2769,6 +2769,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     TK.push(['📜','سؤال شيخ المكتبة من الكتاب',D.shq?'أجبت اليوم ✔':'سؤال جديد كلّ يوم 📖',!!D.shq,()=>A.sheikh(),'#fff3c4','#e3c56e']);
     if(!night&&!D.wl)TK.push(['👛',D.wlc?B('سلّم','سلّمي')+' المحفظة للشرطة':'محفظة ضائعة على الرصيف',D.wlc?'هيّا إلى مركز الشرطة 👮':B('ابحث','ابحثي')+' عنها '+B('وردّها','وردّيها')+' لصاحبها',false,()=>D.wlc?A.police():A.wallet(),'#dcecff','#9dbde6']);
     if((CARS.own||[]).length&&!V){const M=todayMs(),n=M.filter(m=>D.ms.d[m[0]]).length;TK.push(['🤝','مشاوير الخير '+B('بسيارتك','بسيارتكِ'),n>=M.length?'أكملتها اليوم ✔ 🏅':`${arn(n)} من ${arn(M.length)} · ${B('أوصل','أوصلي')} الناس 🚗`,n>=M.length,()=>A.mycar(),'#dcecff','#9dbde6'])}
+    if(!V&&window.Hijab&&Hijab.girl()){const hd=Hijab.st.d===Hijab.today();TK.push(['🧕','مهمة حجابي',hd?'أنجزتِها اليوم ✔':'مهمة اليوم وهدايا 🎁',hd,()=>Hijab.open(),'#ffe1ec','#e6a9bf'])}
     if(leakDay()&&!D.lk)TK.push(['🚰','حنفية مفتوحة والماء يضيع','قرب سبيل الماء على الرصيف 💧',false,()=>A.leak(),'#d9f5f1','#94d1c8']);
     const hero=D.hero?`🌟 ${B('أنت','أنتِ')} بطل المدينة اليوم!`.replace('بطل',B('بطل','بطلة')):`🌟 ${B('أكمل','أكملي')} السقي والسلام والتنظيف ${B('لتصير','لتصيري')} ${B('بطل','بطلة')} المدينة اليوم`;
     const bl=`🌷 ${B('مدينتك','مدينتكِ')} أزهرت بـ ${arn(BLOOM.n|0)} ${(BLOOM.n|0)===1?'عمل صالح':'من أعمالك الصالحة'}`;
