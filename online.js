@@ -488,7 +488,7 @@
     const lim = Math.min(...ids.map(i => r.players[i].ms || 0));
     // v28.4: إذا اللاعبون ليسوا كلّهم على الطريقة الجعفرية → أسئلة عامة مشتركة فقط (أخلاق، أنبياء، قرآن) حتى لا يصير جدال بين الأطفال
     const gen = ids.some(i => (r.players[i].md || 'j') !== 'j');
-    const qs = pickFresh(ALLQ.filter(q => (gen ? (q.g && !q.sh) : q.st <= lim) && PLAYABLE(q)), N_Q).map(q => { const p = toPlay(q); return { q: clean(p.q), verse: clean(p.verse), src: clean(p.src), o: p.o.map(clean), a: p.a, fixed: !!p.fixed, st: q.st }; });
+    const qs = pickFresh(ALLQ.filter(q => (gen ? (q.g && !q.sh) : q.st <= lim) && !q.gl && PLAYABLE(q)), N_Q).map(q => { const p = toPlay(q); return { q: clean(p.q), verse: clean(p.verse), src: clean(p.src), o: p.o.map(clean), a: p.a, fixed: !!p.fixed, st: q.st }; });
     roomRef.update({ qs, ids, start: now() + LEAD_MS, state: 'play' }).catch(() => { room && (room.starting = false); });
   }
   function drawLobby(r) {

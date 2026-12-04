@@ -146,6 +146,7 @@ function gIndex(){const L=[
    ['🚦','تعليم السياقة','سياقة قيادة رخصة سيارة','drvs'],['🚗','معرض السيارات','سيارات سيارة شراء','showroom'],['🚙','سيارتي','سيارتي اسوق','mycar'],['🏊',B('مسبح الأولاد','مسبح البنات'),'مسبح سباحة','pool'],
    ['☕','الدربونة القديمة','مقهى دربونة','cafe'],['🐾','حيواني الأليف','قطة عصفور ارنب','pet'],['💧','اسقِ الأشجار','سقي شجر ماء','water'],['🧹','نظّف الطريق','تنظيف نظافة','clean'],['💝','صندوق الصدقات','صدقة','sadaqa']
   ].forEach(([e,n,k,a,x])=>L.push([e,n,k+' مدينة','🏙️ في مدينتي',city(a,x)]));
+  if(window.Hijab&&Hijab.girl())L.push(['🧕','حجابي تاجي','حجاب حجابي بنات ستر عفاف لون مهمة','🤲 أعمالي',()=>Hijab.open()]);
   if(window.Sunna&&Sunna.on){const H=new Set(['الكتاب المصوّر','حمّل الكتاب','أنا أعرف ديني','ركن الصغار']);return L.filter(x=>!H.has(x[1]))}
   return L}
 const gsCss=document.createElement('style');gsCss.textContent=`#gSearch{grid-column:1/-1;display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:18px;padding:9px 14px;font:inherit;text-align:right;color:#24402f;background:linear-gradient(160deg,#fff,#eef8f1);box-shadow:0 4px 0 #b9dcc6,0 6px 14px rgba(31,164,99,.12),inset 0 2px 0 #fff;cursor:pointer}

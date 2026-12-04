@@ -106,6 +106,7 @@ const ITEMS=[
  {id:'d_lv25',cat:'deeds',name:'جوهرة نادرة في حديقتك',e:'💎',deed:'اوصل إلى المستوى ٢٥ (جوهرة نادرة)',layer:'front',at:[[150,318,18]],anim:'twinkle'},
  {id:'d_lv31',cat:'deeds',name:'ناقة أصيلة',e:'🐪',deed:'اوصل إلى المستوى ٣١ (بحر العطاء)',layer:'front',at:[[342,300,26]]},
  {id:'d_lv34',cat:'deeds',name:'فراشات ذهبية',e:'🦋',deed:'اوصل إلى المستوى ٣٤ (حمامة السلام)',layer:'back',at:[[150,112,14],[232,92,12]],anim:'fly'},
+ {id:'d_hijab',cat:'deeds',gl:1,name:'ياسمينة الحجاب',e:'🌼',deed:'أنجزي مهمة «حجابي تاجي» ٧ أيام',layer:'front',at:[[132,308,15],[230,310,14]]},
  {id:'d_lv37',cat:'deeds',name:'راية النصر فوق بيتك',e:'🚩',deed:'اوصل إلى المستوى ٣٧ (راية النصر)',layer:'back',at:[[200,16,22]],anim:'bob'},
  // هدايا الأصدقاء فقط
  {id:'g_balloon',cat:'gift',name:'بالونات',      e:'🎈',gift:1,layer:'front',at:[[72,206,20],[60,218,18],[84,222,17]],anim:'bob'},
@@ -219,7 +220,7 @@ function gardenSVG(g,layer){g=cleanG(g);let gi=0,si=0;const out=[];
 /* (v21.6) قاعدة houses تقبل i حتى ٤٠٠ حرف فقط؛ الطفل الذي يملك أغلب الزينة يتجاوزها (≈٤٦٦) فيُرفض حفظ بيته كلّه بصمت،
    ويبقى أصدقاؤه يرون بيتًا قديمًا (مثلًا بلا القصر). إن طالت القائمة تُنشر برموز قصيرة: «~» ثم رقم كل زينة في ICODE (أساس ٣٦)،
    والمسجد يبقى باسمه الكامل لأنه يُفحص بالاسم. ICODE ثابتة: أضف الجديد في آخرها فقط، ولا تحذف ولا ترتّب. */
-const ICODE='tulips sunfl tree grapes palm2 pine apple cat fish swan peacock deer horse birds butter moon clouds lights candles glow bench lamps sparkle bike car racecar fbox curt gdoor ivy carpet sofa frame clock plantin fruits shelf desk quran globe candle bed teddy train nlight kite_r prayrug rahl misbaha lant_r aqua d_rose d_birds d_lamps d_star d_spring d_mosque d_street d_street2 d_palms d_fruit d_h1 d_h3 d_h6 d_h12 d_noor g_balloon g_bear g_rose g_rabbit g_bird g_kite d_lv5 d_lv9 d_lv13 d_lv17 d_lv19 d_lv23 d_lv25 d_lv31 d_lv34 d_lv37'.split(' ');
+const ICODE='tulips sunfl tree grapes palm2 pine apple cat fish swan peacock deer horse birds butter moon clouds lights candles glow bench lamps sparkle bike car racecar fbox curt gdoor ivy carpet sofa frame clock plantin fruits shelf desk quran globe candle bed teddy train nlight kite_r prayrug rahl misbaha lant_r aqua d_rose d_birds d_lamps d_star d_spring d_mosque d_street d_street2 d_palms d_fruit d_h1 d_h3 d_h6 d_h12 d_noor g_balloon g_bear g_rose g_rabbit g_bird g_kite d_lv5 d_lv9 d_lv13 d_lv17 d_lv19 d_lv23 d_lv25 d_lv31 d_lv34 d_lv37 d_hijab'.split(' ');
 function lookItems(L){let a=String(L.i||'').split(',');if(a[0]&&a[0][0]=='~'){a[0]=a[0].slice(1);a=a.map(c=>c=='d_mosque'?c:ICODE[parseInt(c,36)]||'')}
   return a.filter(id=>id&&IT[id])}
 function packI(ids){ids=ids.filter(id=>IT[id]);let t=ids.join(',');if(t.length<=400)return t;
@@ -243,7 +244,7 @@ const Deco={
   setBack:f=>{backTo=f},
   // جائزة عمل صالح: تُضاف للبيت وتظهر فورًا. ترجع true إذا كانت جديدة
   grant(id){if(!IT[id]||js.own[id])return false;js.own[id]=1;js.on[id]=1;jsave();publishSoon();return true},
-  owns:id=>!!js.own[id],item:id=>IT[id],deeds:()=>ITEMS.filter(i=>i.deed),
+  owns:id=>!!js.own[id],item:id=>IT[id],deeds:()=>ITEMS.filter(i=>i.deed&&(!i.gl||(window.Cups&&Cups.sex=='g')||js.own[i.id])),
   menuHook,get j(){return ADM()?999999:js.j},pub:()=>publishSoon(),cleanLook:h=>clean(h),
   visit:(r,back)=>{show('jannah');updJ();visit(r);if(back)backTo=back}
 };
@@ -453,7 +454,7 @@ function drawShop(){const B=$('#jBody');const L=Deco.myLook();
     return `<button class="jit ${own?'own':''} ${on?'on':''} ${!own&&js.j<p.price?'poor':''}" data-p="${p.id}"><span class="e"><span style="display:inline-block;width:34px;height:34px;border-radius:10px;background:${p.col};border:2px solid #0002;vertical-align:middle"></span></span><b>${p.name}</b><span class="pr">${on?'✓ الآن':own?'اختر':'💎 '+ar(p.price)}</span></button>`}).join('');
   else if(tab=='inside')grid=WALLS.map(w=>{const own=w.price==0||w.id==SEXW()||js.own['w_'+w.id],on=myWall()==w.id;
     return `<button class="jit ${own?'own':''} ${on?'on':''} ${!own&&js.j<w.price?'poor':''}" data-w="${w.id}"><span class="e"><span style="display:inline-block;width:34px;height:34px;border-radius:8px;background:${w.col};border:2px solid #0002;vertical-align:middle"></span></span><b>جدران ${w.name}</b><span class="pr">${on?'✓ الآن':own?'اختر':'💎 '+ar(w.price)}</span></button>`}).join('')+gridOf(ITEMS.filter(i=>i.cat=='inside'&&i.r==room));
-  else grid=gridOf(ITEMS.filter(i=>i.cat==tab));
+  else grid=gridOf(ITEMS.filter(i=>i.cat==tab&&(!i.gl||(window.Cups&&Cups.sex=='g')||js.own[i.id])));
   function gridOf(list){return list.map(i=>{const own=js.own[i.id],on=own&&js.on[i.id],nd=i.need&&!js.own[i.need];
     const pr=i.deed?(own?(on?'✓ في بيتي':'أظهِر'):'🤲 بالعمل'):i.gift?(own?(on?'✓ في بيتي':'أظهِر'):'🎁 من صديق'):own?(on?'✓ في بيتي':'أظهِر'):nd?`يحتاج ${IT[i.need].name}`:'💎 '+ar(i.price);
     return `<button class="jit ${own?'own':''} ${on?'on':''} ${!own&&(i.gift||i.deed||nd)?'lock':''} ${!own&&!i.gift&&!nd&&js.j<i.price?'poor':''}" data-i="${i.id}"><span class="e">${i.e}</span><b>${i.name}</b><span class="pr">${pr}</span></button>`}).join('')}
