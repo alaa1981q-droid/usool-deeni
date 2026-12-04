@@ -665,7 +665,7 @@ async function feedback(){const API=O();if(isAdmK())return openFb();
     <p style="font-size:14.5px;margin:2px 0">${B('عندك','عندكِ')} مشكلة في التطبيق أو فكرة جميلة؟ ${B('اكتبها','اكتبيها')} للإدارة 🌷<br><small>رسالة واحدة في الأسبوع، ${B('فاكتب','فاكتبي')} كل ما تريد فيها</small></p>
     <div class="nav" style="position:static"><button class="btn sec" data-fk="p">🛠️ مشكلة</button><button class="btn gold" data-fk="s">💡 اقتراح</button></div>
     <textarea class="inp" id="fbM" maxlength="400" rows="5" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;resize:vertical" placeholder="${B('اكتب','اكتبي')} هنا…"></textarea>
-    <div class="fb" id="fbE" style="font-size:13px">لا ${B('تكتب','تكتبي')} رقم هاتف أو عنوان بيت 🤍</div>
+    <div class="fb" id="fbE" style="font-size:13px">لا ${B('تكتب','تكتبي')} اسمك الحقيقي ولا رقم هاتف ولا عنوان بيت 🤍</div>
     <div class="nav"><button class="btn sec" data-close>رجوع</button><button class="btn gold" id="fbSend">📨 أرسل</button></div>`,()=>{
     const sel=()=>document.querySelectorAll('#modalIn [data-fk]').forEach(b=>b.className='btn '+(b.dataset.fk==k?'gold':'sec'));sel();
     document.querySelectorAll('#modalIn [data-fk]').forEach(b=>b.onclick=()=>{k=b.dataset.fk;sel()});

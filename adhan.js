@@ -36,7 +36,10 @@ const MORE={'🇸🇦':[['riyadh','الرياض',24.71,46.68],['makkah','مكّ�
 CITIES.forEach(c=>c[4]='🇮🇶');Object.keys(MORE).forEach(f=>MORE[f].forEach(c=>{c[4]=f;CITIES.push(c)}));
 const cityL=()=>CITIES.find(c=>c[0]==st.city)||CITIES[0];
 // (v28.0) 📍 GPS: إذا شغّله الأهل تُحسب الأوقات من موقع الجهاز التقريبي (مقرَّب إلى ٠٫١ درجة ≈ ١١ كم، يبقى على الجهاز)
-const gpsOn=()=>!!(st.gps&&st.gps.on&&st.gps.lat!=null);
+// v32.6 (شروط Google Play للأطفال): نسخة Play لا تطلب الموقع أبدًا، فيُخفى تحديد المدينة التلقائي فيها ويختار الأهل مدينتهم باليد
+const NOGPS=(()=>{try{return !!(window.JannahApp&&JannahApp.isPlay&&JannahApp.isPlay())}catch(e){return false}})();
+if(NOGPS){document.documentElement.classList.add('nogps');const cs=document.createElement('style');cs.textContent='html.nogps [data-gps],html.nogps #pgGps{display:none!important}';document.head.appendChild(cs)}
+const gpsOn=()=>!NOGPS&&!!(st.gps&&st.gps.on&&st.gps.lat!=null);
 const city=()=>gpsOn()?['gps',st.gps.nm||'موقعي',st.gps.lat,st.gps.lng,st.gps.f||'🇮🇶']:cityL();
 const flagNow=()=>window.Flag?Flag.get():'🇮🇶';
 const citiesOf=f=>{const L=CITIES.filter(c=>c[4]===(f||flagNow()));return L.length?L:CITIES.filter(c=>c[4]==='🇮🇶')};
@@ -151,7 +154,7 @@ function gate(title,then){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(M
    <div class="nav"><button class="btn gold" id="adGo">تأكيد</button><button class="btn sec" data-close>رجوع</button></div>`,()=>{
     const go=()=>{const v=String($('#adG').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(+v===a*b){closeModal();then()}else{const m=$('#adGm');m.className='fb bad';m.textContent='جواب غير صحيح'}};
     $('#adGo').onclick=go;$('#adG').onkeydown=e=>{if(e.key=='Enter')go()};setTimeout(()=>$('#adG')&&$('#adG').focus(),80)})}
-function gpsAsk(done,ng){const G=ng?(t,f)=>f():gate;
+function gpsAsk(done,ng){if(NOGPS){done&&done();return}const G=ng?(t,f)=>f():gate;
   if(gpsOn()){modal(`<div style="font-size:46px">📍</div><h3 style="margin:2px 0">التحديد التلقائي يعمل ✔</h3>
       <p>مدينتك الآن: <b>${city()[1]}</b><br><small>يتحدّث المكان وحده كلّما فتحت التطبيق.</small></p>
       <div class="nav"><button class="btn gold" id="adGn">🔄 حدّث مكاني الآن</button><button class="btn sec" id="adGf">إطفاء التحديد التلقائي</button></div><div class="nav"><button class="btn sec" data-close>رجوع</button></div>`,()=>{
@@ -163,6 +166,7 @@ function gpsAsk(done,ng){const G=ng?(t,f)=>f():gate;
       <div class="nav"><button class="btn gold" id="adGy">📍 شغّل التحديد</button><button class="btn sec" data-close>لا، شكرًا</button></div>`,()=>{$('#adGy').onclick=()=>{closeModal();locate(1,done)}}))}
 let busy=0;
 function locate(manual,done){
+  if(NOGPS){done&&done();return}
   if(!navigator.geolocation){if(manual)modal(`<div style="font-size:44px">📍</div><p>هذا الجهاز لا يدعم تحديد الموقع، فاختاروا مدينتكم من القائمة.</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}
   if(busy)return;busy=1;if(manual)toast('📍 نبحث عن مدينتكم…');
   navigator.geolocation.getCurrentPosition(p=>{busy=0;

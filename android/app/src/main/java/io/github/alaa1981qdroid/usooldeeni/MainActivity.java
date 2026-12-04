@@ -64,6 +64,8 @@ public class MainActivity extends Activity {
     }
     private WebView web;
     private PermissionRequest pendingMic;
+    // v32.6: نسخة Google Play (play.yml يقلبها true): لا تطلب الموقع أبدًا (شروط تطبيقات الأطفال)
+    static final boolean PLAY = false;
     private GeolocationPermissions.Callback pendingGeo;
     private String pendingGeoOrigin;
 
@@ -119,6 +121,7 @@ public class MainActivity extends Activity {
             // 📍 (v28.0) الموقع التقريبي لأوقات الصلاة والقبلة، فقط بعد أن يشغّله الأهل في التطبيق
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                if (PLAY) { cb.invoke(origin, false, false); return; }
                 runOnUiThread(() -> {
                     if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                         pendingGeo = cb; pendingGeoOrigin = origin;
@@ -152,6 +155,8 @@ public class MainActivity extends Activity {
                         requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 8);
                 });
             }
+            @JavascriptInterface
+            public boolean isPlay() { return PLAY; }
             @JavascriptInterface
             public void cancelRemind() { Reminder.cancel(getApplicationContext()); }
             // (v20.1) نقل بيانات الطفل من النسخة الداخلية إلى الموقع (مرة واحدة)

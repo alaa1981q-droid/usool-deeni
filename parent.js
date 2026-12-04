@@ -119,7 +119,7 @@ function report(){
       if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}})}
 function gate(next){
   const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
-  modal(`<div style="font-size:46px">👨‍👩‍👧</div><h3 style="margin:2px 0">للأهل فقط</h3><p>اكتب الجواب حتى تفتح التقرير:<br><b style="font-size:24px">${ar(a)} × ${ar(b)} = ؟</b></p>
+  modal(`<div style="font-size:46px">👨‍👩‍👧</div><h3 style="margin:2px 0">للأهل فقط</h3><p>اكتب الجواب حتى تكمل:<br><b style="font-size:24px">${ar(a)} × ${ar(b)} = ؟</b></p>
     <div class="pgate"><input id="pgIn" inputmode="numeric" autocomplete="off"></div><div class="fb" id="pgMsg"></div>
     <div class="nav"><button class="btn gold" id="pgOk">افتح</button><button class="btn sec" data-close>رجوع</button></div>`,
     ()=>{const go=()=>{const v=String($('#pgIn').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();

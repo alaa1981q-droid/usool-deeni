@@ -82,7 +82,7 @@ moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjFr"><span c
   <button class="bookcard" id="wjPar" style="border-color:#3aa0d8;box-shadow:0 5px 0 #8cc9ee"><span class="cup">👨‍👩‍👧</span><span><b>للأهل</b><small>تقرير طفلكم، المهمّات، الإعدادات · بمسألة حسابية</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjFb"><span class="cup">📬</span><span><b>راسل الإدارة</b><small>مشكلة أو اقتراح · رسالة واحدة كل أسبوع</small></span><span class="go">‹</span></button>`);
 $q('#wjPar').onclick=()=>{snd();if(window.Parent&&Parent.gate)Parent.gate();else{const b=$q('#parentBtn');b&&b.click()}};
-$q('#wjFb').onclick=()=>{snd();window.Idara&&Idara.feedback()};
+$q('#wjFb').onclick=()=>{snd();if(!window.Idara)return;const adm=window.isAdm&&isAdm();if(!adm&&window.Parent&&Parent.gate)Parent.gate(()=>Idara.feedback());else Idara.feedback()}; // v32.6 (شروط Google Play للأطفال): الكتابة الحرّة للإدارة بعد سؤال الأهل
 /* (v22.2) طلب الشيخ: حساب المدير مميّز — «المزيد» عنده صندوق ذهبي «👑 أدوات المدير» بدل «راسل الإدارة» */
 moreB.insertAdjacentHTML('afterbegin',`<div id="wjAdm" hidden><div class="wjah">👑 أدوات المدير</div>
   <button class="bookcard wjab" id="wjAFb"><span class="cup">📬</span><span><b>رسائل الأطفال</b><small id="wjAFbN">مشكلاتهم واقتراحاتهم</small></span><span class="go">‹</span></button>

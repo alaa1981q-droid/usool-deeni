@@ -801,8 +801,27 @@
         const sx = (window.Cups && Cups.sex) || profile.sx; if (window.Cups && Cups.setSex) Cups.setSex(sx);
         state.nick = profile.nick; state.av = profile.av; save(); return goHome();
       }
-      afterProf = goHome; window.onlineReturn = goHome; setupProfile();
-    } catch (e) { localSetup(); }
+      afterProf = goHome; window.onlineReturn = goHome;
+      if (needOk()) return consent(setupProfile);
+      setupProfile();
+    } catch (e) { if (needOk()) return consent(localSetup); localSetup(); }
+  }
+  // v32.6 (شروط Google Play للأطفال): قبل أن يسجّل طفل جديد ويلعب مع غيره، يوافق وليّ الأمر مرة واحدة (سؤال الحساب).
+  // الأطفال المسجّلون من قبل لا يُسألون.
+  const needOk = () => !state.pok && !state.nick && !(profile && profile.nick) && !isAdmL();
+  function consent(next) {
+    setHead('👨‍👩‍👧 للأهل أولًا');
+    body().innerHTML = `<div class="card" style="flex:none;line-height:1.8">
+      <div style="text-align:center;font-size:46px">👨‍👩‍👧</div>
+      <h2 style="text-align:center;margin:4px 0">أهلًا بكم في جنّتي الصغيرة 🌷</h2>
+      <p>قبل أن يبدأ طفلكم: في التطبيق <b>مسابقات وأصدقاء ولعب أونلاين</b> مع أطفال آخرين.</p>
+      <p>• يكتب الطفل <b>اسمًا مستعارًا</b> فقط، لا اسمه الحقيقي ولا صورته.<br>• <b>لا توجد دردشة</b> بين الأطفال، والأسماء غير اللائقة تُمنع ويُبلَّغ عنها.<br>• <b>لا إعلانات</b> في التطبيق.<br>• تجدون التقرير والإعدادات في «للأهل».</p>
+      <p style="font-size:14px;color:var(--muted)">التفاصيل في <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>
+      <div class="nav"><button class="btn gold" id="pokYes">👨‍👩‍👧 أنا وليّ الأمر وأوافق</button></div></div>`;
+    $('#pokYes').onclick = () => {
+      const ok = () => { state.pok = Date.now(); save(); next(); };
+      if (window.Parent && Parent.gate) Parent.gate(ok); else ok();
+    };
   }
   function localSetup() {
     let sx = state.nsx ? '' : (window.Cups && Cups.sex) || '', av = state.av || '', own = state.nick || '';

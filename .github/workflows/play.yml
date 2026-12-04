@@ -23,10 +23,16 @@ jobs:
         env:
           PLAY_KEY_PASS: ${{ secrets.PLAY_KEY_PASS }}
         run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/play-upload.jks.enc -out android/app/play-upload.jks -pass env:PLAY_KEY_PASS
+      - name: Play rules for kids apps (no location)
+        run: |
+          sed -i '/ACCESS_COARSE_LOCATION/d' android/app/src/main/AndroidManifest.xml
+          sed -i 's/static final boolean PLAY = false;/static final boolean PLAY = true;/' android/app/src/main/java/io/github/alaa1981qdroid/usooldeeni/MainActivity.java
+          ! grep -q LOCATION android/app/src/main/AndroidManifest.xml
+          grep -q 'PLAY = true' android/app/src/main/java/io/github/alaa1981qdroid/usooldeeni/MainActivity.java
       - name: Bundle the web app
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp -r index.html seal.js online.js questions.js bayt.js nafsak.js hifz.js jannah.js baytrace.js wird.js sawt.js salah.js adhan.js alqab.js binaa.js madina.js mujassam.js idara.js parent.js qisas.js bookdl.js sighar.js ramz.js wajiha.js hamas.js audio vendor manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png p p2 android/app/src/main/assets/www/
+          cp -r index.html seal.js online.js questions.js sunna.js hijab.js jamal.js bayt.js nafsak.js hifz.js jannah.js baytrace.js wird.js sawt.js salah.js adhan.js alqab.js binaa.js madina.js mujassam.js idara.js parent.js qisas.js bookdl.js sighar.js ramz.js wajiha.js maydan.js maydan hamas.js audio vendor manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png p p2 android/app/src/main/assets/www/
       - name: Build AAB
         working-directory: android
         env:
