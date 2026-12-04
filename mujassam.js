@@ -628,13 +628,14 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     // (v19.0) بستانان على جانبي القصر: صفّان من الأشجار المثمرة، ممرّ حجري، مقاعد، ونافورة صغيرة في كلٍّ منهما
     if(SW2>5){const FR2=[0xd8282d,0xff9a1f,0x9e1b32,0xffd23f];[-1,1].forEach(k=>{const zc=k*(SW2+3.2)/2;
       const pth=new T.Mesh(new T.PlaneGeometry(13,.9),pv);pth.rotation.x=-Math.PI/2;pth.position.set(-8.4,.036,zc);G.add(pth);fountain(-8.4,zc,.6);
-      [-13.6,-11.6,-5.2,-3.2].forEach((x,i)=>[-1,1].forEach(r=>{const tg=new T.Group();tg.position.set(x,0,zc+r*1.15);G.add(tg);tree(0,0,tg,.4);
-        for(let q=0;q<5;q++){const a=q*1.25+i;add(new T.SphereGeometry(.08,7,5),M(FR2[(i+(r>0?1:0))%4],{roughness:.4}),Math.cos(a)*.35,.72+(q%2)*.14,Math.sin(a)*.35,tg)}}));
+      // (v32.4) طلب الشيخ: الأشجار كثيرة وتضيّع القصر → شجرتان مثمرتان مرتّبتان فقط في كل بستان، عند الطرف البعيد عن القصر
+      [-13.6,-3.2].forEach((x,i)=>{const r=k,tg=new T.Group();tg.position.set(x,0,zc+r*1.15);G.add(tg);tree(0,0,tg,.46);
+        for(let q=0;q<7;q++){const a=q*.9+i;add(new T.SphereGeometry(.085,7,5),M(FR2[(i+(r>0?1:0))%4],{roughness:.4}),Math.cos(a)*.4,.8+(q%2)*.16,Math.sin(a)*.4,tg)}});
       [-10.2,-6.6].forEach(x=>{box(.9,.08,.3,wd,x,.36,zc+k*.75,G);box(.9,.3,.06,wd,x,.52,zc+k*.9,G);[-.38,.38].forEach(d=>box(.06,.34,.25,M(0x333333),x+d,.17,zc+k*.75,G))});
       [-15.4,-1.4].forEach(x=>bed(x,zc,k>0?3:5))})}
-    [.7,-.8].forEach(x=>[-1,1].forEach(k=>palm(x,k*(SW2>5?3.4:2.95),G)));
+    [-1,1].forEach(k=>palm(.7,k*(SW2>5?3.4:2.95),G)); // (v32.4) نخلتان بدل أربع أمام القصر
     // البستان الخلفي: صفوف أشجار مثمرة ونخلتان
-    const FR=[0xd8282d,0xff9a1f,0x9e1b32];[[-13.1,-1.5],[-13.1,1.5],[-15.3,-1.5],[-15.3,1.5],[-14.2,-2.75],[-14.2,2.75],[2.6,-1.6],[2.6,2.0]].forEach(([x,z],i)=>{const tg=new T.Group();tg.position.set(x,0,z);G.add(tg);tree(0,0,tg,.42);
+    const FR=[0xd8282d,0xff9a1f,0x9e1b32];[[-14.2,-2.75],[-14.2,2.75]].forEach(([x,z],i)=>{const tg=new T.Group();tg.position.set(x,0,z);G.add(tg);tree(0,0,tg,.42);
       for(let q=0;q<6;q++){const a=q*1.05+i;add(new T.SphereGeometry(.08,7,5),M(FR[i%3],{roughness:.4}),Math.cos(a)*.37,.74+(q%2)*.14,Math.sin(a)*.37,tg)}});
     [-1,1].forEach(k=>palm(-15.4,k*(SW2-.55),G));
     const lmp=M(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.8:.3});[[-1.9,-.9],[-1.9,.9],[1.3,-.5],[2.6,.5],[-15.5,-.75],[-15.5,.75]].forEach(([x,z])=>{add(new T.CylinderGeometry(.04,.05,1.1,6),gd,x,.55,z,G);add(new T.SphereGeometry(.12,10,8),lmp,x,1.17,z,G)});
@@ -1496,7 +1497,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     if(n){const fl=[0xff4f7a,0xffd23f,0xc58bff,0xff8c42,0xffffff,0xff6fb5,0x4fc3ff],FL=[];let k=0;
       while(FL.length<n&&k<20000){k++;const a=rnd()*Math.PI*2,r=4+rnd()*36,x=Math.cos(a)*r,z=Math.sin(a)*r;if(bad(x,z))continue;FL.push([x,z,fl[FL.length%fl.length],1.35])}
       flowers(T,S,FL);S.userData.bloomN=FL.length}
-    let k=0,i=0;sd=99;while(i<nt&&k<5000){k++;const a=rnd()*Math.PI*2,r=12+rnd()*30,x=Math.cos(a)*r,z=Math.sin(a)*r;if(bad(x,z)||Math.abs(x)<5)continue;tree(x,z,null,.75+((i*7)%4)*.08);i++}}
+    let k=0,i=0;sd=99;while(i<nt&&k<5000){k++;const a=rnd()*Math.PI*2,r=12+rnd()*30,x=Math.cos(a)*r,z=Math.sin(a)*r;if(bad(x,z)||Math.abs(x)<5||PALZ&&x<-2&&x>XLc-7&&z>-HZ-12&&z<HZNc+7)continue; /* (v32.4) ساحة مفتوحة حول القصر بلا أشجار */tree(x,z,null,.75+((i*7)%4)*.08);i++}}
   // 🚦 (v16.3) أعمدة الإشارات: لكل ممرّ عمودان (واحد لكل اتجاه) بذراع فوق الحارتين، وإشارة المشاة (رجل أحمر/أخضر) تواجه الطرف الآخر
   {const pm=M(0x3a3f47,{metalness:.5,roughness:.4}),hm=M(0x15171a),L=[];
     const lamp=(c,G,x,y,z)=>{const m=new T.MeshBasicMaterial({color:0x2a2a2a});m.userData.c=c;const b=new T.Mesh(new T.CylinderGeometry(.13,.13,.06,14),m);b.rotation.x=Math.PI/2;b.position.set(x,y,z);G.add(b);return m};
