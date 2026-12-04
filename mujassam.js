@@ -100,7 +100,16 @@ function fX(x){const a=Math.abs(x),s=x<0?-1:1;return a<=R0?x*R1/R0:a<=S0?s*(R1+(
 function fXi(x){const a=Math.abs(x),s=x<0?-1:1;return a<=R1?x*R0/R1:a<=S1?s*(R0+(a-R1)*(S0-R0)/(S1-R1)):s*(a-DX)}
 const fXd=x=>{const a=Math.abs(x);return a<R0?R1/R0:a<S0?(S1-R1)/(S0-R0):1};
 // (v16.3) 🚦 إشارات مرور حقيقية عند ممرّي المشاة (z=±4.6): دورة ٢٤ ثانية — أخضر للسيارات ١٢، أصفر ٢، ثم أحمر ١٠ (والمشاة: الرجل الأخضر)
-const SIGC=24;function sig(){const d=window.City3D&&City3D.debugSig;const u=d!=null?d:(Date.now()/1000)%SIGC;return u<12?'g':u<14?'y':'r'}
+const SIGC=24;
+// (v31.5) فكرة الشيخ: «إشارة فيها حسّاس، تشوف الزحام فتؤخّر السيارات حتى يعبر الناس» — الإشارة تعدّ الناس عند الممرّين كل لحظة (sigTick من makeLife):
+//  ٤ أو أكثر ينتظرون على الرصيف → أخضر السيارات ينتهي أسرع (يبقى منه ٣ ثوانٍ)؛ والأحمر للسيارات يطول ما دام أحد على الممرّ أو ٣ ينتظرون
+//  (حتى ٢٦ ثانية إضافية، وبعد صلاة الجمعة حتى ٤٥). بلا المدينة تبقى الدورة بالوقت كما كانت.
+const SG={u:0,on:0,x:0};
+function sigTick(dt,wait,onZ,big){if(!SG.on){SG.on=1;SG.u=(Date.now()/1000)%SIGC}let u=SG.u;
+  if(u<12&&wait>=4&&u<9)u=9;
+  if(u>=14&&(onZ>0||wait>=3)&&SG.x<(big?45:26)){SG.x+=dt;SG.u=u;return}
+  u+=dt;if(u>=SIGC){u-=SIGC;SG.x=0}SG.u=u}
+function sig(){const d=window.City3D&&City3D.debugSig;const u=d!=null?d:SG.on?SG.u:(Date.now()/1000)%SIGC;return u<12?'g':u<14?'y':'r'}
 const pedGo=()=>sig()==='r';const nearZeb=(x,z)=>Math.abs(Math.abs(z)-4.9)<1&&Math.abs(x)>1.6&&Math.abs(x)<3.4;
 const spF=(x,ux,uz)=>1/Math.max(.3,Math.hypot(ux*fXd(x),uz));
 // (v13.7) أماكن جديدة: النهر (RVZ) والجسر الخشبي (FBX)، السوق (MKX/MKT)، ساحة النافورة (PLZ)، بيوت الجيران (NBZ)
@@ -1883,8 +1892,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   function worshipper(jum,back){const far=jum&&Math.random()<.6,r=far?VR[Math.floor(Math.random()*VR.length)]:(L=>L[Math.floor(Math.random()*L.length)])(PR.filter(q=>!inPal(q))),
       p=person(Math.random()<.65?'man':'woman',Math.floor(Math.random()*9)),o=(Math.random()-.5)*.3;
     let pts=r.map(q=>[q[0]+(Math.abs(q[0])<3?o:0),q[1]]);const left=pts[pts.length-1][0]<0;
-    if(left)pts.push([-2.6+o,4.6,1.4],[2.8+o,4.6]);if(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
-    if(back){pts=pts.map(q=>[q[0],q[1]]).reverse();if(left){const k=pts.findIndex(q=>q[0]>2&&Math.abs(q[1]-4.6)<.01);if(k>=0)pts[k][2]=1.4}
+    const zj=(Math.random()-.5)*.56;if(left)pts.push([-2.6+o,4.6+zj,1.4],[2.8+o,4.6+zj]); // (v31.5) يتوزّعون على عرض الممرّ لا في نقطة واحدةif(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
+    if(back){pts=pts.map(q=>[q[0],q[1]]).reverse();if(left){const k=pts.findIndex(q=>q[0]>2&&Math.abs(q[1]-4.6)<.3);if(k>=0)pts[k][2]=1.4}
       p.userData.bs=p.scale.x;p.scale.setScalar(.01)}
     walk(p,pts,1.4+Math.random()*.4,back?'gone':'enter');const w=walkers[walkers.length-1];w.wor=1;if(left)w.cross=1;if(back)w.grow=0;prN++}
   // (v14.5) 👨‍👩‍👦 والدا الطفل عند باب البيت (بالنهار): الأمّ تحمل أكياسًا، والأب يستقبله
@@ -1977,6 +1986,12 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   life_fb={fall(){const c=FBK.filter(p=>p.visible&&p.userData.fb.k);if(!c.length)return;const P=c[Math.floor(Math.random()*c.length)];FG.fall=FBK.indexOf(P);FG.own=-1},
     up(){if(FG.fall<0)return;const P=FBK[FG.fall];P.rotation.z=0;P.position.y=0;FG.fall=-1;say(P,'شكرًا 🤍',2,1.8)}};
   function update(t,dt,o){const h=hourNow(),day=!night;
+    // (v31.5) 🚦 حسّاس الإشارة: كم ينتظر على رصيفَي الممرّين، وكم على الممرّ نفسه
+    {let sw=0,sz=0;const cnt=(x,z,wt)=>{if(Math.abs(Math.abs(z)-4.6)>1.3)return;const ax=Math.abs(x);if(ax>=3.4)return;if(wt)sw++;else if(ax<2.16)sz++};
+      walkers.forEach(w=>{if(w.P.visible)cnt(w.P.position.x,w.P.position.z,w.sigW||w.pause>0)});
+      peds.forEach(P=>{const u=P.userData.u;if(P.visible&&u&&!u.off)cnt(P.position.x,P.position.z,u.look>0)});
+      if(o.kid&&o.kidOn)cnt(o.kid.x,o.kid.z,0);
+      try{sigTick(dt,sw,sz,jumuaNow()==='go')}catch(e){}}
     // الساحة والحارس
     Object.values(sellers).forEach((P,i)=>{P.visible=day&&!o.sleep;P.rotation.y=-Math.PI/2+Math.sin(t*.3+i*2)*.12;P.userData.hyT=Math.sin(t*.45+i*2)*.6;P.position.y=Math.abs(Math.sin(t*.9+i))*.02});
     // (v14.3) طلب الشيخ: الطلاب في ساحة المدرسة فقط وقت الدوام (٨ صباحًا – ١٢:٤٥ ظهرًا) من الأحد إلى الخميس؛ الجمعة والسبت المدرسة فارغة
@@ -2167,7 +2182,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     pkT-=dt;if(pkT<=0&&h<20.3){pkT=6+Math.random()*6;if(walkers.filter(w=>w.pk).length<14){const back=Math.random()<.35,n=1+Math.floor(Math.random()*2),GX=PKC[0]+8.6,GZ=PKC[1];
       const r=Math.random(),src=r<.4?[[L2,-75]]:r<.75?(PALZ?[[-4.5,NBZ],[L2,NBZ],[L2,-6]]:[[L2,8],[L2,-6]]):[VL[0],[VL[0][0]+4,VL[0][1]],[L2,VL[0][1]]];
       for(let i=0;i<=n;i++){const kid2=i>0,P=person(kid2?'kid':Math.random()<.55?'man':'woman',Math.floor(Math.random()*12)),o2=(i-.5)*.32;
-        let pts=src.map(q=>[q[0]+(Math.abs(q[0])<4?o2:0),q[1]]).concat([[L2+o2,GZ+.3*i],[GX,GZ+o2],[GX-2.4,GZ+o2*2]]);if(back)pts=pts.reverse();
+        let pts=src.map(q=>[q[0]+(Math.abs(q[0])<4?o2*.3:0),q[1]]) /* (v31.5) كان o2 كاملًا فيمشي بعضهم على حافة الشارع */.concat([[L2+o2*.3,GZ+.3*i],[GX,GZ+o2],[GX-2.4,GZ+o2*2]]);if(back)pts=pts.reverse();
         P.userData.bs=P.scale.x;if(back)P.scale.setScalar(.01);walk(P,pts,kid2?1.35:1.2,back?'gone':'enter');const w=walkers[walkers.length-1];w.pk=1;if(back)w.grow=0}}}}
   // (v16.9) 📜 شيخ المكتبة، 👮 شرطي عند باب المركز، 😢 طفل ضائع عند بوابة مدينة الألعاب وأمّه
   // (v17.1) سيارة الطفل وسيارات المعرض: نفس سيارات المدينة بأشكال (صغيرة/عائلية/رياضية/جيب/ذهبية)
@@ -3221,7 +3236,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // ٦ أهل المدينة يرحّبون بالطفل باسمه عند الدخول
   setTimeout(()=>{if(!alive||V||sleeping||!kidN())return;const F=life.father&&life.father.visible?life.father:life.peds.find(P=>P.visible);if(F)life.say(F,'أهلًا'+yaN()+'! '+B('نوّرت','نوّرتِ')+' مدينتك 🌷',3.5,F.userData&&F.userData.u?F.userData.u.h:2.4)},2600);
   if(hosBtn){hosBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}if(drv){trips();return}if(V)return;openGo()};hosLbl()}
-  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
+  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
   // (v13.8) تهنئة مرة في اليوم أيام رمضان والعيد
   {const oc=occNow(),D=day();if(oc&&!V&&D.oc!==oc.id&&!sleepNow()){D.oc=oc.id;D.fs=1;dsv();setTimeout(()=>card(`<b>${oc.t}</b><br><small>${oc.msg}</small><br><small>${oc.k==='sad'?'لبست '+B('مدينتك','مدينتكِ')+' السواد في هذه الأيام 🖤':'زُيّنت '+B('مدينتك','مدينتكِ')+' بالأضواء والفوانيس والبالونات ✨'}</small>`,[[oc.k==='sad'?'🤍 حسنًا':'🤍 الحمد لله',null]]),900)}}
   {const f=occNow()&&occNow().k==='sad'?null:festNow(),D=day();if(f&&!V&&!D.fs&&!sleepNow()){D.fs=1;dsv();setTimeout(()=>card(f==='ramadan'?`🌙 رمضان كريم! تقبّل الله صيامكم 🤲<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالفوانيس والأضواء ✨</small>`:`🎉 عيد مبارك! كل عام ${B('وأنت','وأنتِ')} بخير 🤍<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالبالونات والأضواء 🎈</small>`,[['🤍 آمين',null]]),900)}}
