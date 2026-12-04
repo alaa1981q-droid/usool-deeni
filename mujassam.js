@@ -124,6 +124,8 @@ const FLK=[-27,10]; // (v13.8) مرعى الأغنام
 const MKT=[["bak",-16.5,"#c0392b","#ffffff","🍞 الخبّاز"],["fru",-20.5,"#1fa463","#ffffff","🍊 الفاكهة"],["swe",-24.5,"#2f6fd0","#ffffff","🍬 الحلويات"]];
 const FB=[13.6,-19.5];
 const HSP=[10.5,36];
+// (v32.0) طلب الشيخ: 🏠 دار الأيتام يمين الطريق بعد المستشفى (مكان بيتين من الصفّ)، بابها نحو الطريق — ٥ طوابق تُبنى بالأعمال الصالحة
+const YTP=[10.5,52],nearYt=(x,z)=>Math.abs(x-YTP[0])<6.6&&Math.abs(z-YTP[1])<6;
 const PKC=[-12.5,-37]; // (v15.4) 🎡 مدينة الألعاب يسار الطريق بعد المدرسة، بوابتها على الرصيف (x≈-5) // (v15.2) 🏥 مستشفى المدينة: يمين الطريق بعد النهر وبيوت الجيران، بابه نحو الطريق
 // (v14.7) 🚌 موقفا باص المدينة على جانبي الشارع الرئيسي (قبل الجسر): [اتجاه الحارة، z، رصيف الانتظار x، مكان الوقوف داخل المظلّة x]
 const BSTOP=[[1,16.6,2.85,3.45],[-1,16.6,-2.6,-3.45]]; // (v14.5) ملعب كرة القدم
@@ -140,9 +142,9 @@ const GST=['رأى رجلٌ شيخًا كبيرًا يغرس نخلة، فقال
 // (v17.1) طلب الشيخ: «مدينة معقولة» — أحياء سكنية فيها بيوت للناس، ومسبحان للأطفال (الأولاد مكشوف / البنات مسقّف ومستور)،
 // ومدرسة تعليم السياقة (دروس + اختبار عملي ← رخصة ← سيارة بشرط عمل صالح بالصوت)، ومعرض سيارات تُشترى بالأعمال الصالحة الصوتية.
 const POOLB=[-9.5,-51],POOLG=[-9,-59.5],DRV=[11.5,-51],SHOW=[10.5,-65.5];
-const HOUSES=(()=>{const L=[];const row=(x,za,zb)=>{const n=Math.floor(Math.abs(zb-za)/6.6+1e-6);for(let i=0;i<=n;i++){const z=za+Math.sign(zb-za)*i*6.6;if(nearVil(x,z))continue;const h=Math.abs(Math.round(x*13+z*7));L.push([x,z,1+h%3,h%8,x>0?-1:1])}};
+const HOUSES=(()=>{const L=[];const row=(x,za,zb)=>{const n=Math.floor(Math.abs(zb-za)/6.6+1e-6);for(let i=0;i<=n;i++){const z=za+Math.sign(zb-za)*i*6.6;if(nearVil(x,z)||nearYt(x,z))continue;const h=Math.abs(Math.round(x*13+z*7));L.push([x,z,1+h%3,h%8,x>0?-1:1])}};
   row(8.6,-74,-114);row(15.2,-74,-114);row(-8.6,-67,-114);row(-15.2,-67,-114);row(8.6,48,88);row(15.2,48,88);row(-8.6,47,88);row(-15.2,47,88);return L})();
-const nearHs=(x,z)=>HOUSES.some(h=>Math.abs(x-h[0])<3.6&&Math.abs(z-h[1])<3.6)||x<-3&&x>-16&&z<-45&&z>-64||x>4&&x<18.5&&z<-43.5&&z>-71;
+const nearHs=(x,z)=>HOUSES.some(h=>Math.abs(x-h[0])<3.6&&Math.abs(z-h[1])<3.6)||nearYt(x,z)||x<-3&&x>-16&&z<-45&&z>-64||x>4&&x<18.5&&z<-43.5&&z>-71;
 const CRK='usul5_cars_v1';let CARS={};try{CARS=JSON.parse(localStorage.getItem(CRK)||'{}')||{}}catch(e){}
 const crsv=()=>{try{localStorage.setItem(CRK,JSON.stringify(CARS))}catch(e){}};
 const VSAL={k:'sal',p:SL('اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ'),e:'💚',n:SL('الصلاة على محمد وآل محمد')},VTAS={k:'tas',p:'سُبْحَانَ اللَّهِ',e:'📿',n:'التسبيح'};
@@ -1429,6 +1431,42 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
         palm(-3.2,-1.6,L);palm(3.2,-1.6,L)}};
     SDL.forEach((k,i)=>{const P=SDP[k],l=Math.max(0,Math.min(3,+SDC[i]||0));const mk=(lv,vis)=>{const L=new T.Group();L.position.set(P[0],0,P[1]);L.rotation.y=P[2]>0?0:Math.PI;L.userData.act='sd_'+k;S.add(L);sdBuild(L,k,lv);if(!vis)L.visible=false;return L};
       const cur=mk(l,true);if(!V&&!ADMF()&&l<3){NX['s'+k]=mk(l+1,false);NX['s'+k+'c']=cur}})}
+  // 🏠 (v32.0) دار الأيتام: أرض فارغة ← ١…٥ طوابق ملوّنة، وأمامها ساحة لعب (أراجيح وزحليقة). الطابق التالي مبنيّ مخفيًّا (NX.yt) ويظهر بلا إعادة بناء.
+  {const YL=V?Math.max(0,Math.min(YTM,V.yt|0)):ytLv(),FC=[0xf6a5c0,0x8cc8f0,0x9fdcae,0xffd977,0xc9b3f0],FH=1.9;
+    const ytB=(G,lv)=>{const cr=M(night?0xd9c3a8:0xffe4c2,{roughness:.55}),wd=M(0x8f6238),gl=new T.MeshStandardMaterial({color:night?0xffe6a0:0xa9d6ef,roughness:.2,metalness:.2,emissive:night?0xffd27a:0x000000,emissiveIntensity:night?.85:0});
+      const lot=add(new T.PlaneGeometry(11,12),M(lv?(night?0x3f7d3a:0x6cc95f):0xb08a5c,{roughness:1,polygonOffset:true,polygonOffsetFactor:-2}),0,.05,0,G);lot.rotation.x=-Math.PI/2;lot.receiveShadow=true;
+      if(!lv){[[-5,-4],[5,-4],[-5,4],[5,4],[0,-4],[0,4],[-5,0],[5,0]].forEach(([x,z])=>box(.12,.6,.12,M(0xc98a3a),x,.3,z,G));
+        [[-5,-4,-5,4],[5,-4,5,4],[-5,-4,5,-4],[-5,4,5,4]].forEach(([x1,z1,x2,z2])=>box(Math.abs(x2-x1)||.03,.04,Math.abs(z2-z1)||.03,M(0xff6b3a),(x1+x2)/2,.5,(z1+z2)/2,G));
+        box(.12,1.6,.12,wd,-1,.8,4.3,G);box(.12,1.6,.12,wd,1,.8,4.3,G);box(2.6,1.2,.08,M(0xffffff),0,1.8,4.32,G);
+        label(V?'🏠 أرض دار الأيتام':'🏠 هنا تُبنى دار الأيتام',0,2.9,4.3,.62,G);return}
+      // سور خشبي قصير ملوّن، مفتوح من الأمام عند الممرّ
+      for(let x=-5.3;x<=5.31;x+=.55){[-5.7,5.7].forEach(z=>{if(z>0&&Math.abs(x)<1.1)return;box(.1,.55,.1,M(FC[Math.round((x+6)/.55)%5]),x,.28,z,G)})}
+      for(let z=-5.7;z<=5.71;z+=.55)[-5.3,5.3].forEach(x=>box(.1,.55,.1,M(FC[Math.round((z+6)/.55)%5]),x,.28,z,G));
+      const W=7,D=4.4,bz=-2.2,H=lv*FH;box(W+.3,.3,D+.3,M(0xc9b9a0),0,.15,bz,G);box(W,H,D,cr,0,.3+H/2,bz,G);
+      for(let f=0;f<lv;f++){const y=.3+f*FH,fc=M(FC[f]);box(W+.12,.28,D+.12,fc,0,y+FH-.14,bz,G);
+        for(let x=-W/2+.85;x<W/2-.5;x+=1.3){if(f===0&&Math.abs(x)<1.2)continue;[1,-1].forEach(k=>{const w=box(.7,.85,.05,gl,x,y+1.0,bz+k*(D/2+.01),G);w.castShadow=false;[-1,1].forEach(q=>box(.2,.85,.06,fc,x+q*.47,y+1.0,bz+k*(D/2+.02),G))})}
+        for(let z=-D/2+.8;z<D/2-.5;z+=1.25)[1,-1].forEach(k=>{const w=box(.05,.85,.7,gl,k*(W/2+.01),y+1.0,bz+z,G);w.castShadow=false;[-1,1].forEach(q=>box(.06,.85,.2,fc,k*(W/2+.02),y+1.0,bz+z+q*.47,G))})}
+      box(W+.35,.22,D+.35,M(0xffffff),0,.3+H+.1,bz,G);
+      // المدخل: باب أخضر، مظلّة، درجات، لوحة «دار الأيتام» وقلب
+      const fz=bz+D/2;box(1.2,1.5,.07,M(0x2f9e5a),0,1.05,fz+.02,G);box(.06,.06,.06,M(0xffd23f),.42,1.05,fz+.07,G);box(2.2,.1,1.1,M(FC[0]),0,1.95,fz+.55,G);[-1,1].forEach(x=>box(.08,1.6,.08,M(0xffffff),x,1.1,fz+1.05,G));
+      box(2,.12,.5,M(0xd9d3c4),0,.06,fz+.35,G);
+      {const sg=new T.Mesh(new T.PlaneGeometry(2.6,.56),new T.MeshBasicMaterial({map:textSprite(T,'🏠 دار الأيتام','rgba(255,255,255,0)','#b0124f').material.map,transparent:true}));sg.position.set(0,2.5,fz+.05);G.add(sg);box(2.8,.66,.06,M(0xffffff),0,2.5,fz+.01,G)}
+      {const hm=M(0xe2504a,{emissive:0xe2504a,emissiveIntensity:night?.5:.1}),hy=.3+H-.7,hg=new T.Group();hg.position.set(0,hy,fz+.06);G.add(hg);[-1,1].forEach(k=>add(new T.CircleGeometry(.28,20),hm,k*.2,.1,0,hg));const r=add(new T.PlaneGeometry(.4,.4),hm,0,-.08,0,hg);r.rotation.z=Math.PI/4;hg.children.forEach(m=>m.castShadow=false);if(lv<2)hg.visible=false}
+      // ممرّ حجري، أحواض ورد، شجرتان صغيرتان
+      for(let z=fz+.7;z<5.6;z+=.7){const st=add(new T.CylinderGeometry(.32,.32,.05,10),M(0xe8dcc4),0,.08,z,G);st.castShadow=false}
+      [[-1.5,4.7],[1.5,4.7],[-1.5,fz+1.4],[1.5,fz+1.4]].forEach(([x,z],i)=>{box(.9,.22,.5,M(0x8f6238),x,.11,z,G);for(let k=0;k<4;k++){const f=add(new T.SphereGeometry(.1,8,6),M([0xff6fa5,0xffd23f,0xb07cff,0xff8a3d][(k+i)%4]),x-.3+k*.2,.3,z,G);f.castShadow=false}});
+      [[-4.4,-4.8],[4.4,-4.8]].forEach(([x,z],i)=>{add(new T.CylinderGeometry(.08,.11,.9,8),M(0x7a5230),x,.45,z,G);const b=add(TG[i%3],LF[i%LF.length],x,1.2,z,G);b.scale.setScalar(.55)});
+      // ساحة اللعب: أرجوحتان (يمين) وزحليقة (يسار)
+      {const sw=new T.Group();sw.position.set(3.7,0,2.9);G.add(sw);const fr=M(0xe2504a);[-1.1,1.1].forEach(x=>{const a=add(new T.CylinderGeometry(.05,.05,2.1,8),fr,x,1,-.45,sw);a.rotation.x=.22;const b=add(new T.CylinderGeometry(.05,.05,2.1,8),fr,x,1,.45,sw);b.rotation.x=-.22});
+        const top=add(new T.CylinderGeometry(.05,.05,2.3,8),fr,0,2.02,0,sw);top.rotation.z=Math.PI/2;
+        [-.5,.5].forEach((x,i)=>{const pv=new T.Group();pv.position.set(x,2,0);sw.add(pv);[-.14,.14].forEach(d=>add(new T.CylinderGeometry(.012,.012,1.5,4),M(0x555555),d,-.75,0,pv));box(.36,.05,.2,M(i?0x2f6fd0:0xffd23f),0,-1.5,0,pv);anim.push(t=>{pv.rotation.x=Math.sin(t*2+i*1.7)*(lv>=1&&!night?.45:.05)})})}
+      {const sl=new T.Group();sl.position.set(-3.7,0,2.6);G.add(sl);const yl=M(0xffc21a),bl=M(0x2f6fd0);[-.35,.35].forEach(x=>box(.06,1.4,.06,bl,x,.7,-.8,sl));box(.8,.08,.6,bl,0,1.4,-.8,sl);
+        const ld=box(.06,1.5,.06,bl,0,.7,-1.3,sl);ld.rotation.x=.2;const s1=box(.62,.05,2.1,yl,0,.78,.25,sl);s1.rotation.x=.62;[-.31,.31].forEach(x=>{const r=box(.05,.14,2.1,yl,x,.86,.25,sl);r.rotation.x=.62})}
+      if(lv>=3){const bn=M(0xffffff);[[-W/2+.4,FC[2]],[W/2-.4,FC[3]]].forEach(([x,c])=>{add(new T.CylinderGeometry(.03,.03,1.1,6),bn,x,.3+H+.75,bz,G);const fl=box(.5,.3,.02,M(c),x+.26,.3+H+1.1,bz,G);fl.castShadow=false})}
+      if(lv>=5){const sun=M(0xffd23f,{emissive:0xffb000,emissiveIntensity:.4});add(new T.CylinderGeometry(.9,.9,.12,24),M(0x9fdcae),0,.3+H+.27,bz,G);add(new T.SphereGeometry(.35,14,10),sun,0,.3+H+.6,bz,G)}};
+    const mkY=(lv,vis)=>{const G=new T.Group();G.position.set(YTP[0],0,YTP[1]);G.rotation.y=-Math.PI/2;G.userData.act='yatim';S.add(G);ytB(G,lv);if(!vis)G.visible=false;return G};
+    const cur=mkY(YL,true);if(!V&&!ADMF()&&YL<YTM){NX.yt=mkY(YL+1,false);NX.ytc=cur}
+    if(!V){const MG=new T.Group();MG.position.set(YTP[0],0,YTP[1]);S.add(MG);const mg=[['🎁','#e2504a'],['🔨','#f0a020'],['🤍','#c2185b']].map(([e,c])=>{const s=markSprite(T,e,c,1.1);s.visible=false;MG.add(s);marks.push(s);return s});S.userData.ytMk=mg}}
   // 🎁 (v15.9) ٨ هدية اليوم المخفية (صندوق صغير بشريط ذهبي، نصفه خلف شيء)
   if(!V&&!D.gf){const g=GIFTS[seed()%GIFTS.length],G=new T.Group();G.position.set(g[0],0,g[1]);G.rotation.y=.5;G.userData.act='gift';S.add(G);gfG=G;
     const rb=M(0xffd23f,{metalness:.4,roughness:.3});box(.5,.42,.5,M(0xe2304a),0,.21,0,G);box(.54,.1,.54,M(0xc81f38),0,.44,0,G);box(.1,.47,.54,rb,0,.235,0,G);box(.54,.47,.1,rb,0,.235,0,G);
@@ -1644,6 +1682,13 @@ function sdLv(k){return ADMF()?3:Math.min(3,(SD[k]&&SD[k].n)|0)}
 function sdCode(){return SDL.map(sdLv).join('')}
 function jannahMe(){return ADMF()||!!QS.jn}
 window.Qasr={get done(){return palaceMe()},get lv(){return palLv()},get sd(){return sdCode()},get jn(){return jannahMe()}};
+// (v32.0) 🏠 دار الأيتام (طلب الشيخ): ٥ طوابق، طابق في اليوم بعمل صالح (صوت أو عدّ بالإصبع)، والدار تعطي كل يوم جواهر = الطوابق + ١
+//  (الأول ٢، الثاني ٣ … الخامس ٦)، وزيارة الأيتام مرة في اليوم ترفع مستوى الطفل (نقاط ytXp في alqab xpOf). الحالة usul5_yatim_v1 {f,d,c,v}
+const YTK='usul5_yatim_v1';let YT={};try{YT=JSON.parse(localStorage.getItem(YTK)||'{}')||{}}catch(e){YT={}}
+const ytsv=()=>{try{localStorage.setItem(YTK,JSON.stringify(YT))}catch(e){}};
+const YTM=5,ytJ=f=>f>0?f+1:0,ytX=f=>20+f*10,YTC=[10,15,20,25,33];
+function ytLv(){return ADMF()?YTM:Math.max(0,Math.min(YTM,YT.f|0))}
+window.Yatim={get lv(){return ytLv()}};
 function dirtLv(){try{return window.Aamal&&Aamal.dirt?Aamal.dirt()|0:0}catch(e){return 0}}
 function hourNow(){const d=window.City3D&&City3D.debugHour;if(d!=null)return d;const n=new Date();return n.getHours()+n.getMinutes()/60}
 // (v13.5) وقت النوم: من ١٢ ليلًا حتى أذان الفجر (أو ٥ صباحًا إن لم يُعرف)
@@ -1944,6 +1989,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   const SWS=[0,1].map(i=>{const pv=new T.Group(),[x,z]=sdG('y',2.6+(i?.45:-.45),-.6);pv.position.set(x,2.0,z);pv.rotation.y=rotK('y');pv.visible=false;g.add(pv);
     const rp=M(0x555555);[-.17,.17].forEach(d=>add(new T.CylinderGeometry(.015,.015,1.55,4),rp,d,-.78,0,pv));add(new T.BoxGeometry(.42,.05,.22),M(0xe2504a),0,-1.56,0,pv);
     const P=person('kid',i+2);pv.add(P);P.position.set(0,-1.88,.02);P.visible=true;SDQ.push({k:'y',P:pv});return pv});
+  // 🏠 (v32.0) أطفال دار الأيتام في ساحتها بالنهار (حين يُبنى طابقها الأول) ومربّيتهم
+  const YTQ=[['kid',1,-1.5,3.5,2.4],['kid',3,-.5,2.5,-.6],['kid',0,1.7,3.7,-2.2],['woman',2,-1.1,1.3,Math.PI/2]].map(([k,i,lx,lz,f])=>{const P=person(k,i);P.position.set(YTP[0]-lz,0,YTP[1]+lx);P.rotation.y=f;P.visible=false;return P});
   const SWK=sdP('y','kid',4,-2.6,1.4,0),SWW=[[-2.9,1.5],[-1.3,1.9],[.4,2.0],[-2.2,.9]].map(q=>sdG('y',q[0],q[1]));SWK.userData.wk=0;
   mother.userData.bags=[-1,1].map(k=>add(new T.BoxGeometry(.24,.28,.14),M(k<0?0xe9e2cf:0xd6e8f5),k*.36,.5,0,mother));
   // ⚽ (v16.4) مباراة حقيقية: فريق أحمر وفريق أزرق بحارسين (حارس أصفر وحارس أخضر). في العطل ٥ ضد ٥ ومتفرّجون، وفي الأيام العادية ٣ ضد ٣.
@@ -2058,6 +2105,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       if(c.dir>0&&c.z>Z1||c.dir<0&&c.z<Z0){c.z=c.dir>0?Z0:Z1;c.done=0;c.on=trLive(c,rush,trDen());c.v.visible=c.on}c.v.position.z=c.z});
     // (v14.5) الوالدان والجارة بالنهار، والأطفال يلعبون الكرة العصر
     [father,mother].forEach(P=>{P.visible=day&&!o.sleep});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.6:-3.15,0,PALZ?3.75:-.35);mother.position.set(PALZ?-3.6:-3.15,0,PALZ?5.45:2.35)} // (v25.4) مع القصر: الوالدان داخل البوابة لا في السور
+    {const yv=day&&!o.sleep&&(o.yt|0)>0;YTQ.forEach((P,i)=>{P.visible=yv;if(yv&&i<3)P.position.y=Math.abs(Math.sin(t*3+i*2))*.06})}
     {const sc=String(o.sd||'0000'),dy=day&&!o.sleep;for(const q of SDQ)q.P.visible=dy&&sc[SDL.indexOf(q.k)]==='3';
       for(let i=0;i<2;i++)if(SWS[i].visible)SWS[i].rotation.x=Math.sin(t*2.1+i*1.3)*.5;
       if(SWK.visible){const w=SWW[SWK.userData.wk],dx=w[0]-SWK.position.x,dz=w[1]-SWK.position.z,d=Math.hypot(dx,dz);if(d<.15)SWK.userData.wk=(SWK.userData.wk+1)%SWW.length;
@@ -2432,6 +2480,14 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       nxShow('s'+k);jewels(lv+1>=3?20:5);try{Aamal.grow('akhlaq')}catch(e){}try{Deco.pub()}catch(e){}
       if(lv+1>=3){try{confetti()}catch(e){}card(SDN[k].fin,[['الحمد لله',null]])}
       else card(`✔ ${B('أنهيتَ','أنهيتِ')} الخطوة ${arn(lv+1)} من ٣ · ${SDN[k].e} ${SDN[k].n} 💎 +٥<br><small>البنّاؤون يرتاحون الآن… ${B('تعال','تعالي')} غدًا للخطوة التالية 🤍</small>`,[['حسنًا',null,'sec']])},800)}
+  // 🏠 (v32.0) دار الأيتام: العلامة فوقها (🎁 عطاء اليوم · 🤍 زيارة · 🔨 طابق جديد)، ورفع طابق بلا إعادة بناء المدينة
+  function ytMkUp(){const mg=S.userData.ytMk;if(!mg)return;const lv=ytLv(),T0=tdS(),dy=!night&&!sleeping,w=[lv>0&&YT.c!==T0,lv<YTM&&YT.d!==T0&&!ADMF(),lv>0&&YT.v!==T0&&dy],k=w[0]?0:w[2]?2:w[1]?1:-1,y=lv?.3+lv*1.9+1.4:3.8;
+    mg.forEach((m,i)=>{m.visible=i===k;m.position.set(2.2,y,0);m.userData.y=y})}
+  function ytUp(){const n=ytLv()+1;YT.f=n;YT.d=tdS();ytsv();busy=1;let i=0;try{lookPt(YTP[0],YTP[1])}catch(e){}card(`👷 العمّال يبنون الطابق ${arn(n)} من دار الأيتام… 🔨`);
+    const tk=setInterval(()=>{i++;card(`👷 العمّال يبنون الطابق ${arn(n)} من دار الأيتام… ${'🧱'.repeat(i)}`);try{tone(440+i*60,.08,'square',.05)}catch(e){}if(i<3)return;clearInterval(tk);busy=0;
+      nxShow('yt');jewels(5);try{confetti()}catch(e){}try{Aamal.grow('akhlaq')}catch(e){}try{Deco.pub()}catch(e){}ytMkUp();
+      card(`🎉 <b>${n>=YTM?'اكتملت دار الأيتام بطوابقها الخمسة!':'اكتمل الطابق '+arn(n)+' من دار الأيتام!'}</b> 💎 +٥<br><small>صار للأطفال الأيتام مكانٌ أوسع يعيشون فيه بفرح 🤍<br>والآن تعطيك الدار <b>كل يوم 💎 ${arn(ytJ(n))}</b>${n<YTM?' · ومع الطابق التالي 💎 '+arn(ytJ(n+1)):''}</small>`,
+        [['🏠 الدار',()=>A.yatim(1)],['الحمد لله',null,'sec']])},800)}
   const PLN=['','👑 القصر','👑 القصر الذهبي','✨ قصر الأنوار'];
   function palUp(){const nl=palLv()+1;QS.lv=nl;QS.lt=tdS();qsv();busy=1;let i=0;try{lookPt(SPOT.home[0]-2,SPOT.home[1])}catch(e){}
     const tk=setInterval(()=>{i++;card(`👷 العمّال يرفعون ${B('قصرك','قصركِ')}… ${'✨'.repeat(i)}`);try{tone(520+i*70,.08,'sine',.06)}catch(e){}if(i<3)return;clearInterval(tk);busy=0;
@@ -2711,7 +2767,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         f.slice(0,6).map(r=>[`${v[r.id]?'✔':n<FV_MAX?'💎':'🏙️'} ${short(r.nick)}`,()=>A.visit(r)]).concat([['إلغاء',null,'sec']]));
       ui.card.querySelector('.row').style.flexWrap='wrap'},
     visit(r,byCar){if(drv&&carTrip){carTrip=0;carAway(r);return}carTrip=0;adm=null;vr=r;const AF=!!(r.adm||r.p&&r.p.adm||r.h&&r.h.adm); // (v19.9) مدينة المدير تظهر للزائر مكتملة كما يراها هو
-      V={lv:Madina.fromCode(AF?'33333':r.m||'00000'),f:AF?5:r.f,u:AF?'333333':r.u||'',nick:short(r.nick),flg:r.p&&r.p.flg,pq:AF||!!(r.h&&r.h.q),pl:AF?3:(r.h&&r.h.ql)|0,sd:AF?'3333':String((r.h&&r.h.sd)||''),pj:AF||!!(r.h&&r.h.qj),mr:AF?2:(r.h&&r.h.mr)|0,sx:r.p&&r.p.sx,dt:0};
+      V={lv:Madina.fromCode(AF?'33333':r.m||'00000'),f:AF?5:r.f,u:AF?'333333':r.u||'',nick:short(r.nick),flg:r.p&&r.p.flg,pq:AF||!!(r.h&&r.h.q),pl:AF?3:(r.h&&r.h.ql)|0,sd:AF?'3333':String((r.h&&r.h.sd)||''),pj:AF||!!(r.h&&r.h.qj),yt:AF?5:(r.h&&r.h.yt)|0,mr:AF?2:(r.h&&r.h.mr)|0,sx:r.p&&r.p.sx,dt:0};
       at=byCar?(PALZ?{x:-12,z:-3.9,via:-4.6}:{x:-10.2,z:3.9,via:4.6}):{x:0,z:-15,via:null};kid.position.set(at.x,0,at.z);kid.visible=true;path=[];refresh();setBar();
       ui.msg.textContent=`🏙️ ${B('أنت','أنتِ')} الآن في مدينة ${V.nick} 🤍`;{const mt=ui.msg.textContent;setTimeout(()=>{if(ui.msg.textContent===mt)ui.msg.textContent=''},4000)}
       // (v19.7) طلب الشيخ: لا بطاقة كبيرة تغطّي المدينة — سطر صغير يظهر ثم يختفي وحده
@@ -2758,13 +2814,36 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         card(`${N.e} <b>${N.n}</b> · الخطوة ${arn(lv+1)} من ٣<br><small>${N.why}<br>${lv===0?'<b>الصدقة الجارية</b>: خيرٌ يبقى نفعه للناس، فيبقى أجره لك ما داموا ينتفعون به 🤍<br>':''}خطوة اليوم: ${D.e} ${D.n} ١٠ مرات بصوتك</small>`,
           [['🎙️ '+B('ابدأ','ابدئي'),()=>voiceDeed(D,10,N.e+' '+N.n+' · الخطوة '+arn(lv+1),()=>sdStep(k))],['لاحقًا',null,'sec']])})},
     sdNext(){const L=SDL.filter(k=>sdLv(k)<3),k=L.find(q=>(SD[q]||{}).d!==tdS())||L[0]||'w';A.sd(k)},
+    // 🏠 (v32.0) دار الأيتام: يمشي الطفل إلى بابها ثم بطاقة فيها: عطاء اليوم، زيارة الأيتام، بناء الطابق التالي
+    yatim(here){const run=()=>{const lv=ytLv(),T0=tdS(),dy=!night&&!sleeping,gift=lv>0&&YT.c!==T0,vis=lv>0&&YT.v!==T0,bld=lv<YTM&&!ADMF(),bt=[];ytMkUp();
+        if(gift)bt.push(['🎁 '+B('استلم','استلمي')+' عطاء اليوم 💎 '+arn(ytJ(lv)),()=>A.ytGift()]);
+        if(vis)bt.push(['🤍 '+B('زُر','زوري')+' الأيتام',()=>dy?A.ytVisit():card(`🌙 الأطفال في الدار نائمون الآن… ${B('تعال','تعالي')} في النهار ${B('وزُرهم','وزوريهم')} 🤍<br><small>${B('ادعُ','ادعي')} لهم بالخير والسعادة 🤲</small>`,[['🏠 الدار',()=>A.yatim(1)],['حسنًا',null,'sec']])]);
+        if(bld){if(YT.d===T0)bt.push(['⏳ الطابق التالي غدًا',()=>card(`⏳ ${B('بنيتَ','بنيتِ')} طابقًا اليوم ✔<br><small>طابق واحد في اليوم… ${B('تعال','تعالي')} غدًا 🤍</small>`,[['🏠 الدار',()=>A.yatim(1)]]),'sec']);
+          else{const D=lv%2?VTAS:VSAL;bt.push(['🔨 '+B('ابنِ','ابني')+' الطابق '+arn(lv+1),()=>voiceDeed(D,YTC[lv],'🏠 الطابق '+arn(lv+1)+' من دار الأيتام',()=>ytUp())])}}
+        const st=lv?[[!gift,`🎁 عطاء الدار اليوم: 💎 ${arn(ytJ(lv))}`],[!vis,`🤍 زيارة الأيتام: ✨ +${arn(ytX(lv))} نقطة لمستواك`],[lv>=YTM,lv>=YTM?'🏠 الطوابق الخمسة مكتملة':`🔨 الطابق ${arn(lv+1)}: ${(lv%2?VTAS:VSAL).n} ${arn(YTC[lv])} مرّة`]]:[];
+        card(lv?`🏠 <b>دار الأيتام</b> · ${arn(lv)} من ${arn(YTM)} طوابق<br><small style="line-height:1.9;display:block;text-align:right">${st.map(x=>(x[0]?'✅ ':'⬜ ')+x[1]).join('<br>')}</small>`
+          :`🏠 <b>دار الأيتام</b><br><small>بيتٌ دافئ للأطفال الذين فقدوا آباءهم، فيه نومٌ ولعبٌ ودراسة ومحبّة 🤍<br>${B('ابنِ','ابني')} طابقها الأول بعمل صالح: ${VSAL.n} ${arn(YTC[0])} مرّات<br>وكلّ يوم تعطيك الدار جواهر 💎 (الطابق الأول ٢، والثاني ٣… والخامس ٦)<br>وكلّما ${B('زرتَ','زرتِ')} الأيتام ارتفع مستواك ✨</small>`,bt.concat([['لاحقًا',null,'sec']]));
+        const r=ui.card.querySelector('.row');if(r)r.style.flexWrap='wrap'};
+      if(here||V)run();else{try{lookPt(YTP[0],YTP[1])}catch(e){}go({x:YTP[0]-4.6,z:YTP[1],via:null},run)}},
+    ytGift(){const lv=ytLv();if(!lv||YT.c===tdS()){A.yatim(1);return}YT.c=tdS();ytsv();jewels(ytJ(lv));ytMkUp();
+      card(`🎁 <b>عطاء دار الأيتام اليوم</b> 💎 +${arn(ytJ(lv))}<br><small>الأطفال يدعون لك 🤲 · ${lv<YTM?`${B('ابنِ','ابني')} الطابق ${arn(lv+1)} فيصير العطاء 💎 ${arn(ytJ(lv+1))} كل يوم`:'دارك مكتملة، وعطاؤها أكبر عطاء 🌟'}</small>`,[['🏠 الدار',()=>A.yatim(1)],['حسنًا',null,'sec']])},
+    ytVisit(){const lv=ytLv();if(!lv||YT.v===tdS()){A.yatim(1);return}
+      const SC=[[`🧸 طفلٌ يتيم يجلس وحده حزينًا، ولا يلعب مع أحد… ماذا ${B('تفعل','تفعلين')}؟`,'👋 أسلّم عليه وأدعوه يلعب معي','أتركه وألعب وحدي','إدخال الفرح على قلب اليتيم من أحبّ الأعمال إلى اللَّه 🤍'],
+        [`🍬 معك كيس حلويات، والأطفال في الدار ينظرون إليه…`,'🍬 أوزّعها عليهم وآكل معهم','آكلها وحدي','المسلم يحبّ لإخوانه ما يحبّ لنفسه، والكرم يجمع القلوب 🤍'],
+        [`📚 بنتٌ صغيرة في الدار لا تعرف حلّ واجبها، وتكاد تبكي…`,'📚 أجلس معها وأساعدها بهدوء','أضحك عليها لأنها لم تعرف','مساعدة اليتيم في دراسته إحسانٌ إليه، والضحك عليه يجرح قلبه 🤍'],
+        [`⚽ الأطفال في الدار يلعبون بالكرة وينادونك لتلعب معهم…`,'⚽ ألعب معهم وأفرح معهم','أقول: ليس عندي وقت لكم','اللعب مع الأيتام والابتسام لهم يُشعرهم أنهم ليسوا وحدهم 🤍']],
+        q=SC[Math.floor(Date.now()/864e5)%SC.length],x=ytX(lv);
+      const ok=()=>{try{life.say(kid,'السلام عليكم يا أصدقائي 🤍',3,2.4)}catch(e){}busy=1;setTimeout(()=>{busy=0;YT.v=tdS();ytsv();try{const d=Aamal.d;d.ytXp=(d.ytXp|0)+x;Aamal.save()}catch(e){}
+          try{Aamal.grow('akhlaq')}catch(e){}try{burst();joyT=1.1}catch(e){}try{Alqab.soon()}catch(e){}ytMkUp();
+          card(`🤍 ${B('زرتَ','زرتِ')} الأطفال الأيتام فضحكوا وفرحوا بك 😊<br><b style="color:#7b3fe0;font-size:18px">✨ +${arn(x)} نقطة لمستواك</b><br><b style="color:#1fa463;font-size:17px">🌟 هذا عمل صالح!</b><br><small>${q[3]}<br>وكافل اليتيم قريبٌ من رسول اللَّه ﷺ في الجنة</small>`,[['الحمد لله',null]])},1200)};
+      card(q[0],[[q[1],ok],[q[2],()=>card(`🤍 ليس هكذا… ${q[3]}`,[['🔁 '+B('جرّب','جرّبي')+' مرّة أخرى',()=>A.ytVisit()]]),'sec']])},
     jannah(){if(jannahMe()){card(`🌿 <b>${B('قصرك','قصركِ')} في الجنة</b><br><small>أنهار من ماء ولبن وعسل تجري بين الأشجار، كما وصف القرآن الكريم أنهار الجنة 🤍<br>نسأل اللَّه أن يجعلنا من أهلها 🤲</small>`,[['اللهم آمين 🤲',null]]);return}
       if(!palaceMe()){A.palace();return}const c=jnChk(),all=c.every(x=>x[0]);
       card(`🌿 <b>قصر في الجنة</b> · المرحلة الأخيرة<br><small>${B('يتحوّل','يتحوّل')} ${B('قصرك','قصركِ')} إلى منظرٍ من الجنة: أنهار من ماء ولبن وعسل بين الأشجار، وجسور ذهبية، وأنوار 🤍<br>الجنة جزاء من <b>داوم</b> على الخير:</small><br><small style="line-height:1.9;display:block;text-align:right">${c.map(x=>(x[0]?'✅ ':'⬜ ')+x[1]).join('<br>')}</small>`,
         all?[['🌿 '+B('حوّل','حوّلي')+' قصري',()=>jnGo()],['لاحقًا',null,'sec']]:[['حسنًا',null,'sec']]);const r=ui.card.querySelector('.row');if(r)r.style.flexWrap='wrap'},
     guards(){const g=life.palG&&life.palG[0];if(g)life.say(g,'وعليكم السلام'+yaN()+' 💂',3,2.4);card(`💂 حرّاس ${V?'قصر '+V.nick:B('قصرك','قصركِ')} يحرسونه ليلًا ونهارًا 🤍`);setTimeout(()=>card(''),2200)},
     // (v18.4) 👑 المدير يدخل مدينة أي مشترك: يرى بناياته وبيته وسوره وحديقته ووسخ بيته، بلا جواهر ولا مهمّات
-    aVisit(r){if(drv)leaveCar(1);card('');inSchool=false;adm=r;vr={id:r.id,h:r.h,p:r.p,nick:r.nick};V={lv:Madina.fromCode(r.m||'00000'),f:r.f|0||1,u:r.u||'',nick:short(r.nick),flg:r.flg,dt:r.dt|0,pq:!!(r.h&&r.h.q),pl:(r.h&&r.h.ql)|0,sd:String((r.h&&r.h.sd)||''),pj:!!(r.h&&r.h.qj),mr:(r.h&&r.h.mr)|0,sx:r.sx||(r.p&&r.p.sx)};
+    aVisit(r){if(drv)leaveCar(1);card('');inSchool=false;adm=r;vr={id:r.id,h:r.h,p:r.p,nick:r.nick};V={lv:Madina.fromCode(r.m||'00000'),f:r.f|0||1,u:r.u||'',nick:short(r.nick),flg:r.flg,dt:r.dt|0,pq:!!(r.h&&r.h.q),pl:(r.h&&r.h.ql)|0,sd:String((r.h&&r.h.sd)||''),pj:!!(r.h&&r.h.qj),yt:(r.h&&r.h.yt)|0,mr:(r.h&&r.h.mr)|0,sx:r.sx||(r.p&&r.p.sx)};
       at={x:-2.6,z:6,via:null};kid.position.set(at.x,0,at.z);kid.visible=true;path=[];busy=0;refresh();setBar();try{cityView()}catch(e){}
       // (v18.6) طلب الشيخ: لا تفتح بطاقة الإنجازات وحدها عند الدخول (تغطّي المدينة)؛ تُفتح من زر «📋 إنجازاته» فقط، وسطر الاسم يختفي بعد ٤ ثوانٍ
       ui.msg.textContent=`👑 مدينة ${V.nick} · ${B('أنت','أنتِ')} تشاهدها كمدير`;const mt=ui.msg.textContent;setTimeout(()=>{if(ui.msg.textContent===mt)ui.msg.textContent=''},4000)},
@@ -2798,7 +2877,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     ['🎡','مدينة الألعاب',()=>A.park(),1],['🛒','السوق',()=>card('🛒 أيّ دكّان؟',[...MKT.map(m=>[m[4],()=>follow(()=>A.mk(m[0]))]),['لاحقًا',null,'sec']])],
     ['🐄','المزرعة',()=>A.farm('any')],['🦆','البطّ في النهر',()=>A.ducks()],['🐑','المرعى',()=>A.sheep()],['⛲','النافورة',()=>A.plaza()],
     ['🔥','التنّور',()=>A.tannour()],['⚽','الملعب',()=>A.football()],['🚌','موقف الباص',()=>A.busStop()],
-    ['👮','مركز الشرطة',()=>A.police()],['⚡','محطة الكهرباء',()=>A.power()],['📜','شيخ المكتبة',()=>A.sheikh()],['👴','بيت جدّو',()=>A.grandpa()],...(palaceMe()?[['👑','قصري',()=>A.palace(),1],['🤲','حيّ الخير',()=>A.sdNext()]]:[]),['📖','حلقة القرآن',()=>A.halaqa()],['🔭','النجوم',()=>A.stars()],
+    ['🏠','دار الأيتام',()=>A.yatim()],['👮','مركز الشرطة',()=>A.police()],['⚡','محطة الكهرباء',()=>A.power()],['📜','شيخ المكتبة',()=>A.sheikh()],['👴','بيت جدّو',()=>A.grandpa()],...(palaceMe()?[['👑','قصري',()=>A.palace(),1],['🤲','حيّ الخير',()=>A.sdNext()]]:[]),['📖','حلقة القرآن',()=>A.halaqa()],['🔭','النجوم',()=>A.stars()],
     ...(festNow()==='ramadan'?[['🌴','إفطار صائم',()=>A.iftar()]]:[]),
     ['🏙️','المدينة كلها',()=>{goBox.hidden=true;cityView()},1],['🏳️','علم مدرستي',()=>{try{Flag.pick(()=>{})}catch(e){}},1],['🚦','تعليم السياقة',()=>A.drvs()],['🚗','معرض السيارات',()=>A.showroom()],...(CARS.cur?[['🚙','سيارتي',()=>A.mycar()]]:[]),['🏊',B('مسبح الأولاد','مسبح البنات'),()=>A.pool()],
     ['☕','الدربونة القديمة',()=>A.cafe()],['🕰️','برج الساعة',()=>go({x:19.2,z:-.9,via:null},()=>A.clock())],['🐾','حيواني الأليف',()=>A.pet(),1],['🎨','سمِّ ولوّن',()=>A.paint(),1],['🖼️','ألبومي',()=>openAlbum(),1]];
@@ -2809,10 +2888,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     'مدينة الألعاب':'العاب ملاهي دولاب حديقة','السوق':'خباز فاكهة حلويات دكان','المزرعة':'بقر دجاج حيوانات','البطّ في النهر':'بط نهر ماء','المرعى':'غنم خراف راعي','النافورة':'ماء حمام','التنّور':'خبز','الملعب':'كرة قدم رياضة',
     'موقف الباص':'باص حافلة','مركز الشرطة':'شرطي امن محفظة','محطة الكهرباء':'كهرباء طاقة شمس رياح','شيخ المكتبة':'شيخ سؤال كتاب','بيت جدّو':'جد جدي حكاية','حلقة القرآن':'قران حلقة','النجوم':'منظار سماء قمر',
     'تعليم السياقة':'سياقة سيارة رخصة قيادة','معرض السيارات':'سيارة سيارات شراء معرض','سيارتي':'سيارة اركب سوق قيادة','مسبح الأولاد':'مسبح سباحة ماء','مسبح البنات':'مسبح سباحة ماء','علم مدرستي':'علم دولة',
-    'الدربونة القديمة':'مقهى شاي دربونة','برج الساعة':'ساعة وقت','حيواني الأليف':'قطة عصفور ارنب','سمِّ ولوّن':'الوان شارع اسم','المدينة كلها':'مدينتي منظر كامل','ألبومي':'صور كاميرا','إفطار صائم':'رمضان تمر افطار','قصري':'قصر جنة انهار ذهبي انوار','حيّ الخير':'صدقة جارية سبيل ماء ايتام مخبز خبز مضيف خير'};
+    'الدربونة القديمة':'مقهى شاي دربونة','برج الساعة':'ساعة وقت','حيواني الأليف':'قطة عصفور ارنب','سمِّ ولوّن':'الوان شارع اسم','المدينة كلها':'مدينتي منظر كامل','ألبومي':'صور كاميرا','إفطار صائم':'رمضان تمر افطار','قصري':'قصر جنة انهار ذهبي انوار','دار الأيتام':'ايتام يتيم يتامى ميتم اطفال صدقة جواهر','حيّ الخير':'صدقة جارية سبيل ماء ايتام مخبز خبز مضيف خير'};
   // (v18.2) مجموعات اللوحة: 1 أماكني · 2 المدينة · 3 ألعاب · 4 طبيعة · 5 أشيائي
   const GRP={'بيتي':1,'الجامع':1,'مدرستي':1,'مدرسة القرآن':1,'المكتبة':1,'حلقة القرآن':1,'شيخ المكتبة':1,'بيت جدّو':1,'قصري':1,'حيّ الخير':2,
-    'السوق':2,'المستشفى':2,'مركز الشرطة':2,'موقف الباص':2,'الدربونة القديمة':2,'برج الساعة':2,'النافورة':2,'التنّور':2,'محطة الكهرباء':2,'إفطار صائم':2,
+    'السوق':2,'المستشفى':2,'دار الأيتام':2,'مركز الشرطة':2,'موقف الباص':2,'الدربونة القديمة':2,'برج الساعة':2,'النافورة':2,'التنّور':2,'محطة الكهرباء':2,'إفطار صائم':2,
     'مدينة الألعاب':3,'الملعب':3,'مسبح الأولاد':3,'مسبح البنات':3,'تعليم السياقة':3,'معرض السيارات':3,'سيارتي':3,
     'المزرعة':4,'المرعى':4,'البطّ في النهر':4,'النجوم':4,'حيواني الأليف':4,
     'سمِّ ولوّن':5,'ألبومي':5,'علم مدرستي':5,'المدينة كلها':2};
@@ -2825,6 +2904,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       PETS[PET.k]?[PETS[PET.k][0],B('أطعم','أطعمي')+' '+PETS[PET.k][1],PET.d===today()?'شبعان اليوم ✔':'جائع ينتظرك 🥺',PET.d===today(),()=>A.pet(),'#ece3ff','#b9a6e6']
         :['🐾',B('اختر','اختاري')+' حيوانك الأليف','قطّة أو عصفور أو أرنب يمشي معك 💚',false,()=>A.pet(),'#ece3ff','#b9a6e6']];
     // (v16.9) مهمّات إضافية: سؤال شيخ المكتبة، والمحفظة الضائعة، والحنفية المفتوحة
+    {const lv=ytLv(),T0=tdS(),g=lv&&YT.c!==T0,v=lv&&YT.v!==T0,b=lv<YTM&&YT.d!==T0&&!ADMF();TK.push(['🏠','دار الأيتام',!lv?B('ابنِ','ابني')+' طابقها الأول بعمل صالح 🔨':g?'🎁 عطاؤها اليوم 💎 '+arn(ytJ(lv))+' ينتظرك':v?'🤍 الأيتام ينتظرون زيارتك ✨':b?'🔨 '+B('ابنِ','ابني')+' الطابق '+arn(lv+1):'أكملتها اليوم ✔',!g&&!v&&!b,()=>A.yatim(),'#ffe1ec','#e6a9bf'])}
     TK.push(['📜','سؤال شيخ المكتبة من الكتاب',D.shq?'أجبت اليوم ✔':'سؤال جديد كلّ يوم 📖',!!D.shq,()=>A.sheikh(),'#fff3c4','#e3c56e']);
     if(!night&&!D.wl)TK.push(['👛',D.wlc?B('سلّم','سلّمي')+' المحفظة للشرطة':'محفظة ضائعة على الرصيف',D.wlc?'هيّا إلى مركز الشرطة 👮':B('ابحث','ابحثي')+' عنها '+B('وردّها','وردّيها')+' لصاحبها',false,()=>D.wlc?A.police():A.wallet(),'#dcecff','#9dbde6']);
     if((CARS.own||[]).length&&!V){const M=todayMs(),n=M.filter(m=>D.ms.d[m[0]]).length;TK.push(['🤝','مشاوير الخير '+B('بسيارتك','بسيارتكِ'),n>=M.length?'أكملتها اليوم ✔ 🏅':`${arn(n)} من ${arn(M.length)} · ${B('أوصل','أوصلي')} الناس 🚗`,n>=M.length,()=>A.mycar(),'#dcecff','#9dbde6'])}
@@ -3162,6 +3242,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function nearLbl(u,D){if(u.ped)return '👋 سلّم على جارك';if(u.t!=null)return thirsty().includes(u.t)&&!D.tr[u.t]?'💧 اسقِ الشجرة':'';if(u.l!=null)return '🧹 نظّف الطريق';if(u.cat)return '🐱 القطّة';if(u.fk){const f=D.fm||{};return f.cow&&f.hen&&f.wat?'':'🐄 المزرعة'}
     if(u.p)return ''; // (v18.1) طلب الشيخ: لا زر أزرق باسم البيت/البنايات (كان يظهر «🏡 بيتي» دائمًا) — البنايات تُلمس مباشرة أو من «إلى أين؟»
     const a=u.act||'';if(doneToday(a,D))return ''; // (v18.7) طلب الشيخ: ما أنجزه الطفل اليوم لا يُطلب منه مرة ثانية
+    if(a==='yatim'){const lv=ytLv(),T0=tdS();return lv&&YT.c!==T0?'🎁 عطاء دار الأيتام':lv&&YT.v!==T0&&!night?'🤍 '+B('زُر','زوري')+' الأيتام':lv<YTM&&YT.d!==T0&&!ADMF()?'🏠 '+B('ابنِ','ابني')+' دار الأيتام':''}
     if(a.indexOf('mk_')===0)return '🛒 الدكّان';if(a.indexOf('bn_')===0)return '🔨 ابنِ هنا';if(a.indexOf('sd_')===0){const k=a.slice(3);return SDN[k]&&sdLv(k)<3&&(SD[k]||{}).d!==tdS()?'🤲 '+B('ابنِ','ابني')+' '+SDN[k].n:''}return NL[a]||''}
   const nearBtn=document.createElement('button');nearBtn.className='m3sal m3near';nearBtn.hidden=true;ov.appendChild(nearBtn);let nearU=null,nearT=0;
   nearBtn.onclick=()=>{const u=nearU;nearBtn.hidden=true;try{window.Bayt&&Bayt.sTap()}catch(e){}if(u)tap(u)};
@@ -3363,9 +3444,9 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       // (v19.4) حلّ الليل أو طلع النهار والمدينة مفتوحة → تُفتح من جديد بالإضاءة الصحيحة (ليس أثناء بطاقة أو زيارة أو قيادة)
       try{if(window.Idara&&Idara.dayNight)Idara.dayNight()}catch(e){}if(document.body.classList.contains('night')!==night&&!V&&!drv&&!ui.card.classList.contains('on')&&!document.querySelector('#modal.on')&&goBox.hidden){ui.close();setTimeout(()=>open(),150);return}prC=prayerNow();const sl=sleepNow();if(sl&&!sleeping&&!V)startSleep(t<1);else if(!sl&&sleeping)wake();{const sc=!sl&&!V&&schoolNow();if(sc&&!inSchool&&!sleeping)startSchool(t<1);else if(!sc&&inSchool)endSchool()}
       // (v13.8) إذا بدأ المطر أو توقّف أو ظهر قوس قزح أو بدأت المناسبة: يُعاد رسم المشهد، وتتلوّن السماء حسب الوقت
-      {const bk=(window.Binaa?Binaa.code()+'|'+(Binaa.job?Binaa.job.p+(Binaa.job.ready?'r':''):''):'')+'|'+dirtLv();if(!V&&bk!==bKey){bKey=bk;refresh()}}wxFetch();showWx();const wk=rainNow()+'|'+rainbowNow()+'|'+festNow()+'|'+(occNow()||{}).id+'|'+winter()+'|'+cloudLv()+'|'+iftarNow()+'|'+halaqaNow()+'|'+poolOpen();wRain=rainNow();pkO=parkOpen();if(wk!==wKey){wKey=wk;refresh()}applySky();kidUmb.visible=wRain&&!night}
+      {const bk=(window.Binaa?Binaa.code()+'|'+(Binaa.job?Binaa.job.p+(Binaa.job.ready?'r':''):''):'')+'|'+dirtLv();if(!V&&bk!==bKey){bKey=bk;refresh()}}wxFetch();showWx();const wk=rainNow()+'|'+rainbowNow()+'|'+festNow()+'|'+(occNow()||{}).id+'|'+winter()+'|'+cloudLv()+'|'+iftarNow()+'|'+halaqaNow()+'|'+poolOpen();wRain=rainNow();pkO=parkOpen();if(wk!==wKey){wKey=wk;refresh()}applySky();kidUmb.visible=wRain&&!night;ytMkUp()}
     if(zz.visible){zz.position.y=zz.userData.y+Math.sin(t*.8)*.25;zz.material.opacity=.75+Math.sin(t*1.3)*.25}
-    life.update(t,dt,{pal:V?!!V.pq:palaceMe(),sd:V?String(V.sd||'0000'):sdCode(),kcar:KC,v:!!V,pkDone:!!day().pk,hosp:V?0:hpLv(),prayer:sleeping?null:prC,mosque:V?(V.lv.m|0):(mLvs().m|0),kid:kid.position,kidOn:kid.visible,kidWait:lookT>0,sleep:sleeping,rain:wRain&&!night,bagsDone:!!(day().br&&day().br.b)});sounds&&sounds.tick(dt);
+    life.update(t,dt,{pal:V?!!V.pq:palaceMe(),sd:V?String(V.sd||'0000'):sdCode(),yt:V?V.yt|0:ytLv(),kcar:KC,v:!!V,pkDone:!!day().pk,hosp:V?0:hpLv(),prayer:sleeping?null:prC,mosque:V?(V.lv.m|0):(mLvs().m|0),kid:kid.position,kidOn:kid.visible,kidWait:lookT>0,sleep:sleeping,rain:wRain&&!night,bagsDone:!!(day().br&&day().br.b)});sounds&&sounds.tick(dt);
     sparks=sparks.filter(s=>{s.userData.k+=dt;const k=s.userData.k;s.position.addScaledVector(s.userData.v,dt);s.rotation.y+=dt*6;s.material.opacity=Math.max(0,1-k/1.3);
       if(k>1.3){S.remove(s);s.geometry.dispose();s.material.dispose();return false}return true});
     drops=drops.filter(d=>{d.position.y-=dt*4;if(d.position.y<.1){S.remove(d);d.geometry.dispose();d.material.dispose();return false}return true});

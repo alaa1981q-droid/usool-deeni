@@ -5,7 +5,7 @@
    يُحمَّل قبل كل ملفات التطبيق حتى يصحّح التقدّم قبل أن يقرأه أحد. */
 (function(){
 let ls;try{ls=window.localStorage;if(!ls)return}catch(e){return}
-const KEYS=['usul5_progress_v1','usul5_aamal_v1','usul5_jannah_v1','usul5_cups_v1','usul5_bayt_v1','usul5_hifz_v1','usul5_binaa_v1','usul5_madina_v1','usul5_qasr_v1','usul5_hamas_v1'];
+const KEYS=['usul5_progress_v1','usul5_aamal_v1','usul5_jannah_v1','usul5_cups_v1','usul5_bayt_v1','usul5_hifz_v1','usul5_binaa_v1','usul5_madina_v1','usul5_qasr_v1','usul5_yatim_v1','usul5_hamas_v1'];
 const SK='jn_seal',BP='jn_sb_',TK='usul5_tmp_v1',isK=k=>KEYS.indexOf(k)>=0;
 const P=Storage.prototype,_set=P.setItem,_get=P.getItem,_rm=P.removeItem;
 const h=s=>{let a=0x811c9dc5,b=0x9e3779b1;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^(c+(a>>>11)),2246822519)}return (a>>>0).toString(36)+'.'+(b>>>0).toString(36)};

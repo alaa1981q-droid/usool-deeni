@@ -506,7 +506,7 @@ const HPK='usul5_hpub_v1';
 const myR=()=>{try{const PL=JSON.parse(localStorage.getItem('maydan_players_v1')||'null'),L=(PL&&PL.list)||[],p=L.find(x=>x.id==='app');if(!p)return 0;const s=p.s||{},B=['badr','uhud','khandaq','khaybar','hunayn','fath'];
   if(!B.every(k=>s[k]>=1))return 0;return B.reduce((a,k)=>a+Math.min(3,s[k]|0),0)>=12?2:1}catch(e){return 0}};
 const houseData=A=>{const L=Deco.myLook(),AF=ADM(); // (v19.9) مدينة المدير مكتملة دائمًا، فيُنشر بيته مكتملًا (٥ طوابق، قصر، كل المباني) ليراه الأصدقاء كما يراه هو
-  return {f:AF?5:Bayt.done,c:Bayt.cups,p:L.p,w:L.w,i:packI(String(L.i||'').split(',')),g:L.g||'',u:AF?'333333':L.u||'',m:AF?'33333':window.Madina?Madina.code():'',q:AF||window.Qasr&&Qasr.done?1:0,ql:AF?3:window.Qasr&&Qasr.lv|0||0,sd:AF?'3333':window.Qasr&&Qasr.sd||'0000',qj:AF||window.Qasr&&Qasr.jn?1:0,mr:AF?2:myR(),n:A.profile.nick,a:A.profile.av}};
+  return {f:AF?5:Bayt.done,c:Bayt.cups,p:L.p,w:L.w,i:packI(String(L.i||'').split(',')),g:L.g||'',u:AF?'333333':L.u||'',m:AF?'33333':window.Madina?Madina.code():'',q:AF||window.Qasr&&Qasr.done?1:0,ql:AF?3:window.Qasr&&Qasr.lv|0||0,sd:AF?'3333':window.Qasr&&Qasr.sd||'0000',yt:AF?5:window.Yatim?Yatim.lv|0:0,qj:AF||window.Qasr&&Qasr.jn?1:0,mr:AF?2:myR(),n:A.profile.nick,a:A.profile.av}};
 function publish(){if(!ready())return;const A=O();
   const d=houseData(A);
   const sig=A.me+'|'+JSON.stringify(d);

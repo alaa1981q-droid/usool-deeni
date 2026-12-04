@@ -163,6 +163,8 @@ css.textContent=`
 .vx .tx .w{display:inline-block;margin:0 2px;border-radius:8px;padding:0 3px;transition:background .3s,color .3s}
 .vx .tx .w.ok{background:#d9f5e3;color:#0e7a3e}.vx .tx .w.no{background:#fde2e0;color:#c43d38}
 .vx .tx.hide .w:not(.ok):not(.no){filter:blur(8px)}
+.vtap{display:block;margin:6px auto 2px;border:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13.5px;font-family:inherit;background:#fff3c4;color:#6b5200;box-shadow:0 3px 0 #e3c56e,0 4px 10px rgba(0,0,0,.08),inset 0 1px 0 #fff}
+.vsaid{display:block;margin:8px auto 4px;border:none;border-radius:20px;padding:14px 26px;font-weight:800;font-size:20px;font-family:inherit;background:linear-gradient(#4fd17a,#1fa463);color:#fff;box-shadow:0 5px 0 #137a46,0 8px 16px rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.35)}.vsaid:active{transform:translateY(3px);box-shadow:0 2px 0 #137a46}
 .vmic{width:96px;height:96px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#4fd1c5,#13958c);color:#fff;font-size:44px;margin:8px auto 4px;display:grid;place-items:center;box-shadow:0 6px 0 #0d6b65;position:relative}
 .vmic:active{transform:translateY(3px);box-shadow:0 3px 0 #0d6b65}
 .vmic.on{background:radial-gradient(circle at 35% 30%,#ff8a80,#e2504a);box-shadow:0 6px 0 #a8332e;animation:pulse 1s infinite}
@@ -260,6 +262,7 @@ function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,done
   el.innerHTML=`<div class="vx"><div class="tx" style="font-size:24px">${phrase}</div>
     <div class="vcount" id="vcN">${ar(0)}</div><div class="vbeads">${Array.from({length:target},(_,k)=>`<i data-b="${k}"></i>`).join('')}</div>
     <button class="vmic" aria-label="ابدأ"><span class="ring"></span>🎤</button>
+    <button class="vtap">👆 ${B('المايك لا يعمل؟ عُدّ بإصبعك','المايك لا يعمل؟ عُدّي بإصبعكِ')}</button>
     <div class="vmsg">${B('اضغط المايك وقلها بصوتك، ثم اسكت لحظة بين كل مرة','اضغطي المايك وقوليها بصوتك، ثم اسكتي لحظة بين كل مرة')}</div>
     <div class="vheard" style="min-height:20px;font-size:13px;color:#6b7c72"></div></div>`;
   const mic=el.querySelector('.vmic'),ring=el.querySelector('.ring'),msg=el.querySelector('.vmsg'),hd=el.querySelector('.vheard');
@@ -285,6 +288,12 @@ function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,done
     warm();try{mic.classList.add('on');say(B('أسمعك… قلها الآن 👂','أسمعكِ… قوليها الآن 👂'),'mid');
       if(useSR&&canCorrect())startSR();else await startVad()}
     catch(e){mic.classList.remove('on');vh=null;say(micHelp(e),'bad')}};
+  // (v32.0) طلب الشيخ: «بعض الأجهزة المايك ما يشتغل… دائمًا نخلي خيار آخر ويا الصوت» → العدّ بالإصبع: يقولها الطفل بلسانه ثم يضغط «قلتُها»
+  const tapB=el.querySelector('.vtap');let lastTap=0;const gap=Math.max(900,nw*300);
+  tapB.onclick=()=>{if(doneF)return;halt();mic.style.display='none';hd.textContent='';
+    tapB.outerHTML=`<button class="vsaid">✔ ${B('قلتُها','قلتُها')}</button>`;const sb=el.querySelector('.vsaid');
+    say(B('قلها بلسانك كاملة، ثم اضغط «قلتُها» — واللَّه يرى صدقك 🤍','قوليها بلسانكِ كاملة، ثم اضغطي «قلتُها» — واللَّه يرى صدقكِ 🤍'),'mid');
+    sb.onclick=()=>{if(doneF)return;const t=Date.now();if(t-lastTap<gap){say(B('على مهلك… قلها كاملة ثم اضغط 🤍','على مهلكِ… قوليها كاملة ثم اضغطي 🤍'),'mid');return}lastTap=t;bump(1);if(!doneF)say(B('أحسنت! قلها مرّة أخرى ثم اضغط 👆','أحسنتِ! قوليها مرّة أخرى ثم اضغطي 👆'),'mid')}};
   return {stop(){halt()}}}
 
 window.Voice={norm,compare,hear,vad,reciteBox,counter,canCorrect,countPhrase,stop:stopAll,fly,chime};

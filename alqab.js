@@ -54,6 +54,7 @@ const LEVELS=[[1,'🌱','برعم الخير'],[3,'🌿','غصن طيّب'],[5,'
 const tierOf=(m,c)=>m.at.filter(x=>c[m.k]>=x).length; // 0..4
 function xpOf(c){let x=c.deeds*3+c.stars*5+c.stages*10+c.hifz*15+c.tilawa*2+c.pray*3+c.fiqh*10+Math.floor(c.sal/10)*4+Math.floor(c.tas/10)*3+c.wins*10+c.akhlaq*8+c.wird*4+c.cups*3;
   MEDALS.forEach(m=>{for(let t=0;t<tierOf(m,c);t++)x+=TIERS[t].xp});TITLES.forEach(t=>{if(t.c(c))x+=30});
+  x+=(A().ytXp|0); // (v32.0) زيارات دار الأيتام في المدينة
   x+=(A().xpAdj|0); // نقاط تضيفها أو تخصمها الإدارة (idara.js)
   return Math.max(0,x)}
 const need=L=>15*L*(L-1); // XP لبداية المستوى L
