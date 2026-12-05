@@ -65,7 +65,7 @@ function times(day){const [,,lat,lng]=city();const y=day.getFullYear(),m=day.get
   const s0=sun(jd+.5),noon=12-lng/15-s0.eqt;
   const T=(a,t)=>{const s=sun(jd+t/24);const v=(-Math.sin(rad(a))-Math.sin(rad(s.dec))*Math.sin(rad(lat)))/(Math.cos(rad(s.dec))*Math.cos(rad(lat)));return deg(Math.acos(Math.max(-1,Math.min(1,v))))/15};
   const sn=SN(),hn=sn&&Madhhab.get()==='h';
-  const fajr=noon-T(sn?18:16,noon-6),magh=noon+T(sn?.833:4,noon+6);
+  const fajr=noon-T(18,noon-6),magh=noon+T(sn?.833:4,noon+6);
   // العصر: ظلّ الشيء مثله (للسجلّ فقط)، والعشاء: ١٤ درجة (للسجلّ فقط)
   const sd=sun(jd+noon/24).dec,asrA=-deg(Math.atan(1/((hn?2:1)+Math.tan(rad(Math.abs(lat-sd)))))),asr=noon+T(asrA,noon+3.5),isha=noon+T(sn?17:14,noon+7.5);
   const at=h=>new Date(Date.UTC(y,m-1,d)+h*3600e3);
