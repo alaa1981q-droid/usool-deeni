@@ -1753,6 +1753,20 @@ function schoolTrip(){const h=hourNow();return schoolDay()&&h>=6.5&&h<12}
 function wDay(){const d=window.City3D&&City3D.debugWd;return d!=null?d:new Date().getDay()}
 function rushNow(){const h=hourNow();return wDay()<5&&(h>=7.5&&h<8.5||h>=11.75&&h<12.75)}
 function sleepNow(){const h=hourNow();let f=5;try{const d=new Date(+Adhan.times(new Date()).fajr);const x=d.getHours()+d.getMinutes()/60;if(x>3&&x<7)f=x}catch(e){}return h>=0&&h<f}
+// (v33.3) 🛡️ «الحارس»: صناديق البنايات الصلبة في شبكة خلايا (٤×٤) تُبنى مرة واحدة بعد فتح المدينة (لا داخل الإطار)،
+// والفحص لكل شخص ماشٍ = خلية واحدة + صندوق أو اثنان ⇒ كلفة ضئيلة جدًّا. لا يمنع من يقصد الباب (وجهته عند البناية).
+let GRD=null;
+function grdHit(x,z){if(!GRD)return null;const L=GRD.c.get(Math.floor(x/4)*4096+Math.floor(z/4));if(!L)return null;for(const b of L)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return b;return null}
+const grdIn=(b,x,z,m)=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m;
+// خطوة شخص من (px,pz) إلى موضعه الآن: إن دخل بناية ليست وجهته ⇒ ينزلق بمحاذاة جدارها بدل أن يخترقه. يرجع true إن صُحّح.
+function grdFix(Pp,px,pz,dst){const x=Pp.x,z=Pp.z;if(Math.abs(x-px)+Math.abs(z-pz)>1.5)return false;const b=grdHit(x,z);if(!b||grdIn(b,px,pz,0)||dst&&grdIn(b,dst[0],dst[1],1.2))return false;
+  if(!grdIn(b,px,z,0))Pp.x=px;else if(!grdIn(b,x,pz,0))Pp.z=pz;else{Pp.x=px;Pp.z=pz}GRD.n++;if(GRD.log.length<40)GRD.log.push([String(b[4].p||b[4].act||b[4].fk),+x.toFixed(2),+z.toFixed(2),dst?[+(+dst[0]).toFixed(1),+(+dst[1]).toFixed(1)]:0]);return b}
+// طريق حول البناية: عبر زاوية (أو زاويتين متجاورتين) من زواياها بهامش، لا يقطعها، وأقصر طريق إلى النقطة التالية
+function grdAround(b,x,z,tx,tz){const m=.55,C=[[b[0]-m,b[2]-m],[b[1]+m,b[2]-m],[b[1]+m,b[3]+m],[b[0]-m,b[3]+m]];
+  const ok=(x0,z0,x1,z1)=>{for(let i=1;i<12;i++){const k=i/12;if(grdIn(b,x0+(x1-x0)*k,z0+(z1-z0)*k,-.05))return false}return true},D=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1]);
+  let best=null,bl=1e9;C.forEach((c,i)=>{if(ok(x,z,c[0],c[1])&&ok(c[0],c[1],tx,tz)){const l=D([x,z],c)+D(c,[tx,tz]);if(l<bl){bl=l;best=[c]}}
+    [C[(i+1)%4],C[(i+3)%4]].forEach(e=>{if(ok(x,z,c[0],c[1])&&ok(c[0],c[1],e[0],e[1])&&ok(e[0],e[1],tx,tz)){const l=D([x,z],c)+D(c,e)+D(e,[tx,tz]);if(l<bl){bl=l;best=[c,e]}}})});
+  return best}
 function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMaterial({color:c,roughness:.75});
   const add=(geo,m,x,y,z,p)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
   const skinC=[0xf6cfa6,0xe8b48a,0xd9a072,0xf2c9a0];
@@ -2183,9 +2197,9 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       P.position.y=Math.abs(Math.sin(t*6+P.id))*.05*Math.min(1,(w.v||0)/Math.max(.1,w.sp));return true});try{separate(o)}catch(e){}swing(dt)}
   // (v16.1) طلب الشيخ: الناس كانوا يدخلون في بعض. الآن لكل شخص مساحة: إذا اقترب اثنان يتنحّى كلٌّ منهما قليلًا (ويميل لليمين)
   // فيمرّان بجانب بعض كما في الواقع. الواقفون (الباعة، الأب والأم، الحارس…) لا يتحرّكون، والآخرون يلتفّون حولهم. والطفل كذلك
-  function separate(o){const L=[],add=(P,mv,ox,oz)=>L.push({P,mv,ox:ox||0,oz:oz||0,r:.27*(P.userData.bs||P.scale.x),x0:P.position.x});
-    walkers.forEach(w=>{if(w.P.visible&&!(w.k>0)&&!(w.end==='enter'&&w.pts.length<=1))add(w.P,w.pause>0?.5:1)});
-    peds.forEach(P=>{const u=P.userData.u;if(P.visible&&!u.fade&&!u.off)add(P,u.hold>0||u.greet>0?0:1)});
+  function separate(o){const L=[],add=(P,mv,ox,oz,dst)=>L.push({P,mv,ox:ox||0,oz:oz||0,r:.27*(P.userData.bs||P.scale.x),x0:P.position.x,dst});
+    walkers.forEach(w=>{if(w.P.visible&&!(w.k>0)&&!(w.end==='enter'&&w.pts.length<=1))add(w.P,w.pause>0?.5:1,0,0,w.pts)});
+    peds.forEach(P=>{const u=P.userData.u;if(P.visible&&!u.fade&&!u.off)add(P,u.hold>0||u.greet>0?0:1,0,0,u.pts||[])});
     yard.forEach(p=>{if(p.visible&&!(p.userData.lv>0))add(p,1)});FBK.forEach(p=>{if(p.visible&&!p.rotation.z)add(p,.6)});wand.forEach(P=>{if(P.visible)add(P,1,PKC[0],PKC[1])});
     [father,mother,elder,baker,guard,faller,sheikh,police,lostKid,lostMom].concat(Object.values(sellers)).forEach(P=>{if(P&&P.visible&&P.parent===g)add(P,0)});
     if(o.kid&&o.kidOn)L.push({K:o.kid,mv:0,ox:0,oz:0,r:.24});const n=L.length,X=i=>L[i].K?L[i].K.x:L[i].P.position.x+L[i].ox,Z=i=>L[i].K?L[i].K.z:L[i].P.position.z+L[i].oz;
@@ -2199,7 +2213,13 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       // (v31.2) الشيخ: «بعض الناس يخترقون جدار القصر أو يمشون بنصف الجدار» — الحدّ كان -2.72 (مرسوم ≈6.04) فيلامس الجسم وجه السور (6.44)؛ صار ثابتًا WLX
       // (v31.4) الشيخ: «ناس تعبر من غير منطقة العبور» → من في الشارع قرب الممرّ لا يخرج عن خطوطه البيضاء (z ‎3.95…5.25، بهامش جسمه)
       {const az=Math.abs(P.position.z);if(Math.abs(P.position.x)<2.16&&Math.abs(az-4.6)<1.4){const sz=P.position.z<0?-1:1;P.position.z=sz*Math.max(4.28,Math.min(4.92,az))}}
-      if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX}}
+      if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX}
+    // 🛡️ الحارس (v33.3): الماشي (له وجهة) لا يدخل بناية ليست وجهته؛ dst=0 يعني أنه في آخر خطوة (يدخل بابه) فلا نمنعه
+    // إن بقي محجوزًا عند الجدار يُضاف له طريق حول زاوية البناية ثم يكمل (لا يقف عند الحائط)
+    if(GRD){const t0=performance.now();for(const a of L){if(!a.P||!a.mv||!a.dst)continue;const P=a.P,u=P.userData,gp=u.gp,pa=a.dst;
+      if(gp&&pa.length){const b=grdFix(P.position,gp[0],gp[1],pa[pa.length-1]);if(b){u.gst=(u.gst||0)+1;if(u.gst>25){u.gst=0;while(pa.length>1&&grdIn(b,pa[0][0],pa[0][1],.3))pa.shift(); /* نقطة داخل البناية ليست الوجهة ⇒ تُترك */const r=grdAround(b,P.position.x,P.position.z,pa[0][0],pa[0][1]);if(r)pa.unshift(...r.map(c=>[c[0],c[1]]));}}else u.gst=0;
+        while(pa.length>1&&grdHit(pa[0][0],pa[0][1]))pa.shift()} // نقطة في الطريق داخل بناية (ليست الوجهة) ⇒ تُترك، فلا يحاول دخولها
+      if(gp){gp[0]=P.position.x;gp[1]=P.position.z}else u.gp=[P.position.x,P.position.z]}GRD.ms+=performance.now()-t0;GRD.f++}}
   // ================= (v15.4) 🎡 مدينة الألعاب =================
   // دولاب هواء كبير، دوّامة بخيول، زحليقة، ميزان (سيسو)، كشك غزل البنات، أعلام ملوّنة وبالونات عند البوابة.
   // يوم الفتح: الألعاب تدور والأطفال يركبون ويلعبون، وعائلات تأتي من الطريق والقرية وتدخل، وأخرى تخرج. غير ذلك: متوقفة ولوحة «مغلقة».
@@ -2490,7 +2510,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       [[CHL[h.k].replace('التالية','هنا').replace('الشجرة هنا','اسقِ الشجرة هنا'),()=>follow(()=>doChore(h))],[B('اعبر','اعبري')+' الآن',()=>follow(()=>doChore(c)),'sec']]);return true}
   const CHL={t:'💧 الشجرة التالية',l:'🧹 النفايات التالية',c:'🐱 اسقِ القطّة'};
   // (v23.7) 👑 بعد القصر: إظهار المرحلة المبنيّة مسبقًا (بلا إعادة بناء = بلا تعليق)، وإن لم تكن جاهزة نعيد البناء مرة واحدة
-  function nxShow(key){const N=S.__nx||{},E=N[key];if(!E){refresh();return}const C=N[key+'c'];if(C)C.visible=false;E.visible=true;delete N[key];delete N[key+'c'];ZS=null;OB=null;shF=999}
+  function nxShow(key){const N=S.__nx||{},E=N[key];if(!E){refresh();return}const C=N[key+'c'];if(C)C.visible=false;E.visible=true;delete N[key];delete N[key+'c'];ZS=null;OB=null;shF=999;grdSoon()}
   // تجهيز رسم المراحل المخفيّة مسبقًا أثناء فتح المدينة، حتى لا «يتعلّم» الهاتف رسمها لحظة ظهورها فيتوقّف
   function preNX(){const N=S.__nx||{},L=Object.keys(N).filter(k=>!/c$/.test(k)).map(k=>N[k]);if(!L.length)return;try{L.forEach(E=>E.visible=true);R.compile(S,cam)}catch(e){}L.forEach(E=>E.visible=false)}
   const tdS=()=>new Date().toDateString();
@@ -3227,6 +3247,12 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       if(u.act==='power'){x0=PWR[0]-7;x1=PWR[0]+6.3;z0=PWR[1]-7;z1=PWR[1]+7} // السياج فقط (لا الأبراج والمراوح)
       if(x1>0&&x0<3.05)x0=3.05;if(x0<0&&x1>-3.05)x1=-3.05;if(x1-x0<.4||z1-z0<.4||(x1-x0)*(z1-z0)<1.2)return;const b=[x0,x1,z0,z1,u];OB.push(b);OBm.set(u,b)};
     S.children.forEach(take);life.g.children.forEach(o=>{if(o.userData&&o.userData.act==='park')take(o)});HOUSES.forEach(h=>OB.push([h[0]-2.3,h[0]+2.3,h[1]-2.5,h[1]+2.5,{act:'house'}]))}
+  const GSOL=/^(m|k|q|h|s|sc|police|power|hospital|yatim|sd_.|house|showroom|poolG|drvs|any|home)$/;
+  function grdBuild(){const t0=performance.now();if(!OB)obst();const B=[];OB.forEach(b=>{const k=String(b[4].p||b[4].act||b[4].fk);if(!GSOL.test(k))return;if(k==='home')return;B.push(b)});
+    B.push([XLc+.15,XF-.2,-HZ+.15,HZNc-.15,{p:'home'}]); // أرض البيت/القصر نفسها بالضبط داخل السور (صندوق رسمها أوسع منه ويغطّي الشارع الفرعي)
+    const c=new Map();B.forEach(b=>{for(let i=Math.floor(b[0]/4);i<=Math.floor(b[1]/4);i++)for(let j=Math.floor(b[2]/4);j<=Math.floor(b[3]/4);j++){const k=i*4096+j;if(!c.has(k))c.set(k,[]);c.get(k).push(b)}});
+    GRD={c,B,n:0,ms:0,f:0,kn:0,log:[],bt:+(performance.now()-t0).toFixed(1)}}
+  let grdT=0;function grdSoon(){GRD=null;clearTimeout(grdT);grdT=setTimeout(()=>{try{if(alive&&!V)grdBuild()}catch(e){GRD=null}},1500)}
   const obIn=(x,z,m)=>{m=m||0;if(!OB)obst();const c=carB();if(c&&x>c[0]-m&&x<c[1]+m&&z>c[2]-m&&z<c[3]+m)return c;return OB.find(b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)};
   // (v27.8) طلب الشيخ: «الطفل يخترق السيارة» — السيارة الواقفة صندوق يلتفّ الطفل حوله (لا حين يقصدها هو)
   let cBk='',cBv=null;function carB(){if(!myCar||drv||!myCar.visible)return null;const k=cS.x.toFixed(2)+','+cS.z.toFixed(2)+','+cS.h.toFixed(2);if(k===cBk)return cBv;cBk=k;
@@ -3392,7 +3418,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // ٦ أهل المدينة يرحّبون بالطفل باسمه عند الدخول
   setTimeout(()=>{if(!alive||V||sleeping||!kidN())return;const F=life.father&&life.father.visible?life.father:life.peds.find(P=>P.visible);if(F)life.say(F,'أهلًا'+yaN()+'! '+B('نوّرت','نوّرتِ')+' مدينتك 🌷',3.5,F.userData&&F.userData.u?F.userData.u.h:2.4)},2600);
   if(hosBtn){hosBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}if(drv){trips();return}if(V)return;openGo()};hosLbl()}
-  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
+  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
   // (v13.8) تهنئة مرة في اليوم أيام رمضان والعيد
   {const oc=occNow(),D=day();if(oc&&!V&&D.oc!==oc.id&&!sleepNow()){D.oc=oc.id;D.fs=1;dsv();setTimeout(()=>card(`<b>${oc.t}</b><br><small>${oc.msg}</small><br><small>${oc.k==='sad'?'لبست '+B('مدينتك','مدينتكِ')+' السواد في هذه الأيام 🖤':'زُيّنت '+B('مدينتك','مدينتكِ')+' بالأضواء والفوانيس والبالونات ✨'}</small>`,[[oc.k==='sad'?'🤍 حسنًا':'🤍 الحمد لله',null]]),900)}}
   {const f=occNow()&&occNow().k==='sad'?null:festNow(),D=day();if(f&&!V&&!D.fs&&!sleepNow()){D.fs=1;dsv();setTimeout(()=>card(f==='ramadan'?`🌙 رمضان كريم! تقبّل الله صيامكم 🤲<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالفوانيس والأضواء ✨</small>`:`🎉 عيد مبارك! كل عام ${B('وأنت','وأنتِ')} بخير 🤍<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالبالونات والأضواء 🎈</small>`,[['🤍 آمين',null]]),900)}}
@@ -3454,7 +3480,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   try{if(!V&&!localStorage.getItem('usul5_m3hint')){localStorage.setItem('usul5_m3hint','1');setTimeout(()=>{if(!touched)hint(1)},1500)}}catch(e){}
   const rs=()=>{const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setSize(w,h)};addEventListener('resize',rs);
   // الحلقة
-  let alive=true,idle=0,t=0,last=performance.now(),lastF=0;(function loop(now){if(!alive)return;if(LITE&&now&&now-lastF<31){requestAnimationFrame(loop);return}lastF=now||0;const dt=Math.min(.05,((now||performance.now())-last)/1000)*(window.City3D&&City3D.debugSpeed||1);last=now||performance.now();t+=dt*3;
+  let alive=true,idle=0,t=0,last=performance.now(),lastF=0,kRT=-9;grdSoon();(function loop(now){if(!alive)return;if(LITE&&now&&now-lastF<31){requestAnimationFrame(loop);return}lastF=now||0;const dt=Math.min(.05,((now||performance.now())-last)/1000)*(window.City3D&&City3D.debugSpeed||1);last=now||performance.now();t+=dt*3;
     if(!touched&&!pts.size&&!document.querySelector('#modal.on')&&++idle>240)th+=.002;else idle=0; // (v18.2) بعد أن يلمس الطفل المدينة لا تدور وحدها
     (S.userData.marks||[]).forEach((m,i)=>m.position.y=m.userData.y+Math.sin(t+i)*.18);
     const L=kid.userData;
@@ -3464,7 +3490,9 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       L.legs.forEach(l=>l.rotation.x*=.7);L.arms.forEach(a=>a.rotation.x*=.7);kid.position.y=0;still=0}
     else if(path.length){const [tx,tz,lk]=path[0],dx=tx-kid.position.x,dz=tz-kid.position.z,d=Math.hypot(dx,dz),sp=kidSp*dt*(fast&&!escort&&!fallEsc&&!carry?2.6:1)*(d>1e-4?spF(kid.position.x,dx/d,dz/d):1);
       if(d<=sp){kid.position.x=tx;kid.position.z=tz;path.shift();if(lk&&path.length)lookT=fast?.9:1.6;if(!path.length)fast=0;if(!path.length&&onArrive){const f=onArrive;onArrive=null;setTimeout(f,150)}}
-      else{let da=Math.atan2(dx,dz)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));const m=(fast?9:6)*dt;kid.rotation.y+=Math.max(-m,Math.min(m,da*Math.min(1,dt*10)));const k=Math.max(.2,1-Math.abs(da)/1.8);kid.position.x+=dx/d*sp*k;kid.position.z+=dz/d*sp*k}
+      else{let da=Math.atan2(dx,dz)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));const m=(fast?9:6)*dt;kid.rotation.y+=Math.max(-m,Math.min(m,da*Math.min(1,dt*10)));const k=Math.max(.2,1-Math.abs(da)/1.8),px=kid.position.x,pz=kid.position.z;kid.position.x+=dx/d*sp*k;kid.position.z+=dz/d*sp*k;
+        // 🛡️ (v33.3) الحارس للطفل: إن دخلت خطوته بناية ليست وجهته ينزلق بمحاذاة جدارها، ويُعاد حساب طريقه حولها (مرة كل ثانية على الأكثر)
+        if(GRD&&!escort&&!fallEsc&&grdFix(kid.position,px,pz,path[path.length-1])){GRD.kn++;if(t-kRT>3){kRT=t;try{detour()}catch(e){}}}}
       const sw=Math.sin(t*4)*.6;L.legs[0].rotation.x=sw;L.legs[1].rotation.x=-sw;L.arms[0].rotation.x=-sw;L.arms[1].rotation.x=sw;kid.position.y=Math.abs(Math.sin(t*4))*.06}
     else{L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;waveT+=dt;
       // يلتفت نحوك ليظهر وجهه
@@ -3511,7 +3539,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // (v23.2) وكذلك المزرعة ومقهى الحيّ وهدية اليوم: لا تعيد بناء المدينة، تخفي العلامة أو ترفع الهدية فقط.
   function unmark(G){const ms=S.userData.marks;if(!G||!ms)return;G.traverse(c=>{if(c.isSprite){const k=ms.indexOf(c);if(k>=0){ms.splice(k,1);c.visible=false}}});shF=999}
   function unput(G){if(G&&G.parent){G.parent.remove(G);shF=999}}
-  function refresh(){shF=999;const old=S;old.remove(kid);old.remove(life.g);S=makeScene(night,V);S.add(kid);S.add(life.g);applySky();OB=null;preNX();
+  function refresh(){shF=999;const old=S;old.remove(kid);old.remove(life.g);S=makeScene(night,V);S.add(kid);S.add(life.g);applySky();OB=null;grdSoon();preNX();
     // الأشجار التي تكبر الآن تبقى بحجمها
     old.userData.trees.forEach((G,i)=>{if(G&&S.userData.trees[i])S.userData.trees[i].scale.copy(G.scale)});
     drops.concat(sparks).forEach(d=>{old.remove(d);S.add(d)});dispose(old);showJ()}

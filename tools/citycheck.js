@@ -26,7 +26,7 @@ const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',
     setInterval(()=>{try{const st=City3D._st();if(!st.path.length){const bt=document.querySelector('.m3card.on button');if(bt)bt.click();else City3D._A[Math.random()<.5?'water':'clean']()}}catch(e){}},1500);
     return {OB:City3D._st().OB,pal:City3D._pal()}});
   await p.waitForTimeout(SEC*1000);
-  const D=await p.evaluate(()=>window.__cc);await c.close();
+  const D=await p.evaluate(()=>window.__cc),G=await p.evaluate(()=>City3D._grd&&City3D._grd());await c.close();if(G)console.log(`  🛡️ الحارس: ${G.boxes} بناية (بناؤه ${G.bt} ملي ثانية مرة واحدة) · صحّح ${G.n} خطوة للناس و${G.kn} للطفل · كلفته ${G.usPerFrame} ميكروثانية للإطار`);if(process.env.CC_LOG)console.log(JSON.stringify(G.log));
   const tr={};D.forEach(r=>{(tr[r[0]]=tr[r[0]]||{k:r[1],s:[]}).s.push([r[2],r[3],r[4]])});
   const boxes=info.OB.filter(q=>SOLID.test(String(q[4])));const out=[];
   const inB=(b,x,z)=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];
