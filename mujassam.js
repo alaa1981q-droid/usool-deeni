@@ -2004,6 +2004,16 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     walk(p,pts,1.4+Math.random()*.4,back?'gone':'enter');const w=walkers[walkers.length-1];w.wor=1;if(left)w.cross=1;if(back)w.grow=0;prN++}
   // (v14.5) 👨‍👩‍👦 والدا الطفل عند باب البيت (بالنهار): الأمّ تحمل أكياسًا، والأب يستقبله
   const father=person('man',2),mother=person('woman',5);father.position.set(-3.15,0,-.35);mother.position.set(-3.15,0,2.35);[father,mother].forEach(P=>{P.rotation.y=Math.PI/2;P.userData.act='parents'});
+  // (v34.0) الشيخ: «لازم يكونون مميّزين ومعروفين» → الأب ببشت بنّي بحاشية ذهبية، الأم بحاشية ذهبية على العباءة وحقيبة يد، اسم فوق كلّ واحد (أبي/أمي، وبزيارة صديق: الأب/الأم) ودائرة ذهبية تحتهما
+  {const gd=new T.MeshStandardMaterial({color:0xd4a72c,metalness:.5,roughness:.35}),bs=new T.MeshStandardMaterial({color:0x6b4423,roughness:.8,side:T.DoubleSide});
+    const bi=new T.Mesh(new T.CylinderGeometry(.31,.47,1.12,18,1,true,.62,Math.PI*2-1.24),bs);bi.position.set(0,.68,-.01);bi.castShadow=true;father.add(bi);
+    [-1,1].forEach(k=>{const e=new T.Mesh(new T.BoxGeometry(.04,1.12,.04),gd);const a=k*.62;e.position.set(Math.sin(a)*.4,.68,Math.cos(a)*.4);e.rotation.x=-.12;father.add(e)}); // حاشية البشت الذهبية
+    father.userData.arms.forEach(A=>{const sl=new T.Mesh(new T.CylinderGeometry(.11,.13,.5,10),bs);sl.position.set(0,-.25,0);A.add(sl)});
+    const hm=new T.Mesh(new T.TorusGeometry(.4,.025,6,24),gd);hm.rotation.x=Math.PI/2;hm.position.set(0,.1,0);mother.add(hm); // حاشية ذهبية بذيل العباءة
+    const bag=new T.Mesh(new T.BoxGeometry(.2,.17,.08),new T.MeshStandardMaterial({color:0x9c2f5a,roughness:.6}));bag.position.set(0,-.62,.05);mother.userData.arms[1].add(bag);
+    const ring=()=>{const r=new T.Mesh(new T.RingGeometry(.42,.56,28),new T.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=.05;return r};
+    const tag=(t,c)=>{const s=textSprite(T,t,c,'#ffffff');s.scale.set(2.3,.5,1);s.position.y=2.4;return s};
+    [[father,'👨 أبي','👨 الأب','rgba(40,110,200,.95)'],[mother,'👩 أمي','👩 الأم','rgba(205,70,130,.95)']].forEach(([P,a,b,c])=>{P.add(ring());const s1=tag(a,c),s2=tag(b,c);s2.visible=false;P.add(s1,s2);P.userData.tg=[s1,s2]})}
   // (v18.7) 💂 حرّاس القصر: اثنان عند البوابة واثنان عند باب القصر، بأيديهم رماح ذهبية الرأس (يظهرون حين يكون البيت قصرًا)
   // (v18.9) الحرّاس بزيّ أحمر وخوذة وحزام ودرع ذهبية ورمح (×١٫٤٥)
   // (v24.4) طلب الشيخ: «الحارس يدخل بالجدار، قلّلهم: اثنان بالنهار ويزيدون بالليل» → لا أحد يطوف حول القصر (كانوا يخترقون الأبراج والدرج)
@@ -2140,7 +2150,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       c.mv=!block;if(!block)c.z+=c.dir*c.sp*(rush?.45:1)*dt;
       if(c.dir>0&&c.z>Z1||c.dir<0&&c.z<Z0){c.z=c.dir>0?Z0:Z1;c.done=0;c.on=trLive(c,rush,trDen());c.v.visible=c.on}c.v.position.z=c.z});
     // (v14.5) الوالدان والجارة بالنهار، والأطفال يلعبون الكرة العصر
-    [father,mother].forEach(P=>{P.visible=day&&!o.sleep});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.08:-3.15,0,PALZ?3.55:-.35);mother.position.set(PALZ?-3.08:-3.15,0,PALZ?5.65:2.35)} // (v25.4) مع القصر: الوالدان عند البوابة لا في السور (v33.1: في فتحة البوابة نفسها، لا داخل أرض القصر — الشيخ ظنّهم «ناس داخل القصر»)
+    [father,mother].forEach(P=>{P.visible=day&&!o.sleep;const tg=P.userData.tg;if(tg){tg[0].visible=!o.v;tg[1].visible=!!o.v}});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.08:-3.15,0,PALZ?3.55:-.35);mother.position.set(PALZ?-3.08:-3.15,0,PALZ?5.65:2.35)} // (v25.4) مع القصر: الوالدان عند البوابة لا في السور (v33.1: في فتحة البوابة نفسها، لا داخل أرض القصر — الشيخ ظنّهم «ناس داخل القصر»)
     {const yv=day&&!o.sleep&&(o.yt|0)>0;YTQ.forEach((P,i)=>{P.visible=yv;if(yv&&i<3)P.position.y=Math.abs(Math.sin(t*3+i*2))*.06})}
     {const sc=String(o.sd||'0000'),dy=day&&!o.sleep;for(const q of SDQ)q.P.visible=dy&&sc[SDL.indexOf(q.k)]==='3';
       for(let i=0;i<2;i++)if(SWS[i].visible)SWS[i].rotation.x=Math.sin(t*2.1+i*1.3)*.5;
