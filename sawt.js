@@ -140,8 +140,9 @@ async function vad({onLevel,onUtter,onQuiet,minMs=650}){
   async function goRaw(){rawTried=true;try{const ns=await openMic(true);if(stopped){ns.getTracks().forEach(x=>x.stop());return}
       try{src.disconnect()}catch(e){}stream.getTracks().forEach(x=>x.stop());stream=ns;src=ac.createMediaStreamSource(ns);src.connect(an);noise=-1;peak=0;tS=performance.now()}catch(e){}}
   function loop(){if(stopped)return;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length),t=performance.now();
-    if(noise<0)noise=rms;else noise+=(rms-noise)*(rms<noise?.08:.0015);
-    thr=Math.max(.0028,noise*2.8);
+    // (v34.3) ضجيج الغرفة لا يرتفع أثناء كلام الطفل؛ قبلها كان التكرار المتواصل يرفع العتبة فيتوقف العدّ
+    if(noise<0)noise=rms;else if(rms<noise)noise+=(rms-noise)*.08;else if(!talking)noise+=(rms-noise)*.0015;else if(t-start>6000)noise+=(rms-noise)*.0004;
+    thr=Math.max(.0025,noise*2.3);
     const warm=t-tS<400,loud=!warm&&(rms>thr||(talking&&rms>thr*.65));onLevel&&onLevel(Math.min(1,rms/(thr*3)),loud);
     if(!warm&&rms>peak)peak=rms;
     // ٥ ثوانٍ بلا صوت مع المعالجة → نجرّب الصوت الخام مرة واحدة
@@ -241,6 +242,15 @@ function countPhrase(phrase,text){const T=words(phrase),H=words(text),n=T.length
     if(e){c++;i+=e}else i++}
   return c}
 /* استماع متواصل: جلسة قصيرة بعد جلسة (أسلم من continuous في أندرويد الذي يكرّر النص) */
+/* (v34.3) عدّ متسامح للعدّاد: يكفي أن يلتقط التعرّف نصف كلمات الذكر تقريبًا (مثل «صلّ على محمد»)؛
+   الذكر بالصوت عبادة الطفل، والتعرّف على الكلام في الهواتف يُسقط كلمات كثيرة. */
+function countLoose(phrase,text){const T=words(phrase),H=words(text),n=T.length;if(!n)return 0;
+  const need=n<=2?1:Math.ceil(n/2);let c=0,i=0;
+  while(i<H.length){if(!T.some(t=>same(t,H[i]))){i++;continue}
+    let bk=0,bL=0;for(let L=1;L<=n+2&&i+L<=H.length;L++){const k=alignWin(T,H.slice(i,i+L)).k;if(k>bk){bk=k;bL=L}}
+    // عبارة من كلمتين (سبحان الله): كلمة «الله» وحدها لا تكفي، لا بد من «سبحان»
+    if(bk>=need&&(n>2||bk>=2||same(T[0],H[i]))){c++;i+=bL}else i++}
+  return c}
 function listenLoop({onText,onFail}){let stopped=false,rec=null,finals=[],quick=0,ever=false,wd=0;const T0=Date.now();
   const fail=er=>{if(stopped)return;stopped=true;clearTimeout(wd);if(rec){try{rec.abort()}catch(e){}rec=null}onFail(er)};
   const go=()=>{if(stopped)return;let fatal=null,t0=Date.now(),interim='',got=false,started=false;
@@ -251,7 +261,7 @@ function listenLoop({onText,onFail}){let stopped=false,rec=null,finals=[],quick=
     rec.lang='ar-SA';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
     rec.onresult=e=>{got=true;ever=true;interim='';let fin=false;for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
         if(r.isFinal){finals.push(r[0].transcript);fin=true}else interim+=' '+r[0].transcript}
-      onText(finals.join(' ')+' '+interim,fin)};
+      onText(finals.join(' ')+' '+interim,fin,finals,interim)};
     rec.onerror=e=>{const er=e.error||'err';if(/not-allowed|service-not-allowed|network|audio-capture|language-not-supported/.test(er))fatal=er};
     rec.onend=()=>{rec=null;if(stopped)return;if(fatal){stopped=true;return onFail(fatal)}
       quick=(!got&&Date.now()-t0<400)?quick+1:0;if(quick>=6){stopped=true;return onFail('loop')}
@@ -276,11 +286,14 @@ function counter(el,{phrase,target=10,emoji='💚',onDone,alt:ALT=true}){let n=0
     el.querySelector('#vcN').textContent=ar(n);tone(523+n*60,.12,'triangle',.14);if(n%5==0)fly(emoji);
     if(n>=target&&!doneF){doneF=true;halt();say(B('ما شاء الله! أكملتَ العدد 🌟','ما شاء الله! أكملتِ العدد 🌟'),'ok');hd.textContent='';onDone&&onDone(n)}};
   const startVad=async()=>{hd.textContent=B('ملاحظة: هنا نسمع صوتك فقط ولا نستطيع التأكد من الكلمات، فقلها صحيحة 🤍','ملاحظة: هنا نسمع صوتكِ فقط ولا نستطيع التأكد من الكلمات، فقوليها صحيحة 🤍');
-    vh=await vad({minMs:Math.max(650,nw*230),onLevel:(l,loud)=>{ring.style.opacity=loud?.9:0;ring.style.transform=`scale(${1+l*.35})`},onQuiet:d=>{if(!n)say(quietMsg(d),'bad')},onUtter:()=>{if(!n||msg.classList.contains('bad'))say(B('أسمعك… أكمل 👂','أسمعكِ… أكملي 👂'),'mid');bump(1)}})};
+    vh=await vad({minMs:Math.max(450,nw*140),onLevel:(l,loud)=>{ring.style.opacity=loud?.9:0;ring.style.transform=`scale(${1+l*.35})`},onQuiet:d=>{if(!n)say(quietMsg(d),'bad')},onUtter:()=>{if(!n||msg.classList.contains('bad'))say(B('أسمعك… أكمل 👂','أسمعكِ… أكملي 👂'),'mid');bump(1)}})};
   let base=0;// ما عُدّ قبل هذه الجلسة
   const startSR=()=>{base=n;let atFin=0;// atFin: العدد عند آخر مقطع نهائي
-    vh=listenLoop({onText:(t,fin)=>{ring.style.opacity=.9;ring.style.transform='scale(1.15)';setTimeout(()=>{ring.style.opacity=0},400);
-        const c=countPhrase(phrase,t);if(base+c>n)bump(base+c-n);
+    const segC=[];// عدد كل مقطع نهائي: مقطع فيه كلمة من الذكر ولم يُعدّ يُحسب مرة واحدة (التعرّف أخطأ في الكلمات لكن الطفل قالها)
+    const segN=x=>{const c=countLoose(phrase,x);if(c)return c;const W=words(x);return W.length>=2&&W.some(w=>words(phrase).some(t=>same(t,w)&&t.length>2))?1:0};
+    vh=listenLoop({onText:(t,fin,F,I)=>{ring.style.opacity=.9;ring.style.transform='scale(1.15)';setTimeout(()=>{ring.style.opacity=0},400);
+        for(let k=segC.length;k<F.length;k++)segC.push(segN(F[k]));
+        const c=segC.reduce((a,b)=>a+b,0)+countLoose(phrase,I);if(base+c>n)bump(base+c-n);
         const tail=words(t).slice(-8).join(' ');hd.textContent=tail?'سمعتُ: «'+tail+'»':'';
         if(fin&&!doneF){if(c>atFin)say(B('أحسنت! قلها مرة أخرى 👂','أحسنتِ! قوليها مرة أخرى 👂'),'mid');
           else say(B('لم تُحسب 🙂 قل: ','لم تُحسب 🙂 قولي: ')+phrase,'bad');atFin=c}},
