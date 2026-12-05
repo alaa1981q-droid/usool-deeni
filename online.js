@@ -194,7 +194,7 @@
       if (sx && !list().includes(av)) av = list()[0];
       body().innerHTML = `<div class="card" style="flex:none">
         <h2 style="text-align:center">${sx === 'g' ? 'مرحبًا يا بطلة! 👋' : 'مرحبًا يا بطل! 👋'}</h2>
-        <div class="nkwarn">🛡️ <b>للأمان:</b> لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
+        <div class="nkwarn">🌷 لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
         ${!profile && window.Ramz ? `<div style="text-align:center"><button class="rzlink" id="rzOld">🔑 عندي رمز حفظ من موبايل قديم</button></div>` : ''}
         <div class="pick-h">أنا…</div>
         ${mustSx && !sx ? `<p style="text-align:center;font-weight:900;color:#b4471f;margin:4px 0">🌷 قبل أن تكمل: هل أنت ولد أم بنت؟</p>` : ''}
@@ -857,7 +857,7 @@
       const list = sx === 'g' ? AV_G : AV_B; if (sx && !list.includes(av)) av = list[0];
       body().innerHTML = `<div class="card" style="flex:none">
         <h2 style="text-align:center">${sx === 'g' ? 'مرحبًا يا بطلة! 👋' : 'مرحبًا يا بطل! 👋'}</h2>
-        <div class="nkwarn">🛡️ <b>للأمان:</b> لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
+        <div class="nkwarn">🌷 لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
         <div class="pick-h">أنا…</div>
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
         ${sx ? flagRow(sx) : ''}
