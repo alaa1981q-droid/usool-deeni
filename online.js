@@ -99,7 +99,7 @@
       if (!profile && state.nick && window.Cups && Cups.sex && localStorage.getItem('usul5_adm') !== '1') {
         try {
           const nk = String(state.nick).trim().replace(/\s+/g, ' ');
-          if (!badNick(nk) && await claimNick(nk)) {
+          if (!badNick(nk, 1) && await claimNick(nk)) {
             const sx = Cups.sex, code = await claimCode();
             const np = { wins: 0, games: 0, nick: nk, av: state.av || (sx === 'g' ? AV_G[0] : AV_B[0]), sx, code, own: true, since: now() };
             if (window.Flag && flagOK()) np.flg = Flag.get();
@@ -194,17 +194,18 @@
       if (sx && !list().includes(av)) av = list()[0];
       body().innerHTML = `<div class="card" style="flex:none">
         <h2 style="text-align:center">${sx === 'g' ? 'مرحبًا يا بطلة! 👋' : 'مرحبًا يا بطل! 👋'}</h2>
+        <div class="nkwarn">🛡️ <b>للأمان:</b> لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
         ${!profile && window.Ramz ? `<div style="text-align:center"><button class="rzlink" id="rzOld">🔑 عندي رمز حفظ من موبايل قديم</button></div>` : ''}
         <div class="pick-h">أنا…</div>
         ${mustSx && !sx ? `<p style="text-align:center;font-weight:900;color:#b4471f;margin:4px 0">🌷 قبل أن تكمل: هل أنت ولد أم بنت؟</p>` : ''}
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
         ${sx ? flagRow(sx) : ''}
-        ${sx ? `<p style="text-align:center;color:var(--muted)">اختر${sx === 'g' ? 'ي' : ''} صورتك واكتب${sx === 'g' ? 'ي' : ''} اسمك الذي يراه أصدقاؤك.<br>ولقبك يأتي وحده من شطارتك: بالعقيدة، بالصلاة، بالقرآن، بالتحديات… 🌟</p>
+        ${sx ? `<p style="text-align:center;color:var(--muted)">اختر${sx === 'g' ? 'ي' : ''} صورتك واكتب${sx === 'g' ? 'ي' : ''} اسمك المستعار الذي يراه أصدقاؤك.<br>ولقبك يأتي وحده من شطارتك: بالعقيدة، بالصلاة، بالقرآن، بالتحديات… 🌟</p>
         <div class="preview"><span class="av">${av}</span><b id="nickPrev">${esc(own || 'اسمك هنا')}</b></div>
         <div class="pick-h">صورتك</div><div class="chips">${list().map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
         <div class="pick-h">✏️ اسمك</div>
-        <input class="inp" id="ownNick" maxlength="16" placeholder="${sx === 'g' ? 'مثل: زهراء، فاطمة، مريم' : 'مثل: حيدر، علي، أبو علي الصغير'}" value="${esc(own)}" autocomplete="off">
-        <div class="fb" id="nickMsg" style="font-size:14px">اسمك الأول أو اسم تحبّه، بلا اسم العائلة 🤍 حروف عربية فقط (٣ إلى ١٦ حرفًا)</div>
+        <input class="inp" id="ownNick" maxlength="12" placeholder="${sx === 'g' ? 'اسم مستعار، مثل: زهرة' : 'اسم مستعار، مثل: صقر'}" value="${esc(own)}" autocomplete="off">
+        <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية فقط، من ٣ إلى ١٠ حروف 🤍 <b id="nkCnt"></b></div>
         ${profile && profile.nick ? `<p style="text-align:center;font-size:14px;color:var(--muted);margin:4px 0">${(profile.nc | 0) < 1 ? '✏️ يمكنك تغيير اسمك مرة واحدة فقط' : '📨 تغيير اسمك مرة أخرى يحتاج موافقة الإدارة'}</p>` : ''}
         ${state.by ? `<p style="text-align:center;font-size:15px;margin:4px 0">🎂 عمري: <b>${ageNow() >= 19 ? '١٩+' : ageNow().toLocaleString('ar-EG')}</b> سنة <button class="rzlink" id="ageEd" style="display:inline">تغيير</button></p>` : ''}
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
@@ -217,12 +218,12 @@
       if (!sx) return;
       flagWire(sx, draw);
       body().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; draw(); });
-      $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; };
+      $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; nkCount(own); }; nkCount(own);
       $('#saveProf').onclick = async () => {
         if (!flagOK()) return flagNeed(sx, draw);
         $('#saveProf').disabled = true;
         try {
-          const why = locked() ? '' : badNick(own); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#saveProf').disabled = false; $('#ownNick').focus(); return; }
+          const why = locked() ? '' : badNick(own, profile && profile.nick && own.trim().replace(/\s+/g, ' ') === profile.nick); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#saveProf').disabled = false; $('#ownNick').focus(); return; }
           let nick = own.trim().replace(/\s+/g, ' '), reqTo = '';
           const isOwn = true;
           // v21.2: تغيير الاسم مرة واحدة فقط؛ التغيير الثاني يصير طلبًا للإدارة (nreq/$uid) والاسم الجديد يُحجز له
@@ -286,9 +287,25 @@
     } catch (e) { return true; }                       // إن لم تُنشر القواعد بعد: لا نمنع الطفل من الحفظ
   }
   const releaseNick = n => db.ref('nicks/' + nickKey(n)).transaction(v => (v === me ? null : undefined)).catch(() => {});
-  function badNick(t) {
+  // v33.8 (طلب الشيخ: «الأولاد يكتبون اسمهم الثلاثي»): الاسم المستعار ١٠ حروف على الأكثر وكلمتان على الأكثر،
+  // حتى لا يُكتب الاسم الثلاثي. الاسم القديم المحفوظ (old) لا يُرفض بسبب الطول.
+  const NKMAX = 10;
+  function nkCount(t) {
+    const c = document.getElementById('nkCnt'); if (!c) return;
+    const n = String(t || '').replace(/[\u064B-\u0652\s]/g, '').length;
+    c.textContent = n ? '· ' + n.toLocaleString('ar-EG') + ' / ١٠' : ''; c.style.color = n > NKMAX ? '#c0392b' : '#2e7d32';
+  }
+  if (!document.getElementById('nkwCss')) { const st = document.createElement('style'); st.id = 'nkwCss';
+    st.textContent = '.nkwarn{background:#fff4d6;border:2px solid #f0b429;border-radius:14px;padding:9px 11px;margin:6px 0 10px;text-align:center;font-size:14.5px;line-height:1.7;color:#7a4a00;box-shadow:0 4px 0 #e0a020,0 6px 12px rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.7)}';
+    document.head.appendChild(st); }
+  function badNick(t, old) {
     t = t.trim().replace(/\s+/g, ' ');
     if (t.length < 3) return 'الاسم قصير، اكتب ٣ حروف على الأقل';
+    if (!old) {
+      const n = t.replace(/[\u064B-\u0652 ]/g, '').length;
+      if (t.split(' ').length > 2) return '🚫 لا تكتب اسمك الثلاثي! اكتب اسمًا مستعارًا من كلمة أو كلمتين فقط';
+      if (n > NKMAX) return '🚫 الاسم طويل: ' + n.toLocaleString('ar-EG') + ' حرفًا. اكتب اسمًا مستعارًا من ١٠ حروف أو أقل، لا اسمك الثلاثي';
+    }
     if (!/^[\u0621-\u064A\u0660-\u0669\u064B-\u0652 ]+$/.test(t) || /[\u0660-\u0669]/.test(t)) return 'حروف عربية فقط، بلا أرقام ولا رموز';
     const plain = normNick(t), words = plain.split(' ').map(w => w.replace(/(.)\1+/g, '$1'));
     // الحروف المفصولة بمسافات تُجمع: «ن ع ا ل» ← «نعال»، والحرف المكرّر يُختصر: «نعااال» ← «نعال»
@@ -840,24 +857,25 @@
       const list = sx === 'g' ? AV_G : AV_B; if (sx && !list.includes(av)) av = list[0];
       body().innerHTML = `<div class="card" style="flex:none">
         <h2 style="text-align:center">${sx === 'g' ? 'مرحبًا يا بطلة! 👋' : 'مرحبًا يا بطل! 👋'}</h2>
+        <div class="nkwarn">🛡️ <b>للأمان:</b> لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
         <div class="pick-h">أنا…</div>
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
         ${sx ? flagRow(sx) : ''}
         ${sx ? `<div class="preview"><span class="av">${av}</span><b id="nickPrev">${esc(own || 'اسمك هنا')}</b></div>
         <div class="pick-h">صورتك</div><div class="chips">${list.map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
         <div class="pick-h">✏️ اسمك</div>
-        <input class="inp" id="ownNick" maxlength="16" placeholder="${sx === 'g' ? 'مثل: زهراء، فاطمة، مريم' : 'مثل: حيدر، علي، أبو علي الصغير'}" value="${esc(own)}" autocomplete="off">
-        <div class="fb" id="nickMsg" style="font-size:14px">اسمك الأول أو اسم تحبّه، بلا اسم العائلة 🤍 حروف عربية فقط (٣ إلى ١٦ حرفًا)</div>
+        <input class="inp" id="ownNick" maxlength="12" placeholder="${sx === 'g' ? 'اسم مستعار، مثل: زهرة' : 'اسم مستعار، مثل: صقر'}" value="${esc(own)}" autocomplete="off">
+        <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية فقط، من ٣ إلى ١٠ حروف 🤍 <b id="nkCnt"></b></div>
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
       body().querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sx = b.dataset.sx; draw(); });
       if (!sx) return;
       flagWire(sx, draw);
       body().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; draw(); });
-      $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; };
+      $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; nkCount(own); }; nkCount(own);
       $('#saveProf').onclick = () => {
         if (!flagOK()) return flagNeed(sx, draw);
         if (state.nsx) { state.nsx = 0; state.sxp = 1; } // يُرفع للحساب أول ما يرجع الإنترنت
-        const why = badNick(own); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#ownNick').focus(); return; }
+        const why = badNick(own, state.nick && own.trim().replace(/\s+/g, ' ') === state.nick); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#ownNick').focus(); return; }
         if (window.Cups && Cups.setSex) Cups.setSex(sx);
         state.nick = own.trim().replace(/\s+/g, ' '); state.av = av; save(); toast('حُفظ اسمك وصورتك ✓'); goHome();
       };
