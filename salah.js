@@ -334,5 +334,5 @@ function pray(){stopV();back=hub;title('🤲 سجلّ صلاتي');const d=D();d
 
 line();
 const _rh=window.renderHome;window.renderHome=function(){_rh.apply(this,arguments);line()};
-window.Salah={open:()=>{hub();show('salah')},openPray:()=>{show('salah');pray()},todayPray};
+window.Salah={open:()=>{hub();show('salah')},openPray:()=>{show('salah');pray()},todayPray,prayOpen:k=>prayOpen(k)};
 })();

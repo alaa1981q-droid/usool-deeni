@@ -195,6 +195,9 @@ const DOVE=`<svg viewBox="0 0 64 64"><ellipse cx="30" cy="38" rx="17" ry="12" fi
  <g class="w"><path d="M28 32q8-22 26-20q-6 8-10 12q4 0 8-1q-6 9-24 12z" fill="#f4f9ff" stroke="#b9d4ea" stroke-width="1.5"/></g></svg>`;
 function nextTip(){const nm=nick(),ya=nm?`يا ${nm}`:B('يا بطل','يا بطلة'),g=todayG(),st=(typeof state!='undefined'&&state.wird)||{};
   const L=[];const h=new Date().getHours();
+  // (v34.1) الشيخ: «الحمامة تنبّه أن الجنة اليوم حزينة بسبب عدم إكمال السعادة»
+  try{const W=window.Wajiha;if(W&&W.missing){const ms=W.missing(),hp=W.happy();if(ms.length&&hp<100){const m=ms[0];
+    L.push([`🥺 ${ya}، الجنة اليوم حزينة… سعادة مدينتك ${AR(hp)}٪ لأن ${ms.length==1?'واجبًا واحدًا':AR(ms.length)+' واجبات'} لم ${ms.length==1?'يكتمل':'تكتمل'}: ${ms.map(x=>x.e).join(' ')}. ${B('أكملها','أكمليها')} لتفرح الجنة 🌷`,()=>m.go(),`${m.e} ${m.t.replace(/ \(.*\)/,'')}`])}}}catch(e){}
   if(st.last!==dk())L.push([`السلام عليكم ${ya} 🕊️ ${B('وردك','وردكِ')} اليومي ينتظرك، لا ${B('تقطع','تقطعي')} السلسلة 🔥`,()=>$q('#openWird').click(),'🔥 افتح وردي']);
   // (v31.3) طلب الشيخ: تشجيع بناء الطوابق — تذكير مرّة في اليوم إن لم يكتمل البيت
   try{const F=window.Floors,n=F?F.n:5;if(n<5&&J.fl!==dk()&&!(window.isAdm&&isAdm())){const P=F.perk[n]||[0,''];

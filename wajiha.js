@@ -17,9 +17,29 @@ let hs={d:{},last:0};try{const v=JSON.parse(localStorage.getItem(HK)||'null');if
 const hsv=()=>{try{localStorage.setItem(HK,JSON.stringify(hs))}catch(e){}};
 function deed(){const k=dk(new Date());hs.d[k]=Math.min(30,(hs.d[k]|0)+1);hs.last=Date.now();
   const keep={};Object.keys(hs.d).slice(-10).forEach(x=>keep[x]=hs.d[x]);hs.d=keep;hsv();drawHappy()}
-function happy(){const t=hs.d[dk(new Date())]|0;if(t>0)return Math.min(100,55+t*9);if(!hs.last)return 50;
-  const a=new Date(hs.last);a.setHours(0,0,0,0);const b=new Date();b.setHours(0,0,0,0);const days=Math.round((b-a)/864e5);
-  return days<=1?40:days==2?25:12}
+/* (v34.1) الشيخ: «السعادة بالمدينة دايمًا ١٠٠ ما تقل… الطفل من يقصّر ما يسوّي واجب ما يسبّح لازم تنزل السعادة».
+   قبلها كانت كل جائزة ترفعها (٥ أعمال = ١٠٠). الآن السعادة = واجبات اليوم المنجزة (من ١٠٠)، وتنقص بوسخ البيت:
+   🕌 الصلوات التي دخل وقتها ٣٠ · 🔥 الورد اليومي ١٥ · 🤲 الصلاة على النبي بالصوت ١٠ · 📿 التسبيح بالصوت ١٠
+   · 📖 قرآن اليوم (آية بصوته أو حفظ) ١٥ · 💧 أعمال المدينة (سقي الأشجار وتنظيف الطريق) ٢٠ · 🧹 وسخ البيت −٨ لكل درجة */
+const tdy=()=>new Date().toDateString();
+function closeCity(f){const cl=document.querySelector('#m3d .m3x');if(document.body.classList.contains('m3on')&&cl){cl.click();setTimeout(f,450)}else f()}
+const clkC=s=>()=>closeCity(()=>{const e=$q(s);e&&e.click()});
+function duties(){const A=window.Aamal&&Aamal.d||{},G=A.gDay===tdy()?(A.gToday||{}):{},L=[];
+  // الصلوات: فقط التي دخل وقتها (قبل الفجر لا يُطالَب بشيء)
+  let po=0,pd=0;try{const P=window.Salah&&Salah.todayPray?Salah.todayPray():[];for(let k=0;k<5;k++){const op=window.Salah&&Salah.prayOpen?Salah.prayOpen(k):true;if(op){po++;if(P[k])pd++}}}catch(e){}
+  L.push({k:'pr',w:30,f:po?pd/po:1,e:'🕌',t:'صلواتي',s:po?`${arn(pd)} من ${arn(po)}`:'لم يدخل وقت صلاة بعد',go:()=>closeCity(()=>window.Salah&&Salah.openPray())});
+  const wd=typeof state!='undefined'&&state.wird&&state.wird.last===tdy();
+  L.push({k:'wd',w:15,f:wd?1:0,e:'🔥',t:'وردي اليومي',go:clkC('#openWird')});
+  L.push({k:'sl',w:10,f:G.sal?1:0,e:'🤲',t:'الصلاة على النبي بصوتي',go:()=>closeCity(()=>window.Alqab&&Alqab.count?Alqab.count('sal'):($q('#hProf')||{click(){}}).click())});
+  L.push({k:'ts',w:10,f:G.tas?1:0,e:'📿',t:'التسبيح بصوتي',go:()=>closeCity(()=>window.Alqab&&Alqab.count?Alqab.count('tas'):($q('#hProf')||{click(){}}).click())});
+  L.push({k:'qr',w:15,f:G.ayah||G.hifz?1:0,e:'📖',t:'قرآن اليوم (آية بصوتي أو حفظ)',go:()=>closeCity(()=>window.Jamal&&Jamal.ayah?Jamal.ayah():$q('#openHifz').click())});
+  let c=null;try{c=window.City3D&&City3D.chores&&City3D.chores()}catch(e){}
+  if(c){const n=c.t[1]+c.l[1],d=c.t[0]+c.l[0];L.push({k:'ct',w:20,f:n?d/n:1,e:'💧',t:'أعمال مدينتي (سقي الأشجار وتنظيف الطريق)',s:`${arn(d)} من ${arn(n)}`,go:()=>window.City3D.goTo(c.t[0]<c.t[1]?'water':'clean')})}
+  else L.push({k:'ct',w:20,f:G.akhlaq?1:0,e:'🦋',t:'خُلقٌ جميل اليوم',go:()=>{}});
+  return L}
+function dirtNow(){try{return window.Aamal&&Aamal.dirt?Aamal.dirt():0}catch(e){return 0}}
+function happy(){const L=duties();let h=0;L.forEach(d=>h+=d.w*Math.max(0,Math.min(1,d.f)));h=Math.round(h)-dirtNow()*8;return Math.max(5,Math.min(100,h))}
+const missing=()=>duties().filter(d=>d.f<1);
 function mood(h){return h>=80?['😄',`${B('بيتك','بيتكِ')} سعيد جدًا! ما شاء الله`]:h>=55?['🙂',`${B('بيتك','بيتكِ')} سعيد، ${B('زِده','زيديه')} بعمل صالح`]:
   h>=30?['😐',`${B('بيتك','بيتكِ')} ينتظر أعمالك اليوم`]:['😟',`${B('بيتك','بيتكِ')} مشتاق لك! ${B('صلِّ','صلّي')} أو ${B('اقرأ','اقرئي')} ${B('وِردك','وِردكِ')} ليفرح`]}
 const barCol=h=>h>=80?'#1fa463':h>=55?'#7cc242':h>=30?'#f0b429':'#e2504a';
@@ -187,5 +207,5 @@ if(aq)new MutationObserver(()=>{const hd=aq.querySelector('.aqhead');if(!hd||aq.
   const st=$q('#home .stats');const h=happy(),m=mood(h);
   hd.insertAdjacentHTML('afterend',`
     ${st?`<div class="stats wjstats">${st.innerHTML.replace(/\sid="[^"]*"/g,'')}</div>`:''}`)}).observe(aq,{childList:true});
-window.Wajiha={happy,deed,mood,barCol};
+window.Wajiha={happy,deed,mood,barCol,duties,missing,closeCity};
 })();

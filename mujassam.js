@@ -1755,7 +1755,7 @@ function rushNow(){const h=hourNow();return wDay()<5&&(h>=7.5&&h<8.5||h>=11.75&&
 function sleepNow(){const h=hourNow();let f=5;try{const d=new Date(+Adhan.times(new Date()).fajr);const x=d.getHours()+d.getMinutes()/60;if(x>3&&x<7)f=x}catch(e){}return h>=0&&h<f}
 // (v33.3) 🛡️ «الحارس»: صناديق البنايات الصلبة في شبكة خلايا (٤×٤) تُبنى مرة واحدة بعد فتح المدينة (لا داخل الإطار)،
 // والفحص لكل شخص ماشٍ = خلية واحدة + صندوق أو اثنان ⇒ كلفة ضئيلة جدًّا. لا يمنع من يقصد الباب (وجهته عند البناية).
-let GRD=null;
+let GRD=null,CARB=null; // CARB = دالة صندوق السيارة الواقفة (من run)
 function grdHit(x,z){if(!GRD)return null;const L=GRD.c.get(Math.floor(x/4)*4096+Math.floor(z/4));if(!L)return null;for(const b of L)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return b;return null}
 const grdIn=(b,x,z,m)=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m;
 // خطوة شخص من (px,pz) إلى موضعه الآن: إن دخل بناية ليست وجهته ⇒ ينزلق بمحاذاة جدارها بدل أن يخترقه. يرجع true إن صُحّح.
@@ -2224,6 +2224,13 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       // (v31.4) الشيخ: «ناس تعبر من غير منطقة العبور» → من في الشارع قرب الممرّ لا يخرج عن خطوطه البيضاء (z ‎3.95…5.25، بهامش جسمه)
       {const az=Math.abs(P.position.z);if(Math.abs(P.position.x)<2.16&&Math.abs(az-4.6)<1.4){const sz=P.position.z<0?-1:1;P.position.z=sz*Math.max(4.28,Math.min(4.92,az))}}
       if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX}
+    // (v34.1) الشيخ: «امرأة دخلت بالسيارة بنصّها وهي واقفة» → السيارة الواقفة جسمٌ صلب: من يدخل صندوقها يُدفع إلى أقرب حافة (فينزلق بجانبها)،
+    // وإن بقي يدفع فيها ١٥ إطارًا يُضاف له طريق حول زواياها. المرافق في مشوار الخير لا يُحسب هنا (ليس من الماشين).
+    {const cb=CARB&&CARB();if(cb)for(const a of L){if(!a.P||!a.mv||a.ox)continue;const P=a.P,r=a.r+.05,x=P.position.x,z=P.position.z;
+      if(x<=cb[0]-r||x>=cb[1]+r||z<=cb[2]-r||z>=cb[3]+r){if(P.userData.cst)P.userData.cst=0;continue}
+      const dl=x-(cb[0]-r),dr=cb[1]+r-x,dn=z-(cb[2]-r),dp=cb[3]+r-z,m=Math.min(dl,dr,dn,dp);
+      if(m===dl)P.position.x=cb[0]-r;else if(m===dr)P.position.x=cb[1]+r;else if(m===dn)P.position.z=cb[2]-r;else P.position.z=cb[3]+r;
+      const u=P.userData,pa=a.dst;u.cst=(u.cst||0)+1;if(u.cst>15&&pa&&pa.length){u.cst=-40;const R=grdAround(cb,P.position.x,P.position.z,pa[0][0],pa[0][1]);if(R)pa.unshift(...R.map(c=>[c[0],c[1]]))}}}
     // 🛡️ الحارس (v33.3): الماشي (له وجهة) لا يدخل بناية ليست وجهته؛ dst=0 يعني أنه في آخر خطوة (يدخل بابه) فلا نمنعه
     // إن بقي محجوزًا عند الجدار يُضاف له طريق حول زاوية البناية ثم يكمل (لا يقف عند الحائط)
     if(GRD){const t0=performance.now();for(const a of L){if(!a.P||!a.mv||!a.dst)continue;const P=a.P,u=P.userData,gp=u.gp,pa=a.dst;
@@ -2484,9 +2491,13 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function jewels(n){joyT=1.1;burst();bloomAdd();bloomPop();try{Deco.addJ(n)}catch(e){}try{tone(988,.08,'triangle',.1);setTimeout(()=>tone(1318,.12,'triangle',.1),110)}catch(e){}
     const f=document.createElement('div');f.className='m3fly';f.textContent='💎 +'+arn(n);ov.appendChild(f);setTimeout(()=>f.remove(),1500);showJ()}
   // (v11.7) «سعادة مدينتي» أعلى المدينة: ترتفع بالأعمال الصالحة اليوم وتنخفض إذا غاب الطفل (wajiha.js)
-  function drawHp(){const el=ov.querySelector(".m3hp");if(!el||!window.Wajiha)return;const h=Wajiha.happy(),c=Wajiha.barCol(h);
-    const m=h>=80?["😄","مدينتك سعيدة جدًا! ما شاء الله"]:h>=55?["🙂",`مدينتك سعيدة، ${B("زِدها","زيديها")} بعمل صالح`]:h>=30?["😐","مدينتك تنتظر أعمالك اليوم"]:["😟",`مدينتك مشتاقة لك! ${B("صلِّ","صلّي")} أو ${B("اسقِ","اسقي")} الشجر لتفرح`];
-    el.title=m[1];el.setAttribute('aria-label','سعادة مدينتي '+h+'٪');el.innerHTML=`<span class="e">${m[0]}</span><b>${arn(h)}٪</b>`}
+  function drawHp(){const el=ov.querySelector(".m3hp");if(!el||!window.Wajiha)return;const h=Wajiha.happy();
+    const m=h>=100?["😄","مدينتك سعيدة جدًا! أكملتَ واجبات اليوم"]:h>=70?["🙂","مدينتك تنتظر بقية واجباتك"]:h>=40?["😐","مدينتك حزينة قليلًا، أكمل واجباتك"]:["😢","مدينتك حزينة اليوم! أكمل واجباتك لتفرح"];
+    el.title=m[1];el.setAttribute('aria-label','سعادة مدينتي '+h+'٪');el.setAttribute('role','button');el.style.cursor='pointer';el.innerHTML=`<span class="e">${m[0]}</span><b>${arn(h)}٪</b>`;el.onclick=hpCard}
+  // (v34.1) لمس السعادة: واجبات اليوم ✅/⬜ وزرّ لأول واجب ناقص
+  function hpCard(){if(!window.Wajiha)return;const L=Wajiha.duties(),h=Wajiha.happy(),ms=L.filter(d=>d.f<1),dl=window.Aamal&&Aamal.dirt?Aamal.dirt():0;
+    const rows=L.map(d=>`<div style="text-align:right;margin:3px 0;font-weight:700">${d.f>=1?'✅':'⬜'} ${d.e} ${d.t}${d.s?` <small>(${d.s})</small>`:''}</div>`).join('')+(dl?`<div style="text-align:right;margin:3px 0;font-weight:700;color:#b5482f">🧹 ${B('بيتك','بيتكِ')} ${B('متّسخ','متّسخ')} (−${arn(dl*8)}٪) — كل عمل صالح ينظّفه</div>`:'');
+    card(`<b>${h>=100?'😄':'😢'} سعادة مدينتي اليوم: ${arn(h)}٪</b><br><small>${h>=100?`ما شاء الله! ${B('أكملتَ','أكملتِ')} كل واجبات اليوم 🌟`:'الجنة تفرح حين تكمل واجباتك. ما بقي اليوم:'}</small>${rows}`,ms.length?[[`${ms[0].e} ${B('ابدأ','ابدئي')}: ${ms[0].t.replace(/ \(.*\)/,'')}`,()=>ms[0].go()],['لاحقًا',null,'sec']]:[['حسنًا',null,'sec']])}
   // (v14.0) 🌦️ شارة صغيرة بطقس مدينة الطفل الحقيقي الآن (تظهر فقط إذا جُلب الطقس)
   function showWx(){const el=ov.querySelector('.m3wx'),w=wxNow(),c=wxCity();if(!el)return;if(!w||!c||V){el.hidden=true;return}
     const e=wThun(w)?'⛈️':wSnowy(w)?'❄️':wRainy(w)?'🌧️':w.cc>=60?'☁️':w.cc>=25?(night?'☁️':'⛅'):(night?'🌙':'☀️');
@@ -3272,9 +3283,16 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   let grdT=0;function grdSoon(){GRD=null;clearTimeout(grdT);grdT=setTimeout(()=>{try{if(alive&&!V)grdBuild()}catch(e){GRD=null}},1500)}
   const obIn=(x,z,m)=>{m=m||0;if(!OB)obst();const c=carB();if(c&&x>c[0]-m&&x<c[1]+m&&z>c[2]-m&&z<c[3]+m)return c;return OB.find(b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)};
   // (v27.8) طلب الشيخ: «الطفل يخترق السيارة» — السيارة الواقفة صندوق يلتفّ الطفل حوله (لا حين يقصدها هو)
-  let cBk='',cBv=null;function carB(){if(!myCar||drv||!myCar.visible)return null;const k=cS.x.toFixed(2)+','+cS.z.toFixed(2)+','+cS.h.toFixed(2);if(k===cBk)return cBv;cBk=k;
-    const B=new T.Box3().setFromObject(myCar);if(B.isEmpty())return cBv=null;const hx=(B.max.x-B.min.x)/2+.1,hz=(B.max.z-B.min.z)/2+.1,X=myCar.position.x,Z=myCar.position.z; // المصفوفات قد تكون مرسومة (fX)، فنأخذ الحجم فقط والمركز من الموضع
+  // (v34.1) الصندوق كان يُحفظ أول مرة قبل أن توضع السيارة في مكانها (عند 0,0 وسط الشارع) فلا يتغيّر أبدًا.
+  // الآن: مقاس السيارة المحلي يُقاس مرة لكل سيارة (بلا دوران)، والمركز والاتجاه من cS دائمًا.
+  let cBk='',cBv=null,cLS=null,cLO=null;function carB(){if(!myCar||drv||!myCar.visible)return null;
+    if(cLO!==myCar){const p=myCar.position.clone(),r=myCar.rotation.y;myCar.position.set(0,0,0);myCar.rotation.y=0;myCar.updateMatrixWorld(true);
+      const B=new T.Box3().setFromObject(myCar);myCar.position.copy(p);myCar.rotation.y=r;myCar.updateMatrixWorld(true);if(B.isEmpty())return null;
+      cLO=myCar;cLS=[Math.max(-B.min.x,B.max.x),Math.max(-B.min.z,B.max.z)];cBk=''}
+    const k=cS.x.toFixed(2)+','+cS.z.toFixed(2)+','+cS.h.toFixed(2);if(k===cBk)return cBv;cBk=k;
+    const c=Math.abs(Math.cos(cS.h)),sn=Math.abs(Math.sin(cS.h)),hx=c*cLS[0]+sn*cLS[1]+.1,hz=sn*cLS[0]+c*cLS[1]+.1,X=cS.x,Z=cS.z;
     return cBv=[X-hx,X+hx,Z-hz,Z+hz,{act:'mycar'}]}
+  CARB=carB;
   // (v26.0) الشيخ: «الطفل يخترق جدار القصر عند تأدية المهام» — مسارات المهام كانت تقطع أرض القصر بخطّ مستقيم (الالتفاف كان للمس الأرض فقط).
   // الآن: إن قطع مشوار أرضَ القصر (صندوق home يغطّي الأرض كلها مع السور) يلتفّ حولها.
   function palAround(){if(!path.length)return;let px=kid.position.x,pz=kid.position.z;
@@ -3614,5 +3632,8 @@ let pendGo=null;function goTo(k,a){if(!webgl())return oldHouse();if(cur){try{cur
 function adminVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.aVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
 // (v30.0) زيارة مدينة بطل من قائمة الأبطال (مشاهدة فقط، مثل زيارة الصديق)
 function heroVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.hVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
-window.City3D={open,refresh,oldHouse,goTo,adminVisit,heroVisit,occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL()};
+window.City3D={open,refresh,oldHouse,goTo,adminVisit,heroVisit,occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),
+  // (v34.1) واجبات المدينة لسعادة اليوم: [المنجز، الكلّ] للأشجار العطشى والنفايات
+  _carB:()=>CARB&&CARB(),
+  chores(){const D=day(),t=[...new Set(thirsty())],l=[...new Set(litter())];return {t:[t.filter(k=>D.tr[k]).length,t.length],l:[l.filter(k=>D.lt[k]).length,l.length]}}};
 })();

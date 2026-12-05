@@ -663,7 +663,7 @@ if(window.Deco&&Deco.menuHook){const orig=Deco.menuHook;Deco.menuHook=function(B
   const box=document.createElement('div');box.className='dbuild';
   box.innerHTML=`<h4>🤲 ${B('ابنِ','ابني')} بيتك بالأعمال الصالحة · ${ar(own)}/${ar(all)} جائزة</h4><div class="aqdo">${doBtns()}</div>`;
   const jb=B0.querySelector('.jbar');(jb||hb).after(box);bindDo(box,()=>{show('bayt');Bayt.menu()});soon()}}
-window.Alqab={levels:r=>openLevels(r),reload:()=>loadSocial(true),report:(id,n,a)=>reportName(id,n,a),soon,check,openProfile,snap,deedFor(id){if(/^d_lv/.test(id)){openProfile();return openLevels(openProfile)}const m={d_rose:'sal',d_palms:'sal',d_noor:'sal',d_birds:'tas',d_lamps:'pray',d_fruit:'pray',d_star:'hifz',d_spring:'salah',d_mosque:'salah'};goTo(m[id]||'salah',()=>{show('bayt');Bayt.menu()})}};
+window.Alqab={count:(k,r)=>count(k,r),levels:r=>openLevels(r),reload:()=>loadSocial(true),report:(id,n,a)=>reportName(id,n,a),soon,check,openProfile,snap,deedFor(id){if(/^d_lv/.test(id)){openProfile();return openLevels(openProfile)}const m={d_rose:'sal',d_palms:'sal',d_noor:'sal',d_birds:'tas',d_lamps:'pray',d_fruit:'pray',d_star:'hifz',d_spring:'salah',d_mosque:'salah'};goTo(m[id]||'salah',()=>{show('bayt');Bayt.menu()})}};
 
 /* ---------- ربط الأحداث ---------- */
 // اختبر نفسك: الجولة الممتازة (كأسان أو أكثر) = عمل خُلقي
