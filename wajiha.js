@@ -85,17 +85,13 @@ $q('#wjPar').onclick=()=>{snd();if(window.Parent&&Parent.gate)Parent.gate();else
 $q('#wjFb').onclick=()=>{snd();if(!window.Idara)return;const adm=window.isAdm&&isAdm();if(!adm&&window.Parent&&Parent.gate)Parent.gate(()=>Idara.feedback());else Idara.feedback()}; // v32.6 (شروط Google Play للأطفال): الكتابة الحرّة للإدارة بعد سؤال الأهل
 /* (v22.2) طلب الشيخ: حساب المدير مميّز — «المزيد» عنده صندوق ذهبي «👑 أدوات المدير» بدل «راسل الإدارة» */
 moreB.insertAdjacentHTML('afterbegin',`<div id="wjAdm" hidden><div class="wjah">👑 أدوات المدير</div>
-  <button class="bookcard wjab" id="wjAFb"><span class="cup">📬</span><span><b>رسائل الأطفال</b><small id="wjAFbN">مشكلاتهم واقتراحاتهم</small></span><span class="go">‹</span></button>
-  <button class="bookcard wjab" id="wjACity"><span class="cup">🏙️</span><span><b>مدن الأطفال</b><small>ادخل مدينة أيّ طفل وشاهد بيته وإنجازاته</small></span><span class="go">‹</span></button>
-  <button class="bookcard wjab" id="wjAPan"><span class="cup">🛡️</span><span><b>لوحة الإدارة</b><small>المشتركون، الإحصائيات، الرسائل والهدايا</small></span><span class="go">‹</span></button></div>`);
+  <button class="bookcard wjab" id="wjAPan"><span class="cup">🛡️</span><span><b>لوحة الإدارة</b><small>المشتركون ومدنهم، الإحصائيات، الرسائل والهدايا</small><small id="wjAFbN" style="display:none;color:#b3261e"></small></span><span class="go">‹</span></button></div>`); /* v32.8 طلب الشيخ: زرّ واحد فقط — الرسائل والمدن موجودة داخل اللوحة */
 /* (v22.3) أيّ طريق يفتح «المزيد» (زرّ، بحث، رجوع) يحدّث صندوق المدير ويخفي «راسل الإدارة» */
 try{let wasOn=false;new MutationObserver(()=>{const on=$q('#wjMore').classList.contains('on');if(on&&!wasOn)admMore();wasOn=on}).observe($q('#wjMore'),{attributes:true,attributeFilter:['class']})}catch(e){}
 setTimeout(()=>{try{admMore()}catch(e){}},0);
-$q('#wjAFb').onclick=()=>{snd();window.Idara&&Idara.open('fb')};
-$q('#wjACity').onclick=()=>{snd();window.Idara&&Idara.open('kids')};
 $q('#wjAPan').onclick=()=>{snd();window.Idara&&Idara.open()};
 function admMore(){const a=!!(window.isAdm&&isAdm());$q('#wjAdm').hidden=!a;$q("#wjFb").style.display=a?"none":"";
-  if(a&&window.Idara&&Idara.fbCount)Idara.fbCount().then(n=>{const e=$q('#wjAFbN');if(e)e.textContent=n<0?'مشكلاتهم واقتراحاتهم':n>0?`🔴 ${n.toLocaleString('ar-EG')} ${n==1?'رسالة جديدة':'رسائل جديدة'}`:'لا رسائل جديدة 👍'})}
+  if(a&&window.Idara&&Idara.fbCount)Idara.fbCount().then(n=>{const e=$q('#wjAFbN');if(!e)return;e.style.display=n>0?'':'none';if(n>0)e.textContent=`📬 🔴 ${n.toLocaleString('ar-EG')} ${n==1?'رسالة جديدة من الأطفال':'رسائل جديدة من الأطفال'}`})}
 $q('#wjFr').onclick=()=>{const b=$q('#hFrBtn');b&&b.click()};
 $q('#wjHe').onclick=()=>{const b=$q('#hHeBtn');b&&b.click()};
 $q('#wjHow').onclick=()=>{const b=$q('#howBtn');b&&b.click()};
