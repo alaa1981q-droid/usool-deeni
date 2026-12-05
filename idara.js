@@ -235,6 +235,8 @@ let lastV=0;
 // v10.8: «أونلاين» = يلعب مباراة أونلاين الآن (profiles.pl يكتبه تطبيق الطفل عند بدء المباراة)
 const plNow=p=>p.pl&&Date.now()-p.pl<20*60000;
 // v17.7: «أونلاين» = داخل التطبيق الآن (profiles.on نبضة كل ٤ دقائق، تُحذف عند الخروج) أو يلعب مباراة
+/* v33.5: العمر والمدينة ووقت الدخول في priv/$uid (خاص)؛ نأخذها من هناك ومن الملف القديم معًا */
+const mp=(v,q)=>{if(!v)return v;q=q||{};const o=Object.assign({},v);if(q.by)o.by=q.by;if(q.cty)o.cty=q.cty;o.seen=Math.max(+v.seen||0,+q.seen||0);o.on=Math.max(+v.on||0,+q.on||0);return o};
 const onNow=p=>(p.on&&Date.now()-p.on<10*60000)||plNow(p);
 // v10.7: «الجديد» = سجّل خلال آخر ٢٤ ساعة فقط
 const fresh=p=>p.since>Math.max(lastV,Date.now()-864e5);
@@ -243,7 +245,7 @@ let all=null,half=[],heroes=null,tab='all',q='';
 const key=r=>Math.max(r.xp|0,(r.wins|0)*10);
 async function loadKids(API){
   if(!heroes){try{const s=(await API.db.ref('leader/'+API.week()).get()).val()||{};heroes=Object.entries(s).map(([id,v])=>({id,...v})).filter(r=>!r.adm&&r.id!=API.me).sort((a,b)=>key(b)-key(a)).slice(0,15)}catch(e){heroes=[]}}
-  if(!all){try{let pcs={};try{pcs=(await API.db.ref('pcode').get()).val()||{}}catch(e){}const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>({id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:pcs[id]||v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0,flg:typeof v.flg=='string'?v.flg:'',cty:typeof v.cty=='string'?v.cty.slice(0,40):'',...myOf(v)}))}catch(e){all=[]}}
+  if(!all){try{let pcs={};try{pcs=(await API.db.ref('pcode').get()).val()||{}}catch(e){}let pv={};try{pv=(await API.db.ref('priv').get()).val()||{}}catch(e){}const s=(await API.db.ref('profiles').get()).val()||{};all=Object.entries(s).map(([id,v])=>(v=mp(v,pv[id]),{id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:pcs[id]||v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,sx:v.sx||sexOf(v.av),since:+v.since||0,pl:+v.pl||0,on:+v.on||0,hz:(v.sm&&v.sm.hz)|0,pr:(v.sm&&v.sm.pr)|0,flg:typeof v.flg=='string'?v.flg:'',cty:typeof v.cty=='string'?v.cty.slice(0,40):'',...myOf(v)}))}catch(e){all=[]}}
   // v30.4: من ليس له اسم لم يسجّل بعد (فتح التطبيق فقط، أو اختار الأهل طريقة الصلاة) — يُعرض وحده، لا مع المشتركين
   if(all&&!all._s){half=all.filter(p=>p.nick=='؟');all=all.filter(p=>p.nick!='؟');all._s=1}
   try{bans=(await API.db.ref('bans').get()).val()||{}}catch(e){bans={}}
@@ -292,10 +294,11 @@ function kidDetails(sm,HL){const u=String((sm&&sm.u)||(HL&&HL.u)||'00000'),W=['�
     ${sm?t(sm.dt?'🧹':'✨',sm.dt?'متّسخ':'نظيف','بيته الآن'):''}</div>`}
 /* 👁 بطاقة الطفل: كل معلوماته، وأزرار التنبيه والحظر والجائزة */
 async function kidCard(id){const API=O();let p=(all||[]).find(x=>x.id==id);
-  try{const v=(await API.db.ref('profiles/'+id).get()).val();if(v&&!v.code){try{v.code=(await API.db.ref('pcode/'+id).get()).val()||''}catch(e){}}if(v)p=Object.assign({id},p||{},{nick:v.nick,av:v.av,lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,since:+v.since||0,sx:v.sx||sexOf(v.av),...myOf(v)})}catch(e){}
+  let pq=null;try{pq=(await API.db.ref('priv/'+id).get()).val()}catch(e){}
+  try{const v=mp((await API.db.ref('profiles/'+id).get()).val(),pq);if(v&&!v.code){try{v.code=(await API.db.ref('pcode/'+id).get()).val()||''}catch(e){}}if(v)p=Object.assign({id},p||{},{nick:v.nick,av:v.av,lv:v.lv|0,tt:v.tt||'',wins:v.wins|0,games:v.games|0,code:v.code||'',seen:+v.seen||0,acc:v.acc||{},md:v.md||'',hist:typeof v.hist=='string'?v.hist:'',nts:+v.nts||0,since:+v.since||0,sx:v.sx||sexOf(v.av),...myOf(v)})}catch(e){}
   if(!p)return;let on=false;try{on=!!(await API.db.ref('presence/'+id).get()).val()}catch(e){}
   // v8.2: بيت الطفل كما يراه، وملخّص تقدّمه (sm)
-  let hv=null,sm=null,pf=null;try{pf=(await API.db.ref('profiles/'+id).get()).val()}catch(e){}try{hv=(await API.db.ref('houses/'+id).get()).val()}catch(e){}try{sm=(await API.db.ref('profiles/'+id+'/sm').get()).val()}catch(e){}
+  let hv=null,sm=null,pf=null;try{pf=mp((await API.db.ref('profiles/'+id).get()).val(),pq)}catch(e){}try{hv=(await API.db.ref('houses/'+id).get()).val()}catch(e){}try{sm=(await API.db.ref('profiles/'+id+'/sm').get()).val()}catch(e){}
   const HL=hv&&window.Deco&&Deco.cleanLook?Deco.cleanLook(hv):null;
   const b=banOf(id),a=accToday(p),ac=accOf(p);
   const md=String(p.md||'').split(',').filter(Boolean).map(x=>{const [k,t]=x.split(':');return `${['','🥉','🥈','🥇','💎'][t|0]||''}${{usul:'📚',pray:'🤲',fiqh:'🕌',hifz:'📖',tilawa:'🎤',sal:'💚',tas:'📿',champ:'⚔️',akhlaq:'🌷',wird:'🔥',banna:'🏡',garden:'🌱'}[k]||''}`}).join(' ');

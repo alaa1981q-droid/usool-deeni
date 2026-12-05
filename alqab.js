@@ -456,7 +456,8 @@ function publish(){const API=O();if(!API||!API.profile||!API.db)return;const s=s
   const flg=window.Flag?Flag.get():'';let cty='';try{cty=window.Adhan&&Adhan.city?String(Adhan.city[1]||'').replace(/[<>]/g,'').slice(0,40):''}catch(e){}
   const key=[flN(),s.L,t&&t.id,md,wx,API.profile.nick,API.profile.av,JSON.stringify(sm),flg,cty].join('|');if(key==pubKey)return;pubKey=key;
   const tt=isAdm()?'👑 مدير جنّتي الصغيرة':t?`${t.e} ${t.n}`:'';Object.assign(API.profile,{lv:s.L,tt,md,sm,flg,cty});
-  API.db.ref('profiles/'+API.me).update({lv:s.L,tt,md,sm,flg,cty}).catch(()=>{});
+  API.db.ref('profiles/'+API.me).update({lv:s.L,tt,md,sm,flg}).catch(()=>{});
+  if(cty)API.db.ref('priv/'+API.me).update({cty}).catch(()=>API.db.ref('profiles/'+API.me).update({cty}).catch(()=>{})); // v33.5: المدينة خاصة (الطفل والإدارة فقط)
   // v8.6: المدير لا يدخل أبطال الأسبوع (طلب صاحب التطبيق)، ويُشال اسمه إذا كان موجودًا
   if(isAdm()){API.db.ref(`leader/${w}/${API.me}`).remove().catch(()=>{});const yk=yKey();if(yk)API.db.ref(`leader/${yk}/${API.me}`).remove().catch(()=>{});return}
   // v20.9: السيرفر يقبل زيادة محدودة بحسب الوقت (tx = وقت السيرفر)؛ إذا رُفضت نعيد المحاولة لاحقًا

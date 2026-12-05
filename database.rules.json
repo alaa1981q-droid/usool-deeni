@@ -97,6 +97,28 @@
         ".validate": "!newData.exists() || (newData.isString() && newData.val().length === 6 && root.child('codes/' + newData.val()).val() === $uid)"
       }
     },
+    "priv": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "by": {
+          ".validate": "newData.isNumber() && newData.val() >= 1900 && newData.val() <= 2100"
+        },
+        "cty": {
+          ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[^<>]*$/)"
+        },
+        "seen": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "on": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "saves": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

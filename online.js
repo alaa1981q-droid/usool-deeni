@@ -27,6 +27,10 @@
   let room = null, roomRef = null, roomOff = null, loop = null, invOff = null, pinTimer = null;
 
   const now = () => Date.now() + off;
+  // v33.5 (أمان): العمر by والمدينة cty ووقت آخر دخول seen و«داخل التطبيق الآن» on صارت في priv/$me —
+  // يقرؤها الطفل نفسه والإدارة فقط. إذا رُفضت الكتابة (القواعد القديمة) تُكتب في الملف القديم مؤقتًا.
+  const PRIV = ['by', 'cty', 'seen', 'on'];
+  const privUp = o => db.ref('priv/' + me).update(o).catch(() => db.ref('profiles/' + me).update(o).catch(() => {}));
   // 👑 حساب المدير (v8.4): اسمه مزخرف ويُعرف أنه المدير، وجواهره بلا حدود. admins/$uid يُضبط من لوحة Firebase فقط، والقواعد تمنع غيره من وضع adm.
   window.isAdm = () => { try { return localStorage.getItem('usul5_adm') === '1'; } catch (e) { return false; } };
   window.nameTag = (nick, adm) => adm ? `<span class="admn">👑 ${esc(nick)}</span> <span class="admb">مدير التطبيق</span>` : esc(nick);
@@ -71,13 +75,18 @@
       profile = p.val();
       // v30.4: عقدة بلا اسم (مثلًا اختار الأهل «طريقة الصلاة» قبل أن يسجّل الطفل اسمه) ليست حسابًا مسجّلًا
       if (profile && !profile.nick) profile = null;
+      if (profile) { let pv = null; try { pv = (await db.ref('priv/' + me).get()).val(); } catch (e) {}
+        if (pv && pv.by && !profile.by) profile.by = pv.by;
+        const mv = {}, rm = {}; PRIV.forEach(k => { if (profile[k] !== undefined) { rm[k] = null; if (k === 'by' || k === 'cty') mv[k] = profile[k]; } });
+        if (Object.keys(rm).length) db.ref('priv/' + me).update(mv).then(() => db.ref('profiles/' + me).update(rm)).catch(() => {});
+      }
       if (profile && profile.code) { if (await hideCode(profile.code)) db.ref('profiles/' + me + '/code').remove().catch(() => {}); }
       else if (profile) { try { const pc = (await db.ref('pcode/' + me).get()).val(); if (pc) { profile.code = pc; codeHid = true; } } catch (e) {} }
       else if (profile && state.mdh && profile.mdh !== state.mdh) { profile.mdh = state.mdh; db.ref('profiles/' + me).update({ mdh: state.mdh }).catch(() => {}); }
       if (profile && profile.nick && (state.nick !== profile.nick || state.av !== profile.av)) { state.nick = profile.nick; state.av = profile.av; save(); }
       // v26.4: العمر (سنة الميلاد by) — من الحساب إلى الجهاز، أو من الجهاز إلى الحساب
       if (profile && profile.by && !state.by) { state.by = profile.by; save(); }
-      else if (profile && state.by && profile.by !== state.by) { profile.by = state.by; db.ref('profiles/' + me).update({ by: state.by }).catch(() => {}); }
+      else if (profile && state.by && profile.by !== state.by) { profile.by = state.by; privUp({ by: state.by }); }
       // v23.4: ولد/بنت يؤخذ دائمًا مما اختاره الطفل في «اسمي وصورتي» (كان زرّ في «اختبر نفسك» يقلبه بالخطأ)
       if (profile && profile.sx && window.Cups && Cups.sex !== profile.sx) Cups.setSex(profile.sx);
       // v30.3 (طلب الشيخ): القدماء اللي ما حدّدوا ولد/بنت بحسابهم لازم يختارون أول ما يفتحون التطبيق
@@ -98,12 +107,13 @@
             if (state.by) np.by = state.by;
             await hideCode(code);
             await db.ref('profiles/' + me).set(Object.assign(pubP(np), { tg: firebase.database.ServerValue.TIMESTAMP }));
+            if (state.by) privUp({ by: state.by });
             profile = np; state.online = true; state.nreg = 0; save();
             setTimeout(() => { try { refreshLeader(); window.Idara && Idara.welcome && Idara.welcome(nk); } catch (e) {} }, 1500);
           } else if (!state.nreg) { state.nreg = 1; save(); }
         } catch (e) {}
       }
-      if (profile) { startPresence(); db.ref('profiles/' + me).update({ seen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); }
+      if (profile) { startPresence(); privUp({ seen: firebase.database.ServerValue.TIMESTAMP }); }
       try { ban = (await db.ref('bans/' + me).get()).val(); } catch (e) { ban = null; }
       try { const a = (await db.ref('admins/' + me).get()).val() === true; localStorage.setItem('usul5_adm', a ? '1' : '');
         if (profile && a && !profile.adm) { profile.adm = true; db.ref('profiles/' + me).update({ adm: true }).catch(() => {}); }
@@ -121,7 +131,7 @@
     const pr = db.ref('presence/' + me);
     // v17.7: الإدارة ترى «أونلاين» = داخل التطبيق الآن: profiles/$me/on = وقت آخر نبضة (كل ٤ دقائق والتطبيق ظاهر)،
     // يُحذف عند إخفاء التطبيق أو انقطاع الاتصال
-    const onR = db.ref('profiles/' + me + '/on'), TS = () => firebase.database.ServerValue.TIMESTAMP;
+    const onR = db.ref('priv/' + me + '/on'), TS = () => firebase.database.ServerValue.TIMESTAMP;
     const beat = () => { if (document.visibilityState !== 'hidden') onR.set(TS()).catch(() => {}); };
     db.ref('.info/connected').on('value', s => {
       if (!s.val()) return;
@@ -131,7 +141,7 @@
     setInterval(beat, 240000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') onR.remove().catch(() => {});
-      else { beat(); db.ref('profiles/' + me).update({ seen: TS() }).catch(() => {}); }
+      else { beat(); privUp({ seen: TS() }); }
     });
     listenInvites();
   }
@@ -295,7 +305,7 @@
     try { await db.ref('pcode/' + me).set(c); codeHid = true; } catch (e) { codeHid = false; }
     return codeHid;
   }
-  const pubP = p => { const o = Object.assign({}, p); if (codeHid) delete o.code; return o; };
+  const pubP = p => { const o = Object.assign({}, p); if (codeHid) delete o.code; PRIV.forEach(k => delete o[k]); return o; };
   async function claimCode() {
     for (let i = 0; i < 8; i++) {
       let c = ''; for (let k = 0; k < 6; k++) c += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
@@ -684,8 +694,9 @@
     const dN = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
     const acc0 = profile.acc || {}, acc = acc0.d === dN ? acc0 : {}; profile.acc = { r: (acc.r | 0) + a.right, q: (acc.q | 0) + N_Q, z: (acc.z | 0) + (a.right === 0 ? 1 : 0), d: dN };
     // v21.0: السيرفر يقبل +1 فوز/مباراة كل 30 ثانية (tg = وقت السيرفر)؛ إذا رُفض نرجع لأرقام السيرفر
-    db.ref('profiles/' + me).update({ wins: profile.wins, games: profile.games, acc: profile.acc, tg: firebase.database.ServerValue.TIMESTAMP, seen: firebase.database.ServerValue.TIMESTAMP })
+    db.ref('profiles/' + me).update({ wins: profile.wins, games: profile.games, acc: profile.acc, tg: firebase.database.ServerValue.TIMESTAMP })
       .catch(() => db.ref('profiles/' + me).get().then(s => { const v = s.val() || {}; profile.wins = v.wins | 0; profile.games = v.games | 0; }).catch(() => {}));
+    privUp({ seen: firebase.database.ServerValue.TIMESTAMP });
     // v20.9: قواعد السيرفر تقبل فوزًا واحدًا و600 نقطة كحدّ أعلى لكل مباراة، مع وقت السيرفر tw (ضد الغش)
     if (!isAdm()) { const lr = db.ref(`leader/${w}/${me}`); lr.get().then(s => { const v = s.val() || {}; return lr.update({ nick: profile.nick, av: profile.av, wins: (v.wins || 0) + winInc, pts: (v.pts || 0) + Math.min(600, Math.max(0, a.sc | 0)), tw: firebase.database.ServerValue.TIMESTAMP }); }).catch(() => {}); }
     if (winInc && window.Aamal) Aamal.grow('win');
@@ -865,7 +876,7 @@
       ${again ? '<div class="nav"><button class="btn sec" data-close>رجوع</button></div>' : ''}`, () => {
       document.querySelectorAll('#agePick [data-age]').forEach(b => b.onclick = () => {
         state.by = new Date().getFullYear() - (+b.dataset.age); save(); closeModal();
-        if (db && profile) { profile.by = state.by; db.ref('profiles/' + me).update({ by: state.by }).catch(() => {}); }
+        if (db && profile) { profile.by = state.by; privUp({ by: state.by }); }
         toast('حُفظ عمرك ✓'); if (done) done();
       });
     });
