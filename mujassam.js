@@ -3065,9 +3065,9 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     return P.length?out():null}
   // المنطقة خالية؟ 'in' = سيارة على مسارنا فيها (لا نتجاوزها أبدًا)، 'ap' = سيارة ماشية مقبلة على مسارنا (نتجاوزها بعد ٢٠ ثانية من الانتظار خارج الشارع)
   // السيارة الواقفة خلفنا في حارتنا نفسها لا تُحسب (هي تنتظرنا)
-  function zoneBusy(Z){const X0=fX(cS.x),dr=Math.cos(cS.h)>=0?1:-1;
+  let zbC=null;function zoneBusy(Z){zbC=null;const X0=fX(cS.x),dr=Math.cos(cS.h)>=0?1:-1;
     for(const c of allCars()){const X=c.dir*(c.ln?LO:LI);if(c.dir===dr&&Math.abs(X-X0)<.6&&(cS.z-c.z)*dr>0)continue;let mn=1e9;
-      for(const q of Z.P)if(Math.abs(q[0]-X)<1.45){if(Math.abs(q[1]-c.z)<c.h+1.5)return 'in';const d=(q[1]-c.z)*c.dir;if(d>0)mn=Math.min(mn,d)}
+      for(const q of Z.P)if(Math.abs(q[0]-X)<1.45){if(Math.abs(q[1]-c.z)<c.h+1.5){zbC=c;return 'in'}const d=(q[1]-c.z)*c.dir;if(d>0)mn=Math.min(mn,d)}
       if(c.mv&&mn<22)return 'ap'}return null}
   function kcSet(g){const X=fX(cS.x);if(Math.abs(X)>R1+.6){ // خارج الشارع: إن طال انتظارنا عند المدخل «تفسح» لنا السيارات القادمة (تقف قبل منطقة العبور) كما يفعل السائق المهذّب
       const Z=g&&g.s<.02&&cS.gw>2.5&&zoneNow(g);if(Z){KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.zr=Z.zr;KC.x=true}return}
@@ -3075,16 +3075,19 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     const Z=zoneNow(g);if(Z){KC.zr=Z.zr;KC.x=true}}
   function carTick(dt,t){if(!myCar)return;KC.on=false;KC.zr=null;myCar.visible=!(drv&&camIn);const g=drv&&cS.path[0];
     if(!g){myCar.position.set(cS.x,0,cS.z);myCar.rotation.y=cS.h;if(drv)kcSet(null);return}
-    let wait=false;const z=cS.z,st0=g.s<.02&&g.w;
+    let wait=false;zbC=null;const z=cS.z,st0=g.s<.02&&g.w;
     if(g.s<.02&&!st0){const Z=zoneNow(g);if(Z){const zb=zoneBusy(Z);if(zb){cS.gw+=dt;if(zb==='in'||cS.gw<20)wait='gap'}}}
     if(st0){cS.gw+=dt;const Z=zoneNow(g),zb=Z?zoneBusy(Z):null,gap=zb==='in'||(cS.gw<20&&(zb==='ap'||trafNear(z))),w=g.w;
       if(w==='in'){if(sig()!=='r')wait='light';else if(gap)wait='gap'}else if(w==='lt'){if(sig()!=='g')wait='light'}
       else if(w==='cxl'){if(sig()!=='g')wait='light';else if(gap)wait='gap'}else if(gap)wait='gap'}
+    // (v33.4) جمعة الزحام: سيارات واقفة عند الإشارة (يحبسها المصلّون على العبّارة) داخل طريق رجوعنا، ونحن ننتظر أن تمضي ⇒ تتوقّف اللعبة.
+    // إن بقيت سيارة واقفة لا تتحرّك في منطقة عبورنا أكثر من ١٠ ثوانٍ تمضي بعيدًا (إلى أول الطريق خلف الضباب) كشبكة الأمان أدناه
+    if(wait==='gap'&&zbC&&zbC.c&&!zbC.c.mv){cS.zw=(cS.zw||0)+dt;if(cS.zw>10){const c=zbC.c;c.z=c.dir>0?-598:598;c.v.position.z=c.z;cS.zw=0}}else if(wait!=='gap')cS.zw=0;
     if(!wait&&g.ln){const L=sig(),d=g.ln;if(L!=='g')[-4.6,4.6].forEach(zc=>{const stop=zc-d*1.35,front=z+d*1.4,ah=(stop-front)*d;if(ah>-.05&&ah<1.1&&!(L==='y'&&ah<.4))wait='light'})}
     if(!wait){const b=blocked(g);if(b){wait=b;if(b==='ped')cS.pw+=dt}else cS.pw=Math.max(0,cS.pw-dt*.5)}
     // شبكة أمان: إن بقيت واقفة لسيارة لا تتحرّك أكثر من ٧ ثوانٍ فتلك السيارة تمضي بعيدًا (تُعاد إلى أول الطريق خلف الضباب)، فلا تتوقّف اللعبة أبدًا
     if(wait==='car'){cS.cw=(cS.cw||0)+dt;const bc=blkC;if(cS.cw>7&&bc&&bc.c&&!bc.c.mv){bc.c.z=bc.c.dir>0?-598:598;bc.c.v.position.z=bc.c.z;cS.cw=0}}else cS.cw=0;
-    if(evOn)wait='ev';cS.w=wait;
+    if(evOn){wait='ev';evGuard(dt)}cS.w=wait;
     if(wait){if(wait==='light'&&!cS.said){cS.said=1;life.say(myCar,'🚦 أقف عند الإشارة الحمراء',3,2.2)}
       if(wait==='ped'&&cS.said!==2){cS.said=2;life.say(myCar,'🚶 '+B('أنتظر','أنتظر')+' حتى يعبر',2.5,2.2)}cS.sp=0;cS.st*=.9}
     else{cS.said=0;const X=fX(cS.x),vmax=g.rv?1.5:g.ln?(cS.go?6.2:runOn?5.6:4.2):Math.abs(X)>S1&&!g.w?2.6:2.2;
@@ -3171,7 +3174,11 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function evTick(dt){if(!drv||evOn||busy||cS.sp<2||Math.abs(cS.x)>2.3)return;const D=day();if((D.ev|0)>=3)return;evT-=dt;if(evT>0)return;evT=35+Math.random()*30;
     const e=EVS[((D.ev|0)+seed())%EVS.length];evOn=1;life.say(myCar,e[0],3,2.2);
     const ok=()=>{evOn=0;const D=day();D.ev=(D.ev|0)+1;dsv();jewels(2);card(`✔ ${B('أحسنتَ','أحسنتِ')}! 💎 +٢<br><small>${e[4]} 🤍</small>`);setTimeout(()=>{if(!evOn)card('')},2800)};
-    const ask=()=>{const op=[[e[2],ok],[e[3],()=>card(`🤍 ليس هكذا… ${e[4]}`,[['🔁 '+B('أختار','أختار')+' الصحيح',ask]]),'sec']];card(`${e[0]} ${e[1]}<br><b>ماذا ${B('تفعل','تفعلين')}؟</b>`,seed()%2?op.reverse():op)};ask()}
+    const ask=()=>{const op=[[e[2],ok],[e[3],()=>card(`<i class="evk"></i>🤍 ليس هكذا… ${e[4]}`,[['🔁 '+B('أختار','أختار')+' الصحيح',ask]]),'sec']];card(`<i class="evk"></i>${e[0]} ${e[1]}<br><b>ماذا ${B('تفعل','تفعلين')}؟</b>`,seed()%2?op.reverse():op)};evAsk=ask;evG=0;ask()}
+  // (v33.4) الشيخ: «السائق يوقف مكانه وما يتحرّك إلا أطلع من اللعبة» — سؤال موقف الطريق كان يُغلَق أحيانًا ببطاقة أخرى أو مؤقّت (card(''))
+  // فتبقى السيارة واقفة تنتظر جوابًا لا يراه الطفل. الآن: إن اختفى السؤال والسيارة ما زالت تنتظره ⇒ يعود السؤال بعد ثانية ونصف.
+  let evAsk=null,evG=0;function evGuard(dt){if(!evOn||!drv||busy){evG=0;return}const c=ui.card;if(c.classList.contains('on')&&c.querySelector('.evk')){evG=0;return}
+    evG+=dt;if(evG>1.5){evG=0;if(evAsk)evAsk();else evOn=0}}
   // النزول: لا تقف السيارة في الشارع الرئيسي أبدًا ← تذهب إلى أقرب موقف ثم ينزل الطفل على الرصيف (force: فورًا، للنوم أو المشي)
   function leaveCar(force){if(!drv)return;const main=!cS.pd&&Math.abs(cS.x)<2.3;
     if(main||(cS.path.length&&!cS.pd&&Math.abs(Math.abs(cS.z)-4.6)>1)){const p=nearPark();
