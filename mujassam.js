@@ -972,7 +972,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     if(LV('m')>0){const SB=new T.Group();SB.position.set(7.6+MDX,0,Math.max(3.3,mHW(LV('m'))+.32));SB.userData.act='sadaqa';S.add(SB);box(.12,.6,.12,M(0x777777),0,.3,0,SB);box(.55,.45,.4,M(0x1f8a5a),0,.82,0,SB);box(.3,.03,.06,M(0x151515),0,1.055,0,SB);box(.57,.08,.42,M(0xc9a227,{metalness:.6,roughness:.35}),0,1.06,0,SB);
       if(!V&&!D2.sdq)mark(SB,'💝','#d94f8a',1.9,0,.75)}
     // ❤️ علامة فوق الوالدين عند باب البيت حتى يبرّهما الطفل اليوم
-    if(!V&&!night){const br=D2.br||{};if(!(br.s&&br.b&&br.h)){const PM=new T.Group();PM.position.set(PALZ?-3.6:-3.1,0,PALZ?4.6:1);PM.userData.act='parents';S.add(PM);mark(PM,'❤️','#e2504a',2.9,0,.85)}}}
+    if(!V&&!night){const br=D2.br||{};if(!(br.s&&br.b&&br.h)){const PM=new T.Group();PM.position.set(PALZ?-3.08:-3.1,0,PALZ?4.6:1);PM.userData.act='parents';S.add(PM);mark(PM,'❤️','#e2504a',2.9,0,.85)}}}
   // ---- (v16.9) طلب الشيخ: 👮 مركز الشرطة، ⚡ محطة الكهرباء، وأماكن الأعمال الجديدة ----
   {const D3=V?{}:day();
     // 👮 مركز الشرطة: مبنى أبيض بطابقين وأشرطة زرقاء، واجهته (محليًا +z) نحو الطريق، وسيارة شرطة بأضواء تومض
@@ -2124,7 +2124,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       c.mv=!block;if(!block)c.z+=c.dir*c.sp*(rush?.45:1)*dt;
       if(c.dir>0&&c.z>Z1||c.dir<0&&c.z<Z0){c.z=c.dir>0?Z0:Z1;c.done=0;c.on=trLive(c,rush,trDen());c.v.visible=c.on}c.v.position.z=c.z});
     // (v14.5) الوالدان والجارة بالنهار، والأطفال يلعبون الكرة العصر
-    [father,mother].forEach(P=>{P.visible=day&&!o.sleep});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.6:-3.15,0,PALZ?3.75:-.35);mother.position.set(PALZ?-3.6:-3.15,0,PALZ?5.45:2.35)} // (v25.4) مع القصر: الوالدان داخل البوابة لا في السور
+    [father,mother].forEach(P=>{P.visible=day&&!o.sleep});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.08:-3.15,0,PALZ?3.55:-.35);mother.position.set(PALZ?-3.08:-3.15,0,PALZ?5.65:2.35)} // (v25.4) مع القصر: الوالدان عند البوابة لا في السور (v33.1: في فتحة البوابة نفسها، لا داخل أرض القصر — الشيخ ظنّهم «ناس داخل القصر»)
     {const yv=day&&!o.sleep&&(o.yt|0)>0;YTQ.forEach((P,i)=>{P.visible=yv;if(yv&&i<3)P.position.y=Math.abs(Math.sin(t*3+i*2))*.06})}
     {const sc=String(o.sd||'0000'),dy=day&&!o.sleep;for(const q of SDQ)q.P.visible=dy&&sc[SDL.indexOf(q.k)]==='3';
       for(let i=0;i<2;i++)if(SWS[i].visible)SWS[i].rotation.x=Math.sin(t*2.1+i*1.3)*.5;
@@ -2385,7 +2385,7 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
     U.sky.set(top,hor);if(S.fog)S.fog.color.copy(hor);if(S.background&&S.background.copy)S.background.copy(hor);if(U.sun){U.sun.color.setHex(sc);U.sun.intensity=si}
     const d=U.sunDisc;if(d){d.visible=!!disc&&disc.k>.05;if(disc)d.position.set(disc.x,disc.y,disc.z)}}
   if(window.City3D)City3D.applySky=()=>applySky();
-  let lostS=0,pkO=parkOpen(),kidSp=4.2,fol=0,fast=0,escort=0,lookT=0,carry=0,fallEsc=0,fallT=25+Math.random()*40;const FALLP=[-3.4,11.2];
+  let lostS=0,pkO=parkOpen(),kidSp=4.2,fol=0,fast=0,escort=0,lookT=0,carry=0,fallEsc=0,fallT=25+Math.random()*40;const FALLP=PALZ?[-2.45,12.35]:[-3.4,11.2]; // (v33.1) مع القصر كان الرجل الساقط ممدّدًا داخل زاوية سور القصر → صار على الرصيف بعدها
   const hpLv=()=>{const c=bCode();return Math.max(0,Math.min(3,+c[5]||0))};
 const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),new T.MeshStandardMaterial({color:k<0?0xe9e2cf:0xd6e8f5,roughness:.8}));b.position.set(k*.34,.42,.06);b.visible=false;kid.add(b);return b});
   const sign=v=>v<0?-1:1;
@@ -3014,7 +3014,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     const P=here?[]:plan(t);cS.path=P;cS.park=0;cS.said=0;cS.go=go||null;cS.gw=0;cS.pw=0;if(P.length)cS.pd=null;
     tgtM.position.set(t.main?LO*(t.z>=cS.z?1:-1):t.X,.06,t.side?sign(t.z)*SZ:t.z);if(tgtM.parent!==S)S.add(tgtM);tgtK=1;if(!P.length&&go)setTimeout(go,50)}
   // (v27.9) الشيخ: «الطفل يصطدم بالسيارات» ← قبل دخول الشارع ننتظر خلوّ كل المسارات التي سنعبرها (في الاتجاهين، ومعها الباصات وباص المدرسة)
-  const allCars=()=>life.traffic.filter(c=>c.v.visible).map(c=>({dir:c.dir,z:c.z,h:c.cb?3:1.4,ln:c.v.userData.lane|0,mv:c.mv!==false})).concat((life.scars||[]).filter(s=>s.v.visible).map(s=>({dir:-1,z:s.v.position.z,h:s===life.scars[0]?2.3:1.4,ln:1,mv:1})));
+  const allCars=()=>life.traffic.filter(c=>c.v.visible).map(c=>({dir:c.dir,z:c.z,h:c.cb?3:1.4,ln:c.v.userData.lane|0,mv:c.mv!==false,c})).concat((life.scars||[]).filter(s=>s.v.visible).map(s=>({dir:-1,z:s.v.position.z,h:s===life.scars[0]?2.3:1.4,ln:1,mv:1})));
   // السيارة الواقفة لا خطر منها (تقف لسيارتنا قبل أن تتحرك)، إلا إن كانت في مكان دخولنا نفسه
   const trafNear=z=>allCars().some(c=>{const b=(z-c.z)*c.dir;return Math.abs(b)<c.h+1.8||c.mv&&b>0&&b<12});
   // أقرب موقف (الأفضل أمام السيارة في اتجاه سيرها)
@@ -3023,23 +3023,44 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function posAt(g,s){s=Math.max(0,Math.min(g.len,s));let i=Math.min(g.i,g.P.length-2);while(i<g.P.length-2&&g.C[i+1]<s)i++;while(i>0&&g.C[i]>s)i--;
     const a=g.P[i],b=g.P[i+1],l=g.C[i+1]-g.C[i]||1,f=(s-g.C[i])/l;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,i]}
   // ما في طريق السيارة أمامها (أو خلفها حين ترجع): إنسان (غير الراكب المنتظر) أو سيارة ⇒ تقف
-  function blocked(g){const look=1.4+1.1+cS.sp*.55,pts=[];for(let s=g.s+.35;s<=Math.min(g.len,g.s+look)+1e-6;s+=.35)pts.push(posAt(g,s));
+  let blkC=null;function blocked(g){const look=1.4+1.1+cS.sp*.55,pts=[];for(let s=g.s+.35;s<=Math.min(g.len,g.s+look)+1e-6;s+=.35)pts.push(posAt(g,s));
     const nx=cS.path[1];if(nx&&g.len-g.s<look&&nx.rv===g.rv)for(let s=.35;s<=look-(g.len-g.s);s+=.35)pts.push(posAt(nx,s));
     if(!pts.length)return false;const X0=fX(cS.x),Z0=cS.z,R=look+2;
     if(cS.pw<9)for(const c of life.g.children){if(!c.visible||!c.userData.arms||c===msP)continue;const X=fX(c.position.x),z=c.position.z;if(Math.abs(X-X0)>R||Math.abs(z-Z0)>R)continue;
       for(const q of pts)if((q[0]-X)*(q[0]-X)+(q[1]-z)*(q[1]-z)<1.17)return 'ped'}
-    for(const c of allCars()){const X=c.dir*(c.ln?LO:LI);if(Math.abs(c.z-Z0)>R+3)continue;for(const q of pts)if(Math.abs(q[0]-X)<1.45&&Math.abs(q[1]-c.z)<c.h+.3)return 'car'}
+    blkC=null;for(const c of allCars()){const X=c.dir*(c.ln?LO:LI);if(Math.abs(c.z-Z0)>R+3)continue;for(const q of pts)if(Math.abs(q[0]-X)<1.45&&Math.abs(q[1]-c.z)<c.h+.3){blkC=c;return 'car'}}
     return false}
-  function kcSet(g){const X=fX(cS.x);if(Math.abs(X)>R1+.6)return;KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.x=!(Math.abs(Math.abs(X)-LO)<.3&&Math.abs(Math.sin(cS.h))<.15);
-    if(g&&!g.ln){let a=cS.z,b=cS.z;for(let i=g.i;i<g.P.length;i++){const q=g.P[i];if(Math.abs(q[0])<R1+.6){a=Math.min(a,q[1]);b=Math.max(b,q[1])}}KC.zr=[a-1.4,b+1.4]}}
+  // (v33.1) الشيخ: «الطفل يصطدم بسيارة وتقف اللعبة». السبب: السيارة ترجع من الموقف إلى حارات الاتجاه المعاكس ثم تنتقل لحارتها،
+  // وكان «حجز» الطريق للسيارات (KC.zr) يُحسب للمقطع الحالي فقط؛ فبعد الرجوع تتقدّم سيارة مقابلة وتقف أمامنا تنتظرنا، ونحن ننتظرها ⇒ تتوقّف اللعبة.
+  // الآن: «منطقة العبور» = كل نقاط المسار القادمة على الشارع حتى تستقيم السيارة في حارة باتجاه سيرها (عبر المقاطع كلها)،
+  // لا نبدأ مقطعًا إلا وهي خالية من أي سيارة (واقفة أو ماشية) ولا سيارة قريبة مقبلة عليها، والسيارات تقف قبلها.
+  function zoneNow(g){if(!g)return null;let a=1e9,b=-1e9;const pl=cS.path,k0=pl.indexOf(g),P=[];if(k0<0)return null;const out=()=>({zr:[a-1.4,b+1.4],P});
+    for(let k=k0;k<pl.length&&k<k0+4;k++){const L=pl[k];for(let i=k===k0?L.i:0;i<L.P.length;i++){const q=L.P[i],on=Math.abs(q[0])<R1+.6;
+      if(!on){if(P.length)return out();continue}
+      if(L.ln&&(Math.abs(q[0]-L.ln*LO)<.3||Math.abs(q[0]-L.ln*LI)<.3)){if(P.length)return out();return null}
+      a=Math.min(a,q[1]);b=Math.max(b,q[1]);P.push(q)}}
+    return P.length?out():null}
+  // المنطقة خالية؟ 'in' = سيارة على مسارنا فيها (لا نتجاوزها أبدًا)، 'ap' = سيارة ماشية مقبلة على مسارنا (نتجاوزها بعد ٢٠ ثانية من الانتظار خارج الشارع)
+  // السيارة الواقفة خلفنا في حارتنا نفسها لا تُحسب (هي تنتظرنا)
+  function zoneBusy(Z){const X0=fX(cS.x),dr=Math.cos(cS.h)>=0?1:-1;
+    for(const c of allCars()){const X=c.dir*(c.ln?LO:LI);if(c.dir===dr&&Math.abs(X-X0)<.6&&(cS.z-c.z)*dr>0)continue;let mn=1e9;
+      for(const q of Z.P)if(Math.abs(q[0]-X)<1.45){if(Math.abs(q[1]-c.z)<c.h+1.5)return 'in';const d=(q[1]-c.z)*c.dir;if(d>0)mn=Math.min(mn,d)}
+      if(c.mv&&mn<22)return 'ap'}return null}
+  function kcSet(g){const X=fX(cS.x);if(Math.abs(X)>R1+.6){ // خارج الشارع: إن طال انتظارنا عند المدخل «تفسح» لنا السيارات القادمة (تقف قبل منطقة العبور) كما يفعل السائق المهذّب
+      const Z=g&&g.s<.02&&cS.gw>2.5&&zoneNow(g);if(Z){KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.zr=Z.zr;KC.x=true}return}
+    KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.x=!(Math.abs(Math.abs(X)-LO)<.3&&Math.abs(Math.sin(cS.h))<.15);
+    const Z=zoneNow(g);if(Z){KC.zr=Z.zr;KC.x=true}}
   function carTick(dt,t){if(!myCar)return;KC.on=false;KC.zr=null;myCar.visible=!(drv&&camIn);const g=drv&&cS.path[0];
     if(!g){myCar.position.set(cS.x,0,cS.z);myCar.rotation.y=cS.h;if(drv)kcSet(null);return}
     let wait=false;const z=cS.z,st0=g.s<.02&&g.w;
-    if(st0){cS.gw+=dt;const gap=cS.gw<20&&trafNear(z),w=g.w;
+    if(g.s<.02&&!st0){const Z=zoneNow(g);if(Z){const zb=zoneBusy(Z);if(zb){cS.gw+=dt;if(zb==='in'||cS.gw<20)wait='gap'}}}
+    if(st0){cS.gw+=dt;const Z=zoneNow(g),zb=Z?zoneBusy(Z):null,gap=zb==='in'||(cS.gw<20&&(zb==='ap'||trafNear(z))),w=g.w;
       if(w==='in'){if(sig()!=='r')wait='light';else if(gap)wait='gap'}else if(w==='lt'){if(sig()!=='g')wait='light'}
       else if(w==='cxl'){if(sig()!=='g')wait='light';else if(gap)wait='gap'}else if(gap)wait='gap'}
     if(!wait&&g.ln){const L=sig(),d=g.ln;if(L!=='g')[-4.6,4.6].forEach(zc=>{const stop=zc-d*1.35,front=z+d*1.4,ah=(stop-front)*d;if(ah>-.05&&ah<1.1&&!(L==='y'&&ah<.4))wait='light'})}
     if(!wait){const b=blocked(g);if(b){wait=b;if(b==='ped')cS.pw+=dt}else cS.pw=Math.max(0,cS.pw-dt*.5)}
+    // شبكة أمان: إن بقيت واقفة لسيارة لا تتحرّك أكثر من ٧ ثوانٍ فتلك السيارة تمضي بعيدًا (تُعاد إلى أول الطريق خلف الضباب)، فلا تتوقّف اللعبة أبدًا
+    if(wait==='car'){cS.cw=(cS.cw||0)+dt;const bc=blkC;if(cS.cw>7&&bc&&bc.c&&!bc.c.mv){bc.c.z=bc.c.dir>0?-598:598;bc.c.v.position.z=bc.c.z;cS.cw=0}}else cS.cw=0;
     if(evOn)wait='ev';cS.w=wait;
     if(wait){if(wait==='light'&&!cS.said){cS.said=1;life.say(myCar,'🚦 أقف عند الإشارة الحمراء',3,2.2)}
       if(wait==='ped'&&cS.said!==2){cS.said=2;life.say(myCar,'🚶 '+B('أنتظر','أنتظر')+' حتى يعبر',2.5,2.2)}cS.sp=0;cS.st*=.9}
@@ -3222,7 +3243,13 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         else{const d=z1>pz?1:-1,za=d>0?c[2]-.3:c[3]+.3,zb=d>0?c[3]+.3:c[2]-.3,xs=[c[0]-m,c[1]+m].sort((a,b)=>(obIn(a,za,.1)||obIn(a,zb,.1)?9:0)+Math.abs(a-px)-(obIn(b,za,.1)||obIn(b,zb,.1)?9:0)-Math.abs(b-px))[0];pts=[[px,za],[xs,za],[xs,zb],[px,zb]]}
         path.splice(i,0,...pts);return}
       px=x1;pz=z1}}
-  function segHit(x0,z0,x1,z1){const n=Math.max(4,Math.ceil(Math.hypot(x1-x0,z1-z0)/.4));for(let i=1;i<n;i++){const k=i/n,b=obIn(x0+(x1-x0)*k,z0+(z1-z0)*k,.15);if(b&&!(x0>b[0]&&x0<b[1]&&z0>b[2]&&z0<b[3])&&!(x1>b[0]&&x1<b[1]&&z1>b[2]&&z1<b[3]))return b}return null}
+  // (v33.1) الشيخ: «الطفل عند المهام يخترق جدار القصر». السبب: صندوق القصر (من رسمه) أوسع قليلًا من السور، فالشجرة خلف السور الخلفي
+  // كانت «داخل الصندوق» فيُعفى المشوار من الفحص ويقطع أرض القصر قطريًّا. الآن: أي خطّ يمرّ داخل أرض القصر نفسها يُعدّ اصطدامًا بمستطيل السور
+  // (إلا إذا كان الطفل ذاهبًا إلى القصر نفسه أو خارجًا منه)، فيلتفّ حوله.
+  const palB=()=>[XLc-.45,XF+.2,-HZ-.45,HZNc+.45,{p:'home'}];
+  function palSeg(x0,z0,x1,z1){if(!PALZ)return null;const b=palB(),inB=(x,z)=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];if(inB(x0,z0)||inB(x1,z1))return null;
+    const n=Math.max(4,Math.ceil(Math.hypot(x1-x0,z1-z0)/.3));for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(x>XLc-.2&&x<XF+.05&&z>-HZ-.2&&z<HZNc+.2)return b}return null}
+  function segHit(x0,z0,x1,z1){const pb=palSeg(x0,z0,x1,z1);if(pb)return pb;const n=Math.max(4,Math.ceil(Math.hypot(x1-x0,z1-z0)/.4));for(let i=1;i<n;i++){const k=i/n,b=obIn(x0+(x1-x0)*k,z0+(z1-z0)*k,.15);if(b&&!(x0>b[0]&&x0<b[1]&&z0>b[2]&&z0<b[3])&&!(x1>b[0]&&x1<b[1]&&z1>b[2]&&z1<b[3]))return b}return null}
   function detour(){for(let pass=0;pass<4;pass++){let ch=0;let px=kid.position.x,pz=kid.position.z;
       for(let i=0;i<path.length;i++){const [x1,z1]=path[i],b=segHit(px,pz,x1,z1);
         if(b){const m=.75,hz=Math.abs(x1-px)>=Math.abs(z1-pz),opts=hz?[[[px,b[2]-m],[x1,b[2]-m]],[[px,b[3]+m],[x1,b[3]+m]]]:[[[b[0]-m,pz],[b[0]-m,z1]],[[b[1]+m,pz],[b[1]+m,z1]]];
@@ -3452,7 +3479,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     // (v15.2) 🤕 الرجل الذي وقع: يظهر مرة في اليوم (٨–١٨) بعد بناء المستشفى، وأثناء المساعدة يعرج بجانب الطفل
     {const F=life.faller,fm=life.fallMk,DD=day(),hh=hourNow(),can=!V&&!sleeping&&!night&&hh>=8&&hh<18&&!DD.fall&&hpLv()>0;
       if(fallEsc){const a=kid.rotation.y;F.visible=true;fm.visible=false;F.rotation.set(0,a,0);F.position.set(kid.position.x+Math.cos(a)*.7,Math.abs(Math.sin(t*2.2))*.06,kid.position.z-Math.sin(a)*.7)}
-      else if(can&&fallT<=0){F.visible=true;F.rotation.set(-Math.PI/2,0,0);F.position.set(FALLP[0],.16,FALLP[1]);fm.visible=true;fm.position.set(FALLP[0],1.5+Math.sin(t*2)*.08,FALLP[1])}
+      else if(can&&fallT<=0){FALLP[0]=PALZ?-2.45:-3.4;FALLP[1]=PALZ?12.35:11.2;F.visible=true;F.rotation.set(-Math.PI/2,0,0);F.position.set(FALLP[0],.16,FALLP[1]);fm.visible=true;fm.position.set(FALLP[0],1.5+Math.sin(t*2)*.08,FALLP[1])}
       else{F.visible=false;fm.visible=false;if(can)fallT-=window.City3D&&City3D.debugFall?99:dt}}
     // (v16.9) شيخ المكتبة (٧–٢١)، الشرطي، والطفل الضائع في أيام فتح مدينة الألعاب
     {const DD=day(),hh=hourNow(),Sh=life.sheikh,Po=life.police,Lk=life.lostKid,Lm=life.lostMom;Sh.visible=!V&&!sleeping&&hh>=7&&hh<21;Sh.userData.mk.visible=Sh.visible&&!DD.shq;
