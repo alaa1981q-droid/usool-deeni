@@ -1,0 +1,38 @@
+// فحص المدينة المجسّمة (للمطوّر فقط، لا يُحمَّل في التطبيق): يشغّل المدينة في عدة أوقات ويكشف من «يخترق» بناية أو سور القصر.
+// CC_KID=1 = مدينة طفل عادي (بلا قصر ولا مبانٍ كاملة) بدل مدينة المدير الكاملة.
+// التشغيل: من مجلد المستودع: python3 -m http.server 8765 &  ثم  node tools/citycheck.js [ثواني_لكل_حالة]
+// «اختراق» = شخص (أو الطفل) دخل صندوق بناية صلبة ثم خرج منه خلال ثوانٍ (مرّ من خلالها)، أو وُجد داخل أرض القصر وليس من حرّاسه/والديه.
+const {chromium}=require('playwright');
+const NOADM=!!process.env.CC_KID;const SEC=+(process.argv[2]||45),URL=process.env.CC_URL||'http://localhost:8765/index.html';
+const SOLID=/^(m|k|q|h|s|police|power|hospital|yatim|sd_.|house|showroom|poolG|drvs|any)$/;
+const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',10,6],['أحد ٧:٥٠ (المدرسة والزحمة)',7.83,0],['جمعة ١٢:١٥ (المصلّون قادمون)',12.25,5],['جمعة ١٢:٥٠ (خروج المصلّين)',12.83,5],['خميس ٤:٣٠ عصرًا (الملعب)',16.5,4]];
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let total=0;
+ for(const [name,H,WD] of CASES){
+  const c=await b.newContext({viewport:{width:420,height:860},serviceWorkers:'block',timezoneId:'Asia/Baghdad'});
+  await c.route(/gstatic|googleapis|firebaseio|open-meteo|githubusercontent|everyayah/,r=>r.abort());
+  await c.route(/vendor\/firebase/,r=>r.fulfill({body:'',contentType:'text/javascript'}));
+  await c.addInitScript((NOADM)=>{if(!NOADM)localStorage.setItem('usul5_adm','1');localStorage.setItem('usul5_m3hint','1');localStorage.setItem('usul5_m3lite','1');localStorage.removeItem('usul5_m3d_v1')},NOADM);
+  const p=await c.newPage();p.on('pageerror',e=>console.log('  ⚠️ خطأ:',e.message));
+  await p.goto(URL);await p.waitForTimeout(2500);
+  await p.evaluate(([H,WD])=>{City3D.debugHour=H;City3D.debugWd=WD;City3D.open()},[H,WD]);await p.waitForTimeout(8000);
+  const info=await p.evaluate(()=>{City3D.debugSpeed=3;const S={};
+    window.__cc=[];const V=new THREE.Vector3();let t=0;
+    setInterval(()=>{t+=.25;const {life}=City3D._sc(),W=new Map();life.walkers.forEach(w=>W.set(w.P,w));const peds=new Set(life.peds);
+      life.g.traverse(o=>{if(!o.userData||!o.userData.head)return;for(let a=o;a;a=a.parent)if(!a.visible)return;o.getWorldPosition(V);const w=W.get(o);
+        const k=w?'walker'+(w.pk?':park':'')+(w.wor?':worshipper':'')+(w.cross?':crosser':'')+(w.bus?':bus':'')+(w.end?':'+w.end:''):peds.has(o)?'ped':(o.userData.act||(o.parent&&o.parent.userData.act)||'person');
+        window.__cc.push([o.uuid.slice(0,6),k,t,+V.x.toFixed(2),+V.z.toFixed(2)])});
+      const st=City3D._st2();if(!st.drv)window.__cc.push(['kid','kid',t,st.kid[0],st.kid[1]])},250);
+    // الطفل يقوم بمهامّه (سقي/تنظيف) طوال الوقت
+    setInterval(()=>{try{const st=City3D._st();if(!st.path.length){const bt=document.querySelector('.m3card.on button');if(bt)bt.click();else City3D._A[Math.random()<.5?'water':'clean']()}}catch(e){}},1500);
+    return {OB:City3D._st().OB,pal:City3D._pal()}});
+  await p.waitForTimeout(SEC*1000);
+  const D=await p.evaluate(()=>window.__cc);await c.close();
+  const tr={};D.forEach(r=>{(tr[r[0]]=tr[r[0]]||{k:r[1],s:[]}).s.push([r[2],r[3],r[4]])});
+  const boxes=info.OB.filter(q=>SOLID.test(String(q[4])));const out=[];
+  const inB=(b,x,z)=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];
+  for(const id in tr){const {k,s}=tr[id];
+    for(const b of boxes){let i=0;while(i<s.length){if(!inB(b,s[i][1],s[i][2])){i++;continue}let j=i;while(j+1<s.length&&inB(b,s[j+1][1],s[j+1][2]))j++;
+      if(i>0&&j<s.length-1&&s[j][0]-s[i][0]<8)out.push(`${k} مرّ خلال «${b[4]}» من (${s[i-1][1]},${s[i-1][2]}) إلى (${s[j+1][1]},${s[j+1][2]})`);i=j+1}}
+    if(info.pal&&!/guards|parents/.test(k)){const [x0,x1,z0,z1]=info.pal;const q=s.find(v=>v[1]>x0+.1&&v[1]<x1-.15&&v[2]>z0+.1&&v[2]<z1-.1&&!(v[1]>-4.3&&v[2]>2.6&&v[2]<6.6));if(q)out.push(`${k} داخل أرض القصر عند (${q[1]},${q[2]})`)}}
+  const u=[...new Set(out)];total+=u.length;console.log(`\n■ ${name}: ${Object.keys(tr).length} شخصًا تحت المراقبة · ${u.length} اختراق`);u.slice(0,25).forEach(l=>console.log('  ✗ '+l))}
+ console.log(`\nالمجموع: ${total}`);await b.close();process.exit(total?1:0)})();
