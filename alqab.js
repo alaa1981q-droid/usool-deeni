@@ -617,7 +617,7 @@ function streetLine(){const n=Aamal.salWin(),own=k=>window.Deco&&Deco.owns&&Deco
 function count(k,ret){stopVc();show('alqab');aqBack=ret||null;const P=PHR[k];$('#aqTitle').textContent=P.t;
   $('#aqBody').innerHTML=`<p class="bcap" style="margin:0 0 8px">${B('قلها','قوليها')} <b>١٠ مرات</b> بصوتك، والتطبيق يعدّ لك 🎤<br><small>${P.why}</small></p>${k=='sal'?streetLine():''}<div id="aqVc"></div><div id="aqCups"></div>
     <div class="nav"><button class="btn sec" id="aqDone">رجوع</button></div>`;
-  vc=Voice.counter($('#aqVc'),{phrase:P.p,target:10,emoji:P.e,onDone:n=>{Aamal.add(k,n);Aamal.grow(k);const first=Aamal.firstToday(k);
+  vc=Voice.counter($('#aqVc'),{phrase:P.p,target:10,emoji:P.e,alt:false,onDone:n=>{Aamal.add(k,n);Aamal.grow(k);const first=Aamal.firstToday(k);
     try{fanfare();confetti()}catch(e){}
     const el=$('#aqCups');el.innerHTML=`<div class="cupbox win"><b>${P.e} +${ar(n)}</b>${B('بارك الله فيك!','بارك الله فيكِ!')} مجموعك: ${ar(A()[k])}</div>`;
     if(first&&window.cupsAward)cupsAward(1,'deeds',el);if(window.Deco)el.insertAdjacentHTML('beforeend',Deco.challenge(5,'deeds'));

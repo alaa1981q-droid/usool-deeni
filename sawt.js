@@ -261,12 +261,12 @@ function listenLoop({onText,onFail}){let stopped=false,rec=null,finals=[],quick=
   go();
   return {stop(){stopped=true;clearTimeout(wd);if(rec){try{rec.abort()}catch(e){}rec=null}}}}
 const altQ=t=>Math.min(8,3+Math.floor(t/15)),altJ=t=>t*5; // (v32.1) بديل المايك: عدد الأسئلة وثمن الجواهر
-function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,doneF=false,useSR=canCorrect(),fails=0;
+function counter(el,{phrase,target=10,emoji='💚',onDone,alt:ALT=true}){let n=0,vh=null,doneF=false,useSR=canCorrect(),fails=0;
   const nw=words(phrase).length;
   el.innerHTML=`<div class="vx"><div class="tx" style="font-size:24px">${phrase}</div>
     <div class="vcount" id="vcN">${ar(0)}</div><div class="vbeads">${Array.from({length:target},(_,k)=>`<i data-b="${k}"></i>`).join('')}</div>
     <button class="vmic" aria-label="ابدأ"><span class="ring"></span>🎤</button>
-    <div class="valt"><div class="vat">${B('المايك لا يعمل عندك؟','المايك لا يعمل عندكِ؟')}</div><button class="vq">📝 ${B('أجب','أجيبي')} ${ar(altQ(target))} أسئلة بدلها</button><button class="vj">💎 بالجواهر (${ar(altJ(target))})</button></div>
+    ${ALT?`<div class="valt"><div class="vat">${B('المايك لا يعمل عندك؟','المايك لا يعمل عندكِ؟')}</div><button class="vq">📝 ${B('أجب','أجيبي')} ${ar(altQ(target))} أسئلة بدلها</button><button class="vj">💎 بالجواهر (${ar(altJ(target))})</button></div>`:''}
     <div class="vmsg">${B('اضغط المايك وقلها بصوتك، ثم اسكت لحظة بين كل مرة','اضغطي المايك وقوليها بصوتك، ثم اسكتي لحظة بين كل مرة')}</div>
     <div class="vheard" style="min-height:20px;font-size:13px;color:#6b7c72"></div></div>`;
   const mic=el.querySelector('.vmic'),ring=el.querySelector('.ring'),msg=el.querySelector('.vmsg'),hd=el.querySelector('.vheard');
@@ -294,7 +294,8 @@ function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,done
     catch(e){mic.classList.remove('on');vh=null;say(micHelp(e),'bad')}};
   // (v32.1) طلب الشيخ: «بعض الأجهزة المايك ما يشتغل… دائمًا خيار آخر ويا الصوت» — لكن ليس زرًّا يُضغط وخلاص:
   //  📝 أسئلة من بنك الأسئلة (لازم يجيب عددًا منها صحيحًا) أو 💎 جواهر غالية (٥ لكل مرّة) حتى يفضّل الأسئلة أو الصلاة على النبي بصوته
-  const alt=el.querySelector('.valt'),altDone=()=>{if(doneF)return;doneF=true;halt();try{tone(784,.15,'triangle',.14);fly(emoji)}catch(e){}onDone&&onDone(0)};
+  // (v33.7) الشيخ: «الورد لازم كلّه صوت» — الأذكار اليومية تمرّر alt:false فلا بديل؛ البديل للبناء والتطوير فقط
+  if(ALT){  const alt=el.querySelector('.valt'),altDone=()=>{if(doneF)return;doneF=true;halt();try{tone(784,.15,'triangle',.14);fly(emoji)}catch(e){}onDone&&onDone(0)};
   el.querySelector('.vq').onclick=()=>{if(doneF)return;halt();const need=altQ(target);let L=[];try{L=QBANK.filter(q=>(q.t==='mcq'&&q.o&&q.o.length>1&&q.o.length<=4||q.t==='tf')&&String(q.q).length<160)}catch(e){}
     if(L.length<need){altDone();return}for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}let i=0,ok=0;
     const box=el.querySelector('.vx');const ask=()=>{if(ok>=need){box.innerHTML=`<div class="vqz"><b style="color:#1fa463;font-size:19px">🎉 ${B('أحسنت! أجبتَ','أحسنتِ! أجبتِ')} ${ar(need)} أسئلة صحيحة</b></div>`;altDone();return}
@@ -308,7 +309,7 @@ function counter(el,{phrase,target=10,emoji='💚',onDone}){let n=0,vh=null,done
     alt.innerHTML=`<div class="vat">${B('متأكّد؟','متأكّدة؟')} ستدفع 💎 ${ar(c)} جوهرة<br><small>الصلاة على النبي بصوتك أو الأسئلة بلا جواهر 🤍</small></div><button class="vjy">💎 نعم، ادفع ${ar(c)}</button><button class="vjn">لا، رجوع</button>`;
     alt.querySelector('.vjn').onclick=()=>{alt.innerHTML=`<div class="vat">${B('المايك لا يعمل عندك؟','المايك لا يعمل عندكِ؟')}</div><button class="vq">📝 ${B('أجب','أجيبي')} ${ar(altQ(target))} أسئلة بدلها</button>`;alt.querySelector('.vq').onclick=el.__vq};
     alt.querySelector('.vjy').onclick=()=>{try{Deco.takeJ(c)}catch(e){}alt.innerHTML=`<div class="vat">💎 −${ar(c)} ✔</div>`;altDone()}};
-  el.__vq=el.querySelector('.vq').onclick;
+  el.__vq=el.querySelector('.vq').onclick;}
   return {stop(){halt()}}}
 
 window.Voice={norm,compare,hear,vad,reciteBox,counter,canCorrect,countPhrase,stop:stopAll,fly,chime};

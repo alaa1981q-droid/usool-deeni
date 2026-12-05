@@ -393,7 +393,7 @@ function door(d){const h=ramNow();if(!h||d>h.d)return;const o=ramDoors(h.y);
   const sal=ty=='sal',ph=sal?SL('اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ'):'سُبْحَانَ اللَّهِ';
   modal(SL(`<h3 style="margin:2px 0">🚪 باب اليوم ${arn(d)}: ${sal?'الصلاة على محمد وآل محمد':'التسبيح'} ×١٠</h3><div id="hmVc"></div><div class="nav"><button class="btn sec" id="hmRB">رجوع</button></div>`),()=>{
     $q('#hmRB').onclick=()=>{try{Voice.stop()}catch(e){}openRam()};
-    try{Voice.counter($q('#hmVc'),{phrase:ph,target:10,emoji:sal?'💚':'📿',onDone:()=>{try{Voice.stop()}catch(e){}try{Aamal.add&&Aamal.add(sal?'sal':'tas',10)}catch(e){}setTimeout(finish,500)}})}catch(e){finish()}})}
+    try{Voice.counter($q('#hmVc'),{phrase:ph,target:10,emoji:sal?'💚':'📿',alt:false,onDone:()=>{try{Voice.stop()}catch(e){}try{Aamal.add&&Aamal.add(sal?'sal':'tas',10)}catch(e){}setTimeout(finish,500)}})}catch(e){finish()}})}
 function ramTile(){let t=$q('#hmRam');const h=ramNow(),p=preRam();
   if(!h&&!p){if(t)t.remove();return}
   if(!t){t=document.createElement('button');t.id='hmRam';t.className='hmtile';t.onclick=openRam}
