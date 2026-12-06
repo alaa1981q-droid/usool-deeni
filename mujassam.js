@@ -77,7 +77,8 @@ const ALK='jannah_album_v1';const albGet=()=>{try{return JSON.parse(localStorage
 function albPut(a){for(let i=0;i<6;i++){try{localStorage.setItem(ALK,JSON.stringify(a));return true}catch(e){if(a.length<=2)return false;a.splice(1,1)}}return false}
 const seed=()=>{let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;return h};
 // (v12.1) ثلاث أشجار يسار البيت أُبعدت قليلًا لتتّسع المزرعة (FARM)
-const TREES=[[-23.4,-3],[-23.4,6.2],[12,-3],[12,4],[-2.8,-25.6],[3.6,12.9],[-13,12],[13,-12],[-13,-12],[13,12],[-23.6,0],[16.5,-8]];TREES[3]=[13.4,2.2];TREES[2]=[13.4,-2.2];TREES[4]=[-3.3,-23.6]; // (v30.7) كانت على طريق السيارة في الشارع الفرعي
+const TREES=[[-23.4,-3],[-23.4,6.2],[12,-3],[12,4],[-2.8,-25.6],[3.6,12.9],[-13,12],[13,-12],[-13,-12],[13,12],[-23.6,0],[16.5,-8]];TREES[3]=[13.4,2.2];TREES[2]=[13.4,-2.2];TREES[4]=[-17.8,-23.6];TREES[9]=[15.5,12]; // (v35.0) شجرة ٩ كانت عند 13 فتاجها داخل جدار مدرسة القرآن (المستوى ٣) — كشفه فحص الأشجار الجديد
+ // (v30.7) كانت على طريق السيارة في الشارع الفرعي؛ (v35.0) الشيخ: «شجرة بحائط المدرسة» (كانت عند -3.3 ملاصقة لجدارها الشرقي) → صارت خلف المدرسة في الساحة الخضراء
 // (v15.0) المزرعة أُبعدت يسارًا لتتّسع حديقة البيت وسوره
 const FARM=[-17.8,0],FARM_IN={x:-17.8,z:2.2,via:4.6};
 // (v18.9) أرض القصر أوسع: تمتدّ خلفًا إلى XLP، والمزرعة تنتقل خلفها (farmAt يُستدعى أول makeScene)
@@ -384,7 +385,8 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     const TF=[];k=0;if(season()==='sp')while(TF.length<(liteOn()?700:1500)&&k<9000){k++;const a=Math.random()*Math.PI*2,r=3+Math.random()*44,x=Math.cos(a)*r,z=Math.sin(a)*r;if(bad(x,z)||Math.hypot(x-PWR[0],z-PWR[1])<9||Math.hypot(x-PKC[0],z-PKC[1])<9.5||Math.hypot(x-HSP[0],z-HSP[1])<6||Math.hypot(x-FLK[0],z-FLK[1])<6||x<-3&&x>-21&&z>32&&z<41||Math.abs(z-NBZ)<3&&Math.abs(Math.abs(x)-7)<3)continue;TF.push([x,z,.7+Math.random()*.7])}
     tufts(T,S,TF,night)}
   // شجيرات صغيرة على أطراف الطرق
-  const bush=M(0x4cc35e);[[-3,10.5],[3,-10.5],[-3,-9.4],[3,11.5],[-12,7.2],[12,-7.2],[-7,7.2],[7,-7.2],[7,7.2],[-7,-7.2]].forEach(([x,z])=>{const b=add(new T.SphereGeometry(.55,12,8),bush,x,.35,z);b.scale.set(1.3,.8,1)});
+  // (v35.0) الشيخ: «شجيرة بزاوية جدار القصر» → مع القصر: شجيرة الزاوية تُزاح شمالًا خارج السور، وما يقع داخل أرض القصر لا يُرسم
+  const bush=M(0x4cc35e);[[-3,PALZ?11.45:10.5],[3,-10.5],[-3,-9.4],[3,11.5],[-12,7.2],[12,-7.2],[-7,7.2],[7,-7.2],[7,7.2],[-7,-7.2]].forEach(([x,z])=>{if(x<XF+.8&&x>XLc-.8&&z>-HZ-.8&&z<HZNc+.8)return;const b=add(new T.SphereGeometry(.55,12,8),bush,x,.35,z);b.scale.set(1.3,.8,1)});
   if(!night){
     // غيوم تتحرك
     // (v13.8) غيوم أكثر واقعية: كتل منتفخة كثيرة بأحجام مختلفة وقاعدة أغمق قليلًا؛ يوم المطر غيوم رمادية أكثر وأكبر
@@ -2224,7 +2226,11 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       // (v31.2) الشيخ: «بعض الناس يخترقون جدار القصر أو يمشون بنصف الجدار» — الحدّ كان -2.72 (مرسوم ≈6.04) فيلامس الجسم وجه السور (6.44)؛ صار ثابتًا WLX
       // (v31.4) الشيخ: «ناس تعبر من غير منطقة العبور» → من في الشارع قرب الممرّ لا يخرج عن خطوطه البيضاء (z ‎3.95…5.25، بهامش جسمه)
       {const az=Math.abs(P.position.z);if(Math.abs(P.position.x)<2.16&&Math.abs(az-4.6)<1.4){const sz=P.position.z<0?-1:1;P.position.z=sz*Math.max(4.28,Math.min(4.92,az))}}
-      if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX}
+      if(P.position.x<WLX&&P.position.x>XF-.6&&P.position.z>-HZ-.6&&P.position.z<HZNc+.6)P.position.x=WLX
+      // (v35.0) الشيخ: «ناس تخترق جدار القصر» → الدفع في الزحمة (عند الممرّ وباب القصر) كان يُدخل أحدًا أعمق من الحدّ فلا يرجعه شيء.
+      // الآن لا أحد من الماشين داخل أرض البيت/القصر وسورها أبدًا: يُخرج إلى أقرب حافة خارج السور (الأمام WLX، الخلف، الجنوب، الشمال)
+      {const x=P.position.x,z=P.position.z,x0=XLc-.55,z0=-HZ-.55,z1=HZNc+.55;if(x<WLX&&x>x0&&z>z0&&z<z1){const m=Math.min(WLX-x,x-x0,z-z0,z1-z);
+        if(m===WLX-x)P.position.x=WLX;else if(m===x-x0)P.position.x=x0;else if(m===z-z0)P.position.z=z0;else P.position.z=z1}}}
     // (v34.1) الشيخ: «امرأة دخلت بالسيارة بنصّها وهي واقفة» → السيارة الواقفة جسمٌ صلب: من يدخل صندوقها يُدفع إلى أقرب حافة (فينزلق بجانبها)،
     // وإن بقي يدفع فيها ١٥ إطارًا يُضاف له طريق حول زواياها. المرافق في مشوار الخير لا يُحسب هنا (ليس من الماشين).
     {const cb=CARB&&CARB();if(cb)for(const a of L){if(!a.P||!a.mv||a.ox)continue;const P=a.P,r=a.r+.05,x=P.position.x,z=P.position.z;

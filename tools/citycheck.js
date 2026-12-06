@@ -24,7 +24,15 @@ const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',
       const st=City3D._st2();if(!st.drv)window.__cc.push(['kid','kid',t,st.kid[0],st.kid[1]])},250);
     // الطفل يقوم بمهامّه (سقي/تنظيف) طوال الوقت
     setInterval(()=>{try{const st=City3D._st();if(!st.path.length){const bt=document.querySelector('.m3card.on button');if(bt)bt.click();else City3D._A[Math.random()<.5?'water':'clean']()}}catch(e){}},1500);
-    return {OB:City3D._st().OB,pal:City3D._pal()}});
+    // (v35.0) فحص ثابت: شجرة (من أشجار المدينة) تاج‌ها داخل جدار بناية (مثل شجرة حائط المدرسة). يقيس الرسم الحقيقي:
+    // جدار = قطعة تبدأ من الأرض وأعلى من ٢٫٥ وعرضها أقل من ١٤؛ الشجرة = مربع ±١ حول جذعها
+    const SC=City3D._sc().S,LG=City3D._sc().life.g,TR=[],WL=[];SC.children.forEach(o=>{if(o.userData&&o.userData.t!=null)TR.push(o)});
+    const inT=o=>{for(let a=o;a;a=a.parent){if(a===LG||(a.userData&&a.userData.t!=null))return true}return false};
+    SC.traverse(o=>{if(!o.isMesh||!o.visible||inT(o))return;const B=new THREE.Box3().setFromObject(o);if(B.isEmpty()||B.min.y>.5||B.max.y<2.5)return;
+      if(B.max.x-B.min.x>14||B.max.z-B.min.z>14)return;WL.push([B.min.x,B.max.x,B.min.z,B.max.z])});
+    const treeBad=[];TR.forEach(o=>{const x=o.position.x,z=o.position.z;if(WL.some(b=>b[0]<x+1&&b[1]>x-1&&b[2]<z+1&&b[3]>z-1))treeBad.push(`شجرة ${o.userData.t} عند (${x.toFixed(1)},${z.toFixed(1)}) داخلة في جدار بناية`)});
+    return {OB:City3D._st().OB,pal:City3D._pal(),treeBad}});
+  if(info.treeBad.length){total+=info.treeBad.length;info.treeBad.forEach(l=>console.log('  ✗ '+l))}
   await p.waitForTimeout(SEC*1000);
   const D=await p.evaluate(()=>window.__cc),G=await p.evaluate(()=>City3D._grd&&City3D._grd());await c.close();if(G)console.log(`  🛡️ الحارس: ${G.boxes} بناية (بناؤه ${G.bt} ملي ثانية مرة واحدة) · صحّح ${G.n} خطوة للناس و${G.kn} للطفل · كلفته ${G.usPerFrame} ميكروثانية للإطار`);if(process.env.CC_LOG)console.log(JSON.stringify(G.log));
   const tr={};D.forEach(r=>{(tr[r[0]]=tr[r[0]]||{k:r[1],s:[]}).s.push([r[2],r[3],r[4]])});
