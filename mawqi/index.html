@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشيخ علاء المطوري — دروس وأعمال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#0b4a35;--g2:#14805a;--g3:#1e9e6e;--gold:#e0a526;--gold2:#f6d77a;--cream:#fff8e9;--ink:#1f2a26;--card:#ffffff;--line:#eadfc4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Tajawal',sans-serif;background:var(--cream);color:var(--ink);line-height:1.8;font-size:17px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(11,74,53,.96);backdrop-filter:blur(6px);border-bottom:2px solid var(--gold)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
+.brand{font-weight:800;color:var(--gold2);font-size:19px;white-space:nowrap}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{color:#e8f5ee;padding:6px 12px;border-radius:20px;font-size:15px;font-weight:500;white-space:nowrap}
+.links a:hover{background:rgba(246,215,122,.18);color:var(--gold2)}
+/* hero */
+.hero{position:relative;background:radial-gradient(circle at 20% 10%,#1e9e6e 0,transparent 45%),linear-gradient(160deg,var(--g1),var(--g2));color:#fff;text-align:center;padding:70px 0 90px;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(246,215,122,.25)}
+.hero:before{width:520px;height:520px;top:-220px;left:-160px}
+.hero:after{width:380px;height:380px;bottom:-190px;right:-120px}
+.stars{position:absolute;inset:0;pointer-events:none}
+.badge{display:inline-block;border:1.5px solid var(--gold);color:var(--gold2);border-radius:30px;padding:4px 18px;font-size:14px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,7vw,58px);font-weight:800;color:var(--gold2);line-height:1.3}
+.hero .sub{font-size:clamp(16px,3.4vw,21px);margin:12px auto 0;max-width:640px;color:#e6f6ee}
+.ayah{font-family:'Amiri',serif;font-size:clamp(20px,4.4vw,28px);margin:28px auto 6px;color:#fff6d6;line-height:2}
+.ayah small{display:block;font-family:'Tajawal';font-size:13px;color:#b9e2cf}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:12px 26px;border-radius:30px;font-weight:700;font-size:16px;cursor:pointer;border:0}
+.btn.gold{background:var(--gold);color:#3a2a05}
+.btn.gold:hover{background:#f0b93a}
+.btn.line{border:2px solid var(--gold2);color:var(--gold2);background:transparent}
+.btn.line:hover{background:rgba(246,215,122,.15)}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:42px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(246,215,122,.35);border-radius:16px;padding:10px 22px;min-width:120px}
+.stat b{display:block;font-size:28px;color:var(--gold2);line-height:1.3}
+.stat span{font-size:14px;color:#d6efe3}
+/* sections */
+section{padding:64px 0}
+section:nth-of-type(even){background:#fff}
+.sec-h{text-align:center;margin-bottom:34px}
+.sec-h h2{font-size:clamp(26px,5vw,36px);color:var(--g1);font-weight:800}
+.sec-h p{color:#6a6a5a;max-width:600px;margin:6px auto 0}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.orn i{display:block;height:2px;width:60px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i:last-child{background:linear-gradient(270deg,transparent,var(--gold))}
+.orn b{color:var(--gold);font-size:18px}
+/* lessons */
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+.chip{border:1.5px solid var(--g2);color:var(--g1);background:#fff;border-radius:30px;padding:7px 18px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--g1);color:var(--gold2);border-color:var(--g1)}
+.search{width:100%;max-width:420px;margin:0 auto 22px;display:block;border:1.5px solid var(--line);background:#fff;border-radius:30px;padding:11px 20px;font-family:inherit;font-size:16px}
+.search:focus{outline:2px solid var(--g3);border-color:var(--g3)}
+.group-h{display:flex;align-items:center;gap:12px;margin:30px 0 14px}
+.group-h h3{font-size:22px;color:var(--g1)}
+.group-h span{background:var(--gold);color:#3a2a05;border-radius:20px;padding:1px 14px;font-weight:700;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.lesson{background:var(--card);border:1px solid var(--line);border-right:5px solid var(--g2);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;transition:.2s}
+.lesson:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(11,74,53,.12)}
+.num{flex:0 0 38px;height:38px;border-radius:50%;background:var(--g1);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:800}
+.lesson h4{font-size:16.5px;font-weight:700;line-height:1.6}
+.lesson .meta{font-size:13px;color:#8a8a78;margin-top:4px}
+.lesson a.go{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:var(--g2);border-bottom:2px solid var(--gold)}
+.soon{display:inline-block;margin-top:8px;font-size:12.5px;color:#a08a45;background:#fbf3d9;border-radius:12px;padding:1px 10px}
+/* books */
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.book{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.2s;display:flex;flex-direction:column}
+.book:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(11,74,53,.15)}
+.cover{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:14px;position:relative}
+.cover:before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(246,215,122,.7);border-radius:10px}
+.cover b{font-size:19px;line-height:1.5;color:var(--gold2);position:relative}
+.cover small{font-size:12px;position:relative;margin-top:6px;opacity:.9}
+.binfo{padding:14px 16px;flex:1;display:flex;flex-direction:column}
+.binfo p{font-size:14.5px;color:#555;flex:1}
+.binfo .tag{margin-top:10px;font-size:13px}
+.tag a{color:var(--g2);font-weight:700;border-bottom:2px solid var(--gold)}
+.tag .soon{margin:0}
+/* montage */
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.work{background:#14201b;color:#fff;border-radius:16px;overflow:hidden;border:1px solid #2b4a3d}
+.thumb{aspect-ratio:16/9;position:relative;background:linear-gradient(135deg,#0b4a35,#1e9e6e);display:flex;align-items:center;justify-content:center}
+.play{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.play:after{content:"";border-right:0;border-left:18px solid var(--g1);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-right:-4px;transform:scaleX(-1)}
+.thumb .film{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 10px,transparent 10px 24px) top/100% 8px no-repeat,repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 10px,transparent 10px 24px) bottom/100% 8px no-repeat}
+.work .wi{padding:12px 16px}
+.work h4{font-size:16.5px}
+.work p{font-size:13.5px;color:#a9c9ba}
+.work a.go{color:var(--gold2);font-weight:700;font-size:14px;border-bottom:2px solid var(--gold)}
+.stories{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.story{background:#fff;border:1px solid #e6dcc0;border-right:5px solid var(--gold);border-radius:14px;overflow:hidden}
+.story summary{cursor:pointer;padding:16px 18px;list-style:none;font-weight:700;font-size:18px;color:var(--g1);font-family:Amiri,serif}
+.story summary::-webkit-details-marker{display:none}
+.story summary small{display:block;font:400 13.5px Tajawal,sans-serif;color:#7a7a6a;margin-top:4px}
+.story .body{padding:4px 20px 20px;font-family:Amiri,serif;font-size:19px;line-height:2.1;white-space:pre-line}
+.empty{grid-column:1/-1;text-align:center;border:2px dashed var(--gold);border-radius:18px;padding:30px 20px;background:#fffdf3;color:#6a5a25}
+.empty b{display:block;font-size:20px;color:var(--g1);margin-bottom:6px}
+.story .body.rich{white-space:normal;padding:4px 18px 22px}
+.rich .by{text-align:center;font-weight:700;color:var(--g1);margin:4px 0 8px}
+.rich .dl{text-align:center;margin:0 0 14px}
+.rich img{display:block;width:100%;border-radius:12px;margin:12px auto;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.rich p{margin:0 0 12px;text-align:justify}
+.rich h3{font-family:Amiri,serif;font-size:22px;color:#7a4b26;margin:22px 0 8px}
+.ep{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fffdf6}
+.ep>summary{cursor:pointer;list-style:none;padding:12px 16px;font-family:Amiri,serif;font-weight:700;font-size:20px;color:var(--g1)}
+.ep>summary::-webkit-details-marker{display:none}
+.ep>summary:before{content:'◂ ';color:var(--gold)}
+.ep[open]>summary:before{content:'▾ ';}
+.epb{padding:0 16px 14px}
+@media(max-width:640px){.story .body.rich{padding:4px 10px 18px}.epb{padding:0 10px 12px}.story .body{font-size:18px}}
+/* reader */
+.lesson.readable{cursor:pointer}
+.lesson.readable:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#reader{margin:auto;border:0;padding:0;border-radius:18px;width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:#fffdf6;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#reader::backdrop{background:rgba(11,40,30,.6)}
+.rd-head{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;background:var(--g1);color:#fff;padding:12px 18px;border-bottom:3px solid var(--gold)}
+.rd-head small{color:var(--gold2);font-size:13px}
+.rd-head h3{font-size:19px;line-height:1.5;margin:0}
+.rd-x{flex:0 0 36px;height:36px;border-radius:50%;border:1px solid var(--gold2);background:transparent;color:var(--gold2);cursor:pointer;font-size:16px}
+.rd-body{padding:18px clamp(16px,5vw,44px) 10px;font-family:'Amiri',serif;font-size:20px;line-height:2.1}
+.rd-body p{margin:0 0 14px;text-align:justify}
+.rd-body h3{font-family:'Amiri',serif;color:var(--g1);font-size:24px;margin:22px 0 8px;border-right:4px solid var(--gold);padding-right:10px}
+.rd-body sup.fn{color:var(--g2);font-family:Tajawal,sans-serif;font-size:12px}
+.rd-body .notes{margin-top:24px;border-top:2px solid var(--line);padding-top:10px;font-size:15.5px;line-height:1.9;color:#555}
+.rd-body .notes p{margin:0 0 4px;text-align:right}
+.rd-nav{display:flex;justify-content:space-between;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--line)}
+@media(max-width:640px){.rd-body{font-size:18.5px}}
+/* about */
+.about{display:grid;grid-template-columns:1fr;gap:24px;max-width:760px;margin:0 auto;text-align:center}
+.about p{font-size:18px}
+.pill{display:inline-block;background:var(--g1);color:var(--gold2);border-radius:30px;padding:5px 18px;margin:4px;font-size:15px;font-weight:700}
+footer{background:var(--g1);color:#d7efe3;text-align:center;padding:34px 0;border-top:3px solid var(--gold);font-size:15px}
+footer b{color:var(--gold2)}
+.social{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+footer .fs{margin-top:8px}footer .fs a{color:var(--gold2);font-weight:700;margin:0 8px;border-bottom:2px solid var(--gold)}
+.rv{opacity:0;transform:translateY(16px);transition:.6s}
+.rv.in{opacity:1;transform:none}
+@media(max-width:640px){body{font-size:16px}section{padding:46px 0}.hero{padding:52px 0 70px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="brand">الشيخ علاء المطوري</div>
+  <div class="links">
+    <a href="#home">الرئيسية</a><a href="#lessons">الدروس</a><a href="#books">المؤلفات</a><a href="#stories">القصص</a><a href="#montage">المونتاج</a><a href="#about">عن الشيخ</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="home">
+  <svg class="stars" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="#f6d77a" opacity=".55">
+      <polygon points="120,60 126,76 143,76 129,86 135,102 120,92 105,102 111,86 97,76 114,76"/>
+      <polygon points="880,90 884,101 896,101 886,108 890,120 880,113 870,120 874,108 864,101 876,101"/>
+      <polygon points="780,300 784,311 796,311 786,318 790,330 780,323 770,330 774,318 764,311 776,311"/>
+      <polygon points="220,320 224,331 236,331 226,338 230,350 220,343 210,350 214,338 204,331 216,331"/>
+    </g>
+  </svg>
+  <div class="wrap" style="position:relative">
+    <span class="badge">دروس في العقيدة والتفسير والفلسفة</span>
+    <h1>الشيخ علاء المطوري</h1>
+    <p class="sub">دروسٌ مبسّطة في أصول الدين وتفسير القرآن الكريم، وأعمالُ مونتاجٍ تُقرّب العلم إلى الناس.</p>
+    <div class="ayah">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾<small>سورة طه، الآية ١١٤ (من الآية)</small></div>
+    <div class="cta">
+      <a class="btn gold" href="#lessons">تصفّح الدروس</a>
+      <a class="btn line" href="#montage">أعمال المونتاج</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s1">٠</b><span>درسًا في التفسير</span></div>
+      <div class="stat"><b id="s2">٠</b><span>درسًا في العقيدة</span></div>
+      <div class="stat"><b id="s3">٠</b><span>مؤلّفات</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="lessons"><div class="wrap">
+  <div class="sec-h rv"><h2>الدروس</h2><div class="orn"><i></i><b>✦</b><i></i></div><p>اختر السلسلة أو ابحث عن عنوان درس.</p></div>
+  <div class="tools rv" id="cats"></div>
+  <input class="search rv" id="q" type="search" placeholder="ابحث في عناوين الدروس…">
+  <div id="lessonList"></div>
+</div></section>
+
+<section id="books"><div class="wrap">
+  <div class="sec-h rv"><h2>المؤلّفات</h2><div class="orn"><i></i><b>✦</b><i></i></div><p>كتبٌ مأخوذة من الدروس، وتُضاف روابط التحميل هنا عند نشرها.</p></div>
+  <div class="books" id="bookList"></div>
+</div></section>
+
+<section id="stories"><div class="wrap">
+  <div class="sec-h rv"><h2>القصص</h2><div class="orn"><i></i><b>✦</b><i></i></div><p>قصصٌ هادفة تُقرأ هنا مباشرة، اضغط على القصة لتفتحها.</p></div>
+  <div class="stories" id="storyList"></div>
+</div></section>
+
+<section id="montage"><div class="wrap">
+  <div class="sec-h rv"><h2>أعمال المونتاج</h2><div class="orn"><i></i><b>✦</b><i></i></div><p>مقاطع وأعمال مصوّرة بتصميم وإخراج الشيخ.</p></div>
+  <div class="works" id="workList"></div>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <div class="sec-h rv"><h2>عن الشيخ</h2><div class="orn"><i></i><b>✦</b><i></i></div></div>
+  <div class="about rv">
+    <p>الشيخ <b>علاء المطوري</b>، من العراق، أستاذٌ في الفلسفة ومدرّسٌ للقرآن الكريم. يقدّم دروسًا مسجّلة في العقيدة والتفسير، ويحوّلها إلى كتبٍ مصوّرة، ويعمل على المونتاج لنشر أعماله.</p>
+    <div><span class="pill">العقيدة</span><span class="pill">تفسير القرآن</span><span class="pill">الفلسفة</span><span class="pill">المونتاج</span></div>
+    <div class="social"><a class="btn gold" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener">📸 تابعني على انستغرام</a><a class="btn gold" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener">🎵 تابعني على تيك توك</a></div>
+  </div>
+</div></section>
+
+<dialog id="reader" aria-label="نص الدرس">
+  <div class="rd-head"><button class="rd-x" id="rdClose" aria-label="إغلاق">✕</button><div><small id="rdSeries"></small><h3 id="rdTitle"></h3></div></div>
+  <div class="rd-body" id="rdBody"></div>
+  <div class="rd-nav"><button class="chip" id="rdPrev">→ الدرس السابق</button><button class="chip" id="rdNext">الدرس التالي ←</button></div>
+</dialog>
+
+<footer><div class="wrap">© الشيخ علاء المطوري — <b>جميع الحقوق محفوظة</b><div class="fs"><a href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener">📸 انستغرام</a><a href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener">🎵 تيك توك</a></div></div></footer>
+
+<script>
+/* ===== بيانات الموقع: عدّل هنا فقط (الروابط تُضاف في خانة url) ===== */
+var AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
+
+var SERIES=[
+ {id:'tafsir',title:'تفسير آيات التوحيد — المجلد ١: سورة التوحيد',unit:'درس',lessons:[
+  'مدخل إلى السورة، والاستعاذة، والبسملة',
+  'فضل السورة، وتقدّم المعرفة على العبادة، واسم الجلالة',
+  '«قل هو الله أحد»: المراتب الإلهية، ومعنى «قل» و«أحد»',
+  'من القول إلى الإيمان والعمل، وسرّ الضمير «هو»',
+  'قوس النزول والصعود، ومراتب لا تعدّد',
+  'الواحد والأحد، ومظاهر الذات الإلهية',
+  'الصدور من الواحد، والكشف والغموض',
+  'اسم «الله» الجامع، ومعنى «الأحد»',
+  '«الأحد» في مناظرة الإمام الرضا، وسرّ التكرار في «الله الصمد»',
+  'معنى «الصمد» في روايات أهل البيت',
+  '«الصمد»: وجودٌ أصيلٌ لا يقابله وجود',
+  'التوحيد أصلُ الأصول، وآداب الجدال في العقيدة',
+  '«لم يلد ولم يولد» ولوازمها العقلية',
+  'من نفي الجسمية إلى نفي الحاجة، ومطلع «ولم يكن له كفوًا»',
+  '«ولم يكن له كفوًا أحد»',
+  '«ولم يكن له كفوًا أحد» (تتمة)',
+  'فضائل سورة التوحيد (ختام السورة)'
+ ].map(function(t,i){return {t:t,url:'',src:'lessons/tafsir-'+(i+1)+'.html'}})},
+ {id:'aqida',title:'دروس في العقيدة',unit:'فصل',lessons:[
+  'الدين بين الأصول والفروع','إثبات وجود الله تعالى','التوحيد','التوحيد والعبادة','معرفة المعبود وعوالم الوجود','الواحد والأحد',
+  'الوحدانية بين الكفر والشرك','العدل','النبوّة','الإمامة','المعاد'
+ ].map(function(t,i){return {t:t,url:'',src:'lessons/aqida-'+(i+1)+'.html'}})}
+];
+var BOOKS=[
+ {t:'تفسير آيات التوحيد والعقيدة',s:'سورة التوحيد · آية الكرسي · سورة الحمد',d:'تفسير آيات التوحيد والعقيدة بحواشٍ للآيات والروايات: المجلّد الأول سورة التوحيد في سبعة عشر درسًا، والثاني شرح آية الكرسي، والثالث تفسير سورة الحمد، والرابع تفسير آيات من سورة الحديد في ثمانية عشر درسًا.',c:['#0b4a35','#14805a'],links:[{l:'المجلّد الأول',u:'https://drive.google.com/file/d/1AxMS4deiy0LQFDyEy8lt2bdw5UmXi7vF/view'},{l:'المجلّد الثاني',u:'https://drive.google.com/file/d/1RmX3ouaHi9Njz6OqVtFxMs6_VG8_L9x6/view'},{l:'المجلّد الثالث',u:'https://drive.google.com/file/d/10P1ro5AQssB8XuVxxQfgwEFFpUVN1T0K/view'},{l:'المجلّد الرابع',u:'https://drive.google.com/file/d/1nX7GYJ9Xr0HBPhEJJFa3YcnG1sQYYZDg/view'}]},
+ {t:'دروس في العقيدة',s:'أصول الدين الخمسة',d:'من التوحيد والعدل إلى النبوّة والإمامة والمعاد، بلغةٍ مبسّطة.',c:['#1f3a68','#2e6fc4'],url:'https://drive.google.com/file/d/1S3zeB0lpuKTl1F7aPjlOWVdICcRrQOy1/view'},
+ {t:'في كل شيء توحيد',s:'الجزء الأول',d:'كتاب «في كل شيء توحيد» — الجزء الأول.',c:['#5a3a0a','#b8860b'],url:'https://drive.google.com/file/d/1zKcMIDKaWue_8qKkyXgC_1wwowgYRxbI/view'},
+ {t:'دروس في تفسير القرآن',s:'الأجزاء الأول والثاني والثالث والرابع',d:'شرحٌ لكتاب «التفسير المبين» للشيخ محمد جواد مغنية: الجزء الأول في خمسة وعشرين درسًا، والجزء الثاني في خمسة عشر درسًا (البقرة ٨٧–١٩٥)، والجزء الثالث في خمسة وعشرين درسًا (من البقرة ١٩٦ إلى آل عمران ٩١)، والجزء الرابع في خمسة عشر درسًا (من آل عمران ٩٢ إلى ١٩٣).',c:['#6b3d0a','#e07b1f'],links:[{l:'الجزء الأول',u:'https://drive.google.com/file/d/11rvKkNH4T8dVG9jzHiZTcc1cl4RXeX-3/view'},{l:'الجزء الثاني',u:'https://drive.google.com/file/d/1knsWlTKQx85kzB_cvthZELB8QV_ztBx-/view'},{l:'الجزء الثالث',u:'https://drive.google.com/file/d/1nEKjpiDRhIUZEfoRCCKsFTHj8Cx-UWIH/view'},{l:'الجزء الرابع',u:'https://drive.google.com/file/d/1F2-SYHIgWmA-Tp9_p_6-wRtfxjcVyb1u/view'}]},
+ {t:'دروس في علم النفس',s:'المجلّد الأول والمجلّد الثاني',d:'المجلّد الأول: معرفة النفس، وبناء الشخصيّة، وتحليل الشخصيّات، في سبعة فصول. والمجلّد الثاني: الطباع وإصلاح النفس وإظهار قواها، في فصلين.',c:['#4a2a7a','#7a4fb8'],links:[{l:'المجلّد الأول',u:'https://drive.google.com/file/d/12CES5Q5AJnYSEq6ZEglQINmj-YVd4uFY/view'},{l:'المجلّد الثاني',u:'https://drive.google.com/file/d/1-79hlclL5povkmtgnOj8NWM8fipOBt-s/view'}]},
+ {t:'شرح بداية الحكمة',s:'',d:'شرحٌ لكتاب بداية الحكمة في الفلسفة.',c:['#7a1f3a','#c2185b'],url:''},
+ {t:'التوحيد العملي',s:'',d:'دروس التوحيد العملي.',c:['#0a5a5a','#0f8c8c'],url:''},
+ {t:'أصول ديني الخمسة',s:'كتاب الأطفال · تطبيق تفاعلي',d:'كتابٌ ملوّن للأطفال بالرسوم والآيات، وصار تطبيقًا على الهاتف: دروس وامتحانات وألقاب ومسابقات.',c:['#b8650b','#f2a93b'],url:'https://alaa1981q-droid.github.io/usool-deeni/',app:true}
+];
+var STORIES=[
+ {t:'قصة الطيّب',d:'رواية اجتماعية إنسانية في خمس عشرة حلقة عن الطيبة وأثرها في الناس — تأليف: علاء المطوري',src:'story/tayyib.html?v=4'},
+ /* أضف قصة هكذا: {t:'عنوان القصة',d:'سطر تعريفي',txt:'نص القصة كاملًا'}, */
+];
+var WORKS=[
+ /* أضف عملًا هكذا: {t:'عنوان العمل',d:'وصف قصير',url:'رابط المقطع'}, */
+];
+
+/* ===== العرض ===== */
+var cur='all';
+function cats(){
+  var h='<button class="chip on" data-c="all">الكل</button>';
+  SERIES.forEach(function(s){h+='<button class="chip" data-c="'+s.id+'">'+s.title.split('—')[0].trim()+'</button>'});
+  document.getElementById('cats').innerHTML=h;
+  document.getElementById('cats').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;
+    cur=b.getAttribute('data-c');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});render()};
+}
+function render(){
+  var q=document.getElementById('q').value.trim(),h='';
+  SERIES.forEach(function(s){
+    if(cur!=='all'&&cur!==s.id)return;
+    var items=s.lessons.map(function(l,i){return {l:l,i:i}}).filter(function(o){return !q||o.l.t.indexOf(q)>-1});
+    if(!items.length)return;
+    h+='<div class="group-h"><h3>'+s.title+'</h3><span>'+ar(items.length)+' '+s.unit+'</span></div><div class="grid">';
+    items.forEach(function(o){
+      h+='<div class="lesson'+(o.l.src?' readable':'')+'"'+(o.l.src?' role="button" tabindex="0" data-s="'+s.id+'" data-i="'+o.i+'"':'')+'><div class="num">'+ar(o.i+1)+'</div><div><h4>'+o.l.t+'</h4>'+
+        (o.l.src?'<span class="go">اقرأ الدرس ←</span>':'')+
+        (o.l.url?'<a class="go" href="'+o.l.url+'" rel="noopener">استمع / شاهد الدرس ←</a>':'')+
+        (!o.l.src&&!o.l.url?'<span class="soon">قريبًا</span>':'')+'</div></div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('lessonList').innerHTML=h||'<p style="text-align:center;color:#888">لا توجد نتائج مطابقة.</p>';
+}
+function books(){
+  var h='';
+  BOOKS.forEach(function(b){
+    h+='<div class="book rv"><div class="cover" style="background:linear-gradient(150deg,'+b.c[0]+','+b.c[1]+')"><b>'+b.t+'</b>'+(b.s?'<small>'+b.s+'</small>':'')+'</div>'+
+       '<div class="binfo"><p>'+b.d+'</p><div class="tag">'+(b.links?b.links.map(function(k){return '<a href="'+k.u+'" rel="noopener">'+k.l+' ←</a>'}).join(' &nbsp; '):b.url?'<a href="'+b.url+'" rel="noopener">'+(b.app?'افتح التطبيق ←':(b.url2?'الجزء الأول ←':'فتح الكتاب ←'))+'</a>'+(b.url2?' &nbsp; <a href="'+b.url2+'" rel="noopener">الجزء الثاني ←</a>':''):'<span class="soon">رابط التحميل قريبًا</span>')+'</div></div></div>';
+  });
+  document.getElementById('bookList').innerHTML=h;
+}
+function works(){
+  var el=document.getElementById('workList');
+  if(!WORKS.length){
+    el.innerHTML='<div class="empty"><b>🎬 أعمال المونتاج ستُنشر هنا قريبًا</b>أرسل روابط مقاطعك وسأضيفها كبطاقاتٍ أنيقة، لكل عملٍ عنوان ووصف ورابط مشاهدة.</div>';
+    return;
+  }
+  var h='';
+  WORKS.forEach(function(w){
+    h+='<div class="work rv"><div class="thumb"><div class="film"></div><div class="play"></div></div><div class="wi"><h4>'+w.t+'</h4><p>'+(w.d||'')+'</p>'+
+       (w.url?'<a class="go" href="'+w.url+'" rel="noopener">شاهد العمل ←</a>':'')+'</div></div>';
+  });
+  el.innerHTML=h;
+}
+function stories(){
+  var el=document.getElementById('storyList');
+  if(!STORIES.length){el.innerHTML='<div class="empty"><b>📖 القصص ستُنشر هنا قريبًا</b>أرسل نصوص قصصك وسأضيفها لتُقرأ مباشرة داخل الموقع.</div>';return;}
+  el.innerHTML=STORIES.map(function(x,i){return '<details class="story rv" data-i="'+i+'"><summary>'+x.t+(x.d?'<small>'+x.d+'</small>':'')+'</summary><div class="body'+(x.src?' rich':'')+'">'+(x.src?'جارٍ تحميل القصة…':x.txt)+'</div></details>'}).join('');
+  [].forEach.call(el.querySelectorAll('details.story'),function(d){var x=STORIES[+d.getAttribute('data-i')];if(!x.src)return;
+    d.addEventListener('toggle',function(){if(!d.open||d._ld)return;d._ld=1;var b=d.querySelector('.body');
+      fetch(x.src,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){b.innerHTML=t}).catch(function(){d._ld=0;b.textContent='تعذّر تحميل القصة، حاول مرةً أخرى.'})});});
+}
+cats();render();books();stories();works();
+/* قارئ الدروس */
+var rd=document.getElementById('reader'),cur2=null;
+function openLesson(sid,i){
+  var s=SERIES.filter(function(x){return x.id===sid})[0];if(!s||!s.lessons[i])return;cur2={s:s,i:i};
+  document.getElementById('rdSeries').textContent=s.title+' — '+(s.unit==='فصل'?'الفصل ':'الدرس ')+ar(i+1);
+  document.getElementById('rdTitle').textContent=s.lessons[i].t;
+  var b=document.getElementById('rdBody');b.textContent='جارٍ تحميل الدرس…';
+  document.getElementById('rdPrev').disabled=i===0;document.getElementById('rdNext').disabled=i===s.lessons.length-1;
+  if(!rd.open)rd.showModal();rd.scrollTop=0;
+  fetch(s.lessons[i].src).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(cur2&&cur2.s===s&&cur2.i===i){b.innerHTML=t;rd.scrollTop=0}}).catch(function(){b.textContent='تعذّر تحميل الدرس، حاول مرةً أخرى.'});
+}
+document.getElementById('lessonList').addEventListener('click',function(e){var c=e.target.closest('.lesson.readable');if(c)openLesson(c.getAttribute('data-s'),+c.getAttribute('data-i'))});
+document.getElementById('lessonList').addEventListener('keydown',function(e){var c=e.target.closest('.lesson.readable');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLesson(c.getAttribute('data-s'),+c.getAttribute('data-i'))}});
+document.getElementById('rdClose').onclick=function(){rd.close()};
+rd.addEventListener('click',function(e){if(e.target===rd)rd.close()});
+document.getElementById('rdPrev').onclick=function(){if(cur2)openLesson(cur2.s.id,cur2.i-1)};
+document.getElementById('rdNext').onclick=function(){if(cur2)openLesson(cur2.s.id,cur2.i+1)};
+document.getElementById('q').addEventListener('input',render);
+var tot=function(id){return SERIES.filter(function(s){return s.id===id})[0].lessons.length};
+document.getElementById('s1').textContent=ar(tot('tafsir'));
+document.getElementById('s2').textContent=ar(45);
+document.getElementById('s3').textContent=ar(BOOKS.length);
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+function obs(){[].forEach.call(document.querySelectorAll('.rv:not(.in)'),function(x){io.observe(x)})}
+obs();
+</script>
+</body>
+</html>
+

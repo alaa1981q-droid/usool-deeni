@@ -109,7 +109,7 @@ function tips(d){
   return t;
 }
 /* v34.6 صفحة الأهل بملء شاشة الموبايل: واجهة مرتّبة بمربعات، وتفاصيل التقرير داخل «📊 تقرير الأسبوع» فقط */
-const LIB='https://claude.ai/artifact/2WtgvcP2YdbxcaAaKZ3oxw',WEB='https://claude.ai/artifact/GkFzJJze2b2T3GckuzUFHW';
+const LIB='https://alaa1981q-droid.github.io/usool-deeni/maktaba/',WEB='https://alaa1981q-droid.github.io/usool-deeni/mawqi/';
 const pHead=(t,sub,back)=>`<div class="phd">${back?'<button class="phx" id="pgBack" aria-label="رجوع">→</button>':'<button class="phx" data-close aria-label="إغلاق">✕</button>'}<div class="pht"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span class="phe">👨‍👩‍👧</span></div>`;
 function home(){
   const d=data(),gps=window.Adhan&&Adhan.gps,low=window.isLow&&isLow();
