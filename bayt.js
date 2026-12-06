@@ -86,9 +86,9 @@ const LEVELS=[
  {name:'سورة الحمد',floor:'الطابق الثالث',icon:'🏰',color:'#e57c1f',quran:true,
   lines:surah('سورة الحمد'),extra:[],speed:40,accel:.35,spawn:1.05,maxOn:4,lives:5,time:170,
   tip:'أطول سورة وأسرع طوب. سابق الوقت!'},
- {name:'آياتٌ أحفظها',floor:'الطابق الرابع',icon:'👑',color:'#7c4dc4',quran:true,hard:true,
-  lines:MEMO.map(m=>m.w),extra:EXTRA,speed:46,accel:.4,spawn:.95,maxOn:4,lives:4,time:300,hints:1,
-  tip:'أصعب طابق! آيات الحفظ من المراحل الخمس بالترتيب، والطوب أسرع، وكلماتٌ من آياتٍ أخرى تنزل لتخدعك. مساعدة واحدة فقط 💡'},
+ {name:'آياتٌ أحفظها',floor:'الطابق الرابع',icon:'👑',color:'#7c4dc4',quran:true,easy:true,
+  lines:MEMO.map(m=>m.w),extra:[],speed:30,accel:.15,spawn:1.3,maxOn:3,lives:7,time:480,hints:5,
+  tip:'آيات الحفظ من المراحل الخمس بالترتيب. الطوب بطيء، والكلمة المطلوبة تنزل كثيرًا، وعندك ٧ قلوب و٥ مساعدات 💡 — على مهلك!'},
  // الطابق الخامس: خطوات صلاة الصبح بالترتيب (الركعتان)، وكل خطوة باسم مميّز حتى لا يلتبس الأمر
  {name:'ترتيب الصلاة',floor:'الطابق الخامس',icon:'🕌',color:'#0e7fa6',quran:false,
   lines:[['النيّة','تكبيرة الإحرام','سورة الحمد','سورة التوحيد','الركوع','القيام بعد الركوع','السجدة الأولى','الجلوس بين السجدتين','السجدة الثانية'],
@@ -642,9 +642,9 @@ function makeBrick(txt,cls){const el=document.createElement('button');el.classNa
   G.bricks.push(b);return b}
 function spawn(){const lv=G.lv,n=need();if(G.bricks.filter(b=>!b.star).length>=lv.maxOn)return;
   const onScreen=G.bricks.some(b=>b.txt==n);let txt;
-  if(!onScreen&&(G.since>=2||Math.random()<.45)){txt=n;G.since=0}
+  if(!onScreen&&(G.since>=(lv.easy?1:2)||Math.random()<(lv.easy?.6:.45))){txt=n;G.since=0}
   else{const near=lv.seq.slice(G.p+1,G.p+5).filter(w=>w!=n),far=lv.pool.filter(w=>w!=n);
-    const src=near.length&&Math.random()<.65?near:far;txt=src[Math.floor(Math.random()*src.length)];if(!onScreen)G.since++}
+    const src=near.length&&Math.random()<(lv.easy?.35:.65)?near:far;txt=src[Math.floor(Math.random()*src.length)];if(!onScreen)G.since++}
   makeBrick(txt,lv.quran?'qf':'')}
 function takeOut(b,cls){G.bricks=G.bricks.filter(x=>x!==b);if(cls){b.el.classList.add(cls);setTimeout(()=>b.el.remove(),460)}else b.el.remove()}
 function loop(t){if(!G||!G.run)return;const dt=Math.min(.05,(t-G.last)/1000);G.last=t;

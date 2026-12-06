@@ -17,7 +17,7 @@ function C(){const a=A(),hz=J('usul5_hifz_v1').done||{},w=state.wird||{};
   if(O()&&O().profile)a.wins=O().profile.wins||0;
   return {stars:Object.values(state.stars||{}).reduce((s,x)=>s+x,0),stages:STAGES.filter(s=>state.stars[s.id]>0).length,all:allDone(),
     hifz:Object.keys(hz).length,tilawa:a.tilawa|0,pray:a.prayN|0,fiqh:fiqhPts(),fiqh2:fiqhBoth(),sal:a.sal|0,salM:window.Aamal?Aamal.salWin():0,tas:a.tas|0,
-    wins:a.wins|0,akhlaq:a.akhlaq|0,deeds:a.gN|0,wird:w.best|0,cups:window.Cups?Cups.n:0,floors:window.Bayt?Bayt.done:0}}
+    wins:a.wins|0,akhlaq:a.akhlaq|0,deeds:a.gN|0,wird:w.best|0,cups:window.Cups?Cups.n:0,floors:window.Bayt?Bayt.done:0,asma:a.asmN|0,masum:a.masum|0}}
 
 const TIERS=[{e:'🥉',n:'برونزي',xp:10,c:'#b06a2c'},{e:'🥈',n:'فضّي',xp:25,c:'#6f7f8f'},{e:'🥇',n:'ذهبي',xp:50,c:'#c98a12'},{e:'💎',n:'ماسي',xp:100,c:'#2f8fd0'}];
 const MEDALS=[
@@ -32,10 +32,11 @@ const MEDALS=[
  {id:'akhlaq',e:'🌷',n:'صاحب الأخلاق',       k:'akhlaq',at:[1,4,10,25],   u:'جولة ممتازة في «اختبر نفسك»',go:'nafsak'},
  {id:'wird',  e:'🔥',n:'المواظب',            k:'wird',  at:[3,7,15,30],   u:'يومًا متتاليًا في الورد',go:'wird'},
  {id:'banna', e:'🏡',n:'بنّاء الجنة',        k:'cups',  at:[3,15,40,80],  u:'كأس 🏆',                go:'bayt'},
- {id:'garden',e:'🌱',n:'حديقة الأعمال',      k:'deeds', at:[10,50,150,400],u:'عمل صالح زيّن بيتك',   go:'bayt'}];
+ {id:'garden',e:'🌱',n:'حديقة الأعمال',      k:'deeds', at:[10,50,150,400],u:'عمل صالح زيّن بيتك',   go:'bayt'},
+ {id:'asma',  e:'🌹',n:'حافظ أسماء الله',     k:'asma',  at:[10,20,30,99],  u:'اسمًا من أسماء الله حفظته',go:'asma'}];
 // مستوى كل نوع من الأعمال في الملف
 const DLV=[1,5,15,40,100];
-const DGO={ctst:'contest',sal:'sal',tas:'tas',pray:'pray',ayah:'hifz',fiqh:'salah',hifz:'hifz',akhlaq:'nafsak',wird:'wird',dars:'map',win:'online'};
+const DGO={asma:'asma',ctst:'contest',sal:'sal',tas:'tas',pray:'pray',ayah:'hifz',fiqh:'salah',hifz:'hifz',akhlaq:'nafsak',wird:'wird',dars:'map',win:'online'};
 function deedsHTML(){const gc=A().gc||{},G=Aamal.GROW;
   return Object.entries(G).map(([k,g])=>{const n=gc[k]|0,lv=DLV.filter(x=>n>=x).length,nx=DLV[lv],pv=lv?DLV[lv-1]:0,f=nx?(n-pv)/(nx-pv):1;
     return `<button class="dl ${n?'':'z'}" data-dg="${k}"><span class="e">${g[0]}</span><span class="tx"><b>${g[4]}</b><small>${ar(n)} · ${lv?'⭐'.repeat(lv):'لم يبدأ بعد'}</small><div class="bar2"><i style="width:${Math.round(f*100)}%"></i></div></span></button>`}).join('')}
@@ -49,12 +50,15 @@ const TITLES=[
  {id:'muhib',e:'💚',n:'كثير الصلوات',       c:c=>c.sal>=100,   how:SL('صلِّ على النبي وآله ١٠٠ مرة')},
  {id:'khuluq',e:'🌷',n:'صاحب الخُلق الجميل',   c:c=>c.akhlaq>=4,  how:'٤ جولات ممتازة في «اختبر نفسك»'},
  {id:'muwa', e:'🔥',n:'المواظب على الورد',     c:c=>c.wird>=7,    how:'سلسلة ٧ أيام في الورد اليومي'},
- {id:'jannah',e:'👑',n:'جامع الكؤوس',            c:c=>c.cups>=40,   how:'اجمع ٤٠ كأسًا'}];
+ {id:'jannah',e:'👑',n:'جامع الكؤوس',            c:c=>c.cups>=40,   how:'اجمع ٤٠ كأسًا'},
+ {id:'asma',e:'🌹',n:'حافظ أسماء الله الحسنى', c:c=>c.asma>=30,   how:'احفظ ٣٠ اسمًا من أسماء الله'}];
+if(!(window.Sunna&&Sunna.on))TITLES.push({id:'masum',e:'✨',n:'محبّ المعصومين',c:c=>c.masum>0,how:'احفظ المعصومين الأربعة عشر بالترتيب'});
 const LEVELS=[[1,'🌱','برعم الخير'],[3,'🌿','غصن طيّب'],[5,'⭐','نجمة لامعة'],[7,'🌙','قمر منير'],[9,'☀️','شمس مشرقة'],[11,'🏇','فارس الإيمان'],[13,'🦅','صقر الهدى'],[15,'🦁','أسد الحق'],[17,'🏔️','جبل الثبات'],[19,'🛡️','حارس الدين'],[21,'📜','طالب العلم'],[23,'🕯️','سراج الليل'],[25,'💎','جوهرة نادرة'],[28,'🏰','قصر النور'],[31,'🌊','بحر العطاء'],[34,'🕊️','حمامة السلام'],[37,'🚩','راية النصر'],[40,'👑','تاج الجنة']]; // كل لقب مرة واحدة فقط، مرتّبة صعودًا
 const tierOf=(m,c)=>m.at.filter(x=>c[m.k]>=x).length; // 0..4
 function xpOf(c){let x=c.deeds*3+c.stars*5+c.stages*10+c.hifz*15+c.tilawa*2+c.pray*3+c.fiqh*10+Math.floor(c.sal/10)*4+Math.floor(c.tas/10)*3+c.wins*10+c.akhlaq*8+c.wird*4+c.cups*3;
   MEDALS.forEach(m=>{for(let t=0;t<tierOf(m,c);t++)x+=TIERS[t].xp});TITLES.forEach(t=>{if(t.c(c))x+=30});
   x+=(A().ytXp|0); // (v32.0) زيارات دار الأيتام في المدينة
+  x+=(A().asmXp|0); // (v35.1) أسماء الله والمعصومون (asma.js)
   x+=(A().xpAdj|0); // نقاط تضيفها أو تخصمها الإدارة (idara.js)
   return Math.max(0,x)}
 const need=L=>15*L*(L-1); // XP لبداية المستوى L
@@ -87,7 +91,7 @@ const AREAS=[
  {id:'qr',n:'القرآن',e:'📖',m:['hifz','tilawa'],t:['صديق القرآن','حافظ القرآن'],go:'hifz',how:'احفظ السور وسمّعها بصوتك'},
  {id:'ch',n:'التحديات',e:'⚔️',m:['champ'],t:['مقدام التحديات','سيّد الميدان'],go:'contest',how:'العب التحديات أونلاين وافز'},
  {id:'ak',n:'الأخلاق',e:'🌷',m:['akhlaq'],t:['صاحب الخُلق','زينة الأخلاق'],go:'nafsak',how:'أجب إجابات ممتازة في «اختبر نفسك»'},
- {id:'dk',n:'الذكر',e:'💚',m:['sal','tas'],t:['الذاكر الصغير',SL('محبّ النبي وآله')],go:'sal',how:SL('صلِّ على النبي وآله وسبّح الله بصوتك')}];
+ {id:'dk',n:'الذكر',e:'💚',m:['sal','tas','asma'],t:['الذاكر الصغير',SL('محبّ النبي وآله')],go:'sal',how:SL('صلِّ على النبي وآله وسبّح الله بصوتك')}];
 const areaTier=(a,s)=>Math.max(...a.m.map(id=>s.tiers[id]|0));
 function autoTitle(s){const r=AREAS.map(a=>({a,t:areaTier(a,s)})).filter(x=>x.t>0).sort((x,y)=>y.t-x.t);
   if(!r.length)return null;const strong=r.filter(x=>x.t>=2);
@@ -604,7 +608,7 @@ function bindDo(el,ret){el.querySelectorAll('[data-do]').forEach(b=>b.onclick=()
 function goTo(g,ret){const click=s=>{const e=$(s);e&&e.click()};
   ({sal:()=>count('sal',ret),tas:()=>count('tas',ret),pray:()=>window.Salah&&Salah.openPray(),salah:()=>window.Salah&&Salah.open(),
     hifz:()=>click('#openHifz'),contest:()=>click('#openContest'),nafsak:()=>click('#openNafsak'),bayt:()=>click('#openBayt'),wird:()=>click('#openWird'),
-    online:()=>{window.onlineReturn=openProfile;openOnline()},map:goHome})[g]()}
+    asma:()=>window.Asma&&Asma.open(),online:()=>{window.onlineReturn=openProfile;openOnline()},map:goHome})[g]()}
 
 /* ---------- عدّاد الصلاة على النبي والتسبيح بالصوت ---------- */
 const PHR={sal:{t:SL('💚 صلِّ على النبي وآله'),p:SL('اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ'),e:'💚',why:'«من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا»'},

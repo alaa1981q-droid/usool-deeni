@@ -171,6 +171,7 @@ function gIndex(){const L=[
   ['🕰️','أوقات الأذان','اذان اوقات الصلاة فجر ظهر مغرب','🕌 الصلاة',()=>{try{Adhan.settings()}catch(e){}}],
   ['🧭','اتجاه القبلة','قبله القبله الكعبه بوصله اتجاه','🕌 الصلاة',()=>{try{Adhan.qibla()}catch(e){}}],['📍','حدّد مدينتي تلقائيًا (GPS)','gps موقع مدينتي تلقائي جي بي اس','🕌 الصلاة',()=>{try{Adhan.gpsAsk()}catch(e){}}],
   ['⭐','أنا حافظ صغير','حفظ قران سور قراءة تلاوة الحمد الفاتحة التوحيد الاخلاص الناس الفلق المسد النصر الكافرون الكوثر الماعون قريش الفيل العصر','📖 القرآن',clk('#openHifz')],
+  ['🌹','أسماء الله الحسنى','اسماء الله الحسنى حفظ ورد ذكر الرحمن الرحيم المعصومين الائمة الاربعة عشر','💚 الذكر',()=>window.Asma&&Asma.open()],
   ['📗','الكتاب المصوّر','كتاب قراءة صفحات صور','📚 الكتاب',clk('#openBook')],['⬇️','حمّل الكتاب','تحميل pdf الكتاب','📚 الكتاب',clk('#dlBook')],
   ['📜','قصص الأنبياء','قصص قصة ادم نوح ابراهيم موسى يوسف محمد انبياء','📜 القصص',clk('#openQisas')],
   ['🏆','مسابقة الأبطال','مسابقة لعبة صديق اونلاين تحدي','🎮 الألعاب',clk('#openContest')],['🧠','اختبر نفسك','اختبار امتحان اسئلة','🎮 الألعاب',clk('#openNafsak')],
@@ -212,7 +213,7 @@ function openSearch(){snd();const L=gIndex(),C=[['#dff5e3','#9fd3aa'],['#dcecff'
   ov.querySelector('.cl').onclick=()=>{snd();ov.remove()};
   R.onclick=e=>{const b=e.target.closest('button');if(!b)return;snd();const x=L[+b.dataset.i];ov.remove();try{x[4]()}catch(er){console.error(er)}}}
 gs.onclick=openSearch;window.gSearch=openSearch;
-function order(){const seq=['#openBayt','#homeSocial','#openWird',dur,'#openSalah','#openHifz',more];
+function order(){const seq=['#openBayt','#homeSocial','#openWird',dur,'#openSalah','#openHifz','#openAsma',more];
   const ft=$q('#home>.footer-links')||$q('#verLine');
   seq.forEach(x=>{const e=typeof x=='string'?$q(x):x;if(e&&ft)home.insertBefore(e,ft)});
   // بيتي في الجنة يبقى أول شيء تحت اللافتة
