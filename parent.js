@@ -42,10 +42,29 @@ css.textContent=`
 .pbars{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:70px;margin:8px 0 2px}.pbars span{flex:1;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--muted);height:100%}
 .pbars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#c9d8cf;min-height:4px}.pbars span.on i{background:linear-gradient(#3fbf6f,#14794f)}
 .pyv{display:flex;gap:10px;align-items:center;margin:10px 0 4px;padding:8px;border-radius:16px;background:#fff;border:2px solid #ffd0cc;text-decoration:none;color:#3a2a2a;box-shadow:0 4px 0 #f0b4ae,0 8px 14px #0002,inset 0 2px 0 #fff}.pyv img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#eee}.pyv span{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:right}.pyv small{font-size:12px;font-weight:800;color:#e2231a}.pyv b{font-size:15px;font-weight:900;line-height:1.35}.pyv i{font-style:normal;font-size:13px;font-weight:800;color:#e2231a}
-.pyt{display:block;margin:10px 0 4px;padding:11px 12px;border-radius:16px;background:linear-gradient(180deg,#ff5a4f,#e2231a);color:#fff;font-weight:900;font-size:17px;text-decoration:none;text-align:center;box-shadow:0 4px 0 #a5140e,0 8px 14px #0002,inset 0 2px 0 #ffffff55}.pyt small{display:block;font-size:12.5px;font-weight:700;opacity:.92}.pyt:active{transform:translateY(3px);box-shadow:0 1px 0 #a5140e}
-.pyt.plib{margin-top:8px;background:linear-gradient(180deg,#24336e,#0d1530);color:#e3bf6a;box-shadow:0 4px 0 #050a1c,0 8px 14px #0002,inset 0 2px 0 #ffffff33}.pyt.plib small{color:#ece7da}.pyt.plib:active{box-shadow:0 1px 0 #050a1c}
-.pyt.pweb{margin-top:8px;background:linear-gradient(180deg,#3bb46e,#1f8a4c);box-shadow:0 4px 0 #14603a,0 8px 14px #0002,inset 0 2px 0 #ffffff55}.pyt.pweb:active{box-shadow:0 1px 0 #14603a}
-.psoc{display:flex;gap:8px;margin:8px 0 4px}.psoc a{flex:1;display:block;padding:10px 6px;border-radius:16px;color:#fff;font-weight:900;font-size:15.5px;text-decoration:none;text-align:center}.psoc .pig{background:linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9);box-shadow:0 4px 0 #8e1f50,0 8px 14px #0002,inset 0 2px 0 #ffffff55}.psoc .ptt{background:linear-gradient(180deg,#3a3a3a,#111);box-shadow:0 4px 0 #000,0 8px 14px #0002,inset 0 2px 0 #ffffff33}.psoc a:active{transform:translateY(3px)}
+.modal:has(#pgFull){padding:0}.modal:has(#pgFull) .in{max-width:520px;max-height:none;height:100vh;height:100dvh;border-radius:0;padding:0 14px 18px;background:#f4faf6;text-align:right}
+#pgFull .nav:last-child{position:sticky;bottom:-18px;background:linear-gradient(rgba(244,250,246,.85),#f4faf6 30%);margin:10px -14px -18px;padding:10px 14px 14px;z-index:2}
+.phd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:0 -14px 12px;padding:12px 14px;background:linear-gradient(160deg,#1f9a66,#0e5a3a);color:#fff;box-shadow:0 4px 14px #0e5a3a44}
+.phx{flex:none;width:38px;height:38px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font:inherit;font-size:20px;font-weight:900;cursor:pointer}
+.pht{flex:1;min-width:0}.pht b{display:block;font-size:19px}.pht small{display:block;font-size:12.5px;font-weight:700;opacity:.9}.phe{font-size:30px;flex:none}
+.prep{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:right;cursor:pointer;padding:14px;border-radius:20px;border:0;color:#fff;background:linear-gradient(160deg,#3fbf6f,#14794f);box-shadow:0 5px 0 #0e5a3a,0 10px 18px #14794f33,inset 0 2px 0 #ffffff55}
+.prep .pi{font-size:38px}.prep .pt{flex:1}.prep b{display:block;font-size:18px}.prep small{display:block;font-size:13px;font-weight:700;opacity:.92}.prep .pa{font-size:30px;font-weight:900}.prep:active{transform:translateY(3px);box-shadow:0 2px 0 #0e5a3a}
+.psec{margin:18px 2px 8px;font-weight:900;font-size:16px;color:#0e5a3a}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pgrid .wide{grid-column:1/-1}
+.ptile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:18px;border:2px solid var(--d);background:var(--c);font:inherit;font-weight:900;font-size:15.5px;color:#2c3a33;cursor:pointer;text-align:center;box-shadow:0 4px 0 var(--d),inset 0 2px 0 #fff}
+.ptile span{font-size:30px}.ptile small{font-size:12px;font-weight:700;color:#5d6f66}.ptile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.plist{background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.psw{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:#fff;font:inherit;text-align:right;cursor:pointer;color:var(--ink)}.psw+.psw{border-top:1px dashed var(--line)}
+.psw .pi{font-size:24px}.psw .pt{flex:1;min-width:0}.psw b{display:block;font-size:15px}.psw small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.psw i{flex:none;font-style:normal;font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef1ef;color:#6b7c72}.psw i.on{background:#1fa463;color:#fff}
+.plk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,var(--g));color:#fff;font-weight:900;font-size:15px;text-decoration:none;text-align:center;box-shadow:0 4px 0 var(--s),0 8px 14px #0002,inset 0 2px 0 #ffffff44}
+.plk span{font-size:28px}.plk small{font-size:11.5px;font-weight:700;opacity:.9;direction:rtl}.plk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
+.ppriv{display:block;text-align:center;font-size:13.5px;font-weight:700;color:var(--muted);margin:14px 0 2px}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pstats div{background:var(--c);border-radius:18px;padding:12px 8px;text-align:center;font-weight:800;font-size:13.5px;color:#3a4a42;border-bottom:4px solid var(--d)}
+.pstats b{display:block;font-size:30px;line-height:1.2;color:var(--d)}.pstats b small{font-size:15px}
+.pcard{background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 12px;margin-top:12px}.pcard .prow:last-child{border-bottom:0}
+.pct{font-weight:900;color:#0e5a3a;margin:4px 0 2px}
+.pnote{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}
 .mdhg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdht{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;border:2px solid var(--d);background:var(--c);font:inherit;font-weight:900;font-size:16px;color:#2c3a33;cursor:pointer;box-shadow:0 4px 0 var(--d),0 8px 14px #0001,inset 0 2px 0 #fff}.mdht span{font-size:26px}.mdht small{font-size:12px;color:#14794f}.mdht.on{outline:3px solid #1fa463}.mdht:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.mdht:first-child{grid-column:1/-1}
 .ptip{background:#fff8e6;border:2px solid #f2d88a;border-radius:16px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.8;text-align:right}
 `;
@@ -89,39 +108,60 @@ function tips(d){
   if(d.prayN==0)t.push('لم يسجّل صلوات هذا الأسبوع. يمكنكم تشجيعه على «سجلّ صلاتي».');
   return t;
 }
+/* v34.6 صفحة الأهل بملء شاشة الموبايل: واجهة مرتّبة بمربعات، وتفاصيل التقرير داخل «📊 تقرير الأسبوع» فقط */
+const LIB='https://claude.ai/artifact/2WtgvcP2YdbxcaAaKZ3oxw',WEB='https://claude.ai/artifact/GkFzJJze2b2T3GckuzUFHW';
+const pHead=(t,sub,back)=>`<div class="phd">${back?'<button class="phx" id="pgBack" aria-label="رجوع">→</button>':'<button class="phx" data-close aria-label="إغلاق">✕</button>'}<div class="pht"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span class="phe">👨‍👩‍👧</span></div>`;
+function home(){
+  const d=data(),gps=window.Adhan&&Adhan.gps,low=window.isLow&&isLow();
+  modal(`<div id="pgFull">${pHead('صفحة الأهل','لمتابعة '+esc2(d.name)+' وإعدادات التطبيق')}
+    <button class="prep" id="pgRep"><span class="pi">📊</span><span class="pt"><b>تقرير ${esc2(d.name)} هذا الأسبوع</b><small>النشاط، الأسئلة، الصلاة، الحفظ، ونصائح لكم</small></span><span class="pa">‹</span></button>
+    <div class="psec">🌱 لطفلي</div>
+    <div class="pgrid">
+      <button class="ptile" id="pgTask" style="--c:#fff4d6;--d:#efd48a"><span>📝</span>مهمة لطفلي<small>اكتبوا له مهمة اليوم</small></button>
+      <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
+      <button class="ptile wide" id="pgMdh" style="--c:#e3f6e9;--d:#a9dcb8"><span>🕌</span>طريقة صلاة العائلة: المذهب ${mName()}<small>الوضوء والصلاة والأسئلة على طريقة عائلتكم ✏️</small></button>
+    </div>
+    <div class="psec">⚙️ الإعدادات</div>
+    <div class="plist">
+      <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
+      <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
+    </div>
+    <div class="psec">🔗 تابعونا</div>
+    <div id="pgYt"></div>
+    <div class="pgrid">
+      <a class="plk" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener" style="--g:#ff5a4f,#e2231a;--s:#a5140e"><span>📺</span>قناتنا على YouTube<small>شرح التطبيق ودروس الكتاب</small></a>
+      <a class="plk" href="${LIB}" target="_blank" rel="noopener" style="--g:#24336e,#0d1530;--s:#050a1c;color:#e3bf6a"><span>📚</span>مكتبة الشيخ<small>كتب للقراءة والتحميل مجانًا</small></a>
+      <a class="plk" href="${WEB}" target="_blank" rel="noopener" style="--g:#3bb46e,#1f8a4c;--s:#14603a"><span>🌐</span>موقع الشيخ<small>دروس وأعمال الشيخ</small></a>
+      <a class="plk" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--g:#f9a03f,#e1306c 55%,#8a3ab9;--s:#8e1f50"><span>📸</span>انستغرام<small>alaa.almotory</small></a>
+      <a class="plk wide" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--g:#3a3a3a,#111;--s:#000"><span>🎵</span>تيك توك<small>jannati_iq.5</small></a>
+    </div>
+    <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
+    <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,
+    ()=>{$('#modalIn').scrollTop=0;ytLast();$('#pgRep').onclick=report;$('#pgMdh').onclick=()=>mPick(home);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};
+      $('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};
+      $('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
+        document.documentElement.classList.toggle('lowfx',on);const i=$('#pgLow i');i.textContent=on?'شغّال':'مطفأ';i.className=on?'on':''}})}
 function report(){
   const d=data(),mx=Math.max(1,...d.days.map(x=>x.q));
-  modal(`<div style="font-size:46px">👨‍👩‍👧</div><h3 style="margin:2px 0">تقرير ${esc2(d.name)} هذا الأسبوع</h3>
-    <div class="pbars" dir="ltr">${d.days.map(x=>`<span class="${x.q?'on':''}"><i style="height:${Math.round(8+x.q/mx*52)}px"></i>${x.q?ar(x.q):''}<small>${x.n}</small></span>`).join('')}</div>
-    <div style="text-align:center;font-size:12px;color:var(--muted)">عدد الأسئلة كل يوم</div>
-    <div class="prow"><span>أيام النشاط</span><b>${ar(d.active)} من ٧</b></div>
-    <div class="prow"><span>الأسئلة المجاب عنها</span><b>${ar(d.q)}</b></div>
-    <div class="prow"><span>نسبة الإجابات الصحيحة</span><b>${d.q?ar(d.acc)+'٪':'—'}</b></div>
-    <div class="prow"><span>أيام الورد اليومي</span><b>${ar(d.wirdN)} من ٧</b></div>
-    <div class="prow"><span>أيام متتالية بالورد</span><b>${ar(d.streak)}</b></div>
-    <div class="prow"><span>الصلوات المسجّلة</span><b>${ar(d.prayN)}</b></div>${window.Hijab&&Hijab.girl()?`<div class="prow"><span>🧕 أيام مهمة الحجاب</span><b>${ar(Hijab.st.n|0)}</b></div>`:''}
-    <div class="prow"><span>المراحل المكتملة</span><b>${ar(d.done)} من ${ar(STAGES.length)}</b></div>
-    <div class="prow"><span>سور محفوظة</span><b>${ar(d.hifz)}</b></div>
-    <div class="prow"><span>قصص أنبياء قرأها</span><b>${ar(d.qisas)}</b></div>
-    <div class="prow"><span>مرات الصلاة على النبي (المجموع)</span><b>${ar(d.sal)}</b></div>
-    <div class="prow"><span>مرات التسبيح (المجموع)</span><b>${ar(d.tas)}</b></div>
-    <div class="prow"><span>أسئلة تنتظر المراجعة</span><b>${ar(d.miss)}</b></div>
-    ${mydHTML()}
-    <div class="ptip">${tips(d).map(x=>'• '+x).join('<br>')}</div>
-    <p style="font-size:12px;color:var(--muted);margin:4px 0">الأرقام محفوظة على هذا الجهاز فقط، وتبدأ من يوم تحديث التطبيق.</p>
-    <div class="nav"><button class="btn gold" id="pgTask">📝 مهمة لطفلي</button><button class="btn gold" id="pgRem">🔔 تذكير يومي</button></div>
-    <button class="btn gold" id="pgMdh" style="width:100%;margin-top:8px">🕌 طريقة صلاة العائلة: <b>المذهب ${mName()}</b> ✏️<small style="display:block;font-size:12px;font-weight:700">الوضوء والصلاة والأسئلة على طريقة عائلتكم</small></button>
-    <button class="btn sec" id="pgGps" style="width:100%;margin-top:6px">📍 تحديد المدينة تلقائيًا (GPS): <b>${window.Adhan&&Adhan.gps?'شغّال ✔':'مطفأ'}</b><small style="display:block;font-size:12px;font-weight:700">لأوقات الصلاة والقبلة أينما سافرتم · موقع تقريبي يبقى على الجهاز</small></button>
-    <button class="btn sec" id="pgLow" style="width:100%;margin-top:6px">📱 وضع التلفونات البسيطة: <b>${window.isLow&&isLow()?'شغّال ✔':'مطفأ'}</b><small style="display:block;font-size:12px;font-weight:700">إذا التطبيق يعلّق: يوقف الحركات الزخرفية ويخفّف المدينة</small></button>
-    <div id="pgYt"></div>
-    <a class="pyt" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener">📺 قناتنا على YouTube<small>شرح التطبيق ودروس من الكتاب</small></a>
-    <a class="pyt plib" href="https://claude.ai/artifact/2WtgvcP2YdbxcaAaKZ3oxw" target="_blank" rel="noopener">📚 مكتبة الشيخ علاء المطوري<small>كتب في العقيدة والتفسير، اقرأها أو حمّلها مجانًا</small></a>
-    <a class="pyt pweb" href="https://claude.ai/artifact/GkFzJJze2b2T3GckuzUFHW" target="_blank" rel="noopener">🌐 موقع الشيخ: دروس وأعمال<small>كل دروس الشيخ وأعماله بمكان واحد</small></a>
-    <div class="psoc"><a class="pig" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener">📸 انستغرام</a><a class="ptt" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener">🎵 تيك توك</a></div>
-    <a href="privacy.html" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:14px;font-weight:700;color:var(--muted);margin:4px 0">🔒 سياسة الخصوصية</a>
-    <div class="nav"><button class="btn gold" id="pgSend">📤 أرسل التقرير</button><button class="btn sec" data-close>إغلاق</button></div>`,
-    ()=>{ytLast();$('#pgMdh').onclick=()=>mPick(report);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};$('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};$('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
-        document.documentElement.classList.toggle('lowfx',on);$('#pgLow b').textContent=on?'شغّال ✔':'مطفأ'};$('#pgSend').onclick=()=>{const t=text(d);
+  const row=(a,b)=>`<div class="prow"><span>${a}</span><b>${b}</b></div>`;
+  modal(`<div id="pgFull">${pHead('تقرير '+esc2(d.name),'آخر ٧ أيام',1)}
+    <div class="pstats">
+      <div style="--c:#e3f6e9;--d:#1fa463"><b>${ar(d.active)}<small>/٧</small></b>أيام النشاط</div>
+      <div style="--c:#e5f0fd;--d:#2f6fc0"><b>${ar(d.q)}</b>سؤال أجاب عنه</div>
+      <div style="--c:#fff4d6;--d:#b9851a"><b>${d.q?ar(d.acc)+'٪':'—'}</b>إجابات صحيحة</div>
+      <div style="--c:#efe8fb;--d:#7a52c7"><b>${ar(d.prayN)}</b>صلاة مسجّلة</div>
+    </div>
+    <div class="pcard"><div class="pct">📈 عدد الأسئلة كل يوم</div>
+      <div class="pbars" dir="ltr">${d.days.map(x=>`<span class="${x.q?'on':''}"><i style="height:${Math.round(8+x.q/mx*52)}px"></i>${x.q?ar(x.q):''}<small>${x.n}</small></span>`).join('')}</div></div>
+    <div class="ptip"><b>💡 نصائح لكم</b><br>${tips(d).map(x=>'• '+x).join('<br>')}</div>
+    <div class="pcard"><div class="pct">📖 التعلّم</div>
+      ${row('المراحل المكتملة',ar(d.done)+' من '+ar(STAGES.length))}${row('سور محفوظة',ar(d.hifz))}${row('قصص أنبياء قرأها',ar(d.qisas))}${row('أسئلة تنتظر المراجعة',ar(d.miss))}</div>
+    <div class="pcard"><div class="pct">🤲 العبادة والذكر</div>
+      ${row('أيام الورد اليومي',ar(d.wirdN)+' من ٧')}${row('أيام متتالية بالورد',ar(d.streak))}${window.Hijab&&Hijab.girl()?row('🧕 أيام مهمة الحجاب',ar(Hijab.st.n|0)):''}${row('الصلاة على النبي (المجموع)',ar(d.sal))}${row('التسبيح (المجموع)',ar(d.tas))}</div>
+    <div class="pcard">${mydHTML()}</div>
+    <p class="pnote">الأرقام محفوظة على هذا الجهاز فقط، وتبدأ من يوم تحديث التطبيق.</p>
+    <div class="nav"><button class="btn gold" id="pgSend">📤 أرسل التقرير</button><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
+    ()=>{$('#modalIn').scrollTop=0;$('#pgBack').onclick=home;$('#pgBack2').onclick=home;$('#pgSend').onclick=()=>{const t=text(d);
       if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}})}
 function gate(next){
   const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
@@ -129,7 +169,7 @@ function gate(next){
     <div class="pgate"><input id="pgIn" inputmode="numeric" autocomplete="off"></div><div class="fb" id="pgMsg"></div>
     <div class="nav"><button class="btn gold" id="pgOk">افتح</button><button class="btn sec" data-close>رجوع</button></div>`,
     ()=>{const go=()=>{const v=String($('#pgIn').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
-      if(+v===a*b){closeModal();typeof next=='function'?setTimeout(next,60):report()}else{$('#pgMsg').className='fb bad';$('#pgMsg').textContent='جواب غير صحيح، جرّب مرة ثانية'}};
+      if(+v===a*b){closeModal();typeof next=='function'?setTimeout(next,60):home()}else{$('#pgMsg').className='fb bad';$('#pgMsg').textContent='جواب غير صحيح، جرّب مرة ثانية'}};
       $('#pgOk').onclick=go;$('#pgIn').onkeydown=e=>{if(e.key=='Enter')go()}})}
 const btn=document.createElement('button');btn.className='link-btn';btn.id='parentBtn';btn.textContent='👨‍👩‍👧 للأهل';btn.onclick=gate;
 const foot=document.querySelector('#home .footer-links');if(foot)foot.appendChild(btn);
@@ -149,5 +189,5 @@ function mNote(){let el=document.getElementById('mdhNote');const later=+(localSt
   el.onclick=e=>{if(e.target.closest('.x')){e.stopPropagation();localStorage.setItem('usul5_mdhLater',Date.now()+3*864e5);mNote();return}
     gate(()=>mPick(()=>{el.dataset.k='';mNote()}))}}
 setTimeout(mNote,1200);setInterval(mNote,4000);
-window.Parent={report,gate,mNote};
+window.Parent={home,report,gate,mNote};
 })();
