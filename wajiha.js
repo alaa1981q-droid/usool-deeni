@@ -55,6 +55,11 @@ css.textContent=`
 #wjHappy .e{font-size:38px;line-height:1}#wjHappy .t{flex:1;min-width:0}#wjHappy b{display:block;font-size:16px;color:#5a4a1a}#wjHappy small{display:block;font-size:13px;font-weight:700;color:#7a6a3a}
 #wjHappy .hb{height:12px;border-radius:8px;background:#efe6d2;overflow:hidden;margin-top:4px}#wjHappy .hb i{display:block;height:100%;border-radius:8px;transition:width .6s}
 #home .wjtile .cup{font-size:34px}#home .wjmore{background:linear-gradient(160deg,#fff,#eef3ff);border-color:#a9bde8;box-shadow:0 5px 0 #a9bde8}
+/* (v35.2) طلب الشيخ: الواجهة طويلة و«المزيد» بقي وحده → شريط عريض نحيف بالأسفل + بطاقات أقصر */
+#home #wjMoreBtn{grid-column:1/-1;flex-direction:row!important;align-items:center;justify-content:center;gap:10px;min-height:0!important;padding:8px 14px!important;text-align:right}
+#home #wjMoreBtn .cup,#home #wjMoreBtn .cup svg{width:34px!important;height:34px!important;font-size:26px!important;margin:0!important}
+#home #wjMoreBtn b{display:inline;font-size:16px}#home #wjMoreBtn small{display:inline;margin-right:6px;font-size:12.5px}
+#home #wjDurBtn small,#home #openSalah small,#home #openHifz small,#home #openAsma small,#home #openSalah .sub,#home #openHifz .sub,#home #openAsma .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #home .wjdur{background:linear-gradient(160deg,#fff,#fff4dc);border-color:#efc66a;box-shadow:0 5px 0 #efc66a}
 #home>.stats,#home #hFrBtn,#home #hHeBtn,#home>.footer-links{display:none!important}
 #bayt #mdOpen,#bayt #v3Open,#bayt #jFr,#madina #md3d{display:none!important}

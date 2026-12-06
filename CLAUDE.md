@@ -219,3 +219,6 @@ When the owner says «ميادين النصر» (or «لعبة الغزوات / 
 - questions.js: 22 Imam Hussain questions `st:4,r:4` (Sunni drops st 4).
 - bayt.js floor 4 «آياتٌ أحفظها»: `easy:true`, no decoy words, speed 30, 7 lives, 480 s, 5 hints; the needed word falls more often.
 - ALL NEW TEXTS BY CLAUDE (names list, Ma'sumeen order: النبي، علي، فاطمة، الحسن، الحسين… المهدي; Hussain questions) — OWNER MUST REVIEW.
+
+## v35.2 (2026-12-06) — الواجهة أقصر
+- Owner screenshot: «الواجهة صارت طويلة… واحد آخر خيار وحده». wajiha.js CSS: «☰ المزيد» `#wjMoreBtn` is now a slim full-width bar (one line, ~54px) at the bottom instead of a lone half tile; subtitles of دروس/صلاة/حافظ/أسماء clamped to 2 lines. Half tiles now pair up (شجرة+آية، دروس+صلاة، حافظ+أسماء). Full-width hmtile/hjTile are unaffected.
