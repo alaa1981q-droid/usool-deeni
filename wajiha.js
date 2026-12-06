@@ -60,6 +60,19 @@ css.textContent=`
 #bayt #mdOpen,#bayt #v3Open,#bayt #jFr,#madina #md3d{display:none!important}
 #wjMoreBody,#wjDurBody{flex:1;padding:4px 2px 18px;display:flex;flex-direction:column;gap:10px}
 #wjMoreBody .bookcard,#wjMoreBody .wdcard{margin:0}
+/* (v34.8) طلب الشيخ: «المزيد صايرة هوسة» — مربعات اثنين اثنين، والكتب كلها في «📚 كتبي» */
+#wjMoreBody{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:12px}#wjMoreBody>*:not(.bookcard),#wjMoreBody>.wide{grid-column:1/-1}
+#wjMoreBody>.bookcard{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:112px;padding:12px 8px;border-radius:22px;background:linear-gradient(170deg,#fff,var(--tb,#fff8e6))}
+#wjMoreBody>.bookcard .go,#wjMoreBody>.bookcard small{display:none}#wjMoreBody>.bookcard .cup{width:auto;font-size:38px;line-height:1.15}#wjMoreBody>.bookcard b{font-size:16.5px;line-height:1.35}
+#wjMoreBody>.bookcard.wide{flex-direction:row;min-height:0;padding:10px 14px}#wjMoreBody>.bookcard.wide .cup{font-size:28px}
+html.sunni #wjBk{display:none!important}
+#wjGm{--tb:#fff1d6}#openSighar{--tb:#ffeef4}#openQisas{--tb:#f7efe6}#wjFr{--tb:#e9f8ef}#wjHe{--tb:#fff6d8}#wjHow{--tb:#f1f0fb}#wjPar{--tb:#e6f4fc}#wjFb{--tb:#f4f7f5}
+#wjBooksBody{flex:1;padding:6px 2px 18px;display:flex;flex-direction:column;gap:14px}#wjBooksHid{display:none}
+.wjbk{display:flex;gap:14px;align-items:center;padding:14px;border-radius:22px;background:#fff;border:2px solid var(--bc);box-shadow:0 5px 0 var(--bc),0 10px 18px #0001;text-align:right}
+.wjbk img{width:96px;flex:none;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.22)}.wjbk .t{flex:1;min-width:0}.wjbk h3{margin:0;font-size:19px;color:var(--deep)}.wjbk p{margin:2px 0 10px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.wjbk .bb{display:flex;gap:8px}.wjbk .bb button{flex:1;border:0;border-radius:14px;padding:9px 4px;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+.wjbk .rd{background:var(--gold);color:#4b3200;box-shadow:0 4px 0 #b9851a}.wjbk .dl{background:#1fa463;color:#fff;box-shadow:0 4px 0 #0e6b3f}.wjbk .dl small{display:block;font-size:11.5px;font-weight:800;opacity:.92}
+.wjbk .bb button:active{transform:translateY(3px);box-shadow:none}
 #wjMoreBody .hfbtn{margin:0}
 #wjAdm{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:20px;background:linear-gradient(160deg,#fff8e1,#fdeec0);border:2px solid #d9a92a;box-shadow:0 4px 0 #b8871a,0 8px 16px rgba(150,110,20,.18),inset 0 2px 0 #fff}
 #wjAdm[hidden]{display:none}
@@ -95,12 +108,26 @@ gamesB.insertAdjacentHTML('beforeend',`<button class="bookcard baytcard" id="wjO
 $q('#wjOld').onclick=()=>{snd();if(window.City3D&&City3D.oldHouse)City3D.oldHouse('game');else{try{Bayt.menu();show('bayt')}catch(e){}}};
 moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjGm" style="border-color:#f0a020;box-shadow:0 5px 0 #f3c56a"><span class="cup">🎮</span><span><b>ألعابي ومسابقاتي</b><small>مسابقة الأبطال، اختبر نفسك، لعبة الطوابق، راجع أخطائي</small></span><span class="go">‹</span></button>`);
 $q('#wjGm').onclick=()=>{snd();show('wjGames');scrollTo(0,0)};
-['#openBook','#openBook2','#openSighar','#dlBook','#dlBook2','#openQisas'].forEach(s=>{const e=$q(s);if(e)moreB.appendChild(e)});
+/* (v34.8) «📚 كتبي»: الكتابان في شاشة واحدة، ولكل كتاب «اقرأ» و«حمّل». الأزرار الأصلية تبقى مخفيّة هنا وتُضغط من الأزرار الجديدة (فيبقى عملها والبحث كما هو) */
+screen('wjBooks','📖 كتبي');$q('#wjBooks .back').onclick=()=>{snd();try{admMore()}catch(e){}show('wjMore');scrollTo(0,0)};
+const booksB=$q('#wjBooksBody'),bkHid=document.createElement('div');bkHid.id='wjBooksHid';
+['#openBook','#openBook2','#dlBook','#dlBook2'].forEach(s=>{const e=$q(s);if(e)bkHid.appendChild(e)});
+function drawBooks(){const n=($q('#dlBook .dlcnt .nn')||{}).textContent||'';
+  booksB.innerHTML=`<p class="bcap" style="text-align:center;margin:4px 0 0">${B('اقرأ','اقرئي')} الكتاب هنا، أو ${B('حمّله','حمّليه')} في هاتفك 📲</p>
+   <div class="wjbk" style="--bc:#e9d49a"><img src="p/01.webp" alt=""><div class="t"><h3>أصول ديني الخمسة</h3><p>الطبعة الجديدة بالصور والألوان</p>
+    <div class="bb"><button class="rd" data-k="#openBook">📖 اقرأ</button><button class="dl" data-k="#dlBook">⬇️ حمّل${n?`<small>${n} تحميلًا</small>`:''}</button></div></div></div>
+   <div class="wjbk" style="--bc:#f6c27a"><img src="p2/01.webp" alt=""><div class="t"><h3>🌈 أنا أعرف ديني</h3><p>كتاب مصوّر للصغار بكلمات بسيطة</p>
+    <div class="bb"><button class="rd" data-k="#openBook2">📖 اقرأ</button><button class="dl" data-k="#dlBook2">⬇️ حمّل</button></div></div></div>`;
+  booksB.appendChild(bkHid);
+  booksB.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{snd();const e=$q(b.dataset.k);e&&e.click()})}
+moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjBk" style="--tb:#eef6ff;border-color:#8fb4e6;box-shadow:0 5px 0 #b9d0f0"><span class="cup">📖</span><span><b>كتبي</b><small>اقرأ الكتابين أو حمّلهما</small></span><span class="go">‹</span></button>`);
+$q('#wjBk').onclick=()=>{snd();drawBooks();show('wjBooks');scrollTo(0,0)};
+['#openSighar','#openQisas'].forEach(s=>{const e=$q(s);if(e)moreB.appendChild(e)});
 moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjFr"><span class="cup">👥</span><span><b>أصدقائي</b><small>أضف صديقًا، وزُر بيوت أصدقائك ومدنهم</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjHe"><span class="cup">🏅</span><span><b>الأبطال</b><small>أبطال الأسبوع والسنة · العالم وبلدي · زُر مدنهم</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjHow"><span class="cup">❓</span><span><b>كيف ألعب؟</b><small>شرح سريع للتطبيق</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjPar" style="border-color:#3aa0d8;box-shadow:0 5px 0 #8cc9ee"><span class="cup">👨‍👩‍👧</span><span><b>للأهل</b><small>تقرير طفلكم، المهمّات، الإعدادات · بمسألة حسابية</small></span><span class="go">‹</span></button>
-  <button class="bookcard" id="wjFb"><span class="cup">📬</span><span><b>راسل الإدارة</b><small>مشكلة أو اقتراح · رسالة واحدة كل أسبوع</small></span><span class="go">‹</span></button>`);
+  <button class="bookcard wide" id="wjFb"><span class="cup">📬</span><span><b>راسل الإدارة</b><small>مشكلة أو اقتراح · رسالة واحدة كل أسبوع</small></span><span class="go">‹</span></button>`);
 $q('#wjPar').onclick=()=>{snd();if(window.Parent&&Parent.gate)Parent.gate();else{const b=$q('#parentBtn');b&&b.click()}};
 $q('#wjFb').onclick=()=>{snd();if(!window.Idara)return;const adm=window.isAdm&&isAdm();if(!adm&&window.Parent&&Parent.gate)Parent.gate(()=>Idara.feedback());else Idara.feedback()}; // v32.6 (شروط Google Play للأطفال): الكتابة الحرّة للإدارة بعد سؤال الأهل
 /* (v22.2) طلب الشيخ: حساب المدير مميّز — «المزيد» عنده صندوق ذهبي «👑 أدوات المدير» بدل «راسل الإدارة» */
