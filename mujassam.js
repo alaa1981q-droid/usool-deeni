@@ -1240,7 +1240,8 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       if(WALK&&wBad(G.position.x,G.position.z)&&!wBad(ox,oz)){G.position.x=ox;G.position.z=oz;s.w=.6+Math.random();return} // عقبة أمامها (شجرة، سياج) ⇒ تقف قليلًا ثم تختار مكانًا آخر
       let da=Math.atan2(dx,dz)-G.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));G.rotation.y+=da*Math.min(1,dt*3);G.position.y=Math.abs(Math.sin(t*4+i))*.03});
       dogA+=dt*.35;// (v35.7) الكلب يدور حول القطيع، وإن كان على دائرته شجرة أو سياج يأخذ دائرة أصغر/أكبر هناك (وينتقل إليها بنعومة)
-      let gx=FLK[0]+Math.cos(dogA)*5.6,gz=FLK[1]+Math.sin(dogA)*5.6*.75;if(WALK&&wBad(gx,gz))for(const rr of [4.8,6.4,4,7.2,3.2]){const x=FLK[0]+Math.cos(dogA)*rr,z=FLK[1]+Math.sin(dogA)*rr*.75;if(!wBad(x,z)){gx=x;gz=z;break}}
+      let gx=FLK[0]+Math.cos(dogA)*5.6,gz=FLK[1]+Math.sin(dogA)*5.6*.75;if(WALK&&wBad(gx,gz))for(const rr of [4.8,6.4,4,7.2,3.2]){const x=FLK[0]+Math.cos(dogA)*rr,z=FLK[1]+Math.sin(dogA)*rr*.75;if(!wBad(x,z)){gx=x;gz=z;break}}if(WALK&&wBad(gx,gz)){gx=DG.position.x;gz=DG.position.z} /* (v36.0) كل الدوائر مسدودة هنا: ينتظر مكانه */
+      if(WALK&&DG.userData.i&&wBad(DG.position.x,DG.position.z)){const q=wSnap([DG.position.x,DG.position.z]);DG.position.x=q[0];DG.position.z=q[1]} /* (v36.0) وإن وُجد فوق عقبة يخرج لأقرب مربع فارغ */
       const kk=DG.userData.i?Math.min(1,dt*4):1,nx=DG.position.x+(gx-DG.position.x)*kk,nz=DG.position.z+(gz-DG.position.z)*kk;
       if(!(DG.userData.i&&WALK&&wBad(nx,nz)&&!wBad(DG.position.x,DG.position.z))){DG.position.x=nx;DG.position.z=nz} // (v35.9) لا ينزلق عبر سياج: يقف حتى تبتعد دائرته عن العقبة
       DG.userData.i=1;DG.position.y=Math.abs(Math.sin(t*6))*.05;DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
@@ -1806,8 +1807,11 @@ function wAstar(a,b){const N=WNX*WNZ;if(!wG){wG=new Float32Array(N);wS=new Uint3
 function wSnap(p){if(!wBad(p[0],p[1]))return p;const k=wIdx(p[0],p[1]);if(k<0)return p;const ci=k%WNX,cj=k/WNX|0,X=fX(p[0]);let best=null,bd=1e9;
   for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=WNX||j>=WNZ)continue;const cx=WX0+(i+.5)*WC,cz=WZ0+(j+.5)*WC,d=(cx-X)**2+(cz-p[1])**2;
     if(d<bd&&d<=2.25&&!wBad(fXi(cx),cz)){bd=d;best=[fXi(cx),cz]}}if(!best)return p;WST.snap++;const o=p.slice();o[0]=best[0];o[1]=best[1];return o}
+// (v36.0) نقطة باب على الجدار (مثل باب الجامع z٣٫٧٥): أقرب مربع فارغ قد يكون خلف الجدار فيعبره الماشي → نرجع على الخط نحو النقطة المجاورة q حتى أول مربع فارغ (من جهة القادم)
+function wSnapTo(p,q){if(!WALK||!q||!wBad(p[0],p[1]))return wSnap(p);const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);if(L<1e-3)return wSnap(p);
+  for(let s=.1;s<=Math.min(2,L);s+=.1){const x=p[0]+dx/L*s,z=p[1]+dz/L*s;if(!wBad(x,z)){WST.snap++;const o=p.slice();o[0]=x+dx/L*.12;o[1]=z+dz/L*.12;return o}}return wSnap(p)}
 // يصلح مسارًا كاملًا [[x,z,(انتظار)],...] — النقطة الأولى هي موضع الماشي الآن
-function wRoute(pts){if(!WALK||!pts||pts.length<2)return pts;const t0=performance.now(),o=[pts[0]];pts=pts.map((p,i)=>i?wSnap(p):p);
+function wRoute(pts){if(!WALK||!pts||pts.length<2)return pts;const t0=performance.now(),o=[pts[0]];pts=pts.map((p,i,A)=>i?(i===A.length-1?wSnapTo(p,A[i-1]):wSnap(p)):p);
   for(let q=1;q<pts.length;q++){const a=o[o.length-1],b=pts[q];
     if(performance.now()-t0<30&&!wSegOK(a[0],a[1],b[0],b[1])){const m=wAstar(a,b);if(m){m.forEach(p=>o.push(p));WST.fix++}else WST.fail++}o.push(b)}
   const ms=performance.now()-t0;WST.n++;WST.ms+=ms;if(ms>WST.mx)WST.mx=ms;return o}
@@ -1984,9 +1988,9 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     const P=person(kind,Math.floor(Math.random()*12));P.userData.ped=i+1;umbrella(P,i);
     g.remove(old);old.traverse(x=>{x.geometry&&x.geometry.dispose()});peds[i]=P;
     const off=(Math.random()-.5)*.35,pts=TRIPS[k].p.map(q=>[q[0]+(q[0]===6?MDX:0)+(Math.abs(q[0])<4?off:0),q[1]+(Math.abs(Math.abs(q[1])-5)<.3?off:0),q[2]]);
-    Object.assign(u,{kind,h:kind==='kid'?1.7:2.3,trip:k,pts:wRoute(pts).slice(1),sp:(kind==='kid'?1.15:1)*(.85+Math.random()*.35),v:0,bs:P.scale.x,gr:near(pts[0])?0:1,
+    pts[0]=wSnapTo(pts[0],pts[1]);Object.assign(u,{kind,h:kind==='kid'?1.7:2.3,trip:k,pts:wRoute(pts).slice(1),sp:(kind==='kid'?1.15:1)*(.85+Math.random()*.35),v:0,bs:P.scale.x,gr:near(pts[0])?0:1,
       out:near(pts[pts.length-1])||TRIPS[k].end?1:0,fade:0,look:0,greet:0,hold:0,bub:null});P.userData.u=u;
-    {const q0=wSnap(pts[0]);P.position.set(q0[0],0,q0[1])}const n=pts[1];P.rotation.y=Math.atan2(n[0]-pts[0][0],n[1]-pts[0][1]);P.scale.setScalar(u.bs);setOp(P,Math.max(.02,u.gr))}
+    P.position.set(pts[0][0],0,pts[0][1]);const n=pts[1];P.rotation.y=Math.atan2(n[0]-pts[0][0],n[1]-pts[0][1]);P.scale.setScalar(u.bs);setOp(P,Math.max(.02,u.gr))}
   let gT=120,quiet=0; // (v17.8) طلب الشيخ مرة ثانية: «السلام مبالغ بيه» → أول سلام بعد دقيقتين، ثم كل ٤–٦ دقائق، وبعد ٥ سلامات في اليوم لا سلام
   // (v15.8) طلب الشيخ: السلام كثير → جار واحد يسلّم كل دقيقة تقريبًا، وبعد ٥ سلامات في اليوم نادرًا (كل ٣–٤ دقائق)
   function endGreet(i){const u=peds[i]&&peds[i].userData.u;if(!u)return;u.greet=0;unsay(u.bub);u.bub=null}
@@ -2028,7 +2032,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
 
   // مشاة (طلاب ينزلون/يصعدون، ومصلّون)
   let walkers=[];
-  function walk(P,pts,sp,end){pts=pts.map(q=>wallX(q));pts[0]=wSnap(pts[0]);pts=wRoute(pts); /* (v35.9) ونقطة الظهور أيضًا لا تكون فوق عمود أو شجرة */P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
+  function walk(P,pts,sp,end){pts=pts.map(q=>wallX(q));pts[0]=wSnapTo(pts[0],pts[1]);pts=wRoute(pts); /* (v35.9) ونقطة الظهور أيضًا لا تكون فوق عمود أو شجرة */P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
   function dropKids(stopZ,leave){for(let i=0;i<3;i++){const p=person('kid',Math.floor(Math.random()*12));const a=[-1.9,stopZ+(i-1)*.7],b=[-2.6,-17.6],c=[-4.6,-17.4];
     p.visible=false;setTimeout(()=>{p.visible=true;walk(p,leave?[c,b,a]:[a,b,c],1.6,'gone')},i*450)}}
   // (v13.9) طرق الطلاب: كلها تعبر الشارع من ممرّ المشاة (z=±4.95) مع وقفة «انظر يمينًا ويسارًا» عند الرصيف
@@ -2554,8 +2558,11 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // (v35.4) «فتح العيون»: مسار الطفل يُفحص على المربعات، وكل مقطع يمرّ بجدار/شارع/ماء/سيارة يصير طريقًا حوله
   function wKid(){if(!WALK||!path.length||drv)return;path=wRoute([[kid.position.x,kid.position.z]].concat(path)).slice(1)}
   // حين تُبنى الخريطة (بعد فتح المدينة بثانية ونصف) تُصلَح مسارات من يمشي الآن
-  function wRelive(){try{life.walkers.forEach(w=>{if(w.pts&&w.pts.length&&!w.bus&&!(w.k>0))w.pts=wRoute([[w.P.position.x,w.P.position.z]].concat(w.pts)).slice(1)});
-    life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length)u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)});
+  function wRelive(){try{
+    // (v36.0) من ظهر قبل بناء المربعات (مثل الخارج من باب الجامع z٣٫٧٥) قد يكون واقفًا على الجدار ⇒ خطوة نحو نقطته التالية إلى أول مربع فارغ، ثم يُعاد مساره
+    const unstick=(P,n)=>{if(n&&wBad(P.position.x,P.position.z)){const q=wSnapTo([P.position.x,P.position.z],n);P.position.x=q[0];P.position.z=q[1]}};
+    life.walkers.forEach(w=>{if(w.pts&&w.pts.length&&!w.bus&&!(w.k>0)){unstick(w.P,w.pts[0]);w.pts=wRoute([[w.P.position.x,w.P.position.z]].concat(w.pts)).slice(1)}});
+    life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length){unstick(P,u.pts[0]);u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)}});
     // (v35.5) الواقفون في أماكنهم (حرّاس القصر، الشرطي): إن كان مكانهم على مربع مسدود (بين الورد، لاصقًا بالجدار) يُزاحون لأقرب مربع فارغ
     life.g.children.forEach(P=>{const u=P.userData||{};if(u.act==='guards'&&u.pw){u.pw.w=u.pw.w.map(q=>wSnap(q));if(u.pw.w.length<2){P.position.x=u.pw.w[0][0];P.position.z=u.pw.w[0][1]}else{const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}} /* (v35.9) حارس الليل الذي يذرع خطواته: مكانه الأول كان داخل عمود البوابة */
       else if(u.act==='police'){const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}});
