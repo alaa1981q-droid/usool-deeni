@@ -1233,10 +1233,15 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     const DT=new T.Group();DT.position.set(0,.72,-.4);DG.add(DT);const tl=add(new T.CylinderGeometry(.04,.025,.42,6),br,0,.2,0,DT);DT.rotation.x=-.7;
     let dogA=0;
     anim.push((t,dt)=>{sheep.forEach((s,i)=>{const G=s.G;if(s.w>0){s.w-=dt;const g=Math.max(0,Math.sin(t*.4+s.ph));s.H.rotation.x=g*.9;s.H.position.y=1.05-g*.35;
-        if(s.w<=0){const a=Math.random()*6.28,r=Math.random()*4.2;s.tx=FLK[0]+Math.cos(a)*r;s.tz=FLK[1]+Math.sin(a)*r*.7;if(i>=9){const m=sheep[i-9];s.tx=m.G.position.x+.6;s.tz=m.G.position.z+.4}}return}
+        if(s.w<=0){for(let q=0;q<8;q++){const a=Math.random()*6.28,r=Math.random()*4.2;s.tx=FLK[0]+Math.cos(a)*r;s.tz=FLK[1]+Math.sin(a)*r*.7;if(!WALK||!wBad(s.tx,s.tz)&&wSegOK(G.position.x,G.position.z,s.tx,s.tz))break} // (v35.7) «عيون» للأغنام: مكان رعي فارغ وطريق سالم إليه
+          if(i>=9){const m=sheep[i-9];s.tx=m.G.position.x+.6;s.tz=m.G.position.z+.4;if(WALK&&wBad(s.tx,s.tz)){s.tx=m.G.position.x;s.tz=m.G.position.z}}}return}
       s.H.rotation.x=0;s.H.position.y=1.05;const dx=s.tx-G.position.x,dz=s.tz-G.position.z,d=Math.hypot(dx,dz);if(d<.05){s.w=2+Math.random()*5;return}
-      const v=Math.min(d,dt*(i>=9?.7:.45));G.position.x+=dx/d*v;G.position.z+=dz/d*v;let da=Math.atan2(dx,dz)-G.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));G.rotation.y+=da*Math.min(1,dt*3);G.position.y=Math.abs(Math.sin(t*4+i))*.03});
-      dogA+=dt*.35;const r=5.6;DG.position.set(FLK[0]+Math.cos(dogA)*r,Math.abs(Math.sin(t*6))*.05,FLK[1]+Math.sin(dogA)*r*.75);DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
+      const v=Math.min(d,dt*(i>=9?.7:.45)),ox=G.position.x,oz=G.position.z;G.position.x+=dx/d*v;G.position.z+=dz/d*v;
+      if(WALK&&wBad(G.position.x,G.position.z)&&!wBad(ox,oz)){G.position.x=ox;G.position.z=oz;s.w=.6+Math.random();return} // عقبة أمامها (شجرة، سياج) ⇒ تقف قليلًا ثم تختار مكانًا آخر
+      let da=Math.atan2(dx,dz)-G.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));G.rotation.y+=da*Math.min(1,dt*3);G.position.y=Math.abs(Math.sin(t*4+i))*.03});
+      dogA+=dt*.35;// (v35.7) الكلب يدور حول القطيع، وإن كان على دائرته شجرة أو سياج يأخذ دائرة أصغر/أكبر هناك (وينتقل إليها بنعومة)
+      let gx=FLK[0]+Math.cos(dogA)*5.6,gz=FLK[1]+Math.sin(dogA)*5.6*.75;if(WALK&&wBad(gx,gz))for(const rr of [4.8,6.4,4,7.2,3.2]){const x=FLK[0]+Math.cos(dogA)*rr,z=FLK[1]+Math.sin(dogA)*rr*.75;if(!wBad(x,z)){gx=x;gz=z;break}}
+      const kk=DG.userData.i?Math.min(1,dt*4):1;DG.userData.i=1;DG.position.set(DG.position.x+(gx-DG.position.x)*kk,Math.abs(Math.sin(t*6))*.05,DG.position.z+(gz-DG.position.z)*kk);DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
     }
   // ---- 🌙 زينة رمضان و🎉 العيد: أضواء ملوّنة فوق الشارع، فوانيس على الأعمدة، هلال ونجمة، ولافتة تهنئة (City3D.debugFest للتجربة) ----
   if(FEST||JOY){const ram=FEST==='ramadan',cols=ram?[0xffd23f,0xffffff,0x3fd27a,0xffb020]:[0xff5c8a,0xffd23f,0x4fc3ff,0x7be37b,0xb07cff,0xff9f43];
@@ -2220,7 +2225,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       if(u.hold>0){u.hold-=dt;u.v=0;if(K)turn(P,Math.atan2(K.x-P.position.x,K.z-P.position.z),dt,5);P.position.y=0;return}
       if(u.greet>0){u.greet-=dt;u.v=Math.max(0,u.v-dt*2);P.position.y=Math.abs(Math.sin(t*2))*.04;if(u.greet<=0)endGreet(i);if(u.v<=0)return}
       if(u.look>0){u.look-=dt;if(u.look<=0&&nearZeb(P.position.x,P.position.z)&&!pedGo())u.look=.25;u.v=Math.max(0,u.v-dt*3);const q=u.pts[0];if(q)turn(P,Math.atan2(q[0]-P.position.x,q[1]-P.position.z),dt,4);u.lph=(u.lph||0)+dt*2.3;P.userData.hyT=Math.sin(u.lph)*1;P.position.y=0;return}
-      if(u.shep&&!u.pts.length){u.w-=dt;P.position.y=0;if(u.w<=0){u.pts=[[FLK[0]+(Math.random()-.5)*7,FLK[1]+(Math.random()-.5)*7]];u.w=2+Math.random()*4}return}
+      if(u.shep&&!u.pts.length){u.w-=dt;P.position.y=0;if(u.w<=0){u.pts=wRoute([[P.position.x,P.position.z],[FLK[0]+(Math.random()-.5)*7,FLK[1]+(Math.random()-.5)*7]]).slice(1);u.w=2+Math.random()*4}return}
       if(!u.pts.length){ // وصل: يدخل الباب ويغيب، أو يبتعد في آخر الشارع
         u.fade+=dt*.9;const dr=dt*.45*(1-u.fade);P.position.x+=Math.sin(P.rotation.y)*dr;P.position.z+=Math.cos(P.rotation.y)*dr;setOp(P,1-u.fade);P.position.y=0;if(u.fade>=1){P.visible=false;if(u.bub)endGreet(i);u.trip=-1;u.gap=2+Math.random()*6}return}
       const q=u.pts[0],dx=q[0]-P.position.x,dz=q[1]-P.position.z,d=Math.hypot(dx,dz),last=u.pts.length===1;
@@ -3397,7 +3402,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       if(y0>YH||y1<YL)return;nm++;const n=pa.count,w=new Float32Array(n*3),e=W.elements;
       for(let q=0;q<n;q++){const x=pa.getX(q),y=pa.getY(q),z=pa.getZ(q),d=e[3]*x+e[7]*y+e[11]*z+e[15]||1;w[q*3]=(e[0]*x+e[4]*y+e[8]*z+e[12])/d;w[q*3+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])/d;w[q*3+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])/d}
       const V=q=>[w[q*3],w[q*3+1],w[q*3+2]],ix=ge.index;if(ix){for(let q=0;q+2<ix.count;q+=3)tri(V(ix.getX(q)),V(ix.getX(q+1)),V(ix.getX(q+2)))}else for(let q=0;q+2<n;q+=3)tri(V(q),V(q+1),V(q+2))};
-    const skip=o=>o===life.g||o===kid||o.isSprite||o.isPoints||o.isLine||o.isLight||o.visible===false||(o.userData&&o.userData.rd);
+    const skip=o=>o===life.g||o===kid||(o.userData&&(o.userData.act==='sheep'||o.userData.act==='ducks'))||o.isSprite||o.isPoints||o.isLine||o.isLight||o.visible===false||(o.userData&&o.userData.rd);
     const walk=o=>{if(skip(o))return;if(o.isMesh&&o.geometry){const mt=o.material;if(!(mt&&mt.transparent&&mt.opacity<.5)){
         if(o.isInstancedMesh){for(let i=0;i<Math.min(o.count,4000);i++){o.getMatrixAt(i,IM);M4.multiplyMatrices(o.matrixWorld,IM);mesh(o,M4)}}else mesh(o,o.matrixWorld)}}
       o.children.forEach(walk)};
@@ -3551,11 +3556,14 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     const P=PETS[k];life.say(petG,P[0]+' 💚',2.5,1.2);card(`${P[0]} هذا ${P[2]} «${P[1]}»! ${P[4]==='she'?'ستمشي':'سيمشي'} معك في كل مكان 💚<br><small>${B('أطعمه','أطعميه')} كل يوم ${P[3]} فيكبر قليلًا قليلًا</small>`,[[P[3]+' '+B('أطعمه','أطعميه')+' الآن',()=>A.pet()],['حسنًا',null,'sec']])}
   if(PET.k&&PETS[PET.k]&&!V){petG=makePet(PET.k);life.g.add(petG);petG.position.set(kid.position.x-1,0,kid.position.z+.6);petLook()}
   function petTick(dt,t){if(!petG)return;petG.visible=!V&&!sleeping&&kid.visible;if(!petG.visible)return;const k=petG.userData.k,a=kid.rotation.y,tx=kid.position.x-Math.sin(a)*1.05+Math.cos(a)*.55,tz=kid.position.z-Math.cos(a)*1.05-Math.sin(a)*.55;
-    const dx=tx-petG.position.x,dz=tz-petG.position.z,d=Math.hypot(dx,dz),b=petG.userData.body;if(d>14){petG.position.x=tx;petG.position.z=tz}
+    const dx=tx-petG.position.x,dz=tz-petG.position.z,d=Math.hypot(dx,dz),b=petG.userData.body;const ox=petG.position.x,oz=petG.position.z;if(d>14){petG.position.x=tx;petG.position.z=tz}
     if(d>.12){const sp=Math.min(d,Math.max(1.2,d*2.4)*dt);petG.position.x+=dx/d*sp;petG.position.z+=dz/d*sp;let da=Math.atan2(dx,dz)-petG.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));petG.rotation.y+=da*Math.min(1,dt*6)}
     else{const ta=Math.atan2(cam.position.x-petG.position.x,cam.position.z-petG.position.z);let da=ta-petG.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));petG.rotation.y+=da*Math.min(1,dt*2)}
     // (v19.2) طلب الشيخ: الحيوان لا ينزل الشارع — يبقى على الرصيف (جهة الطفل)، ولا يعبر إلا عند ممرّ المشاة
     if(k!=='bird'&&Math.abs(petG.position.x)<2.22&&Math.abs(Math.abs(petG.position.z)-4.6)>1.1){const sx=Math.abs(tx)>.3?(tx<0?-1:1):(petG.position.x<0?-1:1);petG.position.x=sx*2.22}
+    // (v35.7) «عيون» للحيوان الأليف: لا يدخل مربعًا مسدودًا (جدار، شجرة، عمود، سيارة)؛ ينزلق على المحور السالم، وإن علق خلف جدار أكثر من ثانية يلحق بالطفل
+    if(k!=='bird'&&WALK){const U=petG.userData;if(wBad(petG.position.x,petG.position.z)&&!wBad(ox,oz)){if(!wBad(petG.position.x,oz))petG.position.z=oz;else if(!wBad(ox,petG.position.z))petG.position.x=ox;else{petG.position.x=ox;petG.position.z=oz}
+      U.wst=(U.wst||0)+dt;if(U.wst>1.2&&d>1.5){const q=wSnap([tx,tz]);if(!wBad(q[0],q[1])){petG.position.x=q[0];petG.position.z=q[1]}U.wst=0}}else U.wst=0}
     const mv=d>.12;if(k==='bird'){petG.position.y=1.5+Math.sin(t*3)*.15;const w=petG.userData.wings,f=Math.sin(t*(mv?22:9))*.7;w[0].rotation.z=f;w[1].rotation.z=-f}
     else if(k==='rab'){b.position.y=mv?Math.abs(Math.sin(t*9))*.22:0}else{b.position.y=mv?Math.abs(Math.sin(t*12))*.04:0;if(petG.userData.tail)petG.userData.tail.rotation.z=Math.sin(t*3)*.4}}
   // ١١ بطل المدينة اليوم: يكمل السقي والسلام (٥) والتنظيف ← الجيران يصفّقون، تاج نجمة فوق الطفل، 💎10
