@@ -1764,6 +1764,46 @@ const grdIn=(b,x,z,m)=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m;
 // خطوة شخص من (px,pz) إلى موضعه الآن: إن دخل بناية ليست وجهته ⇒ ينزلق بمحاذاة جدارها بدل أن يخترقه. يرجع true إن صُحّح.
 function grdFix(Pp,px,pz,dst){const x=Pp.x,z=Pp.z;if(Math.abs(x-px)+Math.abs(z-pz)>1.5)return false;const b=grdHit(x,z);if(!b||grdIn(b,px,pz,0)||dst&&grdIn(b,dst[0],dst[1],1.2))return false;
   if(!grdIn(b,px,z,0))Pp.x=px;else if(!grdIn(b,x,pz,0))Pp.z=pz;else{Pp.x=px;Pp.z=pz}GRD.n++;if(GRD.log.length<40)GRD.log.push([String(b[4].p||b[4].act||b[4].fk),+x.toFixed(2),+z.toFixed(2),dst?[+(+dst[0]).toFixed(1),+(+dst[1]).toFixed(1)]:0]);return b}
+// ===== (v35.4) 👀 «فتح العيون» — الخطوة ٢: الناس والطفل يرون الطريق =====
+// خريطة المربعات WALK تُبنى في run (walkBuild) بإحداثيات الرسم. هنا: كل مقطع من مسار مكتوب باليد يُفحص على المربعات
+// (الحركة خطّية بإحداثيات المنطق، فيُقاس كل نقطة منه بعد fX كما تُرسم)؛ إن مرّ بمربع مسدود/شارع/ماء/سيارة يُستبدل بطريق A* حوله.
+// إن لم يوجد طريق (هدف داخل سياج مغلق مثلًا) يبقى المقطع القديم كما هو، فلا يتعطّل أحد.
+const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;const WST={n:0,fix:0,fail:0,snap:0,ms:0,mx:0};
+const wIdx=(x,z)=>{const i=Math.floor((fX(x)-WX0)/WC),j=Math.floor((z-WZ0)/WC);return i<0||j<0||i>=WNX||j>=WNZ?-1:j*WNX+i};
+function wBad(x,z){if(!WALK)return false;const c=CARB&&CARB();if(c&&x>c[0]&&x<c[1]&&z>c[2]&&z<c[3])return true;const k=wIdx(x,z);return k>=0&&WALK.g[k]!==0}
+// المقطع سالم؟ (يُعفى ما حول طرفٍ واقفٍ هو نفسه على مربع مسدود: الخروج من باب أو الوصول إليه)
+function wSegOK(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az);if(L<1e-3)return true;const ra=wBad(ax,az)?1.1:0,rb=wBad(bx,bz)?1.1:0,n=Math.ceil(L/.08);
+  for(let s=1;s<n;s++){const f=s/n,d=f*L;if(d<ra||L-d<rb)continue;if(wBad(ax+(bx-ax)*f,az+(bz-az)*f))return false}return true}
+let wG=null,wS=null,wP=null,wStamp=0;
+// A* على المربعات (٨ اتجاهات، بلا قصّ الزوايا) داخل نافذة حول المقطع. يرجع قائمة نقاط بإحداثيات المنطق أو null
+function wAstar(a,b){const N=WNX*WNZ;if(!wG){wG=new Float32Array(N);wS=new Uint32Array(N);wP=new Int32Array(N)}
+  let si=wIdx(a[0],a[1]),gi=wIdx(b[0],b[1]);if(si<0||gi<0)return null;const g=WALK.g,car=CARB&&CARB();
+  const bad=k=>{if(g[k]!==0)return true;if(!car)return false;const x=fXi(WX0+(k%WNX+.5)*WC),z=WZ0+((k/WNX|0)+.5)*WC;return x>car[0]-.15&&x<car[1]+.15&&z>car[2]-.15&&z<car[3]+.15};
+  const near=(k,R)=>{if(!bad(k))return k;const ci=k%WNX,cj=k/WNX|0;let best=-1,bd=1e9;for(let dj=-R;dj<=R;dj++)for(let di=-R;di<=R;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=WNX||j>=WNZ)continue;const q=j*WNX+i,d=di*di+dj*dj;if(d<bd&&!bad(q)){bd=d;best=q}}return best};
+  si=near(si,4);if(si<0)return null;const gFree=!bad(gi),gx=gi%WNX,gz=gi/WNX|0;
+  const ai=si%WNX,aj=si/WNX|0,M=24,i0=Math.max(0,Math.min(ai,gx)-M),i1=Math.min(WNX-1,Math.max(ai,gx)+M),j0=Math.max(0,Math.min(aj,gz)-M),j1=Math.min(WNZ-1,Math.max(aj,gz)+M);
+  wStamp++;const H=[],Hf=[],push=(k,f)=>{let i=H.length;H.push(k);Hf.push(f);while(i>0){const p=(i-1)>>1;if(Hf[p]<=f)break;H[i]=H[p];Hf[i]=Hf[p];i=p}H[i]=k;Hf[i]=f},
+    pop=()=>{const top=H[0],lk=H.pop(),lf=Hf.pop();if(H.length){let i=0;for(;;){let c=2*i+1;if(c>=H.length)break;if(c+1<H.length&&Hf[c+1]<Hf[c])c++;if(Hf[c]>=lf)break;H[i]=H[c];Hf[i]=Hf[c];i=c}H[i]=lk;Hf[i]=lf}return top};
+  const hh=k=>{const dx=Math.abs(k%WNX-gx),dz=Math.abs((k/WNX|0)-gz);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
+  wS[si]=wStamp;wG[si]=0;wP[si]=-1;push(si,hh(si));let end=-1,it=0;
+  while(H.length&&it++<60000){const k=pop(),ci=k%WNX,cj=k/WNX|0;
+    if(k===gi||!gFree&&(ci-gx)*(ci-gx)+(cj-gz)*(cj-gz)<=16){end=k;break}
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const i=ci+di,j=cj+dj;if(i<i0||i>i1||j<j0||j>j1)continue;const q=j*WNX+i;if(q!==gi&&bad(q))continue;
+      if(di&&dj&&(bad(cj*WNX+i)||bad(j*WNX+ci)))continue;const ng=wG[k]+(di&&dj?1.414:1);if(wS[q]===wStamp&&wG[q]<=ng)continue;wS[q]=wStamp;wG[q]=ng;wP[q]=k;push(q,ng+hh(q))}}
+  if(end<0)return null;const C=[];for(let k=end;k>=0;k=wP[k])C.push(k);C.reverse();
+  const P=C.map(k=>[fXi(WX0+(k%WNX+.5)*WC),WZ0+((k/WNX|0)+.5)*WC]);
+  // شدّ الخيط: من كل نقطة إلى أبعد نقطة تُرى منها بخطّ سالم
+  const o=[];let cur=a,i=0;while(i<P.length){let j=i;while(j+1<P.length&&wSegOK(cur[0],cur[1],P[j+1][0],P[j+1][1]))j++;if(wSegOK(cur[0],cur[1],b[0],b[1]))break;o.push(P[j]);cur=P[j];i=j+1}
+  return o}
+// نقطة مكتوبة باليد فوق مربع مسدود (عمود إنارة، جذع شجرة، مظلّة الباص…) تُزاح إلى أقرب مربع فارغ (حتى ١٫٥ متر)، ويبقى رقم انتظارها
+function wSnap(p){if(!wBad(p[0],p[1]))return p;const k=wIdx(p[0],p[1]);if(k<0)return p;const ci=k%WNX,cj=k/WNX|0,X=fX(p[0]);let best=null,bd=1e9;
+  for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=WNX||j>=WNZ)continue;const cx=WX0+(i+.5)*WC,cz=WZ0+(j+.5)*WC,d=(cx-X)**2+(cz-p[1])**2;
+    if(d<bd&&d<=2.25&&!wBad(fXi(cx),cz)){bd=d;best=[fXi(cx),cz]}}if(!best)return p;WST.snap++;const o=p.slice();o[0]=best[0];o[1]=best[1];return o}
+// يصلح مسارًا كاملًا [[x,z,(انتظار)],...] — النقطة الأولى هي موضع الماشي الآن
+function wRoute(pts){if(!WALK||!pts||pts.length<2)return pts;const t0=performance.now(),o=[pts[0]];pts=pts.map((p,i)=>i?wSnap(p):p);
+  for(let q=1;q<pts.length;q++){const a=o[o.length-1],b=pts[q];
+    if(performance.now()-t0<30&&!wSegOK(a[0],a[1],b[0],b[1])){const m=wAstar(a,b);if(m){m.forEach(p=>o.push(p));WST.fix++}else WST.fail++}o.push(b)}
+  const ms=performance.now()-t0;WST.n++;WST.ms+=ms;if(ms>WST.mx)WST.mx=ms;return o}
 // طريق حول البناية: عبر زاوية (أو زاويتين متجاورتين) من زواياها بهامش، لا يقطعها، وأقصر طريق إلى النقطة التالية
 function grdAround(b,x,z,tx,tz){const m=.55,C=[[b[0]-m,b[2]-m],[b[1]+m,b[2]-m],[b[1]+m,b[3]+m],[b[0]-m,b[3]+m]];
   const ok=(x0,z0,x1,z1)=>{for(let i=1;i<12;i++){const k=i/12;if(grdIn(b,x0+(x1-x0)*k,z0+(z1-z0)*k,-.05))return false}return true},D=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1]);
@@ -1937,7 +1977,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     const P=person(kind,Math.floor(Math.random()*12));P.userData.ped=i+1;umbrella(P,i);
     g.remove(old);old.traverse(x=>{x.geometry&&x.geometry.dispose()});peds[i]=P;
     const off=(Math.random()-.5)*.35,pts=TRIPS[k].p.map(q=>[q[0]+(q[0]===6?MDX:0)+(Math.abs(q[0])<4?off:0),q[1]+(Math.abs(Math.abs(q[1])-5)<.3?off:0),q[2]]);
-    Object.assign(u,{kind,h:kind==='kid'?1.7:2.3,trip:k,pts:pts.slice(1),sp:(kind==='kid'?1.15:1)*(.85+Math.random()*.35),v:0,bs:P.scale.x,gr:near(pts[0])?0:1,
+    Object.assign(u,{kind,h:kind==='kid'?1.7:2.3,trip:k,pts:wRoute(pts).slice(1),sp:(kind==='kid'?1.15:1)*(.85+Math.random()*.35),v:0,bs:P.scale.x,gr:near(pts[0])?0:1,
       out:near(pts[pts.length-1])||TRIPS[k].end?1:0,fade:0,look:0,greet:0,hold:0,bub:null});P.userData.u=u;
     P.position.set(pts[0][0],0,pts[0][1]);const n=pts[1];P.rotation.y=Math.atan2(n[0]-pts[0][0],n[1]-pts[0][1]);P.scale.setScalar(u.bs);setOp(P,Math.max(.02,u.gr))}
   let gT=120,quiet=0; // (v17.8) طلب الشيخ مرة ثانية: «السلام مبالغ بيه» → أول سلام بعد دقيقتين، ثم كل ٤–٦ دقائق، وبعد ٥ سلامات في اليوم لا سلام
@@ -1980,7 +2020,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
 
   // مشاة (طلاب ينزلون/يصعدون، ومصلّون)
   let walkers=[];
-  function walk(P,pts,sp,end){pts=pts.map(q=>wallX(q));P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
+  function walk(P,pts,sp,end){pts=wRoute(pts.map(q=>wallX(q)));P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
   function dropKids(stopZ,leave){for(let i=0;i<3;i++){const p=person('kid',Math.floor(Math.random()*12));const a=[-1.9,stopZ+(i-1)*.7],b=[-2.6,-17.6],c=[-4.6,-17.4];
     p.visible=false;setTimeout(()=>{p.visible=true;walk(p,leave?[c,b,a]:[a,b,c],1.6,'gone')},i*450)}}
   // (v13.9) طرق الطلاب: كلها تعبر الشارع من ممرّ المشاة (z=±4.95) مع وقفة «انظر يمينًا ويسارًا» عند الرصيف
@@ -2488,8 +2528,13 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     const fr={x:kid.position.x,z:kid.position.z};
     if(!w&&to.ch&&at0.ch&&sd(fr)===sd(to)&&Math.abs(fr.x)>3.05&&Math.abs(to.x)>3.05&&(fr.z-RVZ)*(to.z-RVZ)>0&&Math.abs(fr.z-RVZ)>2.2&&Math.abs(to.z-RVZ)>2.2){
       path=[[to.x,to.z]];detour();let px=fr.x,pz=fr.z,ok=path.length<=9;for(const q of path){if(!ok)break;if(segHit(px,pz,q[0],q[1])||(Math.abs(q[0])<2.3))ok=false;px=q[0];pz=q[1]}
-      if(ok){at=to;onArrive=done;card('');carAround();return}}
-    path=p;at=to;onArrive=done;card('');palAround()}
+      if(ok){at=to;onArrive=done;card('');carAround();wKid();return}}
+    path=p;at=to;onArrive=done;card('');palAround();wKid()}
+  // (v35.4) «فتح العيون»: مسار الطفل يُفحص على المربعات، وكل مقطع يمرّ بجدار/شارع/ماء/سيارة يصير طريقًا حوله
+  function wKid(){if(!WALK||!path.length||drv)return;path=wRoute([[kid.position.x,kid.position.z]].concat(path)).slice(1)}
+  // حين تُبنى الخريطة (بعد فتح المدينة بثانية ونصف) تُصلَح مسارات من يمشي الآن
+  function wRelive(){try{life.walkers.forEach(w=>{if(w.pts&&w.pts.length&&!w.bus&&!(w.k>0))w.pts=wRoute([[w.P.position.x,w.P.position.z]].concat(w.pts)).slice(1)});
+    life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length)u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)});wKid()}catch(e){}}
   function card(html,btns){const c=ui.card;if(!html){c.classList.remove('on');return}c.innerHTML=html+(btns?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div>`:'');
     c.classList.add('on');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=btns[+b.dataset.i][1];card('');f&&f()})}
   // نجوم وقلوب تتطاير حول الطفل عند الفرح
@@ -3301,15 +3346,14 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     B.push([XLc+.15,XF-.2,-HZ+.15,HZNc-.15,{p:'home'}]); // أرض البيت/القصر نفسها بالضبط داخل السور (صندوق رسمها أوسع منه ويغطّي الشارع الفرعي)
     const c=new Map();B.forEach(b=>{for(let i=Math.floor(b[0]/4);i<=Math.floor(b[1]/4);i++)for(let j=Math.floor(b[2]/4);j<=Math.floor(b[3]/4);j++){const k=i*4096+j;if(!c.has(k))c.set(k,[]);c.get(k).push(b)}});
     GRD={c,B,n:0,ms:0,f:0,kn:0,log:[],bt:+(performance.now()-t0).toFixed(1)}}
-  let grdT=0;function grdSoon(){GRD=null;clearTimeout(grdT);grdT=setTimeout(()=>{try{if(alive&&!V)grdBuild()}catch(e){GRD=null}try{if(alive)walkBuild()}catch(e){WALK=null}},1500)}
+  let grdT=0;function grdSoon(){GRD=null;clearTimeout(grdT);grdT=setTimeout(()=>{try{if(alive&&!V)grdBuild()}catch(e){GRD=null}try{if(alive){walkBuild();wRelive()}}catch(e){WALK=null}},1500)}
   // ===== (v35.3) 👀 «فتح العيون» — الخطوة ١: خريطة مربعات المدينة (لا تغيّر شيئًا في المشي بعد) =====
   // الشيخ: «ليش يوميًا نفس الأخطاء؟ (اختراق جدار، عبور من غير الخط، دخول السيارة)». السبب: الناس «عُمي» يمشون على نقاط مكتوبة باليد.
   // هنا تُقسَّم أرض المدينة مربعات (نصف متر) بإحداثيات الرسم الحقيقية (الرصيف عرضه ٢٫٥ لا ٠٫٨ كما في المنطق)، وتُعلَّم من الرسم نفسه (لا يدويًا):
   //  0 فارغ يُمشى فيه · 1 مسدود (جدار/شجرة/عمود/سور: كل قطعة مرسومة تبدأ قرب الأرض وتعلو فوق الركبة) · 2 الشارع الرئيسي (عدا ممرّي المشاة) · 3 ماء النهر (عدا الجسرين)
   //  والسيارة الواقفة تُسأل حيّة (4). الخطوة ٢ ستجعل الناس والطفل يجدون طريقهم عليها، والآن تُستعمل للفحص فقط (tools/citycheck.js).
-  const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;
   function walkBuild(){const t0=performance.now(),g=new Uint8Array(WNX*WNZ),c=Math.ceil;
-    const setR=(x0,x1,z0,z1,v)=>{const i0=Math.max(0,Math.floor((x0-WX0)/WC)),i1=Math.min(WNX-1,c((x1-WX0)/WC)-1),j0=Math.max(0,Math.floor((z0-WZ0)/WC)),j1=Math.min(WNZ-1,c((z1-WZ0)/WC)-1);
+    const setR=(x0,x1,z0,z1,v)=>{const i0=Math.max(0,c((x0-WX0)/WC-.5)),i1=Math.min(WNX-1,Math.floor((x1-WX0)/WC-.5)),j0=Math.max(0,c((z0-WZ0)/WC-.5)),j1=Math.min(WNZ-1,Math.floor((z1-WZ0)/WC-.5)); // المربع الذي مركزه داخل المستطيل
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)g[j*WNX+i]=v};
     // الشارع الرئيسي (|x|<R0) مسدود على المشاة إلا ممرّي المشاة z=±4.6
     setR(-R1,R1,WZ0,WZ0+WNZ*WC,2);[-4.6,4.6].forEach(z=>setR(-R1,R1,z-.65,z+.65,0));
@@ -3402,7 +3446,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     let b=obIn(x,z,.25);if(b){const c=[[b[0]-.6,z,x-b[0]],[b[1]+.6,z,b[1]-x],[x,b[2]-.6,z-b[2]],[x,b[3]+.6,b[3]-z]].filter(q=>Math.abs(q[0])>2.3).sort((p,q)=>p[2]-q[2])[0];if(c){x=c[0];z=c[1]}}
     if(Math.abs(x)<R0+.25)x=x<0?SW:2.75;
     manual=1;card('');if(path.length){at=here();path=[];onArrive=null}wander=false;
-    go({x,z,via:Math.abs(x)>2.6&&Math.abs(Math.abs(z)-4.6)<.9?sign(z)*4.6:null},null);detour();
+    go({x,z,via:Math.abs(x)>2.6&&Math.abs(Math.abs(z)-4.6)<.9?sign(z)*4.6:null},null);detour();wKid();
     fol=1;foc='kid';fast=runOn?1:0;try{hosLbl()}catch(e){}
     if(tgtM.parent!==S)S.add(tgtM);tgtM.position.set(fX(x),.06,z);tgtK=1;try{window.Bayt&&Bayt.sTap()}catch(e){}}
   // زرّ الركض 🏃 (بجانب الكاميرا)
@@ -3523,7 +3567,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // ٦ أهل المدينة يرحّبون بالطفل باسمه عند الدخول
   setTimeout(()=>{if(!alive||V||sleeping||!kidN())return;const F=life.father&&life.father.visible?life.father:life.peds.find(P=>P.visible);if(F)life.say(F,'أهلًا'+yaN()+'! '+B('نوّرت','نوّرتِ')+' مدينتك 🌷',3.5,F.userData&&F.userData.u?F.userData.u.h:2.4)},2600);
   if(hosBtn){hosBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}if(drv){trips();return}if(V)return;openGo()};hosLbl()}
-  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._walk=()=>WALK&&{bt:WALK.bt,meshes:WALK.meshes,tris:WALK.tris,cnt:WALK.cnt,c:WC};City3D._wAt=wAt;City3D._walkPNG=walkPNG;City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
+  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._wst=()=>Object.assign({},WST,{ms:+WST.ms.toFixed(1),mx:+WST.mx.toFixed(1)});City3D._walk=()=>WALK&&{bt:WALK.bt,meshes:WALK.meshes,tris:WALK.tris,cnt:WALK.cnt,c:WC};City3D._wAt=wAt;City3D._walkPNG=walkPNG;City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
   // (v13.8) تهنئة مرة في اليوم أيام رمضان والعيد
   {const oc=occNow(),D=day();if(oc&&!V&&D.oc!==oc.id&&!sleepNow()){D.oc=oc.id;D.fs=1;dsv();setTimeout(()=>card(`<b>${oc.t}</b><br><small>${oc.msg}</small><br><small>${oc.k==='sad'?'لبست '+B('مدينتك','مدينتكِ')+' السواد في هذه الأيام 🖤':'زُيّنت '+B('مدينتك','مدينتكِ')+' بالأضواء والفوانيس والبالونات ✨'}</small>`,[[oc.k==='sad'?'🤍 حسنًا':'🤍 الحمد لله',null]]),900)}}
   {const f=occNow()&&occNow().k==='sad'?null:festNow(),D=day();if(f&&!V&&!D.fs&&!sleepNow()){D.fs=1;dsv();setTimeout(()=>card(f==='ramadan'?`🌙 رمضان كريم! تقبّل الله صيامكم 🤲<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالفوانيس والأضواء ✨</small>`:`🎉 عيد مبارك! كل عام ${B('وأنت','وأنتِ')} بخير 🤍<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالبالونات والأضواء 🎈</small>`,[['🤍 آمين',null]]),900)}}
