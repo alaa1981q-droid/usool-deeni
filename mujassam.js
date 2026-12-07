@@ -1241,7 +1241,9 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       let da=Math.atan2(dx,dz)-G.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));G.rotation.y+=da*Math.min(1,dt*3);G.position.y=Math.abs(Math.sin(t*4+i))*.03});
       dogA+=dt*.35;// (v35.7) الكلب يدور حول القطيع، وإن كان على دائرته شجرة أو سياج يأخذ دائرة أصغر/أكبر هناك (وينتقل إليها بنعومة)
       let gx=FLK[0]+Math.cos(dogA)*5.6,gz=FLK[1]+Math.sin(dogA)*5.6*.75;if(WALK&&wBad(gx,gz))for(const rr of [4.8,6.4,4,7.2,3.2]){const x=FLK[0]+Math.cos(dogA)*rr,z=FLK[1]+Math.sin(dogA)*rr*.75;if(!wBad(x,z)){gx=x;gz=z;break}}
-      const kk=DG.userData.i?Math.min(1,dt*4):1;DG.userData.i=1;DG.position.set(DG.position.x+(gx-DG.position.x)*kk,Math.abs(Math.sin(t*6))*.05,DG.position.z+(gz-DG.position.z)*kk);DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
+      const kk=DG.userData.i?Math.min(1,dt*4):1,nx=DG.position.x+(gx-DG.position.x)*kk,nz=DG.position.z+(gz-DG.position.z)*kk;
+      if(!(DG.userData.i&&WALK&&wBad(nx,nz)&&!wBad(DG.position.x,DG.position.z))){DG.position.x=nx;DG.position.z=nz} // (v35.9) لا ينزلق عبر سياج: يقف حتى تبتعد دائرته عن العقبة
+      DG.userData.i=1;DG.position.y=Math.abs(Math.sin(t*6))*.05;DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
     }
   // ---- 🌙 زينة رمضان و🎉 العيد: أضواء ملوّنة فوق الشارع، فوانيس على الأعمدة، هلال ونجمة، ولافتة تهنئة (City3D.debugFest للتجربة) ----
   if(FEST||JOY){const ram=FEST==='ramadan',cols=ram?[0xffd23f,0xffffff,0x3fd27a,0xffb020]:[0xff5c8a,0xffd23f,0x4fc3ff,0x7be37b,0xb07cff,0xff9f43];
@@ -1984,7 +1986,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     const off=(Math.random()-.5)*.35,pts=TRIPS[k].p.map(q=>[q[0]+(q[0]===6?MDX:0)+(Math.abs(q[0])<4?off:0),q[1]+(Math.abs(Math.abs(q[1])-5)<.3?off:0),q[2]]);
     Object.assign(u,{kind,h:kind==='kid'?1.7:2.3,trip:k,pts:wRoute(pts).slice(1),sp:(kind==='kid'?1.15:1)*(.85+Math.random()*.35),v:0,bs:P.scale.x,gr:near(pts[0])?0:1,
       out:near(pts[pts.length-1])||TRIPS[k].end?1:0,fade:0,look:0,greet:0,hold:0,bub:null});P.userData.u=u;
-    P.position.set(pts[0][0],0,pts[0][1]);const n=pts[1];P.rotation.y=Math.atan2(n[0]-pts[0][0],n[1]-pts[0][1]);P.scale.setScalar(u.bs);setOp(P,Math.max(.02,u.gr))}
+    {const q0=wSnap(pts[0]);P.position.set(q0[0],0,q0[1])}const n=pts[1];P.rotation.y=Math.atan2(n[0]-pts[0][0],n[1]-pts[0][1]);P.scale.setScalar(u.bs);setOp(P,Math.max(.02,u.gr))}
   let gT=120,quiet=0; // (v17.8) طلب الشيخ مرة ثانية: «السلام مبالغ بيه» → أول سلام بعد دقيقتين، ثم كل ٤–٦ دقائق، وبعد ٥ سلامات في اليوم لا سلام
   // (v15.8) طلب الشيخ: السلام كثير → جار واحد يسلّم كل دقيقة تقريبًا، وبعد ٥ سلامات في اليوم نادرًا (كل ٣–٤ دقائق)
   function endGreet(i){const u=peds[i]&&peds[i].userData.u;if(!u)return;u.greet=0;unsay(u.bub);u.bub=null}
@@ -2026,7 +2028,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
 
   // مشاة (طلاب ينزلون/يصعدون، ومصلّون)
   let walkers=[];
-  function walk(P,pts,sp,end){pts=wRoute(pts.map(q=>wallX(q)));P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
+  function walk(P,pts,sp,end){pts=pts.map(q=>wallX(q));pts[0]=wSnap(pts[0]);pts=wRoute(pts); /* (v35.9) ونقطة الظهور أيضًا لا تكون فوق عمود أو شجرة */P.position.set(pts[0][0],0,pts[0][1]);walkers.push({P,pts:pts.slice(1),sp,end,k:0})}
   function dropKids(stopZ,leave){for(let i=0;i<3;i++){const p=person('kid',Math.floor(Math.random()*12));const a=[-1.9,stopZ+(i-1)*.7],b=[-2.6,-17.6],c=[-4.6,-17.4];
     p.visible=false;setTimeout(()=>{p.visible=true;walk(p,leave?[c,b,a]:[a,b,c],1.6,'gone')},i*450)}}
   // (v13.9) طرق الطلاب: كلها تعبر الشارع من ممرّ المشاة (z=±4.95) مع وقفة «انظر يمينًا ويسارًا» عند الرصيف
@@ -2207,7 +2209,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
         else{const v=Math.min(d,.7*dt);SWK.position.x+=dx/d*v;SWK.position.z+=dz/d*v;SWK.rotation.y=Math.atan2(dx,dz)}}}if(o.pal)pgFit();palG.forEach((P,i)=>{P.visible=!!o.pal&&(i<2||night);if(!P.visible)return;const q=P.userData.pw,u=P.userData;
       if(q.w.length<2){turn(P,Math.PI/2,dt,2);u.hyT=Math.sin(t*.35+i*2)*.6;return} // حارس واقف: يواجه الشارع ويلتفت برأسه
       if(q.p>0){q.p-=dt;u.hyT=Math.sin(t*.6+i)*.7;return}
-      const tg=q.w[q.k];if(glide(P,u,tg[0],tg[1],.45,dt,t)){q.k=(q.k+1)%q.w.length;q.p=2+Math.random()*2.5}});mother.userData.bags.forEach(b=>b.visible=!o.bagsDone);baker.visible=day&&!o.sleep;
+      const tg=q.w[q.k],ox=P.position.x,oz=P.position.z;if(glide(P,u,tg[0],tg[1],.45,dt,t)){q.k=(q.k+1)%q.w.length;q.p=2+Math.random()*2.5}
+        else if(WALK&&wBad(P.position.x,P.position.z)&&!wBad(ox,oz)){P.position.x=ox;P.position.z=oz;q.k=(q.k+1)%q.w.length;q.p=1+Math.random()} /* (v35.9) حارس الليل: إن كانت خطوته على مربع مسدود (عمود البوابة) يرجع ويستدير */});mother.userData.bags.forEach(b=>b.visible=!o.bagsDone);baker.visible=day&&!o.sleep;
     if(baker.visible)baker.rotation.x=Math.max(0,Math.sin(t*.9))*.25;
     {const play=day&&!o.sleep&&footNow();ball.visible=play;SB.visible=play;if(!play)FBK.forEach(p=>p.visible=false);FAN.forEach(p=>p.visible=play&&footHol());if(play)football(t,dt);}
     // (v14.7) 🚌 ناس يأتون إلى الموقف وينتظرون الباص (حتى ٤ في كل موقف)
@@ -2554,8 +2557,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function wRelive(){try{life.walkers.forEach(w=>{if(w.pts&&w.pts.length&&!w.bus&&!(w.k>0))w.pts=wRoute([[w.P.position.x,w.P.position.z]].concat(w.pts)).slice(1)});
     life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length)u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)});
     // (v35.5) الواقفون في أماكنهم (حرّاس القصر، الشرطي): إن كان مكانهم على مربع مسدود (بين الورد، لاصقًا بالجدار) يُزاحون لأقرب مربع فارغ
-    life.g.children.forEach(P=>{const u=P.userData||{};if(u.act==='guards'&&u.pw){u.pw.w=u.pw.w.map(q=>wSnap(q));if(u.pw.w.length<2){P.position.x=u.pw.w[0][0];P.position.z=u.pw.w[0][1]}}
+    life.g.children.forEach(P=>{const u=P.userData||{};if(u.act==='guards'&&u.pw){u.pw.w=u.pw.w.map(q=>wSnap(q));if(u.pw.w.length<2){P.position.x=u.pw.w[0][0];P.position.z=u.pw.w[0][1]}else{const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}} /* (v35.9) حارس الليل الذي يذرع خطواته: مكانه الأول كان داخل عمود البوابة */
       else if(u.act==='police'){const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}});
+    // (v35.9) الأغنام: مكانها الأول (دائرة حول المرعى) قد يقع على شجرة أو سياج ⇒ إلى أقرب فارغ (الكلب يدور وحده)
+    S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(i<11&&(G.position.x||G.position.z)&&wBad(G.position.x,G.position.z)){const q=wSnap([G.position.x,G.position.z]);G.position.x=q[0];G.position.z=q[1]}})});
     // (v35.8) الطفل واقف عند باب بيته (أول فتح المدينة) ومكان الباب على مربع مسدود (بوابة السور) ⇒ خطوة إلى أقرب فارغ
     if(!path.length&&!drv&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);kid.position.x=q[0];kid.position.z=q[1];try{at=here()}catch(e){}}
     wKid()}catch(e){}}
@@ -3786,10 +3791,12 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
   function run(){const V=new THREE.Vector3(),R={},t0=Date.now();let ticks=0;
     const lab=(o,W,peds,FL)=>{const w=W.get(o);if(w)return w.wor?'🕌 مصلٍّ':w.pk?'🎡 عائلة مدينة الألعاب':w.cross?'🚸 طالب يعبر':w.bus?'🚌 راكب الباص':'🚶 ماشٍ';if(peds.has(o))return '👋 جار';
       const u=o.userData||{},a=u.act||(o.parent&&o.parent.userData&&o.parent.userData.act)||'';return a==='guards'?'💂 حارس':a==='police'?'👮 الشرطي':'🧍 شخص'};
-    const rec=(id,k,x,z)=>{const c=City3D._wAt(x,z),r=R[id]=R[id]||{k,n:0,b:0,ex:null};r.n++;if(c){r.b++;if(!r.ex)r.ex=[x,z,c]}};
+    const rec=(id,k,x,z,more)=>{const c=City3D._wAt(x,z),r=R[id]=R[id]||{k,n:0,b:0,ex:null};r.n++;if(c){r.b++;if(!r.ex){let m='';try{m=more?more():''}catch(e){}r.ex=[x,z,c,m]}}};
+    // (v35.9) للمطوّر: النقطتان التاليتان في طريق الشخص (أو نقاط الحارس) تُضاف لسطر صغير في التقرير المنسوخ
+    const nx=(o,W)=>{const u=o.userData||{},w=W.get(o),p=w?w.pts:u.u&&u.u.pts,f=q=>[+(+q[0]).toFixed(1),+(+q[1]).toFixed(1)];return p?JSON.stringify(p.slice(0,2).map(f)):u.pw?JSON.stringify(u.pw.w.map(f)):''};
     const iv=setInterval(()=>{if(!cur){clearInterval(iv);chip.remove();ckOn=0;return}ticks++;const {S,life}=City3D._sc(),W=new Map(),peds=new Set(life.peds);life.walkers.forEach(w=>W.set(w.P,w));
       life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;for(let a=o;a;a=a.parent)if(!a.visible)return;
-        if(u.head){o.getWorldPosition(V);rec(o.uuid,lab(o,W,peds),V.x,V.z)}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
+        if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
       S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(G.position.x||G.position.z)rec(G.uuid,i<11?'🐑 خروف':'🐕 كلب الراعي',G.position.x,G.position.z)})});
       try{const st=City3D._st2();if(!st.drv)rec('kid','🧒 الطفل',st.kid[0],st.kid[1])}catch(e){}
       const left=Math.max(0,SEC-Math.round((Date.now()-t0)/1000));chip.textContent='🔍 أفحص المدينة… '+left+' ثانية';
@@ -3800,7 +3807,7 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
     const what=c=>c===2?'نزل الشارع من غير ممرّ المشاة':c===3?'دخل الماء':c===4?'دخل في السيارة':'دخل في جدار أو شجرة أو عمود';
     const lines=bad.slice(0,8).map(r=>{const s=(r.b/4).toFixed(r.b<8?1:0),still=r.b>=r.n*.9&&r.n>=20;return `${r.k} — ${where(r.ex[0],r.ex[1])}: ${still?'واقف في مكان غلط طوال الفحص':what(r.ex[2])+' ('+s+' ثانية)'}`});
     const now=new Date(),ver=typeof APP_VER!=='undefined'?APP_VER:'',ok=!bad.length;
-    const txt=`🔍 فحص المدينة — ${now.toLocaleString('ar-IQ',{weekday:'long',hour:'numeric',minute:'2-digit'})} · نسخة ${ver}\n👥 راقبتُ ${ppl} شخصًا${an?` و${an} حيوانًا`:''} لمدّة ${SEC} ثانية\n`+(ok?'✅ لم يدخل أحد في جدار ولا شارع ولا ماء ولا سيارة':`⚠️ وجدتُ ${bad.length}:\n`+lines.map(l=>'• '+l).join('\n'));
+    const txt=`🔍 فحص المدينة — ${now.toLocaleString('ar-IQ',{weekday:'long',hour:'numeric',minute:'2-digit'})} · نسخة ${ver}\n👥 راقبتُ ${ppl} شخصًا${an?` و${an} حيوانًا`:''} لمدّة ${SEC} ثانية\n`+(ok?'✅ لم يدخل أحد في جدار ولا شارع ولا ماء ولا سيارة':`⚠️ وجدتُ ${bad.length}:\n`+lines.map((l,i)=>{const e=bad[i].ex;return '• '+l+`\n   [${(+e[0]).toFixed(1)},${(+e[1]).toFixed(1)}${e[3]?' → '+e[3]:''}]`}).join('\n'));
     const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
     m.innerHTML=`<div style="background:#fffdf6;border-radius:20px;max-width:420px;width:100%;padding:18px 16px;box-shadow:0 6px 0 #d9cfae,0 12px 30px rgba(0,0,0,.3);font:15px/1.7 system-ui;color:#2b2b2b;max-height:85vh;overflow:auto">
       <div style="font-size:42px;text-align:center">${ok?'✅':'⚠️'}</div><h3 style="margin:2px 0 8px;text-align:center;color:${ok?'#1fa463':'#c46a12'}">${ok?'المدينة سليمة':'وجدتُ '+bad.length+' '+(bad.length<3?'مشكلة':'مشاكل')}</h3>
