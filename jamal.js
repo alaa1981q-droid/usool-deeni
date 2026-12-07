@@ -49,9 +49,9 @@ html.lowfx .screen.on{animation:none}
 .jmdove .w{transform-origin:30px 30px;animation:jmFlap .5s ease-in-out infinite alternate}
 @keyframes jmFly{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes jmFlap{from{transform:rotate(8deg)}to{transform:rotate(-22deg)}}
-.jmbub{position:fixed;left:14px;bottom:84px;z-index:30;max-width:min(270px,72vw);background:#fff;border:2px solid #a9d8f5;border-radius:18px 18px 18px 4px;padding:8px 12px;
- font-size:14.5px;font-weight:700;color:#1d3e5e;box-shadow:0 4px 0 #a9d8f5,0 8px 18px rgba(0,0,0,.12);text-align:right;line-height:1.55;animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
-.jmbub[hidden]{display:none}#modal.on~.jmdove,#modal.on~.jmbub,.celebrate.on~.jmdove,.celebrate.on~.jmbub{display:none}.jmbub .go{display:block;margin-top:4px;color:#1d7a46;font-weight:900}
+.jmbub{position:fixed;left:76px;bottom:22px;z-index:30;max-width:calc(100vw - 96px);background:#fff;border:2px solid #a9d8f5;border-radius:18px 18px 18px 4px;padding:8px 12px;
+ font-size:13.5px;font-weight:700;color:#1d3e5e;box-shadow:0 4px 0 #a9d8f5,0 8px 18px rgba(0,0,0,.12);text-align:right;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+.jmbub[hidden]{display:none}#modal.on~.jmdove,#modal.on~.jmbub,.celebrate.on~.jmdove,.celebrate.on~.jmbub{display:none}.jmbub .go{display:inline;margin-right:4px;color:#1d7a46;font-weight:900}
 /* زينة المناسبات */
 .jmocc{position:relative;z-index:2;display:inline-block;margin:2px auto 4px;padding:3px 14px;border-radius:16px;font-weight:900;font-size:14.5px;background:rgba(255,255,255,.88);box-shadow:0 3px 0 rgba(0,0,0,.12);color:#5a3c00}
 .jmdeco{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
@@ -197,7 +197,7 @@ function nextTip(){const nm=nick(),ya=nm?`يا ${nm}`:B('يا بطل','يا بط
   const L=[];const h=new Date().getHours();
   // (v34.1) الشيخ: «الحمامة تنبّه أن الجنة اليوم حزينة بسبب عدم إكمال السعادة»
   try{const W=window.Wajiha;if(W&&W.missing){const ms=W.missing(),hp=W.happy();if(ms.length&&hp<100){const m=ms[0];
-    L.push([`🥺 ${ya}، الجنة اليوم حزينة… سعادة مدينتك ${AR(hp)}٪ لأن ${ms.length==1?'واجبًا واحدًا':AR(ms.length)+' واجبات'} لم ${ms.length==1?'يكتمل':'تكتمل'}: ${ms.map(x=>x.e).join(' ')}. ${B('أكملها','أكمليها')} لتفرح الجنة 🌷`,()=>m.go(),`${m.e} ${m.t.replace(/ \(.*\)/,'')}`])}}}catch(e){}
+    L.push([`🥺 الجنة حزينة اليوم (${AR(hp)}٪) — ينقصها: ${ms.map(x=>x.e).join(" ")}`,()=>m.go(),`${m.e} ${m.t.replace(/ \(.*\)/,"")}`])}}}catch(e){}
   if(st.last!==dk())L.push([`السلام عليكم ${ya} 🕊️ ${B('وردك','وردكِ')} اليومي ينتظرك، لا ${B('تقطع','تقطعي')} السلسلة 🔥`,()=>$q('#openWird').click(),'🔥 افتح وردي']);
   // (v31.3) طلب الشيخ: تشجيع بناء الطوابق — تذكير مرّة في اليوم إن لم يكتمل البيت
   try{const F=window.Floors,n=F?F.n:5;if(n<5&&J.fl!==dk()&&!(window.isAdm&&isAdm())){const P=F.perk[n]||[0,''];
@@ -208,8 +208,11 @@ function nextTip(){const nm=nick(),ya=nm?`يا ${nm}`:B('يا بطل','يا بط
   if(!L.length){const n=Object.values(g).reduce((s,x)=>s+(x|0),0);L.push([`ما شاء الله ${ya}! 🌳 شجرتك اليوم فيها ${AR(n)} ${n>2&&n<11?'ثمرات':'ثمرة'}، اللَّه يحفظك ويبارك فيك 🤍`,treeOpen,'🌳 شاهد شجرتي'])}
   return L[0]}
 let dove,bub,bubT=0,said='';
-function bubble(force){if(!onHome())return;const t=nextTip();if(!force&&said===t[0])return;said=t[0];
-  bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;if(t[3])t[3]();bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,9000)}
+function bubble(force){if(!onHome())return;
+  // (v36.4) الشيخ: «الرسالة تغطي كل الأزرار وتضايقني» → شريط صغير جنب الحمامة، يطلع وحده مرّة واحدة باليوم فقط، ويختفي بعد ٦ ثوانٍ أو عند التمرير؛ والباقي بلمس الحمامة
+  if(!force){if(J.bub===dk())return;J.bub=dk();jsv()}const t=nextTip();said=t[0];
+  bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;if(t[3])t[3]();bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,6000)}
+addEventListener("scroll",()=>{if(bub&&!bub.hidden)bub.hidden=true},{passive:true});
 function doveInit(){if(dove)return;dove=document.createElement('button');dove.className='jmdove';dove.setAttribute('aria-label','الحمامة الرفيقة');dove.innerHTML=DOVE;
   bub=document.createElement('div');bub.className='jmbub';bub.hidden=true;document.body.append(dove,bub);dove.onclick=()=>{if(!bub.hidden){bub.hidden=true;return}bubble(1)};
   setTimeout(()=>bubble(),2500)}
