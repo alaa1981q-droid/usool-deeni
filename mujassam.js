@@ -1768,7 +1768,7 @@ function grdFix(Pp,px,pz,dst){const x=Pp.x,z=Pp.z;if(Math.abs(x-px)+Math.abs(z-p
 // خريطة المربعات WALK تُبنى في run (walkBuild) بإحداثيات الرسم. هنا: كل مقطع من مسار مكتوب باليد يُفحص على المربعات
 // (الحركة خطّية بإحداثيات المنطق، فيُقاس كل نقطة منه بعد fX كما تُرسم)؛ إن مرّ بمربع مسدود/شارع/ماء/سيارة يُستبدل بطريق A* حوله.
 // إن لم يوجد طريق (هدف داخل سياج مغلق مثلًا) يبقى المقطع القديم كما هو، فلا يتعطّل أحد.
-const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;const WST={n:0,fix:0,fail:0,snap:0,ms:0,mx:0};
+const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;const WST={n:0,fix:0,fail:0,snap:0,push:0,ms:0,mx:0};
 const wIdx=(x,z)=>{const i=Math.floor((fX(x)-WX0)/WC),j=Math.floor((z-WZ0)/WC);return i<0||j<0||i>=WNX||j>=WNZ?-1:j*WNX+i};
 function wBad(x,z){if(!WALK)return false;const c=CARB&&CARB();if(c&&x>c[0]&&x<c[1]&&z>c[2]&&z<c[3])return true;const k=wIdx(x,z);return k>=0&&WALK.g[k]!==0}
 // المقطع سالم؟ (يُعفى ما حول طرفٍ واقفٍ هو نفسه على مربع مسدود: الخروج من باب أو الوصول إليه)
@@ -2001,7 +2001,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     [[-1,2],[1,2],[-1,-2],[1,-2]].forEach(([k,z])=>{const t2=add(new T.CylinderGeometry(.42,.42,.3,18),tireM,k*.88,.42,z,V);t2.rotation.z=Math.PI/2;const h2=add(new T.CylinderGeometry(.22,.22,.32,12),hubM,k*.88,.42,z,V);h2.rotation.z=Math.PI/2});
 
     V.scale.setScalar(.95);const Sm=new T.Group(),b=new T.Mesh(new T.BoxGeometry(2,2,6.2),w);b.position.y=1.4;const sb=new T.Mesh(new T.BoxGeometry(2.04,.3,6.24),st);sb.position.y=.75;Sm.add(b,sb);return lodWrap(V,Sm,80)}
-  const stops=BSTOP.map(([dir,z,sx,wx])=>({dir,z,sx,wx,q:[],t:2+Math.random()*4}));
+  // (v35.5) الطابور أمام المظلّة على الرصيف (qx ±٣٫١) لا داخلها (wx ±٣٫٤٥ كانت فوق المقعد واللوح: مربعات مسدودة)
+  const stops=BSTOP.map(([dir,z,sx,wx])=>({dir,z,sx,wx,qx:sx>0?3.1:-3.1,q:[],t:2+Math.random()*4}));
   {const L=Z1-Z0;[1,-1].forEach(dir=>[0,1,2].forEach(j=>{const v=cityBus([0x1fa463,0x2f6fd0,0x1fa463][j]),z=Z0+((j*13+(dir>0?.5:1))*(L/TN))%L;v.rotation.y=dir>0?0:Math.PI;v.position.set(dir,0,z);v.userData.lane=1;
     traffic.push({v,dir,z,sp:6,cb:1,st:stops.find(o=>o.dir===dir)})}))}
   // (v24.3) طلب الشيخ: حركة السير تختلف بالساعة — منتصف الليل شبه معدومة (≈٥٪) ولا باصات، وبالنهار تزيد وتقلّ من حين لآخر.
@@ -2207,7 +2208,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // (v14.7) 🚌 ناس يأتون إلى الموقف وينتظرون الباص (حتى ٤ في كل موقف)
     stops.forEach(st=>{st.t-=dt;if(st.t>0)return;st.t=6+Math.random()*8;if(h<6||h>=21.6||o.sleep||st.q.length>=4)return;
       const p=ppl();if(p.userData.bag)p.userData.bag.visible=false;const from=st.z+(Math.random()<.5?-1:1)*(18+Math.random()*12),i=st.q.length;
-      walk(p,[[st.sx,from],[st.sx,st.z+(i-1.5)*.62],[st.wx,st.z+(i-1.5)*.62]],1.2+Math.random()*.3,'wait');st.q.push(walkers[walkers.length-1])});
+      walk(p,[[st.sx,from],[st.sx,st.z+(i-1.5)*.62],[st.qx,st.z+(i-1.5)*.62]],1.2+Math.random()*.3,'wait');st.q.push(walkers[walkers.length-1])});
     // الجيران على الأرصفة
     // (v15.1) الجيران: كل واحد في رحلة من مكان إلى مكان، يمشي بانسيابية (يبدأ ببطء ويقف بلطف، يلتفت تدريجيًا، يقطع الزوايا)
     peds.forEach((P,i)=>{const u=P.userData.u,on=u.shep?day&&!o.sleep:(day||i<2)&&!o.sleep;if(P.userData.umb)P.userData.umb.visible=!!o.rain;
@@ -2250,7 +2251,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       P.position.y=Math.abs(Math.sin(t*6+P.id))*.05*Math.min(1,(w.v||0)/Math.max(.1,w.sp));return true});try{separate(o)}catch(e){}swing(dt)}
   // (v16.1) طلب الشيخ: الناس كانوا يدخلون في بعض. الآن لكل شخص مساحة: إذا اقترب اثنان يتنحّى كلٌّ منهما قليلًا (ويميل لليمين)
   // فيمرّان بجانب بعض كما في الواقع. الواقفون (الباعة، الأب والأم، الحارس…) لا يتحرّكون، والآخرون يلتفّون حولهم. والطفل كذلك
-  function separate(o){const L=[],add=(P,mv,ox,oz,dst)=>L.push({P,mv,ox:ox||0,oz:oz||0,r:.27*(P.userData.bs||P.scale.x),x0:P.position.x,dst});
+  function separate(o){const L=[],add=(P,mv,ox,oz,dst)=>L.push({P,mv,ox:ox||0,oz:oz||0,r:.27*(P.userData.bs||P.scale.x),x0:P.position.x,z0:P.position.z,dst});
     walkers.forEach(w=>{if(w.P.visible&&!(w.k>0)&&!(w.end==='enter'&&w.pts.length<=1))add(w.P,w.pause>0?.5:1,0,0,w.pts)});
     peds.forEach(P=>{const u=P.userData.u;if(P.visible&&!u.fade&&!u.off)add(P,u.hold>0||u.greet>0?0:1,0,0,u.pts||[])});
     yard.forEach(p=>{if(p.visible&&!(p.userData.lv>0))add(p,1)});FBK.forEach(p=>{if(p.visible&&!p.rotation.z)add(p,.6)});wand.forEach(P=>{if(P.visible)add(P,1,PKC[0],PKC[1])});
@@ -2278,6 +2279,10 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       const dl=x-(cb[0]-r),dr=cb[1]+r-x,dn=z-(cb[2]-r),dp=cb[3]+r-z,m=Math.min(dl,dr,dn,dp);
       if(m===dl)P.position.x=cb[0]-r;else if(m===dr)P.position.x=cb[1]+r;else if(m===dn)P.position.z=cb[2]-r;else P.position.z=cb[3]+r;
       const u=P.userData,pa=a.dst;u.cst=(u.cst||0)+1;if(u.cst>15&&pa&&pa.length){u.cst=-40;const R=grdAround(cb,P.position.x,P.position.z,pa[0][0],pa[0][1]);if(R)pa.unshift(...R.map(c=>[c[0],c[1]]))}}}
+    // (v35.5) «فتح العيون» الخطوة ٣: دفع الزحمة لا يُدخل أحدًا في مربع مسدود (جدار، شجرة، عمود، الشارع خارج الممرّ، الماء، السيارة).
+    // من كان على مربع فارغ قبل الدفع وصار على مسدود بعده ⇒ ينزلق على المحور السالم فقط، وإلا يرجع مكانه. (من كان أصلًا على مسدود — عند باب — لا يُمسّ)
+    if(WALK)for(const a of L){if(!a.P||!a.mv||a.ox)continue;const P=a.P,x=P.position.x,z=P.position.z;if(x===a.x0&&z===a.z0)continue;if(!wBad(x,z)||wBad(a.x0,a.z0))continue;
+      if(!wBad(x,a.z0))P.position.z=a.z0;else if(!wBad(a.x0,z))P.position.x=a.x0;else{P.position.x=a.x0;P.position.z=a.z0}WST.push++}
     // 🛡️ الحارس (v33.3): الماشي (له وجهة) لا يدخل بناية ليست وجهته؛ dst=0 يعني أنه في آخر خطوة (يدخل بابه) فلا نمنعه
     // إن بقي محجوزًا عند الجدار يُضاف له طريق حول زاوية البناية ثم يكمل (لا يقف عند الحائط)
     if(GRD){const t0=performance.now();for(const a of L){if(!a.P||!a.mv||!a.dst)continue;const P=a.P,u=P.userData,gp=u.gp,pa=a.dst;
@@ -2534,7 +2539,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function wKid(){if(!WALK||!path.length||drv)return;path=wRoute([[kid.position.x,kid.position.z]].concat(path)).slice(1)}
   // حين تُبنى الخريطة (بعد فتح المدينة بثانية ونصف) تُصلَح مسارات من يمشي الآن
   function wRelive(){try{life.walkers.forEach(w=>{if(w.pts&&w.pts.length&&!w.bus&&!(w.k>0))w.pts=wRoute([[w.P.position.x,w.P.position.z]].concat(w.pts)).slice(1)});
-    life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length)u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)});wKid()}catch(e){}}
+    life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length)u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)});
+    // (v35.5) الواقفون في أماكنهم (حرّاس القصر، الشرطي): إن كان مكانهم على مربع مسدود (بين الورد، لاصقًا بالجدار) يُزاحون لأقرب مربع فارغ
+    life.g.children.forEach(P=>{const u=P.userData||{};if(u.act==='guards'&&u.pw){u.pw.w=u.pw.w.map(q=>wSnap(q));if(u.pw.w.length<2){P.position.x=u.pw.w[0][0];P.position.z=u.pw.w[0][1]}}
+      else if(u.act==='police'){const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}});wKid()}catch(e){}}
   function card(html,btns){const c=ui.card;if(!html){c.classList.remove('on');return}c.innerHTML=html+(btns?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div>`:'');
     c.classList.add('on');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=btns[+b.dataset.i][1];card('');f&&f()})}
   // نجوم وقلوب تتطاير حول الطفل عند الفرح
@@ -3358,7 +3366,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     // الشارع الرئيسي (|x|<R0) مسدود على المشاة إلا ممرّي المشاة z=±4.6
     setR(-R1,R1,WZ0,WZ0+WNZ*WC,2);[-4.6,4.6].forEach(z=>setR(-R1,R1,z-.65,z+.65,0));
     // النهر: عدا جسر الطريق والجسر الخشبي (FBX)
-    setR(WX0,23+DX,RVZ-RVW/2,RVZ+RVW/2,3);setR(-S1,S1,RVZ-RVW/2,RVZ+RVW/2,0);setR(fX(FBX)-1.2,fX(FBX)+1.2,RVZ-RVW/2,RVZ+RVW/2,0);
+    setR(WX0,23+DX,RVZ-RVW/2,RVZ+RVW/2,3);setR(-S1,S1,RVZ-RVW/2,RVZ+RVW/2,0);setR(-R1,R1,RVZ-RVW/2,RVZ+RVW/2,2);setR(fX(FBX)-1.2,fX(FBX)+1.2,RVZ-RVW/2,RVZ+RVW/2,0);
     // القطع المرسومة (كثير منها مدموج في شكل واحد كبير، فصندوقها لا ينفع): كل وجه «واقف» (ليس أرضًا ولا سقفًا) يقطع ارتفاع جسم الإنسان (٠٫٣–١٫٢)
     // يسدّ المربعات التي يمرّ فوقها الجزء الواقع في هذا الارتفاع، مع هامش نصف مربع. الأرض والأرصفة والجسور والأسطح لا تسدّ.
     S.updateMatrixWorld(true);const h=WC*.5,YL=.3,YH=1.2,M4=new T.Matrix4(),IM=new T.Matrix4();let nm=0,nt=0;
