@@ -1768,7 +1768,7 @@ function grdFix(Pp,px,pz,dst){const x=Pp.x,z=Pp.z;if(Math.abs(x-px)+Math.abs(z-p
 // خريطة المربعات WALK تُبنى في run (walkBuild) بإحداثيات الرسم. هنا: كل مقطع من مسار مكتوب باليد يُفحص على المربعات
 // (الحركة خطّية بإحداثيات المنطق، فيُقاس كل نقطة منه بعد fX كما تُرسم)؛ إن مرّ بمربع مسدود/شارع/ماء/سيارة يُستبدل بطريق A* حوله.
 // إن لم يوجد طريق (هدف داخل سياج مغلق مثلًا) يبقى المقطع القديم كما هو، فلا يتعطّل أحد.
-const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;const WST={n:0,fix:0,fail:0,snap:0,push:0,ms:0,mx:0};
+const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;const WST={n:0,fix:0,fail:0,snap:0,push:0,step:0,re:0,ms:0,mx:0,lg:[]};
 const wIdx=(x,z)=>{const i=Math.floor((fX(x)-WX0)/WC),j=Math.floor((z-WZ0)/WC);return i<0||j<0||i>=WNX||j>=WNZ?-1:j*WNX+i};
 function wBad(x,z){if(!WALK)return false;const c=CARB&&CARB();if(c&&x>c[0]&&x<c[1]&&z>c[2]&&z<c[3])return true;const k=wIdx(x,z);return k>=0&&WALK.g[k]!==0}
 // المقطع سالم؟ (يُعفى ما حول طرفٍ واقفٍ هو نفسه على مربع مسدود: الخروج من باب أو الوصول إليه)
@@ -2226,7 +2226,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       const q=u.pts[0],dx=q[0]-P.position.x,dz=q[1]-P.position.z,d=Math.hypot(dx,dz),last=u.pts.length===1;
       const want=u.sp*(last&&u.out?Math.min(1,.35+d/1.6):1);u.v+=(want-u.v)*Math.min(1,dt*1.8);const st=u.v*dt*(d>1e-4?spF(P.position.x,dx/d,dz/d):1);
       u.stk=d<.7?(u.stk||0)+dt:0;
-      if(d<=Math.max(st,last||q[2]?(u.stk>1.5?.32:0):.45)){u.stk=0;if(last||q[2]){P.position.x=q[0];P.position.z=q[1]}u.pts.shift();if(q[2])u.look=q[2]}
+      if(d<=Math.max(st,last||q[2]?(u.stk>1.5?.32:0):d<=.45&&(!WALK||wSegOK(P.position.x,P.position.z,u.pts[1][0],u.pts[1][1]))?.45:0)){u.stk=0;if(last||q[2]){P.position.x=q[0];P.position.z=q[1]}u.pts.shift();if(q[2])u.look=q[2]}
       else{const df=turn(P,Math.atan2(dx,dz),dt),k=tf(df);P.position.x+=dx/d*st*k;P.position.z+=dz/d*st*k;if(df>.5)u.v*=1-Math.min(1,dt*2)}
       if(!u.shep&&!last&&!q[2]&&Math.random()<dt*.012)u.look=.9+Math.random()*.8; // أحيانًا يقف لحظة ويتلفّت
       P.position.y=Math.abs(Math.sin(t*6.5+i))*.035*Math.min(1,u.v)});
@@ -2244,7 +2244,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     walkers=walkers.filter(w=>{const P=w.P;if(w.grow!=null&&w.grow<1){w.grow=Math.min(1,w.grow+dt*1.1);P.scale.setScalar(P.userData.bs);setOp(P,Math.max(.02,w.grow))}
       if(!w.pts.length){if(w.end==='enter'||w.end==='gone'){w.k+=dt*1.1;const dr=dt*.5*(1-w.k);P.position.x+=Math.sin(P.rotation.y)*dr;P.position.z+=Math.cos(P.rotation.y)*dr;setOp(P,1-w.k);if(w.k>1){g.remove(P);P.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose()});return false}}return true}
       if(w.pause>0||w.sigW){w.pause-=dt;if(w.pause<=0){w.sigW=nearZeb(P.position.x,P.position.z)&&!pedGo();if(w.sigW)w.pause=.25}const [nx,nz]=w.pts[0];turn(P,Math.atan2(nx-P.position.x,nz-P.position.z),dt,4);w.lph=(w.lph||0)+dt*2.3;P.userData.hyT=Math.sin(w.lph);P.position.y=0;return true}
-      const [tx,tz,wt]=w.pts[0],dx=tx-P.position.x,dz=tz-P.position.z,d=Math.hypot(dx,dz);w.v=(w.v||0)+(w.sp-(w.v||0))*Math.min(1,dt*2.2);const sp=w.v*dt*(d>1e-4?spF(P.position.x,dx/d,dz/d):1),cut=w.pts.length>1&&!wt?.4:0;
+      const [tx,tz,wt]=w.pts[0],dx=tx-P.position.x,dz=tz-P.position.z,d=Math.hypot(dx,dz);w.v=(w.v||0)+(w.sp-(w.v||0))*Math.min(1,dt*2.2);const sp=w.v*dt*(d>1e-4?spF(P.position.x,dx/d,dz/d):1),cut=w.pts.length>1&&!wt&&d<=.4&&(!WALK||wSegOK(P.position.x,P.position.z,w.pts[1][0],w.pts[1][1]))?.4:0 /* (v35.6) يقصّ الزاوية فقط إن كان الخطّ المختصر سالمًا على المربعات */;
       // (v16.7) لا يعلق أحد: إذا تزاحم اثنان على نفس النقطة (مثلًا باب الباص) ودفع كلٌّ منهما الآخر، تُعدّ النقطة وصولًا
       w.stk=d<.7?(w.stk||0)+dt:0;const tol=w.stk>1.5||(w.pts.length===1&&(w.end==='enter'||w.end==='gone'))?.32:0;
       if(d<=Math.max(sp,cut,tol)){w.stk=0;if(!cut){P.position.x=tx;P.position.z=tz}w.pts.shift();if(wt)w.pause=wt}else{const df=turn(P,Math.atan2(dx,dz),dt,7),k=tf(df);P.position.x+=dx/d*sp*k;P.position.z+=dz/d*sp*k;if(df>.5)w.v*=1-Math.min(1,dt*2)}
@@ -2283,6 +2283,14 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // من كان على مربع فارغ قبل الدفع وصار على مسدود بعده ⇒ ينزلق على المحور السالم فقط، وإلا يرجع مكانه. (من كان أصلًا على مسدود — عند باب — لا يُمسّ)
     if(WALK)for(const a of L){if(!a.P||!a.mv||a.ox)continue;const P=a.P,x=P.position.x,z=P.position.z;if(x===a.x0&&z===a.z0)continue;if(!wBad(x,z)||wBad(a.x0,a.z0))continue;
       if(!wBad(x,a.z0))P.position.z=a.z0;else if(!wBad(a.x0,z))P.position.x=a.x0;else{P.position.x=a.x0;P.position.z=a.z0}WST.push++}
+    // (v35.6) وخطوته هو: من كان على مربع فارغ في الإطار السابق ودخل بمشيه مربعًا مسدودًا (مثل سياج الجسر وهو يمشي بجانب أهله) يُعاد إلى أقرب فارغ ملاصق
+    // (ما لم يكن قريبًا من وجهته الأخيرة: باب يدخله)
+    if(WALK)for(const a of L){if(!a.P||!a.mv||a.ox||!a.dst)continue;const P=a.P,u=P.userData,x=P.position.x,z=P.position.z,wp=u.wp;u.wp=[x,z];if(!wp||!wBad(x,z)||wBad(wp[0],wp[1]))continue;
+      const pa=a.dst,e=pa.length?pa[pa.length-1]:null;if(!e||Math.hypot(e[0]-x,e[1]-z)<1.3)continue;const q=wSnap([x,z]);if(q[0]===x&&q[1]===z||Math.hypot(q[0]-x,q[1]-z)>.6)continue;
+      P.position.x=q[0];P.position.z=q[1];u.wp=[q[0],q[1]];WST.step++;
+      // إن تكرّر (يمشي نحو عقبة على خطّه نفسه) يُحسب له طريق جديد من مكانه حولها، فلا يبقى يرتجف عندها
+      const now=performance.now();if(now-(u.wst||0)<1500){u.wsn=(u.wsn||0)+1}else u.wsn=1;u.wst=now;
+      if(u.wsn>=2){u.wsn=0;const nr=wRoute([[q[0],q[1]]].concat(pa)).slice(1);pa.length=0;nr.forEach(p=>pa.push(p));WST.re++;if(WST.lg.length<6)WST.lg.push([+x.toFixed(2),+z.toFixed(2),+q[0].toFixed(2),+q[1].toFixed(2),pa.slice(0,4).map(p=>[+(+p[0]).toFixed(2),+(+p[1]).toFixed(2),p[2]||0])])}}
     // 🛡️ الحارس (v33.3): الماشي (له وجهة) لا يدخل بناية ليست وجهته؛ dst=0 يعني أنه في آخر خطوة (يدخل بابه) فلا نمنعه
     // إن بقي محجوزًا عند الجدار يُضاف له طريق حول زاوية البناية ثم يكمل (لا يقف عند الحائط)
     if(GRD){const t0=performance.now();for(const a of L){if(!a.P||!a.mv||!a.dst)continue;const P=a.P,u=P.userData,gp=u.gp,pa=a.dst;
