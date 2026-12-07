@@ -3796,7 +3796,9 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
     const nx=(o,W)=>{const u=o.userData||{},w=W.get(o),p=w?w.pts:u.u&&u.u.pts,f=q=>[+(+q[0]).toFixed(1),+(+q[1]).toFixed(1)];return p?JSON.stringify(p.slice(0,2).map(f)):u.pw?JSON.stringify(u.pw.w.map(f)):''};
     const iv=setInterval(()=>{if(!cur){clearInterval(iv);chip.remove();ckOn=0;return}ticks++;const {S,life}=City3D._sc(),W=new Map(),peds=new Set(life.peds);life.walkers.forEach(w=>W.set(w.P,w));
       life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;for(let a=o;a;a=a.parent)if(!a.visible)return;
-        if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
+        if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);
+          /* (v36.0) داخل من باب (الجامع/بيت): آخر نقطة في طريقه على مربع مغلق وهو قريب منها ← يدخل البناية، ليس خطأ */
+          {const pp=wb?wb.pts:u.u&&u.u.pts;if(pp&&pp.length===1){const q=pp[0];if(City3D._wAt(q[0],q[1])&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}}rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
       S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(G.position.x||G.position.z)rec(G.uuid,i<11?'🐑 خروف':'🐕 كلب الراعي',G.position.x,G.position.z)})});
       try{const st=City3D._st2();if(!st.drv)rec('kid','🧒 الطفل',st.kid[0],st.kid[1])}catch(e){}
       const left=Math.max(0,SEC-Math.round((Date.now()-t0)/1000));chip.textContent='🔍 أفحص المدينة… '+left+' ثانية';
