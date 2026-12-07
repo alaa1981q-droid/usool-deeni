@@ -3382,13 +3382,16 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     B.push([XLc+.15,XF-.2,-HZ+.15,HZNc-.15,{p:'home'}]); // أرض البيت/القصر نفسها بالضبط داخل السور (صندوق رسمها أوسع منه ويغطّي الشارع الفرعي)
     const c=new Map();B.forEach(b=>{for(let i=Math.floor(b[0]/4);i<=Math.floor(b[1]/4);i++)for(let j=Math.floor(b[2]/4);j<=Math.floor(b[3]/4);j++){const k=i*4096+j;if(!c.has(k))c.set(k,[]);c.get(k).push(b)}});
     GRD={c,B,n:0,ms:0,f:0,kn:0,log:[],bt:+(performance.now()-t0).toFixed(1)}}
-  let grdT=0;function grdSoon(){GRD=null;clearTimeout(grdT);grdT=setTimeout(()=>{try{if(alive&&!V)grdBuild()}catch(e){GRD=null}try{if(alive){walkBuild();wRelive()}}catch(e){WALK=null}},1500)}
+  let grdT=0,wkT=0;function grdSoon(){GRD=null;if(WALK)WALK.old=1;clearTimeout(grdT);clearTimeout(wkT);grdT=setTimeout(()=>{try{if(alive&&!V)grdBuild()}catch(e){GRD=null}},1500);
+    // (v36.2) تقرير الشيخ ٨:٢٣ م: بعد تغيّر المدينة (وصول بيانات البناء من النت، أو مستوى النظافة) تتحرّك الأبنية والحرّاس والشرطي والطفل، وخريطة المربعات القديمة باقية ١٫٥ ثانية ⇒ أربعة «في جدار» معًا ١٫٣ ثانية.
+    // الآن: الخريطة تُعلَّم قديمة (old) فلا يُحاسَب عليها الفحص، وتُبنى من جديد بعد ٠٫٤ ثانية بدل ١٫٥
+    wkT=setTimeout(()=>{try{if(alive){walkBuild();wRelive()}}catch(e){WALK=null}},400)}
   // ===== (v35.3) 👀 «فتح العيون» — الخطوة ١: خريطة مربعات المدينة (لا تغيّر شيئًا في المشي بعد) =====
   // الشيخ: «ليش يوميًا نفس الأخطاء؟ (اختراق جدار، عبور من غير الخط، دخول السيارة)». السبب: الناس «عُمي» يمشون على نقاط مكتوبة باليد.
   // هنا تُقسَّم أرض المدينة مربعات (نصف متر) بإحداثيات الرسم الحقيقية (الرصيف عرضه ٢٫٥ لا ٠٫٨ كما في المنطق)، وتُعلَّم من الرسم نفسه (لا يدويًا):
   //  0 فارغ يُمشى فيه · 1 مسدود (جدار/شجرة/عمود/سور: كل قطعة مرسومة تبدأ قرب الأرض وتعلو فوق الركبة) · 2 الشارع الرئيسي (عدا ممرّي المشاة) · 3 ماء النهر (عدا الجسرين)
   //  والسيارة الواقفة تُسأل حيّة (4). الخطوة ٢ ستجعل الناس والطفل يجدون طريقهم عليها، والآن تُستعمل للفحص فقط (tools/citycheck.js).
-  function walkBuild(){const t0=performance.now(),g=new Uint8Array(WNX*WNZ),c=Math.ceil;
+  function walkBuild(){try{S.updateMatrixWorld(true)}catch(e){}const t0=performance.now(),g=new Uint8Array(WNX*WNZ),c=Math.ceil;
     const setR=(x0,x1,z0,z1,v)=>{const i0=Math.max(0,c((x0-WX0)/WC-.5)),i1=Math.min(WNX-1,Math.floor((x1-WX0)/WC-.5)),j0=Math.max(0,c((z0-WZ0)/WC-.5)),j1=Math.min(WNZ-1,Math.floor((z1-WZ0)/WC-.5)); // المربع الذي مركزه داخل المستطيل
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)g[j*WNX+i]=v};
     // الشارع الرئيسي (|x|<R0) مسدود على المشاة إلا ممرّي المشاة z=±4.6
@@ -3801,7 +3804,7 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
     const rec=(id,k,x,z,more)=>{const c=City3D._wAt(x,z),r=R[id]=R[id]||{k,n:0,b:0,ex:null};r.n++;if(c){r.b++;if(!r.ex){let m='';try{m=more?more():''}catch(e){}r.ex=[x,z,c,m]}}};
     // (v35.9) للمطوّر: النقطتان التاليتان في طريق الشخص (أو نقاط الحارس) تُضاف لسطر صغير في التقرير المنسوخ
     const nx=(o,W)=>{const u=o.userData||{},w=W.get(o),p=w?w.pts:u.u&&u.u.pts,f=q=>[+(+q[0]).toFixed(1),+(+q[1]).toFixed(1)];return p?JSON.stringify(p.slice(0,2).map(f)):u.pw?JSON.stringify(u.pw.w.map(f)):''};
-    const iv=setInterval(()=>{if(!cur){clearInterval(iv);chip.remove();ckOn=0;return}ticks++;const {S,life}=City3D._sc(),W=new Map(),peds=new Set(life.peds);life.walkers.forEach(w=>W.set(w.P,w));
+    const iv=setInterval(()=>{if(!cur){clearInterval(iv);chip.remove();ckOn=0;return}if(WALK&&WALK.old)return; /* (v36.2) المدينة تتبدّل الآن والخريطة تُبنى: لا نحاسب على خريطة قديمة */ticks++;const {S,life}=City3D._sc(),W=new Map(),peds=new Set(life.peds);life.walkers.forEach(w=>W.set(w.P,w));
       life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;for(let a=o;a;a=a.parent)if(!a.visible)return;
         if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);
           /* (v36.0) داخل من باب (الجامع/بيت): آخر نقطة في طريقه على مربع مغلق وهو قريب منها ← يدخل البناية، ليس خطأ */
