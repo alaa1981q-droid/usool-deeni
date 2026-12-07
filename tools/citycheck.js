@@ -20,8 +20,8 @@ const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',
     setInterval(()=>{t+=.25;const {life}=City3D._sc(),W=new Map();life.walkers.forEach(w=>W.set(w.P,w));const peds=new Set(life.peds);
       life.g.traverse(o=>{if(!o.userData||!o.userData.head)return;for(let a=o;a;a=a.parent)if(!a.visible)return;o.getWorldPosition(V);const w=W.get(o);
         const k=w?'walker'+(w.pk?':park':'')+(w.wor?':worshipper':'')+(w.cross?':crosser':'')+(w.bus?':bus':'')+(w.end?':'+w.end:''):peds.has(o)?'ped':(o.userData.act||(o.parent&&o.parent.userData.act)||'person');
-        window.__cc.push([o.uuid.slice(0,6),k,t,+V.x.toFixed(2),+V.z.toFixed(2)])});
-      const st=City3D._st2();if(!st.drv)window.__cc.push(['kid','kid',t,st.kid[0],st.kid[1]])},250);
+        window.__cc.push([o.uuid.slice(0,6),k,t,+V.x.toFixed(2),+V.z.toFixed(2),City3D._wAt?City3D._wAt(V.x,V.z):0])});
+      const st=City3D._st2();if(!st.drv)window.__cc.push(['kid','kid',t,st.kid[0],st.kid[1],City3D._wAt?City3D._wAt(st.kid[0],st.kid[1]):0])},250);
     // الطفل يقوم بمهامّه (سقي/تنظيف) طوال الوقت
     setInterval(()=>{try{const st=City3D._st();if(!st.path.length){const bt=document.querySelector('.m3card.on button');if(bt)bt.click();else City3D._A[Math.random()<.5?'water':'clean']()}}catch(e){}},1500);
     // (v35.0) فحص ثابت: شجرة (من أشجار المدينة) تاج‌ها داخل جدار بناية (مثل شجرة حائط المدرسة). يقيس الرسم الحقيقي:
@@ -34,8 +34,11 @@ const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',
     return {OB:City3D._st().OB,pal:City3D._pal(),treeBad}});
   if(info.treeBad.length){total+=info.treeBad.length;info.treeBad.forEach(l=>console.log('  ✗ '+l))}
   await p.waitForTimeout(SEC*1000);
-  const D=await p.evaluate(()=>window.__cc),G=await p.evaluate(()=>City3D._grd&&City3D._grd());await c.close();if(G)console.log(`  🛡️ الحارس: ${G.boxes} بناية (بناؤه ${G.bt} ملي ثانية مرة واحدة) · صحّح ${G.n} خطوة للناس و${G.kn} للطفل · كلفته ${G.usPerFrame} ميكروثانية للإطار`);if(process.env.CC_LOG)console.log(JSON.stringify(G.log));
+  const D=await p.evaluate(()=>window.__cc),G=await p.evaluate(()=>City3D._grd&&City3D._grd()),WK=await p.evaluate(()=>City3D._walk&&City3D._walk());await c.close();if(G)console.log(`  🛡️ الحارس: ${G.boxes} بناية (بناؤه ${G.bt} ملي ثانية مرة واحدة) · صحّح ${G.n} خطوة للناس و${G.kn} للطفل · كلفته ${G.usPerFrame} ميكروثانية للإطار`);if(process.env.CC_LOG)console.log(JSON.stringify(G.log));
   const tr={};D.forEach(r=>{(tr[r[0]]=tr[r[0]]||{k:r[1],s:[]}).s.push([r[2],r[3],r[4]])});
+  // (v35.3) 👀 «فتح العيون» الخطوة ١: خريطة المربعات (City3D._wAt) — من وقف على مربع مسدود/شارع/ماء/السيارة ٣ لقطات أو أكثر (للمعلومة فقط، لا تُحسب في المجموع بعد)
+  const WN=['','مسدود','الشارع','الماء','السيارة'],WB={};D.forEach(r=>{if(!r[5])return;const q=WB[r[0]]=WB[r[0]]||{k:r[1],n:0,c:{},ex:null};q.n++;q.c[r[5]]=(q.c[r[5]]||0)+1;if(!q.ex)q.ex=[r[3],r[4],WN[r[5]]]});
+  const WL=Object.values(WB).filter(q=>q.n>=3).sort((a,b)=>b.n-a.n);if(WK)console.log(`  👀 خريطة المربعات: بُنيت في ${WK.bt} ملي ثانية مرة واحدة (${WK.tris} وجهًا) · مسدود ${WK.cnt[1]} · شارع ${WK.cnt[2]} · ماء ${WK.cnt[3]}`);if(WL.length){console.log(`  👀 المربعات: ${WL.length} شخصًا وقفوا على مربع لا يُمشى عليه`);WL.slice(0,15).forEach(q=>console.log(`    · ${q.k} عند (${q.ex[0]},${q.ex[1]}) على ${q.ex[2]} — ${q.n} لقطة`))}
   const boxes=info.OB.filter(q=>SOLID.test(String(q[4])));const out=[];
   const inB=(b,x,z)=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];
   for(const id in tr){const {k,s}=tr[id];
