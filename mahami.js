@@ -24,8 +24,9 @@ const css=document.createElement('style');css.textContent=`
 #home .hero{padding-bottom:16px!important}#home #heroArt svg{max-height:58px}#home .hero>p{display:none}
 #home .hero h1{font-size:29px}
 #home #openWird,#home #jmAyah{display:none!important}
-#home #jmTree{grid-column:1/-1;flex-direction:row!important;justify-content:center;gap:10px;min-height:0!important;padding:6px 12px!important}
-#home #jmTree svg{width:44px!important;height:36px!important;flex:none}#home #jmTree small{margin-right:6px}
+#home #jmTree,#home #hsHome{grid-column:auto;flex-direction:row!important;justify-content:center;gap:6px;min-height:0!important;padding:6px 6px!important}
+#home #jmTree svg{width:36px!important;height:30px!important;flex:none}#home #jmTree small{display:none}
+#home #hsHome{--c:#e5f1ff;--d:#a7c6ee}#home #hsHome .i{font-size:26px;line-height:1}#home #jmTree b,#home #hsHome b{font-size:14.5px}
 #home #wjDurBtn,#home #openSalah,#home #openHifz,#home #openAsma{min-height:0!important;padding:8px 6px!important}
 #home #wjDurBtn .cup,#home #openSalah .cup,#home #openHifz .cup,#home #openAsma .cup{width:34px!important;height:34px!important;font-size:24px!important}
 #home #wjDurBtn .cup svg,#home #openSalah .cup svg,#home #openHifz .cup svg,#home #openAsma .cup svg{width:34px!important;height:34px!important}
@@ -91,12 +92,14 @@ function openGift(){const d=day();if(d.gift)return;d.gift=1;M.gifts=(M.gifts|0)+
     <p style="font-size:20px;font-weight:900;color:#1d4e9e">💎 +${AR(n)} جواهر لبيتك في الجنة</p>
     <p>هديتك رقم ${AR(M.gifts)} 🌟 ${B('ارجع','ارجعي')} غدًا لمهام جديدة</p><div class="nav"><button class="btn gold" data-close>الحمد للّٰه</button></div>`);
   draw()}
-function place(){const w=$q('#openWird');if(w&&w.parentNode===home){if(card.nextElementSibling!==w)home.insertBefore(card,w)}else if(!card.parentNode){const b=$q('#openBayt');b?b.after(card):home.prepend(card)}draw()}
+function hsTile(){const t=$q("#jmTree");if(!t||t.parentNode!==home)return;let h=$q("#hsHome");if(!h){h=document.createElement("button");h.id="hsHome";h.className="jmtile";h.innerHTML=`<span class="i">🧮</span><b>أنا شاطر بالحساب</b>`;h.onclick=()=>{snd();openHisab()}}if(t.nextElementSibling!==h)t.after(h)}
+function place(){hsTile();const w=$q('#openWird');if(w&&w.parentNode===home){if(card.nextElementSibling!==w)home.insertBefore(card,w)}else if(!card.parentNode){const b=$q('#openBayt');b?b.after(card):home.prepend(card)}draw()}
 place();addEventListener('load',()=>setTimeout(place,50));
 try{const rh=window.renderHome;if(typeof rh=='function'&&!rh._mh){window.renderHome=function(){const r=rh.apply(this,arguments);try{place()}catch(e){}return r};window.renderHome._mh=1}}catch(e){}
 new MutationObserver(()=>{if(home.classList.contains('on'))draw()}).observe(home,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&home.classList.contains('on'))draw()});
 setInterval(()=>{if(home.classList.contains('on'))draw()},30e3);
+setInterval(()=>{try{hsTile()}catch(e){}},1500);
 
 /* ---------- 🧮 أنا شاطر بالحساب ---------- */
 const app=$q('.app'),sc=document.createElement('section');sc.className='screen';sc.id='hisab';

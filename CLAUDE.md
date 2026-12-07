@@ -238,3 +238,6 @@ Owner: «الواجهة أبسط، زغّر الأزرار شوي بشرط ما 
 
 ## v36.4 (2026-12-08) — رسالة الحمامة صغيرة
 Owner (phone screenshot): «هاي الرسالة تغطي كل شي، دائمًا تضايقني». jamal.js `.jmbub` is now a small strip beside the dove (left 76px, bottom 22px, 13.5px, max 3 lines, «go» inline); the sad-happiness tip is short «🥺 الجنة حزينة اليوم (N٪) — ينقصها: icons»; auto-shows only ONCE a day (`J.bub`), hides after 6 s or on any scroll; more tips only when the child taps the dove.
+
+## v36.5 (2026-12-08) — الحساب على الواجهة بلا ما تطول
+Owner: «تمنيته بالواجهة بس ما أحب الواجهة تكبر» → agreed: split the tree row. mahami.js `hsTile()` puts `#hsHome` (class jmtile, «🧮 أنا شاطر بالحساب») right after `#jmTree`; both half width (52 px, tree's «اليوم: N ثمرة» line hidden on home). Re-placed every 1.5 s because jamal.js creates the tree late. Same button stays in ☰ المزيد and search.
