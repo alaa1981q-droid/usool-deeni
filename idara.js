@@ -463,6 +463,7 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
       <button id="tYt" style="grid-column:1/-1"><span>📺</span><b>أحدث فيديو للأهل</b><small>ضع رابط فيديو يوتيوب فيظهر في صفحة «للأهل»</small></button>
       <button id="tVoice" style="grid-column:1/-1"><span>🎙️</span><b>صوتي للأطفال</b><small>اقرأ العبارة بصوتك فيسمعها الأطفال عند كل إنجاز</small></button>
       <button id="tMaydan" style="grid-column:1/-1"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب، النجوم، أبطال الميادين</small></button>
+      <button id="tCity" style="grid-column:1/-1"><span>🔍</span><b>افحص المدينة</b><small>دقيقة واحدة: هل يدخل أحد في جدار أو الشارع أو الماء؟</small></button>
     </div>
     <div class="idbox"><h3>📊 إحصائيات التطبيق</h3><div id="idStats"><p class="tip">⏳</p></div></div>
     <div class="idbox"><h3>📜 آخر ما أرسلته</h3><div id="idNews"><p class="tip">⏳</p></div></div>
@@ -472,6 +473,8 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
   $('#tReps').onclick=()=>{if(all)openKids('rep')};
   $('#tNreq').onclick=()=>openReqs();
   $('#tMaydan').onclick=()=>{if(all)openMaydan()};
+  // (v35.8) 🔍 فحص المدينة: يفتح المدينة ويراقب دقيقة ثم يعرض تقريرًا (mujassam.js selfCheck)
+  $('#tCity').onclick=()=>{if(!(window.City3D&&City3D.check&&City3D.check(60)))API.toast('هذا الجهاز لا يعرض المدينة المجسّمة')};
   $('#tFb').onclick=()=>openFb();loadFb(API).then(()=>{const e=$('#idFbN');if(e)e.textContent=fbSum()});
   loadReqs(API).then(()=>{const e=$('#idNreqN');if(e)e.textContent=reqSum()});
   $('#tFind').onclick=()=>{if(!all)return;openKids();setTimeout(()=>{const i=$('#kQ');if(i)i.focus()},150)};

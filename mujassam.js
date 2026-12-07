@@ -2555,7 +2555,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     life.peds.forEach(P=>{const u=P.userData.u;if(u&&u.pts&&u.pts.length)u.pts=wRoute([[P.position.x,P.position.z]].concat(u.pts)).slice(1)});
     // (v35.5) الواقفون في أماكنهم (حرّاس القصر، الشرطي): إن كان مكانهم على مربع مسدود (بين الورد، لاصقًا بالجدار) يُزاحون لأقرب مربع فارغ
     life.g.children.forEach(P=>{const u=P.userData||{};if(u.act==='guards'&&u.pw){u.pw.w=u.pw.w.map(q=>wSnap(q));if(u.pw.w.length<2){P.position.x=u.pw.w[0][0];P.position.z=u.pw.w[0][1]}}
-      else if(u.act==='police'){const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}});wKid()}catch(e){}}
+      else if(u.act==='police'){const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]}});
+    // (v35.8) الطفل واقف عند باب بيته (أول فتح المدينة) ومكان الباب على مربع مسدود (بوابة السور) ⇒ خطوة إلى أقرب فارغ
+    if(!path.length&&!drv&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);kid.position.x=q[0];kid.position.z=q[1];try{at=here()}catch(e){}}
+    wKid()}catch(e){}}
   function card(html,btns){const c=ui.card;if(!html){c.classList.remove('on');return}c.innerHTML=html+(btns?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div>`:'');
     c.classList.add('on');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=btns[+b.dataset.i][1];card('');f&&f()})}
   // نجوم وقلوب تتطاير حول الطفل عند الفرح
@@ -3770,7 +3773,46 @@ let pendGo=null;function goTo(k,a){if(!webgl())return oldHouse();if(cur){try{cur
 function adminVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.aVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
 // (v30.0) زيارة مدينة بطل من قائمة الأبطال (مشاهدة فقط، مثل زيارة الصديق)
 function heroVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.hVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
-window.City3D={open,refresh,oldHouse,goTo,adminVisit,heroVisit,occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),
+// ===== (v35.8) 🔍 «افحص المدينة» — زر في لوحة الإدارة (طلب الشيخ: يفحص بنفسه من تلفونه) =====
+// يفتح المدينة ويراقب دقيقة كاملة (بالسرعة العادية): كل الناس والطفل والأغنام والحيوان الأليف، ٤ مرات في الثانية،
+// ويقيس كل واحد على «خريطة المربعات» (فتح العيون). من وقف على مربع مسدود/الشارع خارج الممرّ/الماء/السيارة ثلاث لقطات أو أكثر يُعدّ مشكلة،
+// ويظهر تقرير بسيط بالعربي (مع أقرب مكان باسمه) وزر نسخ لإرساله.
+const CKN={home:'البيت',m:'الجامع',k:'المكتبة',q:'مدرسة القرآن',sc:'المدرسة',police:'مركز الشرطة',power:'محطة الكهرباء',hospital:'المستشفى',yatim:'دار الأيتام',house:'بيوت الجيران',showroom:'معرض السيارات',poolG:'المسبح',drvs:'مدرسة السياقة',park:'مدينة الألعاب',busStop:'موقف الباص'};
+let ckOn=0;
+function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60;ckOn=1;if(!cur&&!document.getElementById('m3d'))open();
+  const chip=document.createElement('div');chip.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:100000;background:linear-gradient(135deg,#2f6fd0,#1d4e9e);color:#fff;font:700 15px system-ui;padding:8px 16px;border-radius:20px;box-shadow:0 4px 0 #143a78,0 6px 14px rgba(0,0,0,.25);direction:rtl;pointer-events:none';
+  chip.textContent='🔍 أجهّز الفحص…';document.body.appendChild(chip);
+  let tries=0;const go=()=>{if(!cur||!WALK||!City3D._sc||!City3D._wAt){if(++tries<120){setTimeout(go,250);return}chip.remove();ckOn=0;alert('تعذّر الفحص: المدينة لم تفتح');return}run()};
+  function run(){const V=new THREE.Vector3(),R={},t0=Date.now();let ticks=0;
+    const lab=(o,W,peds,FL)=>{const w=W.get(o);if(w)return w.wor?'🕌 مصلٍّ':w.pk?'🎡 عائلة مدينة الألعاب':w.cross?'🚸 طالب يعبر':w.bus?'🚌 راكب الباص':'🚶 ماشٍ';if(peds.has(o))return '👋 جار';
+      const u=o.userData||{},a=u.act||(o.parent&&o.parent.userData&&o.parent.userData.act)||'';return a==='guards'?'💂 حارس':a==='police'?'👮 الشرطي':'🧍 شخص'};
+    const rec=(id,k,x,z)=>{const c=City3D._wAt(x,z),r=R[id]=R[id]||{k,n:0,b:0,ex:null};r.n++;if(c){r.b++;if(!r.ex)r.ex=[x,z,c]}};
+    const iv=setInterval(()=>{if(!cur){clearInterval(iv);chip.remove();ckOn=0;return}ticks++;const {S,life}=City3D._sc(),W=new Map(),peds=new Set(life.peds);life.walkers.forEach(w=>W.set(w.P,w));
+      life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;for(let a=o;a;a=a.parent)if(!a.visible)return;
+        if(u.head){o.getWorldPosition(V);rec(o.uuid,lab(o,W,peds),V.x,V.z)}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
+      S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(G.position.x||G.position.z)rec(G.uuid,i<11?'🐑 خروف':'🐕 كلب الراعي',G.position.x,G.position.z)})});
+      try{const st=City3D._st2();if(!st.drv)rec('kid','🧒 الطفل',st.kid[0],st.kid[1])}catch(e){}
+      const left=Math.max(0,SEC-Math.round((Date.now()-t0)/1000));chip.textContent='🔍 أفحص المدينة… '+left+' ثانية';
+      if(left<=0){clearInterval(iv);chip.remove();ckOn=0;report(R)}},250)}
+  function where(x,z){let best=null,bd=1e9;try{(City3D._st().OB||[]).forEach(b=>{const n=CKN[String(b[4])];if(!n)return;const cx=Math.max(b[0],Math.min(b[1],x)),cz=Math.max(b[2],Math.min(b[3],z)),d=Math.hypot(cx-x,cz-z);if(d<bd){bd=d;best=n}})}catch(e){}
+    if(Math.abs(z-RVZ)<3.5)return 'عند النهر والجسر';if(Math.abs(x)<4&&Math.abs(Math.abs(z)-4.6)<1.6)return 'عند ممرّ المشاة';if(best&&bd<6)return 'قرب '+best;if(Math.abs(x)<3.4)return 'على رصيف الشارع';return best&&bd<14?'قرب '+best:'في أطراف المدينة'}
+  function report(R){const L=Object.values(R),ppl=L.filter(r=>!/🐑|🐕|🐾/.test(r.k)).length,an=L.length-ppl,bad=L.filter(r=>r.b>=3).sort((a,b)=>b.b-a.b);
+    const what=c=>c===2?'نزل الشارع من غير ممرّ المشاة':c===3?'دخل الماء':c===4?'دخل في السيارة':'دخل في جدار أو شجرة أو عمود';
+    const lines=bad.slice(0,8).map(r=>{const s=(r.b/4).toFixed(r.b<8?1:0),still=r.b>=r.n*.9&&r.n>=20;return `${r.k} — ${where(r.ex[0],r.ex[1])}: ${still?'واقف في مكان غلط طوال الفحص':what(r.ex[2])+' ('+s+' ثانية)'}`});
+    const now=new Date(),ver=typeof APP_VER!=='undefined'?APP_VER:'',ok=!bad.length;
+    const txt=`🔍 فحص المدينة — ${now.toLocaleString('ar-IQ',{weekday:'long',hour:'numeric',minute:'2-digit'})} · نسخة ${ver}\n👥 راقبتُ ${ppl} شخصًا${an?` و${an} حيوانًا`:''} لمدّة ${SEC} ثانية\n`+(ok?'✅ لم يدخل أحد في جدار ولا شارع ولا ماء ولا سيارة':`⚠️ وجدتُ ${bad.length}:\n`+lines.map(l=>'• '+l).join('\n'));
+    const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
+    m.innerHTML=`<div style="background:#fffdf6;border-radius:20px;max-width:420px;width:100%;padding:18px 16px;box-shadow:0 6px 0 #d9cfae,0 12px 30px rgba(0,0,0,.3);font:15px/1.7 system-ui;color:#2b2b2b;max-height:85vh;overflow:auto">
+      <div style="font-size:42px;text-align:center">${ok?'✅':'⚠️'}</div><h3 style="margin:2px 0 8px;text-align:center;color:${ok?'#1fa463':'#c46a12'}">${ok?'المدينة سليمة':'وجدتُ '+bad.length+' '+(bad.length<3?'مشكلة':'مشاكل')}</h3>
+      <div style="text-align:center;color:#666;font-size:13px">👥 ${ppl} شخصًا${an?` · 🐾 ${an} حيوانًا`:''} · ${SEC} ثانية · نسخة ${ver}</div>
+      ${ok?'<p style="text-align:center">لم يدخل أحد في جدار ولا شارع (إلا من ممرّ المشاة) ولا ماء ولا سيارة 🤍</p>':`<ul style="padding-right:18px;margin:10px 0">${lines.map(l=>`<li style="margin:4px 0">${l.replace(/</g,'&lt;')}</li>`).join('')}</ul><p style="font-size:13px;color:#666;margin:4px 0">${B2('انسخ التقرير وأرسله لي حتى أصلحه')}</p>`}
+      <div style="display:flex;gap:8px;margin-top:12px"><button data-c style="flex:1;border:0;border-radius:14px;padding:11px;font:700 15px system-ui;background:#2f6fd0;color:#fff;box-shadow:0 4px 0 #1d4e9e">📋 انسخ التقرير</button>
+      <button data-x style="flex:1;border:0;border-radius:14px;padding:11px;font:700 15px system-ui;background:#eee7d3;color:#333;box-shadow:0 4px 0 #cfc5a8">حسنًا</button></div></div>`;
+    document.body.appendChild(m);m.querySelector('[data-x]').onclick=()=>m.remove();
+    m.querySelector('[data-c]').onclick=e=>{const b=e.currentTarget;const done=()=>{b.textContent='✓ نُسخ'};try{navigator.clipboard.writeText(txt).then(done,()=>{prompt('انسخ التقرير:',txt)})}catch(er){prompt('انسخ التقرير:',txt)}};
+    try{console.log(txt)}catch(e){}}
+  const B2=s=>s;go();return true}
+window.City3D={open,refresh,oldHouse,goTo,adminVisit,check:selfCheck,heroVisit,occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),
   // (v34.1) واجبات المدينة لسعادة اليوم: [المنجز، الكلّ] للأشجار العطشى والنفايات
   _carB:()=>CARB&&CARB(),
   chores(){const D=day(),t=[...new Set(thirsty())],l=[...new Set(litter())];return {t:[t.filter(k=>D.tr[k]).length,t.length],l:[l.filter(k=>D.lt[k]).length,l.length]}}};
