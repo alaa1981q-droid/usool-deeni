@@ -82,7 +82,7 @@ const PICS=[
 ];
 
 /* رسم الصورة كـSVG (fills = أرقام ألوان، -1 = أبيض) */
-function svg(i,big){const p=PICS[i],F=T.f[i]||[];let s='';
+function svg(i,big,FF){const p=PICS[i],F=FF||T.f[i]||[];let s='';
   p[3].forEach((e,k)=>{const c=F[k]>=0?PAL[F[k]]:'#fff';s+=`<${e[0]} ${e[1]} data-r="${k}" fill="${c}"/>`});
   p[4].forEach(e=>{s+=`<${e[0]} ${e[1]} fill="none"/>`});
   return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" class="${big?'twBig':'twTh'}" stroke="#2b2b2b" stroke-width="${big?3:4}" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`}
@@ -154,7 +154,7 @@ function save(i){const s=svg(i,1).replace('class="twBig"','width="900" height="9
   img.src=url}
 
 function openTw(){show('talwin');menu()}
-window.Talwin={open:openTw};
+window.Talwin={open:openTw,pics:PICS,art:(i,F)=>svg(i,1,F).replace('class="twBig" ','')};
 
 /* بطاقته داخل «🎮 ألعابي» (لا زر في الواجهة) */
 function card(){const gb=$q('#wjGamesBody');if(!gb){setTimeout(card,800);return}if($q('#wjTalwin'))return;
