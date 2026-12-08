@@ -2335,11 +2335,15 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     walkers.forEach(w=>{if(w.P.visible&&!(w.k>0)&&!(w.end==='enter'&&w.pts.length<=1))add(w.P,w.pause>0?.5:1,0,0,w.pts)});
     peds.forEach(P=>{const u=P.userData.u;if(P.visible&&!u.fade&&!u.off)add(P,u.hold>0||u.greet>0?0:1,0,0,u.pts||[])});
     yard.forEach(p=>{if(p.visible&&!(p.userData.lv>0))add(p,1)});FBK.forEach(p=>{if(p.visible&&!p.rotation.z)add(p,.6)});wand.forEach(P=>{if(P.visible)add(P,1,PKC[0],PKC[1])});
-    [father,mother,elder,baker,guard,faller,sheikh,police,lostKid,lostMom].concat(Object.values(sellers)).forEach(P=>{if(P&&P.visible&&P.parent===g)add(P,0)});
+    [father,mother,elder,baker,guard,faller,sheikh,police,lostKid,lostMom].concat(Object.values(sellers),palG).forEach(P=>{if(P&&P.visible&&P.parent===g)add(P,0)});
     if(o.kid&&o.kidOn)L.push({K:o.kid,mv:0,ox:0,oz:0,r:.24});const n=L.length,X=i=>L[i].K?L[i].K.x:L[i].P.position.x+L[i].ox,Z=i=>L[i].K?L[i].K.z:L[i].P.position.z+L[i].oz;
-    for(let i=0;i<n;i++){const a=L[i],ax=X(i),az=Z(i);for(let j=i+1;j<n;j++){const b=L[j];if(!a.mv&&!b.mv)continue;let dx=X(j)-ax,dz=Z(j)-az;const md=a.r+b.r+.08;
+    for(let i=0;i<n;i++){const a=L[i],ax=X(i),az=Z(i);for(let j=i+1;j<n;j++){const b=L[j];if(!a.mv&&!b.mv&&!a.K&&!b.K)continue;let dx=X(j)-ax,dz=Z(j)-az;const md=a.r+b.r+.08;
       if(Math.abs(dx)>md||Math.abs(dz)>md)continue;let d=Math.hypot(dx,dz);if(d>=md)continue;if(d<1e-3){dx=Math.random()-.5;dz=Math.random()-.5;d=Math.hypot(dx,dz)}
-      const ux=dx/d,uz=dz/d,ov=(md-d),k=Math.min(1,ov),sx=(ux+uz*.45)*k,sz=(uz-ux*.45)*k,wa=a.mv/(a.mv+b.mv),wb=b.mv/(a.mv+b.mv),f=.35;
+      const ux=dx/d,uz=dz/d,ov=(md-d),k=Math.min(1,ov),sx=(ux+uz*.45)*k,sz=(uz-ux*.45)*k,f=.35;
+      // (v38.2) الشيخ: «الطفل يضرب الناس ويطشرهم… يدفع المرة على الرصيف» → الطفل لا يدفع أحدًا أبدًا: هو الذي يتنحّى ويمرّ بجانبهم بأدب
+      // (ينزلق جانبًا على مربع فارغ فقط)، والناس يكملون طريقهم كأنه غير موجود في الدفع
+      if(a.K||b.K){const Kk=a.K||b.K,sg=a.K?-1:1,nx=Kk.x+sg*sx,nz=Kk.z+sg*sz;if(!WALK||WALK.old||!wBad(nx,nz)){Kk.x=nx;Kk.z=nz}else if(!wBad(nx,Kk.z))Kk.x=nx;else if(!wBad(Kk.x,nz))Kk.z=nz;continue}
+      const wa=a.mv/(a.mv+b.mv),wb=b.mv/(a.mv+b.mv);
       if(a.P){a.P.position.x-=sx*wa*f;a.P.position.z-=sz*wa*f}if(b.P){b.P.position.x+=sx*wb*f;b.P.position.z+=sz*wb*f}}}
     // (v19.2) الدفع لا يُنزل أحدًا من الرصيف إلى الشارع (إلا عند ممرّ المشاة)
     // (v37.9) «التوحيد»: هذه الحدود القديمة تعمل فقط قبل جاهزية خريطة المربعات؛ بعدها المربعات وحدها تحكم (فحص v35.5 أدناه)
@@ -2373,6 +2377,15 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       const now=performance.now();if(now-(u.wst||0)<1500){u.wsn=(u.wsn||0)+1}else u.wsn=1;u.wst=now;
       if(u.wsn>=2){u.wsn=0;const nr=wRoute([[q[0],q[1]]].concat(pa)).slice(1);pa.length=0;nr.forEach(p=>pa.push(p));WST.re++;if(WST.lg.length<6)WST.lg.push([+x.toFixed(2),+z.toFixed(2),+q[0].toFixed(2),+q[1].toFixed(2),pa.slice(0,4).map(p=>[+(+p[0]).toFixed(2),+(+p[1]).toFixed(2),p[2]||0])])}}
     // (v37.9) الحارس القديم (صناديق البنايات) أُزيل: المربعات أعلاه هي الحاكم الوحيد
+    // (v38.2) الشيخ: «واحد يدعم بالعمود ويظل لازق… المرة ظلت على الرصيف ما تتحرك» → شبكة أمان للناس مثل الطفل:
+    // من عنده طريق ولم يتقدّم ٣٠ سم خلال ٢٫٥ ثانية (وهو غير منتظر عند الإشارة أو يتلفّت) ⇒ طريق جديد من مكانه؛ وإن تكرّر ⇒ ينتقل بهدوء
+    // إلى أقرب مربع فارغ باتجاه نقطته التالية ويترك تلك النقطة.
+    if(WALK&&!WALK.old){const now=performance.now();for(const a of L){if(!a.P||a.ox||!a.dst)continue;const P=a.P,u=P.userData,pa=a.dst,x=P.position.x,z=P.position.z,g=u.pg||(u.pg={x,z,t:now,l:0});
+      const e=pa.length?pa[pa.length-1]:null,wt=a.mv<1||(u.u&&u.u.look>0);
+      {const mvd=Math.hypot(x-g.x,z-g.z)>.3;if(!e||wt||mvd||(pa.length<=1&&Math.hypot(e[0]-x,e[1]-z)<.7)){g.x=x;g.z=z;g.t=now;if(!e||mvd)g.l=0;continue}}
+      if(now-g.t<2500)continue;g.t=now;g.l++;WST.pst=(WST.pst||0)+1;
+      if(g.l===1){const nr=wRoute([[x,z]].concat(pa)).slice(1);pa.length=0;nr.forEach(p=>pa.push(p))}
+      else{const q=pa[0],t=wSnapTo([x,z],q)||wSnap([x,z]);P.position.x=t[0];P.position.z=t[1];u.wp=[t[0],t[1]];if(pa.length>1)pa.shift();{const nr=wRoute([[t[0],t[1]]].concat(pa)).slice(1);pa.length=0;nr.forEach(p=>pa.push(p))}g.x=t[0];g.z=t[1];g.l=0;WST.pjump=(WST.pjump||0)+1}}}
   }
   // ================= (v15.4) 🎡 مدينة الألعاب =================
   // دولاب هواء كبير، دوّامة بخيول، زحليقة، ميزان (سيسو)، كشك غزل البنات، أعلام ملوّنة وبالونات عند البوابة.
