@@ -224,7 +224,8 @@ function defs(){return `<defs>
 <radialGradient id="hSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff9d6"/><stop offset=".45" stop-color="#ffe066"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient>
 <linearGradient id="hGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee09a"/><stop offset="1" stop-color="#4fb86a"/></linearGradient>
 <linearGradient id="hRiver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa3e8"/><stop offset=".5" stop-color="#7cc8ff"/><stop offset="1" stop-color="#4aa3e8"/></linearGradient>
-<linearGradient id="hFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe6bd"/><stop offset="1" stop-color="#efc98a"/></linearGradient>
+<linearGradient id="hTwr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe1cf"/><stop offset=".45" stop-color="#f9caae"/><stop offset="1" stop-color="#e3a487"/></linearGradient>
+<linearGradient id="hFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeec8"/><stop offset="1" stop-color="#efc98a"/></linearGradient>
 <linearGradient id="hSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a560"/><stop offset="1" stop-color="#b98445"/></linearGradient>
 <linearGradient id="hRoofF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc47a"/><stop offset="1" stop-color="#16804a"/></linearGradient>
 <linearGradient id="hRoofS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f9658"/><stop offset="1" stop-color="#0e6438"/></linearGradient>
@@ -234,8 +235,8 @@ function defs(){return `<defs>
 <linearGradient id="hAO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1800" stop-opacity=".0"/><stop offset="1" stop-color="#2a1800" stop-opacity=".28"/></linearGradient>
 <linearGradient id="hEave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f00" stop-opacity=".42"/><stop offset="1" stop-color="#1a0f00" stop-opacity="0"/></linearGradient>
 <linearGradient id="hLedge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d2"/><stop offset="1" stop-color="#e2b46f"/></linearGradient>
-<pattern id="hStone" width="34" height="15" patternUnits="userSpaceOnUse"><rect width="34" height="15" fill="url(#hFront)"/><path d="M0 14.5H34M17 0V7.5M0 7.5H34M0 7.5V15M34 7.5V15" stroke="#dcae6a" stroke-width="1"/></pattern>
-<pattern id="hStoneS" width="23" height="15" patternUnits="userSpaceOnUse"><rect width="23" height="15" fill="#c9924f"/><path d="M0 14.5H23M11.5 0V7.5M0 7.5H23" stroke="#a87436" stroke-width="1"/></pattern>
+<pattern id="hStone" width="40" height="30" patternUnits="userSpaceOnUse"><rect width="40" height="30" fill="url(#hFront)"/><circle cx="9" cy="8" r="1.3" fill="#e9cf98" opacity=".7"/><circle cx="29" cy="22" r="1.6" fill="#e9cf98" opacity=".6"/><circle cx="33" cy="6" r="1" fill="#fff" opacity=".6"/></pattern>
+<pattern id="hStoneS" width="23" height="15" patternUnits="userSpaceOnUse"><rect width="23" height="15" fill="#f5d48c"/><circle cx="7" cy="5" r="1.2" fill="#e5bd6c" opacity=".7"/></pattern>
 </defs>`}
 function scene(){let s=`<rect x="-500" width="${VW+1100}" height="${GY-6}" fill="url(#hSky)"/>
 <g class="hsun"><g opacity=".35" fill="#fff8c8">${[0,1,2,3,4].map(k=>`<polygon points="318,30 ${80+k*48},${GY} ${104+k*48},${GY}"/>`).join('')}</g>
@@ -260,31 +261,46 @@ function palm(x,y,k){return `<g transform="translate(${x} ${y}) scale(${k})"><pa
 function side(i,inner){return `<g transform="translate(${FX+FW} ${fy(i)}) skewY(${SK})">${inner}</g>`}
 function winF(x,y,w=26,h=30){return `<path d="M${x-3} ${y+h} V${y+w/2} a${w/2+3} ${w/2+3} 0 0 1 ${w+6} 0 V${y+h}Z" fill="#b98a4e" opacity=".55"/><path d="M${x} ${y+h} V${y+w/2} a${w/2} ${w/2} 0 0 1 ${w} 0 V${y+h}Z" fill="url(#hWin)" stroke="url(#hGold)" stroke-width="3"/><path d="M${x+2} ${y+w/2+1} a${w/2-2} ${w/2-2} 0 0 1 ${w-4} 0" stroke="#3a6f8f" stroke-width="3" fill="none" opacity=".35"/><rect x="${x-2}" y="${y+h+4}" width="${w+4}" height="3" fill="#000" opacity=".1"/>
 <line x1="${x+w/2}" y1="${y+2}" x2="${x+w/2}" y2="${y+h}" stroke="#fff" stroke-width="1.6" opacity=".8"/><rect x="${x-3}" y="${y+h}" width="${w+6}" height="4" rx="1" fill="#e6c07a"/>`}
+// (v36.8) طلب الشيخ: بيت صفحة الطوابق مثل بيت الحكايات في المدينة: جدار پاستيل (يتلوّن بلون الطلاء)، حجارة زوايا ملوّنة، أطراف خشبية،
+// شبابيك بإطارات ملوّنة وصناديق ورد، باب قوس قزح، شرفة ورد، سقف قرميد وردي برتقالي، وأبراج بقبّعات مخروطية.
+const FRC=['#f48fb1','#8fa8f0','#ffc94d','#f28a7c'],FLC=['#ff7aa8','#fff','#ffd23f','#c79bf2','#ff6b6b'];
+function winC(x,y,c,round,fb=1){const w=26,h=30,F=FRC[c%4];let s='';
+  if(round){const cx=x+w/2,cy=y+h/2;s+=`<circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#hWin)" stroke="${F}" stroke-width="4.5"/><path d="M${cx} ${cy-10}V${cy+10}M${cx-10} ${cy}H${cx+10}" stroke="#c47a3e" stroke-width="2.2"/>`}
+  else s+=`<path d="M${x} ${y+h} V${y+w/2} a${w/2} ${w/2} 0 0 1 ${w} 0 V${y+h}Z" fill="url(#hWin)" stroke="${F}" stroke-width="4.5" stroke-linejoin="round"/><path d="M${x+w/2} ${y+2}V${y+h}M${x} ${y+h*.55}H${x+w}" stroke="#c47a3e" stroke-width="2.2"/>`;
+  if(fb){const by=y+h+(round?-1:1);s+=`<rect x="${x-4}" y="${by}" width="${w+8}" height="7" rx="1.5" fill="#c9844a" stroke="#9a5f2e" stroke-width="1"/>`+[0,1,2,3,4].map(k=>`<circle cx="${x-1+k*7}" cy="${by-1}" r="3.2" fill="${k%2?'#5fae3e':'#7cc84f'}"/><circle cx="${x+k*7}" cy="${by-3.5}" r="2.3" fill="${FLC[(k+c)%5]}"/>`).join('')}
+  return s}
 function floorFull(i,cls=''){const y=fy(i);let s=`<g class="${cls}">`;
-  s+=side(i,`<rect width="${DX}" height="${FH}" fill="url(#hStoneS)"/><rect width="${DX}" height="${FH}" fill="url(#hSide)" opacity=".55"/>
-    <rect x="12" y="16" width="20" height="24" rx="3" fill="#5f9fc8" stroke="#e6c07a" stroke-width="2"/><rect y="0" width="${DX}" height="6" fill="#c58e47"/>`);
+  s+=side(i,`<rect width="${DX}" height="${FH}" fill="url(#hStoneS)"/><rect width="${DX}" height="${FH}" fill="url(#hSide)" opacity=".22"/><rect y="0" width="${DX}" height="5" fill="#c9844a"/>`);
   s+=`<rect x="${FX}" y="${y}" width="${FW}" height="${FH}" fill="url(#hStone)"/>`;
-  s+=`<rect x="${FX}" y="${y}" width="${FW}" height="6" fill="#e9c27c"/><rect x="${FX}" y="${y+FH-3}" width="${FW}" height="3" fill="#d9a85e"/>`;
-  s+=`<rect x="${FX}" y="${y}" width="8" height="${FH}" fill="#f6d9a2"/><rect x="${FX+FW-8}" y="${y}" width="8" height="${FH}" fill="#e2b46f"/>`;
-  s+=`<g fill="#fff3d6">${Array.from({length:Math.floor((FW-16)/8)},(_,k)=>`<rect x="${FX+10+k*8}" y="${y+6}" width="5" height="4" rx="1"/>`).join('')}</g><rect x="${FX}" y="${y+10}" width="${FW}" height="1.2" fill="#c99a52"/>`;
-  s+=`<rect x="${FX-1}" y="${y+6}" width="10" height="4" fill="url(#hGold)"/><rect x="${FX+FW-9}" y="${y+6}" width="10" height="4" fill="url(#hGold)"/>`;
-  s+=`<rect x="${FX}" y="${y+11}" width="${FW}" height="4" fill="#8a5a2b" opacity=".1"/><rect x="${FX+FW-3}" y="${y}" width="3" height="${FH}" fill="#000" opacity=".12"/>`;
+  // حجارة زوايا ملوّنة على الحافّتين
+  s+=[0,1,2,3,4].map(k=>`<rect x="${FX+(k%2?0:1)}" y="${y+6+k*11}" width="${k%2?11:8}" height="9" rx="2.5" fill="${FRC[(k+i)%4]}" opacity=".8"/><rect x="${FX+FW-(k%2?11:8)}" y="${y+6+k*11}" width="${k%2?11:8}" height="9" rx="2.5" fill="${FRC[(k+i+2)%4]}" opacity=".8"/>`).join('');
+  if(i==0)s+=Array.from({length:12},(_,k)=>`<rect x="${FX+k*FW/12+1}" y="${GY-9}" width="${FW/12-2}" height="9" rx="3.5" fill="${k%2?'#c9bca4':'#b3aa9c'}" stroke="#968c7c" stroke-width=".8"/>`).join('');
   s+=`<rect x="${FX}" y="${y}" width="${FW}" height="${FH}" fill="url(#hLight)"/><rect x="${FX}" y="${y+FH-16}" width="${FW}" height="16" fill="url(#hAO)"/>`;
-  s+=side(i,`<rect y="${FH-20}" width="${DX}" height="20" fill="url(#hAO)"/><rect width="${DX}" height="${FH}" fill="#000" opacity=".10"/>`);
-  if(i==0){const dx=FX+FW/2;
-    s+=winF(FX+20,y+18)+winF(FX+FW-46,y+18)+
-     `<path d="M${dx-19} ${GY} V${GY-34} a19 19 0 0 1 38 0 V${GY}Z" fill="url(#hGold)"/>
-      <path d="M${dx-15} ${GY} V${GY-33} a15 15 0 0 1 30 0 V${GY}Z" fill="#8a4f22"/><line x1="${dx}" y1="${GY-48}" x2="${dx}" y2="${GY}" stroke="#5e3414" stroke-width="2"/>
-      <circle cx="${dx-4}" cy="${GY-17}" r="2.2" fill="#ffd54a"/><circle cx="${dx+4}" cy="${GY-17}" r="2.2" fill="#ffd54a"/>
-      <rect x="${dx-26}" y="${GY}" width="52" height="5" fill="#f4ede0"/><rect x="${dx-32}" y="${GY+5}" width="64" height="5" fill="#e3d8c4"/><rect x="${dx-26}" y="${GY}" width="52" height="1.2" fill="#fff"/>
-      ${[dx-31,dx+25].map(x=>`<g><rect x="${x}" y="${GY-44}" width="6" height="44" fill="#fbf7ee"/><rect x="${x+4}" y="${GY-44}" width="2" height="44" fill="#d8cdb8"/><line x1="${x+2}" y1="${GY-42}" x2="${x+2}" y2="${GY-2}" stroke="#e6dccb" stroke-width=".8"/><rect x="${x-2}" y="${GY-48}" width="10" height="4" rx="1" fill="url(#hGold)"/><rect x="${x-1.5}" y="${GY-3}" width="9" height="3" fill="#e3d8c4"/></g>`).join('')}
-      <path d="M${dx-28} ${GY-50} Q${dx} ${GY-66} ${dx+28} ${GY-50}" stroke="url(#hGold)" stroke-width="3" fill="none"/><circle cx="${dx}" cy="${GY-60}" r="2.6" fill="#fff6b0"/>`}
-  else{s+=winF(FX+18,y+16)+winF(FX+FW/2-13,y+16)+winF(FX+FW-44,y+16)+
-     `<rect x="${FX+FW/2-36}" y="${y+FH-14}" width="72" height="4" fill="url(#hGold)"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${FX+FW/2-34+k*11}" y="${y+FH-10}" width="3" height="10" fill="#e6c07a"/>`).join('')}<rect x="${FX+FW/2-38}" y="${y+FH-1}" width="76" height="3" fill="#c99a52"/>`}
-  s+=`<rect x="${FX-2}" y="${y+7}" width="${FW+4}" height="9" fill="url(#hEave)" opacity=".55"/>`;
-  s+=`<rect x="${FX-5}" y="${y-4}" width="${FW+10}" height="9" rx="1.5" fill="url(#hLedge)" stroke="#c99a52" stroke-width="1"/><rect x="${FX-5}" y="${y+3}" width="${FW+10}" height="2" fill="#a8742f" opacity=".5"/>`;
-  s+=side(i,`<polygon points="-5,-4 ${DX},-4 ${DX},5 -5,5" fill="#d9a85e" stroke="#b98445" stroke-width="1"/><rect x="-5" y="3" width="${DX+5}" height="2" fill="#7a4f22" opacity=".5"/>`);
+  s+=side(i,`<rect y="${FH-20}" width="${DX}" height="20" fill="url(#hAO)"/><rect width="${DX}" height="${FH}" fill="#000" opacity=".08"/>`);
+  s+=`<rect x="${FX-2}" y="${y+5}" width="${FW+4}" height="8" fill="url(#hEave)" opacity=".45"/>`;
+  s+=`<rect x="${FX-5}" y="${y-4}" width="${FW+10}" height="8" rx="3" fill="#d9955a" stroke="#a8652f" stroke-width="1"/><rect x="${FX-5}" y="${y-3}" width="${FW+10}" height="2" fill="#f2c08a" opacity=".8"/>`;
+  s+=side(i,`<polygon points="-5,-4 ${DX},-4 ${DX},4 -5,4" fill="#c9844a" stroke="#a8652f" stroke-width="1"/>`);
   return s+'</g>'}
+// زينة الطابق (لا يصبغها الطلاء): الشبابيك وصناديق الورد، باب قوس قزح، الورد المتسلّق، والشرفة
+function floorDeco(i,cls=''){const y=fy(i);let s=`<g class="${cls}">`;
+  s+=side(i,`<rect x="13" y="15" width="18" height="24" rx="9" fill="url(#hWin)" stroke="${FRC[(i+1)%4]}" stroke-width="3.5"/><path d="M22 16V38" stroke="#c47a3e" stroke-width="1.6"/><rect x="10" y="40" width="24" height="5" rx="1" fill="#c9844a"/><circle cx="15" cy="39" r="2.5" fill="#7cc84f"/><circle cx="22" cy="38.5" r="2.3" fill="${FLC[i%5]}"/><circle cx="29" cy="39" r="2.5" fill="#5fae3e"/>`);
+  if(i==0){const dx=FX+FW/2,ay=GY-34,RB=['#ff5f5f','#ffc93c','#5fcf6a','#4fa3f0'];
+    s+=winC(FX+20,y+16,0,false)+winC(FX+FW-46,y+16,1,false);
+    s+=RB.map((c,k)=>{const r=31-k*5.5;return `<path d="M${dx-r} ${GY-2} V${ay} a${r} ${r} 0 0 1 ${2*r} 0 V${GY-2}" fill="none" stroke="${c}" stroke-width="5.6"/>`}).join('');
+    s+=`<path d="M${dx-31} ${ay} a31 31 0 0 1 62 0" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>`;
+    s+=`<path d="M${dx-11.5} ${GY-1} V${ay} a11.5 11.5 0 0 1 23 0 V${GY-1}Z" fill="#b8773e" stroke="#7a4a20" stroke-width="1.4"/>${[-5,0,5].map(o=>`<line x1="${dx+o}" y1="${ay-10}" x2="${dx+o}" y2="${GY-2}" stroke="#8a5228" stroke-width="1.2"/>`).join('')}<circle cx="${dx+6.5}" cy="${GY-17}" r="1.9" fill="#ffd54a"/>`;
+    s+=`<rect x="${dx-22}" y="${GY-1}" width="44" height="4" rx="1.5" fill="#d8cdb8"/>`;
+    s+=[-1,1].map(k=>Array.from({length:7},(_,j)=>{const yy=GY-6-j*7.5,xx=dx+k*(37+Math.sin(j*1.7)*2);return `<circle cx="${xx}" cy="${yy}" r="3.2" fill="${j%2?'#5fae3e':'#7cc84f'}"/>`+(j%2?'':`<circle cx="${xx+k*1.5}" cy="${yy-2}" r="2.2" fill="${FLC[(j+(k>0?1:3))%5]}"/>`)}).join('')).join('')}
+  else{s+=winC(FX+18,y+14,i,i%2==1)+winC(FX+FW/2-13,y+14,i+1,i%2==0)+winC(FX+FW-44,y+14,i+2,i%2==1);
+    if(i==1){const bx=FX+FW/2-38,by=y+FH-12;s+=`<rect x="${bx}" y="${by}" width="76" height="5" rx="2" fill="#c9844a" stroke="#9a5f2e"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${bx+3+k*11}" y="${by+5}" width="3" height="9" fill="#d9955a"/>`).join('')}<rect x="${bx-2}" y="${by+13}" width="80" height="3" rx="1" fill="#a8652f"/>${[bx+4,bx+68].map(x=>`<rect x="${x}" y="${by-7}" width="8" height="7" rx="1.5" fill="#c0562f"/><circle cx="${x+4}" cy="${by-10}" r="5" fill="#7cc84f"/><circle cx="${x+4}" cy="${by-12}" r="2.2" fill="#ff7aa8"/>`).join('')}`}}
+  return s+'</g>'}
+// برج مدوّر بقبّعة مخروطية (لونها من لون الطلاء) وكرة ذهبية
+function coneOf(p){return {rose:'#f27aa8',lilac:'#b48ef0',sky:'#4a8fe6',emer:'#3fbf6f',pearl:'#e9a93a'}[p]||(window.Cups&&Cups.sex=='g'?'#f27aa8':'#4a8fe6')}
+function towerS(cx,base,top,r,cone,win){const ch=r*2.3+8;let s=`<g><rect x="${cx-r}" y="${top}" width="${2*r}" height="${base-top}" fill="url(#hTwr)"/>`;
+  s+=[0,1,2,3].map(k=>`<rect x="${cx-r+3+((k*7)%(2*r-12))}" y="${top+14+k*((base-top-30)/4)}" width="9" height="5.5" rx="2" fill="${FRC[k%4]}" opacity=".75"/>`).join('');
+  if(win)s+=`<path d="M${cx-6} ${top+30} V${top+21} a6 6 0 0 1 12 0 V${top+30}Z" fill="url(#hWin)" stroke="${FRC[1]}" stroke-width="2.6"/><rect x="${cx-9}" y="${top+30}" width="18" height="4" rx="1" fill="#c9844a"/><circle cx="${cx-5}" cy="${top+29.5}" r="2" fill="#ff7aa8"/><circle cx="${cx+4}" cy="${top+29.5}" r="2" fill="#7cc84f"/>`;
+  s+=`<rect x="${cx-r-4}" y="${top-4}" width="${2*r+8}" height="6" rx="3" fill="#c9844a" stroke="#9a5f2e"/><path d="M${cx-r-6} ${top-3} L${cx} ${top-ch} L${cx+r+6} ${top-3}Z" fill="${cone}" stroke="#00000022"/><path d="M${cx-3} ${top-ch+6} L${cx-r} ${top-5}" stroke="#fff" stroke-width="2.4" opacity=".35"/>`;
+  s+=`<line x1="${cx}" y1="${top-ch}" x2="${cx}" y2="${top-ch-9}" stroke="url(#hGold)" stroke-width="2"/><circle cx="${cx}" cy="${top-ch-2}" r="4.2" fill="url(#hGold)"/></g>`;return s}
 function topSlab(n){if(n<=0)return '';const y=fy(n-1);
   return `<polygon points="${FX},${y} ${FX+DX},${y+DY} ${FX+FW+DX},${y+DY} ${FX+FW},${y}" fill="#f8e2b5" stroke="#d9a85e" stroke-width="1"/>`}
 function floorPart(i,frac){const y=fy(i),cols=7,rows=3,bw=FW/cols,bh=FH/rows,k=Math.floor(frac*cols*rows+1e-9);let s='<g class="fl-part">';
@@ -298,15 +314,17 @@ function floorPart(i,frac){const y=fy(i),cols=7,rows=3,bw=FW/cols,bh=FH/rows,k=M
   // scaffold
   s+=`<g stroke="#8a5a2b" stroke-width="2.4" opacity=".75"><line x1="${FX-8}" y1="${y-8}" x2="${FX-8}" y2="${y+FH}"/><line x1="${FX+FW+DX+6}" y1="${y+DY-8}" x2="${FX+FW+DX+6}" y2="${y+FH+DY}"/><line x1="${FX-8}" y1="${y+FH/2}" x2="${FX}" y2="${y+FH/2}"/></g>`;
   return s+'</g>'}
-function roof(n,cls=''){const y=fy(n-1),L=FX-12,R=FX+FW+12,M=FX+FW/2,H=66;
-  return `<g class="${cls}"><rect x="${L+6}" y="${y}" width="${R-L-12}" height="14" fill="url(#hEave)"/><polygon points="${L},${y+1} ${R},${y+1} ${R+DX},${y+1+DY} ${L+DX*.2},${y+1}" fill="#000" opacity="0"/><polygon points="${M},${y-H} ${M+DX},${y-H+DY} ${R+DX},${y+DY} ${R},${y}" fill="url(#hRoofS)"/>
-  ${[1,2,3,4].map(k=>`<line x1="${M+(R-M)*k/5}" y1="${y-H+H*k/5}" x2="${M+(R-M)*k/5+DX}" y2="${y-H+H*k/5+DY}" stroke="#0b5a32" stroke-width="1.2" opacity=".6"/>`).join('')}
-  <polygon points="${L},${y} ${M},${y-H} ${R},${y}" fill="url(#hRoofF)" stroke="#0e6438" stroke-width="2" stroke-linejoin="round"/>
-  <polygon points="${L+18},${y-4} ${M},${y-H+16} ${R-18},${y-4}" fill="#f6e3b8"/>
-  <polyline points="${L-1},${y+1} ${M},${y-H-1} ${R+1},${y+1}" fill="none" stroke="url(#hGold)" stroke-width="2.6" stroke-linejoin="round"/>
-  <circle cx="${M}" cy="${y-24}" r="12" fill="#fff"/>${['#e2504a','#f2b632','#3fbf6f','#2f8fd0','#c45bd1','#ff8ac2','#13958c','#f2b632'].map((c,k)=>{const a1=k*Math.PI/4,a2=(k+1)*Math.PI/4;return `<path d="M${M} ${y-24} L${M+11*Math.cos(a1)} ${y-24+11*Math.sin(a1)} A11 11 0 0 1 ${M+11*Math.cos(a2)} ${y-24+11*Math.sin(a2)}Z" fill="${c}" opacity=".85"/>`}).join('')}<circle cx="${M}" cy="${y-24}" r="3.5" fill="#fff6b0"/><circle cx="${M}" cy="${y-24}" r="12" fill="none" stroke="url(#hGold)" stroke-width="3"/>
-  <line x1="${M}" y1="${y-H}" x2="${M+DX}" y2="${y-H+DY}" stroke="url(#hGold)" stroke-width="4" stroke-linecap="round"/>
-  <path d="M${M} ${y-H-2} q-9 -4 -7 -14 a9 9 0 0 0 14 0 q2 10 -7 14z" fill="url(#hGold)"/><circle cx="${M}" cy="${y-H-22}" r="3" fill="#ffd54a"/></g>`}
+function roof(n,cls='',pf=''){const y=fy(n-1),L=FX-14,R=FX+FW+14,M=FX+FW/2,H=70,TC=['#f28a7c','#f6a0aa','#f5a866'];let s=`<g class="${cls}">`;
+  s+=`<rect x="${L+6}" y="${y}" width="${R-L-12}" height="12" fill="url(#hEave)"/>`;
+  const P=t=>[M+(R-M)*t,y-H+H*t];for(let k=0;k<7;k++){const a=P(k/7),b=P((k+1)/7);s+=`<polygon points="${a[0]},${a[1]} ${a[0]+DX},${a[1]+DY} ${b[0]+DX},${b[1]+DY} ${b[0]},${b[1]}" fill="${TC[k%3]}" stroke="#d9705e" stroke-width=".8"/>`;
+    for(let q=1;q<5;q++)s+=`<path d="M${a[0]+DX*q/5} ${a[1]+DY*q/5} q${(b[0]-a[0])/2+3} ${(b[1]-a[1])/2+4} ${b[0]-a[0]} ${b[1]-a[1]}" fill="none" stroke="#ffffff" stroke-width="1" opacity=".35"/>`}
+  s+=`<g${pf?` filter="${pf}"`:''}><polygon points="${L+14},${y} ${M},${y-H+12} ${R-14},${y}" fill="url(#hStone)"/></g><polygon points="${L+14},${y} ${M},${y-H+12} ${R-14},${y}" fill="url(#hLight)"/>`;
+  s+=winC(M-13,y-H+30,0,true,1);
+  s+=`<polyline points="${L},${y+2} ${M},${y-H} ${R},${y+2}" fill="none" stroke="#e8735f" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<polyline points="${L},${y+2} ${M},${y-H} ${R},${y+2}" fill="none" stroke="#f6a0aa" stroke-width="10" stroke-dasharray="9 5" stroke-linejoin="round"/>`;
+  s+=`<polyline points="${L+9},${y+2} ${M},${y-H+9} ${R-9},${y+2}" fill="none" stroke="#c9844a" stroke-width="5" stroke-linejoin="round"/>`;
+  s+=`<line x1="${M}" y1="${y-H}" x2="${M+DX}" y2="${y-H+DY}" stroke="#c9844a" stroke-width="7" stroke-linecap="round"/><circle cx="${M}" cy="${y-H}" r="5" fill="#c9844a" stroke="#9a5f2e"/></g>`;
+  return s}
 let HK=1;
 function houseSVG(full,part,frac,withRoof,anim,look){
   const L=look||(window.Deco?Deco.myLook():{c:cs.n}),D=window.Deco,hasGift=g=>RANKS.some(r=>r.gift==g&&(L.c||0)>=r.at);
@@ -333,15 +351,19 @@ function houseSVG(full,part,frac,withRoof,anim,look){
   if(top>0)s+=`<ellipse cx="${FX+FW/2+DX/2}" cy="${GY+3}" rx="${FW/2+DX}" ry="9" fill="#2f7a45" opacity=".35"/><polygon points="${FX-4},${GY+1} ${FX-62},${GY+14} ${FX+FW-30},${GY+15} ${FX+FW+DX},${GY+4} ${FX+FW},${GY}" fill="#1d5a30" opacity=".22"/>`;
   const paint=D?D.paintFilter(L):'';const dt=Math.max(0,Math.min(4,L.dt|0))*(full>0?1:0);
   if(dt>=3)s+=`<defs><filter id="hOldF" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${dt>=4?'.48 .4 .14 0 0 .4 .42 .14 0 0 .3 .32 .18 0 0 0 0 0 1 0':'.62 .3 .1 0 0 .3 .58 .1 0 0 .22 .26 .4 0 0 0 0 0 1 0'}"/></filter></defs><g filter="url(#hOldF)">`;
+  const CN=coneOf(L.p),RT=fy(Math.max(full,1)-1)-(withRoof?70:0);
+  if(full>0)s+=towerS(FX+10,GY-2,RT-12,19,CN,1);if(full>=5)s+=towerS(FX+FW+DX-6,GY+DY,RT-26,15,CN,1);
   if(full>0)s+=`<g filter="url(#hDrop)">`;
   if(paint)s+=`<g filter="${paint}">`;
   for(let i=0;i<full;i++)s+=floorFull(i,anim&&i==full-1?'fl-new':'');
   if(paint)s+='</g>';
+  for(let i=0;i<full;i++)s+=floorDeco(i,anim&&i==full-1?'fl-new':'');
   if(full>0)s+='</g>';
   if(dt)s+=dirtWalls(full,dt);
   if(dt>=3)s+='</g>';
   if(part>=0){s+=topSlab(part);s+=floorPart(part,frac)}
-  if(withRoof&&full>0)s+=roof(full,anim?'fl-new':'');
+  if(withRoof&&full>0)s+=roof(full,anim?'fl-new':'',paint);
+  if(full>=3)s+=towerS(FX-8,fy(1)+FH,fy(full-1)-(withRoof?20:4),11,CN,0);
   if(full>0)s+=[[FX+2,14],[FX+38,0],[FX+FW-38,0],[FX+FW-2,14]].filter(([x,w])=>true).map(([x])=>`<g><ellipse cx="${x}" cy="${GY+1}" rx="13" ry="8" fill="#2a8a4a"/><ellipse cx="${x-3}" cy="${GY-2}" rx="8" ry="5" fill="#3fbf6f"/><circle cx="${x+5}" cy="${GY-3}" r="1.6" fill="#fff"/></g>`).join('');
   if(hasGift('lanterns')&&full>0){const dx=FX+FW/2;s+=[dx-34,dx+34].map(x=>`<g><line x1="${x}" y1="${GY-56}" x2="${x}" y2="${GY-48}" stroke="#8a5a00" stroke-width="1.5"/><circle cx="${x}" cy="${GY-40}" r="11" fill="#ffe066" opacity=".45"/><rect x="${x-5}" y="${GY-48}" width="10" height="14" rx="3" fill="url(#hGold)" stroke="#8a5a00"/><rect x="${x-3}" y="${GY-45}" width="6" height="8" rx="2" fill="#fff6b0"/></g>`).join('')}
   if(hasGift('crown')&&withRoof&&full>0){const y=fy(full-1)-66-40,M=FX+FW/2;s+=`<g><circle cx="${M}" cy="${y+6}" r="22" fill="#ffe066" opacity=".35"/><path d="M${M-16} ${y+14} L${M-18} ${y-2} L${M-8} ${y+6} L${M} ${y-8} L${M+8} ${y+6} L${M+18} ${y-2} L${M+16} ${y+14}Z" fill="url(#hGold)" stroke="#9a6a00" stroke-width="1.5"/><circle cx="${M}" cy="${y+8}" r="2.6" fill="#e2504a"/><circle cx="${M-9}" cy="${y+10}" r="2" fill="#2f8fd0"/><circle cx="${M+9}" cy="${y+10}" r="2" fill="#3fbf6f"/></g>`}
