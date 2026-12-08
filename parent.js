@@ -184,7 +184,7 @@ function mNote(){let el=document.getElementById('mdhNote');const later=+(localSt
   if(!el){el=document.createElement('div');el.id='mdhNote';el.setAttribute('role','button')}
   if(el.previousElementSibling!==h)h.after(el);
   const sm=!!state.mdh||Date.now()<later,k=sm?'s'+mGet():'f';if(el.dataset.k===k)return;el.dataset.k=k;el.classList.toggle('sm',sm);
-  el.innerHTML=sm?`<span class="e">🕌</span><span class="t"><b>طريقة صلاة العائلة: المذهب ${mName()}</b><small>التطبيق لكل المذاهب الإسلامية الخمسة — للأهل: اضغطوا هنا للتغيير</small></span>`
+  el.innerHTML=sm?`<span class="e">🕌</span><span class="t"><b>طريقة صلاة العائلة: المذهب ${mName()}</b><b>التطبيق لكل المذاهب الإسلامية الخمسة</b><small>للأهل: اضغطوا هنا للتغيير</small></span>`
    :`<span class="e">🕌</span><span class="t"><b>للأهل: التطبيق لكل المذاهب الإسلامية</b><small>الجعفري، الحنفي، المالكي، الشافعي، الحنبلي — اضغطوا هنا واختاروا طريقة عائلتكم، فتتغيّر الدروس والوضوء والصلاة والأسئلة.</small></span><button class="x" aria-label="لاحقًا">لاحقًا</button>`;
   el.onclick=e=>{if(e.target.closest('.x')){e.stopPropagation();localStorage.setItem('usul5_mdhLater',Date.now()+3*864e5);mNote();return}
     gate(()=>mPick(()=>{el.dataset.k='';mNote()}))}}
