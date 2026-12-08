@@ -344,10 +344,12 @@ function openHeroes(){stopVc();aqBack=null;show('alqab');$('#aqTitle').textConte
 function drawHeroesPage(){const fl=window.Flag?Flag.get():'🇮🇶',fn=window.Flag?Flag.name():'العراق',yr=hYear();
   $('#aqBody').innerHTML=`<div class="hrtabs"><button data-hp="w" class="${hrP=='w'?'on':''}">📅 أبطال الأسبوع</button><button data-hp="y" class="${hrP=='y'?'on':''}">🏆 أبطال السنة</button></div>
    <div class="hrtabs c"><button data-hc="all" class="${hrC=='all'?'on':''}">🌍 العالم</button><button data-hc="my" class="${hrC=='my'?'on':''}">${fl} ${esc(fn)}</button></div>
+   ${!isAdm()&&window.City3D&&City3D.shkGo?`<button id="hrShk" style="display:block;width:100%;margin:6px 0 0;border:1.5px solid #e3c56e;border-radius:16px;padding:8px 10px;font:inherit;font-weight:900;font-size:15px;color:#5a3d00;cursor:pointer;background:linear-gradient(160deg,#fff8dc,#ffe7a0);box-shadow:0 4px 0 #d8a52a,inset 0 1px 0 #fff">👑 ${B('زُر','زوري')} مدينة الشيخ<small style="display:block;font-size:12px;font-weight:700;color:#7a5a12">أسماء أبطال الأسبوع مكتوبة في حديقتها 🏅</small></button>`:''}
    <div class="hbox" style="margin-top:6px">${heroesHTML(1)}</div>
    <p class="hnote">${hrP=='w'?'الترتيب بالأعمال الصالحة والتعلّم والانتصارات هذا الأسبوع · يبدأ من جديد كل جمعة':`أبطال سنة ${yr?ar(yr):''} · تُجمع نقاط الأسابيع كلها`}<br>🏙️ ${B('زُر','زوري')} مدينة البطل ${B('وابنِ','وابني')} مثلها بأعمالك الصالحة 🌷</p>`;
   $('#aqBody').querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{hrP=b.dataset.hp;hrSave();drawHeroesPage();if(hrP==='y')loadYear().then(()=>{if($('#aqTitle').textContent==HTTL)drawHeroesPage()})});
-  $('#aqBody').querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>{hrC=b.dataset.hc;hrSave();drawHeroesPage()})}
+  $('#aqBody').querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>{hrC=b.dataset.hc;hrSave();drawHeroesPage()});
+  {const sb=$('#hrShk');if(sb)sb.onclick=()=>{const API=O();if(!navigator.onLine){API&&API.toast('📡 زيارة مدينة الشيخ تحتاج إنترنت');return}if(!City3D.shkGo())API&&API.toast('المدينة المجسّمة لا تعمل على هذا الجهاز')}}}
 function hrSave(){try{localStorage.setItem('usul5_hrtab',JSON.stringify({p:hrP,c:hrC}))}catch(e){}}
 /* 🏙️ زيارة مدينة بطل: نقرأ بيته وملفّه ثم ندخل مدينته المجسّمة للمشاهدة (نفس زيارة الصديق) */
 async function heroVisit(id,nick,av){const API=O();if(!API||!API.db)return;

@@ -480,12 +480,13 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
       <button id="tGift"><span>🎁</span><b>هدية للجميع</b><small>جواهر ونقاط لكل الأطفال</small></button>
       <button id="tPin" style="grid-column:1/-1"><span>📌</span><b>إعلان مثبّت</b><small>شريط ذهبي في واجهتهم</small></button>
     </div></details>
-    <details class="idfold" data-f="tools"><summary><span>🛠️</span><b>أدوات أخرى</b><small>تقرير · فيديو · صوتي · ميادين النصر</small></summary>
+    <details class="idfold" data-f="tools"><summary><span>🛠️</span><b>أدوات أخرى</b><small>تقرير · فيديو · صوتي · ميادين النصر · حكمة المضيف</small></summary>
     <div class="idtools">
       <button id="tRep"><span>📋</span><b>تقرير التطبيق</b><small>انسخه أو شاركه</small></button>
       <button id="tYt"><span>📺</span><b>فيديو للأهل</b><small>رابط يوتيوب</small></button>
       <button id="tVoice"><span>🎙️</span><b>صوتي للأطفال</b><small>عند كل إنجاز</small></button>
       <button id="tMaydan"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب والنجوم</small></button>
+      <button id="tHk" style="grid-column:1/-1"><span>🏛️</span><b>حكمة مضيف الشيخ</b><small>يقرؤها الطفل في مضيفك بمدينتك</small></button>
     </div></details>
     <details class="idfold" data-f="stats"><summary><span>📊</span><b>إحصائيات التطبيق</b><small>الحضور · التعلّم · أونلاين</small></summary>
     <div class="idbox"><div id="idStats"><p class="tip">⏳</p></div></div></details>
@@ -503,7 +504,7 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
   $('#tFb').onclick=()=>openFb();loadFb(API).then(()=>{const e=$('#idFbN');if(e)e.textContent=sumS(fbSum())});
   loadReqs(API).then(()=>{const e=$('#idNreqN');if(e)e.textContent=sumS(reqSum())});
   $('#tFind').onclick=()=>{if(!all)return;openKids();setTimeout(()=>{const i=$('#kQ');if(i)i.focus()},150)};
-  $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tVoice').onclick=()=>{if(window.Hamas)Hamas.recorder()};$('#tYt').onclick=()=>ytSet(API);
+  $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tVoice').onclick=()=>{if(window.Hamas)Hamas.recorder()};$('#tYt').onclick=()=>ytSet(API);$('#tHk').onclick=()=>hkSet(API);
   await loadKids(API);{const e=$('#idMyN'),n=(all||[]).filter(p=>p.mt||p.mn).length;if(e)e.textContent=n?`لعبها ${ar(n)}`:'لم يلعبها أحد'}
   {const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=half.length;
     const k=(i,v)=>{const e=$('#idK'+i);if(e)e.textContent=ar(v)};k(1,n);k(2,(all||[]).filter(p=>p.since&&Date.now()-p.since<864e5).length);k(3,(all||[]).filter(onNow).length);
@@ -512,7 +513,7 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
     if(c){c.innerHTML=`💤 غائبون شهرًا أو أكثر: ${ar(g)}${u?`<br><button id="idHalf" style="margin-top:5px;background:#fff8e1;color:#7a5200;border:1.5px solid #e7c66b;border-radius:12px;padding:5px 12px;font:inherit;font-weight:800;box-shadow:0 3px 0 #c9a23a">❔ فتحوا التطبيق ولم يكتبوا اسمهم بعد: ${ar(u)} ‹</button>`:''}`;const hb=$('#idHalf');if(hb)hb.onclick=()=>openKids('half')}
     const rq=$('#idRepN');if(rq)rq.textContent=sumS(repSum());
     const sn=$('#idSubsN');if(sn)sn.textContent=`${ar(n)} · ☀️ ${ar((all||[]).filter(p=>p.seen&&Date.now()-p.seen<864e5).length)} اليوم`}
-  stats(API);
+  stats(API);shkPub(API);
   // الرسائل
   try{const s=(await API.db.ref('news').orderByChild('ts').limitToLast(10).get()).val()||{};const rows=Object.entries(s).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
     $('#idNews').innerHTML=rows.length?rows.map(([id,v])=>`<div class="idrow"><b>${+v.pin>Date.now()?'📌':v.x?'🎁':'📢'} ${esc(v.title||v.msg||'').slice(0,40)}</b><small>${v.j?'💎'+ar(v.j):''}${v.x?' ✨'+ar(v.x):''} ${v.ts?new Date(v.ts).toLocaleDateString('ar-IQ'):''}</small><button class="mini" style="background:#e2504a" data-del="${esc(id)}">🗑️</button></div>`).join(''):'<p class="tip">لم تُرسل رسائل بعد</p>';
@@ -539,6 +540,15 @@ function giftAll(API){const n=(all||[]).length,opt=(a,u)=>a.map(v=>`<option valu
     <div class="nav"><button class="btn sec" data-close>إلغاء</button><button class="btn gold" id="gGo">🎁 أرسل الهدية</button></div>`,()=>{
     $('#gGo').onclick=async()=>{const j=+$('#gJ').value,x=+$('#gX').value,title=$('#gT').value.trim()||'🎁 هدية من المدير',msg=$('#gM').value.trim()||'هدية من الإدارة 🤍';
       try{await API.db.ref('news').push({title,msg,j,x,ts:firebase.database.ServerValue.TIMESTAMP});closeModal();API.toast('أُرسلت الهدية ✓');panel()}catch(e){API.toast('تعذّر الإرسال')}}})}
+// (v39.3) 👑 مدينة الشيخ: voices/st = {u,n,hz} حتى يزورها الأطفال وتكبر شجرة المشتركين؛ voices/hk = حكمة المضيف (مسار يكتبه المدير فقط، بلا تغيير في القواعد)
+async function shkPub(API){try{const L=all||[],o={u:API.me,n:L.length,hz:L.filter(p=>p.hz>0).length},k=JSON.stringify(o);
+  if(localStorage.getItem('usul5_shkpub')===k)return;await API.db.ref('voices/st').set({a:k,t:Date.now()});localStorage.setItem('usul5_shkpub',k);try{window.City3D&&City3D.shkReload&&City3D.shkReload()}catch(e){}}catch(e){}}
+async function hkSet(API){let cur='';try{const v=(await API.db.ref('voices/hk').get()).val();cur=v&&v.a||''}catch(e){}
+  modal(`<div style="font-size:48px">🏛️</div><h3 style="margin:2px 0">حكمة مضيف الشيخ</h3><p style="font-size:14px;margin:2px 0">يقرؤها كلّ طفل يدخل مضيفك في مدينتك. اتركها فارغة فتظهر حكمة مختلفة كلّ يوم.</p>
+    <textarea class="inp" id="hkT" maxlength="150" placeholder="مثل: مَن جدّ وجد 🌱" style="min-height:80px;text-align:right">${esc(cur)}</textarea>
+    <div class="nav"><button class="btn sec" data-close>إلغاء</button><button class="btn gold" id="hkGo">💾 احفظ</button></div>`,()=>{
+    $('#hkGo').onclick=async()=>{const t=$('#hkT').value.replace(/[<>]/g,'').trim().slice(0,150);
+      try{if(t)await API.db.ref('voices/hk').set({a:t,t:Date.now()});else await API.db.ref('voices/hk').remove();closeModal();API.toast(t?'حُفظت الحكمة ✓':'رجعت الحكم اليومية ✓');try{window.City3D&&City3D.shkReload&&City3D.shkReload()}catch(e){}}catch(e){API.toast('تعذّر الحفظ')}}})}
 // v25.3 (الشيخ): «📺 أحدث فيديو» يظهر للأهل في صفحة «للأهل». يُحفظ في voices/yt (مسار يكتبه المدير فقط ويقرؤه الجميع، بلا تغيير في القواعد،
 // ولا يُضاف إلى voicesIdx فلا يُعامَل كتسجيل صوتي). الصيغة: a = 'yt:<id>|<العنوان>'
 const ytId=u=>{u=(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);return m?m[1]:''};

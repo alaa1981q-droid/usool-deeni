@@ -84,6 +84,14 @@ const FARM=[-17.8,0],FARM_IN={x:-17.8,z:2.2,via:4.6};
 // (v18.9) أرض القصر أوسع: تمتدّ خلفًا إلى XLP، والمزرعة تنتقل خلفها (farmAt يُستدعى أول makeScene)
 // (v19.0) طلب الشيخ: «غيّر مكان المكتبة حتى يكبر القصر» — مع القصر: المكتبة تنتقل شمالًا [-7,14] والشيخ معها، الشارع الفرعي الأيسر z=4.6 يُزال،
 // وأرض القصر تمتدّ شمالًا إلى HZNc (10.3) والبوابة في وسطها عند z=4.6 (مقابل ممرّ المشاة). الطرق اليسرى تمرّ من z=-4.6 (VN).
+// (v39.3) 👑 مدينة المدير: حديقة الأبطال + مضيف الشيخ + شجرة المشتركين في أرض فارغة غرب مدينة الألعاب (المنطق: x −39…−17, z −58…−30)
+let ADMZ=false;const inAdmZ=(x,z)=>ADMZ&&x>-39&&x<-17&&z>-58&&z<-30;
+const SHK_K='usul5_shk_v1';let SHK_D={};try{SHK_D=JSON.parse(localStorage.getItem(SHK_K)||'{}')||{}}catch(e){}
+// voices/st = {u: uid المدير, n: المشتركون, hz: من حفظ سورًا} يكتبه المدير حين يفتح لوحة الإدارة؛ voices/hk = حكمة المضيف (يكتبها المدير)
+function shkLoad(f){const A=window.OnlineAPI;if(!A||!A.db||!f&&Date.now()-(SHK_D.t||0)<36e5)return Promise.resolve();SHK_D.t=Date.now();
+  return Promise.all([A.db.ref('voices/st').get(),A.db.ref('voices/hk').get()]).then(([a,b])=>{try{const v=a.val();if(v&&v.a)SHK_D.st=JSON.parse(v.a)}catch(e){}const h=b.val();SHK_D.hk=h&&typeof h.a=='string'?h.a.slice(0,300):'';try{localStorage.setItem(SHK_K,JSON.stringify(SHK_D))}catch(e){}}).catch(()=>{})}
+function heroTop(){try{const c=JSON.parse(localStorage.getItem('usul5_social_v1')||'{}');return (c.h||[]).filter(r=>r&&!r.adm).slice(0,3)}catch(e){return []}}
+const HKM=['مَن جدّ وجد، ومَن زرع حصد 🌱','الصلاة نورٌ في القلب وفي الوجه 🤍','الكلمة الطيّبة صدقة 🌷','برّ الوالدين طريقٌ إلى الجنة 🏡','العلم في الصغر كالنقش على الحجر 📖','ابتسامتك في وجه أخيك صدقة 😊','الصدق ينجّي، والكذب يُهلك ⭐','النظافة من الإيمان 🧹','احفظ لسانك تَسلَم 🤐','مَن عمل خيرًا وجد خيرًا 🌟'];
 const XLP=-21.8;let XLc=-14.4,HZNc=3.55,PALZ=false;const VN=()=>PALZ?-4.6:4.6,PZC=()=>PALZ?(HZNc-3.55)/2:0;
 // (v31.2) أقصى يسار يمشي فيه الناس على الرصيف بمحاذاة سور البيت/القصر (مرسوم ≈5.85، ووجه السور 6.44): لا أحد يلامس الجدار
 const WLX=-2.64,wallX=q=>q[0]<WLX&&q[0]>XF-.4&&q[1]>-HZ-.6&&q[1]<HZNc+.6?[WLX,q[1],q[2]].slice(0,q.length):q;
@@ -164,7 +172,7 @@ const carMud=()=>!ADMF()&&dirtLv()>=1&&CARS.wash!==today();
 const carOpt=()=>{const u=CARS.up||{};return {rim:u.rim||'s',glow:u.glow|0,stripe:!!u.stripe,roof:u.roof||'',mud:carMud()}};
 const CCOL=[[0xe2504a,'أحمر'],[0x2f6fd0,'أزرق'],[0x1fa463,'أخضر'],[0xffc21a,'أصفر'],[0xf4f4f4,'أبيض'],[0x26282c,'أسود'],[0xff8fb8,'وردي'],[0x8f6bff,'بنفسجي']];
 function poolOpen(){const d=window.City3D&&City3D.debugPool;if(d!=null)return !!d;const h=hourNow();return h>=9&&h<19&&!rainNow()}
-const NOFL=(x,z)=>onPad(x,z)||nearHs(x,z)||inSD(x,z)||Math.abs(x-POL[0])<5.5&&Math.abs(z-POL[1])<5||x<-24&&z>-36&&z<-3||x>9.6&&x<17.6&&z<-14&&z>-25||Math.abs(z-RVZ)<2.6||x>3&&x<11&&z<-13&&z>-28||Math.hypot(x-PLZ[0],z-PLZ[1])<3.9||Math.abs(z-NBZ)<2.6&&Math.abs(Math.abs(x)-7)<2.6;
+const NOFL=(x,z)=>onPad(x,z)||inAdmZ(x,z)||nearHs(x,z)||inSD(x,z)||Math.abs(x-POL[0])<5.5&&Math.abs(z-POL[1])<5||x<-24&&z>-36&&z<-3||x>9.6&&x<17.6&&z<-14&&z>-25||Math.abs(z-RVZ)<2.6||x>3&&x<11&&z<-13&&z>-28||Math.hypot(x-PLZ[0],z-PLZ[1])<3.9||Math.abs(z-NBZ)<2.6&&Math.abs(Math.abs(x)-7)<2.6;
 const CPADS=[[-4.75,-13],[4.75,-27.75],[-4.75,-28.85],[4.75,43.7]]; // مواقف 🅿️ السيارة (x,z) — نفسها PADS في المدينة
 const onPad=(x,z)=>CPADS.some(p=>Math.sign(p[0])===Math.sign(x)&&Math.abs(x)<7.8&&Math.abs(z-p[1])<2.8); // (v34.2) أرض الموقف ومدخله: لا ورد ولا شجر ولا عشب (كانت السيارة تدوسها)
 const LITTER=[[-16.3,4.6],[16.3,-4.6],[-16.3,-4.6],[16.3,4.6],[-2.5,-15],[2.75,15]]; // (v13.9) آخر اثنتين على الرصيف لا في الشارع
@@ -236,7 +244,7 @@ function flowers(T,S,L){if(!L.length)return;if(!FWG){const p=new T.SphereGeometr
     o.position.set(x+tl*.28*s,.29*s,z);o.updateMatrix();pe.setMatrixAt(i,o.matrix);pe.setColorAt(i,col.setHex(c));
     o.position.y=.31*s;o.updateMatrix();ce.setMatrixAt(i,o.matrix);ce.setColorAt(i,col.setHex(c===0xffd23f?0xff8a1f:0xffd93a));TF.push([x,z,.55*s])});
   [st,pe,ce].forEach(m=>{m.frustumCulled=false;S.add(m)});if(season()==='sp')tufts(T,S,TF)}
-function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.pq:palaceMe());
+function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.pq:palaceMe());const ADC=V?!!V.am:ADMF();ADMZ=ADC;
   const Md=window.Madina,lv=V?V.lv:mLvs(),job=V||ADMF()?null:(Md?Md.st.job:null),need=(p,l)=>Md&&Md.need?Md.need(p,l):'';
   const LV=p=>Math.max(0,Math.min(3,lv[p]|0));MDX=mDX(LV('m'));MDZ=Math.max(3.95,mHW(LV('m')||1)+.3);
   const floors=Math.max(1,Math.min(4,(V?V.f:bFl())|0||1));
@@ -325,7 +333,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       add(new T.CylinderGeometry(.18*s,.24*s,1*s,6),ptr,x,y+.5*s,z).castShadow=false;
       // (v13.6) صنوبر بطبقات (ثلاث مخاريط متدرّجة) بدل مخروط واحد
       [[1.2,1.5,1.45],[.95,1.3,2.25],[.65,1.1,3]].forEach(([r,hh,yy],k)=>{const c=add(new T.ConeGeometry(r*s,hh*s,9),k===1?pine2:pine,x,y+yy*s,z);c.castShadow=false;c.rotation.y=i+k})}
-    for(let i=0;i<14;i++){const z=-120+i*12,x=-28-(i%3)*2;if(Math.abs(z+22)<9||z>-31&&z<-5||nearVil(x,z))continue;tree(x,z,null,1.3+(i%3)*.2)}}
+    for(let i=0;i<14;i++){const z=-120+i*12,x=-28-(i%3)*2;if(Math.abs(z+22)<9||z>-31&&z<-5||nearVil(x,z)||inAdmZ(x,z))continue;tree(x,z,null,1.3+(i%3)*.2)}}
   // البحر والشاطئ (لون متدرّج: فيروزي قرب الشاطئ ← أزرق عميق)
   {const SX=22,LL=1600,sand=M(night?0xb8a675:0xf2dca0);
     const b=add(new T.PlaneGeometry(6,LL),sand,SX-1,.012,0);b.rotation.x=-Math.PI/2;b.castShadow=false;
@@ -354,7 +362,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     // طبقة ثلج خفيفة على العشب
     for(let i=0;i<30;i++){const a=i*2.1,r=6+(i*41%40),p=add(new T.CircleGeometry(1.5+i%4,18),M(0xf4f8ff,{transparent:true,opacity:.75}),Math.cos(a)*r,.008,Math.sin(a)*r-6);p.rotation.x=-Math.PI/2;p.castShadow=false}}
   // أشجار متفرقة على طول السهل
-  [[-23,-36],[16.5,-41],[-16,-48],[12,-52],[-6,-62],[10,-72],[-14,-80],[6,-92],[-12,24.5],[16,27.5],[-15,34],[17,45]].forEach(([x,z])=>nearVil(x,z)||nearHs(x,z)||tree(x,z,null,1.3));
+  [[-23,-36],[16.5,-41],[-16,-48],[12,-52],[-6,-62],[10,-72],[-14,-80],[6,-92],[-12,24.5],[16,27.5],[-15,34],[17,45]].forEach(([x,z])=>nearVil(x,z)||nearHs(x,z)||inAdmZ(x,z)||tree(x,z,null,1.3));
   for(let i=0;i<40;i++){const z=-110-i*8,x=(i%2?1:-1)*(6+(i*29%12));if(!nearVil(x,z)&&!nearHs(x,z))tree(x,z,null,1.2+(i%3)*.2)}
   // (v14.8) أشجار على جانبي الشارع جنوبًا أيضًا حتى يمتدّ المنظر
   for(let i=0;i<34;i++){const z=48+i*9,x=(i%2?1:-1)*(6+(i*23%11));if(!nearVil(x,z)&&!nearHs(x,z)&&Math.abs(z-NBZ)>4&&Math.abs(z-RVZ)>4)tree(x,z,null,1.2+(i%3)*.2)}
@@ -458,12 +466,17 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     m(G,l){const dome=M(l>=3?0xffc53a:0x3aa39a,l>=3?{metalness:.6,roughness:.3}:{});
       const s=l===1?1:l===2?1.25:1.5,bw=3*s,bh=1.8*s;
       box(bw,bh,bw,stone,0,bh/2,0,G);
-      add(new T.SphereGeometry(bw*.38,24,16,0,Math.PI*2,0,Math.PI/2),dome,0,bh,0,G);
-      add(new T.ConeGeometry(.08,.5,8),M(0xffd34d),0,bh+bw*.38+.25,0,G);
+      const BIG=ADC&&l>=3; // (v39.3) جامع مدينة المدير: قبّتان (كبيرة على رقبة بنوافذ + صغيرة فوق المدخل) ومنارتان أعلى بشرفتين
+      if(BIG){const dz=-bw*.12,R=bw*.34;add(new T.CylinderGeometry(R*1.02,R*1.06,.55,24),stone,0,bh+.27,dz,G);add(new T.CylinderGeometry(R*1.08,R*1.08,.1,24),dome,0,bh+.56,dz,G);
+        for(let k=0;k<12;k++){const a=k/12*Math.PI*2,w=add(new T.BoxGeometry(.07,.3,.22),winM,Math.cos(a)*R*1.03,bh+.28,dz+Math.sin(a)*R*1.03,G);w.rotation.y=-a}
+        add(new T.SphereGeometry(R,24,16,0,Math.PI*2,0,Math.PI/2),dome,0,bh+.55,dz,G);add(new T.ConeGeometry(.09,.6,8),M(0xffd34d),0,bh+.55+R+.3,dz,G);
+        const r2=bw*.17,z2=bw*.3;add(new T.CylinderGeometry(r2*1.05,r2*1.1,.3,18),stone,0,bh+.15,z2,G);add(new T.SphereGeometry(r2,18,12,0,Math.PI*2,0,Math.PI/2),dome,0,bh+.3,z2,G);add(new T.ConeGeometry(.06,.35,8),M(0xffd34d),0,bh+.3+r2+.17,z2,G)}
+      else{add(new T.SphereGeometry(bw*.38,24,16,0,Math.PI*2,0,Math.PI/2),dome,0,bh,0,G);
+      add(new T.ConeGeometry(.08,.5,8),M(0xffd34d),0,bh+bw*.38+.25,0,G)}
       box(.9,1.3,.06,M(0x2f7d5a),0,.65,bw/2+.04,G);
       for(let k=-1;k<=1;k+=2)box(.5,.7,.06,winM,k*bw*.3,bh*.6,bw/2+.03,G);
-      let top=bh+bw*.38+.6;
-      (l===2?[1]:l===3?[1,-1]:[]).forEach(k=>{const x=k*(bw/2-.35),z=bw/2-.35,mh=bh*2.2; // (v16.3) المآذن على زوايا الجامع نفسه (كانت إحداها على الرصيف)
+      let top=bh+bw*.38+.6+(BIG?.55:0);
+      (l===2?[1]:l===3?[1,-1]:[]).forEach(k=>{const x=k*(bw/2-.35),z=bw/2-.35,mh=bh*(BIG?2.8:2.2);if(BIG)add(new T.CylinderGeometry(.5,.5,.16,16),stone,x,mh*.55,z,G); // (v16.3) المآذن على زوايا الجامع نفسه (كانت إحداها على الرصيف)
         add(new T.CylinderGeometry(.32,.4,mh,16),stone,x,mh/2,z,G);
         add(new T.CylinderGeometry(.5,.5,.18,16),stone,x,mh*.82,z,G);
         add(new T.ConeGeometry(.36,.9,16),dome,x,mh+.45,z,G)});
@@ -627,7 +640,11 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   // الإحداثيات محلية لمجموعة البيت (x=-6، بلا تكبير): القصر من -7.6 إلى -2.2، والحديقة من -2.2 إلى البوابة (3).
   function palace(G0){const G=new T.Group();G.position.z=PZC();G0.add(G);const SW2=(HZNc+3.55)/2,GC0=PALZ?4.6-PZC():1.05;
     // (v19.5) طلب الشيخ: قصر مثل قصور الحكايات مع القبّة الذهبية — أبراج بقبّعات مدبّبة وأعلام، وممشى ورود. البنت: وردي وكريمي، الولد: أزرق وذهبي
-    const girl=V?V.sx==='g':!boy(),RF=M(girl?(night?0xb0507a:0xf06fa0):(night?0x2f5f9e:0x3f86e0),{roughness:.5}),AC=M(girl?(night?0xc98aa4:0xffb3cf):(night?0x7f9fc4:0xa9d0f7),{roughness:.6}),FLC=girl?0xff4f8f:0x2f6fd0;
+    const girl=V?V.sx==='g':!boy();let RF=M(girl?(night?0xb0507a:0xf06fa0):(night?0x2f5f9e:0x3f86e0),{roughness:.5}),AC=M(girl?(night?0xc98aa4:0xffb3cf):(night?0x7f9fc4:0xa9d0f7),{roughness:.6}),FLC=girl?0xff4f8f:0x2f6fd0;
+    // (v39.3) 🎨 قصر المدير يتغيّر مع المواسم: الشتاء أبيض وفضّي، رمضان أخضر وفوانيس، المحرّم والأحزان أسود، الأعياد والأفراح ذهبي
+    const PTH=ADC?(OC&&OC.k==='sad'?'sad':FEST==='ramadan'?'ram':FEST==='eid'||JOY?'eid':WN?'win':''):'';
+    if(PTH){const C={sad:[0x2a2a2e,0x5a5a62,0x111111],ram:[0x1f8a6a,0xbfe8d6,0x1f8a4a],eid:[0xe8b020,0xffe9a8,0xe8b020],win:[0xdfe8f2,0xb9cde0,0xffffff]}[PTH];
+      RF=M(night?new T.Color(C[0]).multiplyScalar(.7).getHex():C[0],{roughness:.45,metalness:PTH==='eid'||PTH==='win'?.3:0});AC=M(night?new T.Color(C[1]).multiplyScalar(.7).getHex():C[1],{roughness:.6});FLC=C[2]}
     const wh=M(night?0xd6c9b4:0xfdf1dd,{roughness:.45}),cr=M(night?0xbfa97f:0xf6e3c2),gd=M(0xf0bf2a,{metalness:.25,roughness:.35,emissive:0x6a4a00,emissiveIntensity:.35}),
       gl=M(0x7fb7d9,{metalness:.3,roughness:.15,emissive:night?0xffcf6a:0x000000,emissiveIntensity:night?.9:0}),stn=M(night?0x8a8070:0xc8bca2),gdm=M(0x2fa37a,{metalness:.35,roughness:.35}),wd=M(0x6b3f1f);
     // (v18.8) طلب الشيخ: القصر أكبر مبنى في المدينة — ٣ طوابق بعرض الأرض كلها، قبّة ذهبية ضخمة، ٤ أبراج و٢ منارتان عاليتان
@@ -650,6 +667,9 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     add(new T.CylinderGeometry(1.9,1.95,1.0,28),wh,BX,top+.5,0,G);add(new T.CylinderGeometry(1.96,1.96,.14,28),AC,BX,top+.12,0,G);box(.01,.01,.01,gd,BX,top,0,G);add(new T.CylinderGeometry(1.97,1.97,.1,28),gd,BX,top+1.0,0,G);
     for(let k=0;k<10;k++){const a=k/10*Math.PI*2,w=add(new T.BoxGeometry(.08,.5,.3),gl,BX+Math.cos(a)*1.92,top+.5,Math.sin(a)*1.92,G);w.rotation.y=-a}
     add(new T.SphereGeometry(2.05,32,18,0,Math.PI*2,0,Math.PI/2),gd,BX,top+1.05,0,G);add(new T.SphereGeometry(.22,12,8),gd,BX,top+3.15,0,G);add(new T.ConeGeometry(.12,1.3,8),gd,BX,top+3.9,0,G); // (v18.9) رأس ذهبي مدبّب بدل الهلال (القصر ليس جامعًا)
+    if(PTH==='ram'||PTH==='eid'){const LC=PTH==='ram'?[0xffc94a,0x5fe0a0,0xff8a3a]:[0xff4f7a,0xffd23f,0x5fb0ff,0x8cdb5a];let i=0; // فوانيس رمضان / أضواء العيد حول سطح القصر
+      for(let x=-BW/2+.4;x<=BW/2-.3;x+=.9)[-1,1].forEach(k=>{const c=LC[i++%LC.length],m=new T.MeshBasicMaterial({color:c});add(new T.CylinderGeometry(.006,.006,.3,4),M(0x555555),BX+x,top-.15,k*(BD/2+.12),G);
+        const f=add(PTH==='ram'?new T.CylinderGeometry(.08,.11,.22,6):new T.SphereGeometry(.09,8,6),m,BX+x,top-.38,k*(BD/2+.12),G);f.castShadow=false;anim.push(t=>{f.rotation.z=Math.sin(t*1.6+x)*.18})})}
     const flag=(x,y,z,k)=>{add(new T.CylinderGeometry(.02,.02,.75,5),M(0x8a8a8a),x,y+.37,z,G);const F=new T.Group();F.position.set(x,y+.6,z);G.add(F);
       const fg=new T.Mesh(new T.PlaneGeometry(.55*k,.3*k),new T.MeshStandardMaterial({color:FLC,side:T.DoubleSide,roughness:.7}));fg.position.x=.28*k;F.add(fg);anim.push(t=>{F.rotation.y=Math.sin(t*2.2+x+z)*.5;fg.rotation.y=Math.sin(t*5+x)*.25})};
     // ٤ أبراج على الزوايا بقبّعات مدبّبة وأعلام
@@ -752,6 +772,45 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     if(/^[kqhs]$/.test(p)&&Math.abs(G.position.x)>S0){const sg=Math.sign(G.position.x),b=new T.Box3();let e=0;G.updateMatrixWorld(true);
       G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(b.max.y-b.min.y<.3)return;e=Math.max(e,sg>0?G.position.x-b.min.x:b.max.x-G.position.x)});
       const d=Math.max(0,S1+.7+e-(Math.abs(G.position.x)+DX));if(d>0)G.position.x+=sg*d}});
+  // (v39.3) 👑 مدينة المدير وحدها (ويراها كلّ من يزورها): حديقة الأبطال، مضيف الشيخ، شجرة المشتركين
+  if(ADC){const lbl=(G,t,y,c)=>{const l=textSprite(T,t,'rgba(255,250,235,.95)',c||'#5a3d00');l.position.set(0,y,0);G.add(l)};
+    const board=(lines,bg,fg)=>{const c=document.createElement('canvas');c.width=256;c.height=192;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,192);x.strokeStyle='#c9962c';x.lineWidth=10;x.strokeRect(5,5,246,182);
+      x.textAlign='center';x.textBaseline='middle';try{x.direction='rtl'}catch(e){}x.fillStyle=fg;lines.forEach((l,i)=>{x.font=l[1];x.fillText(l[0],128,l[2],230)});const t=new T.CanvasTexture(c);return new T.MeshStandardMaterial({map:t,roughness:.7,emissive:night?0x664400:0,emissiveMap:night?t:null,emissiveIntensity:night?.5:0})};
+    const wd=M(0x8a5a2b),gd=M(0xf0bf2a,{metalness:.3,roughness:.35}),hedge=M(night?0x24602a:0x3f9a3e,{flatShading:true});
+    // 🏅 حديقة الأبطال: عشب، سياج شجيرات، منصّة تتويج ولوحات بأسماء أبطال الأسبوع (تتبدّل وحدها كل أسبوع)
+    {const G=new T.Group();G.position.set(-30,0,-38);G.userData.act='heroG';S.add(G);
+      box(9,.08,7,M(night?0x3f7d3a:0x86d66e),0,.04,0,G);box(.9,.1,7,M(night?0x9a8a70:0xe8d6aa),3.6,.06,0,G);
+      [[-4.5,0,.5,7],[0,-3.5,9,.5],[0,3.5,9,.5]].forEach(([x,z,w,d])=>box(w,.6,d,hedge,x,.3,z,G));
+      const H=heroTop(),MD=['🥇','🥈','🥉'],PC=[0xffd23f,0xd9dde4,0xe0995a];
+      [[0,0],[1,-2.35],[2,2.35]].forEach(([i,z])=>{const h=[.9,.6,.4][i],r=H[i];box(1.7,h,1.7,M(PC[i],{metalness:.25,roughness:.4}),-1.2,h/2,z,G);
+        [-.95,.95].forEach(k=>add(new T.CylinderGeometry(.06,.06,2.4,6),wd,-1.25,h+1.2,z+k*.97,G));
+        const pl=new T.Mesh(new T.PlaneGeometry(2.0,1.5),board([[MD[i],'900 54px system-ui',46],[r?String(r.nick||'').slice(0,14):'مكانك هنا!','900 34px system-ui',112],[r?'بطل الأسبوع':'اعمل الخير ✨','700 24px system-ui',160]],'#fffaf0','#3b2a00'));
+        pl.position.set(-1.17,h+1.55,z);pl.rotation.y=Math.PI/2;G.add(pl)});
+      [[2.6,-3],[2.6,3]].forEach(([x,z])=>{add(new T.CylinderGeometry(.06,.06,1.6,6),M(0x333333),x,.8,z,G);const b=add(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color:night?0xffe08a:0xfff6d8}),x,1.65,z,G);b.castShadow=false});
+      for(let k=0;k<10;k++){const a=k*1.7,x=-3.6+(k%5)*.15,z=-3+k*.65;add(new T.SphereGeometry(.12,8,6),M([0xff4f7a,0xffd23f,0xc58bff,0xff8c42][k%4]),x+.2,.18,z,G)}
+      lbl(G,'🏅 حديقة الأبطال',4.2,'#8a5a00')}
+    // 🏛️ مضيف الشيخ: ديوان بقناطر وقبّة خضراء، بابه نحو الشارع، سجّادة ومقاعد
+    {const G=new T.Group();G.position.set(-30,0,-51);G.userData.act='shkM';S.add(G);
+      const wall=M(night?0xcdbf9e:0xf4e7c8),arch=M(night?0x2a2a2a:0x5b3a1e),grn=M(0x1f8a5a,{metalness:.3,roughness:.4});
+      box(6.4,.3,5,M(night?0x8a806a:0xcbb991),0,.15,0,G);box(6,2.6,4.6,wall,0,1.6,0,G);box(6.2,.18,4.8,gd,0,2.95,0,G);
+      for(let x=-2.3;x<=2.31;x+=.9)[-1,1].forEach(k=>{box(.5,.9,.06,arch,x,1.4,k*2.32,G);const a=add(new T.CircleGeometry(.25,12,0,Math.PI),arch,x,1.85,k*2.33,G);if(k<0)a.rotation.y=Math.PI});
+      [-1.2,1.2].forEach(z=>{box(.06,.9,.5,arch,3.02,1.4,z,G);const a=add(new T.CircleGeometry(.25,12,0,Math.PI),arch,3.03,1.85,z,G);a.rotation.y=Math.PI/2});
+      box(.08,1.6,1,M(0x6b3f1f),3.02,1.1,0,G);{const a=add(new T.CircleGeometry(.5,16,0,Math.PI),M(0x6b3f1f),3.03,1.9,0,G);a.rotation.y=Math.PI/2}
+      add(new T.CylinderGeometry(1.1,1.15,.5,20),wall,0,3.3,0,G);add(new T.SphereGeometry(1.1,20,14,0,Math.PI*2,0,Math.PI/2),grn,0,3.55,0,G);add(new T.ConeGeometry(.07,.45,8),gd,0,4.85,0,G);
+      box(1.8,.03,1.4,M(0xb3262b),3.9,.04,0,G);box(1.6,.035,1.2,M(0xe8b84a),3.9,.05,0,G);
+      [-1.6,1.6].forEach(z=>{box(1.4,.12,.45,wd,3.9,.45,z,G);[-.55,.55].forEach(x=>box(.08,.4,.4,wd,3.9+x,.2,z,G))});
+      [-1.9,1.9].forEach(z=>{const l=add(new T.CylinderGeometry(.12,.12,.3,6),new T.MeshBasicMaterial({color:0xffcf6a}),3.2,2.2,z,G);l.castShadow=false});
+      lbl(G,'🏛️ مضيف الشيخ',5.6,'#0b4d30')}
+    // 🌳 شجرة المشتركين: ورقة لكل طفل، ثمرة لكل من حفظ سورة (من voices/st)
+    {const G=new T.Group();G.position.set(-23,0,-39);G.userData.act='shkT';S.add(G);const st=SHK_D.st||{},n=Math.max(0,st.n|0),hz=Math.max(0,st.hz|0);
+      add(new T.CylinderGeometry(.45,.75,3.6,10),M(0x6b4423,{flatShading:true}),0,1.8,0,G);
+      [[0,4.6,0,2.2],[1.4,4,.6,1.5],[-1.3,4.1,-.4,1.6],[.3,4.2,-1.4,1.5],[-.4,4.3,1.4,1.5],[0,5.7,0,1.4]].forEach(([x,y,z,r],i)=>add(new T.IcosahedronGeometry(r,1),M(i%2?(night?0x2f6f34:0x4caf50):(night?0x285f2c:0x3d9a40),{flatShading:true}),x,y,z,G));
+      box(3.2,.25,3.2,M(night?0x7a6a50:0xc9b48a),0,.12,0,G);
+      const NL=Math.min(500,n),NF=Math.min(150,hz);let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+      const pt=()=>{const a=rnd()*Math.PI*2,u=rnd()*.9+.05,r=2.4,y=4.6+(u*2-1)*1.7,q=Math.sqrt(Math.max(0,1-((y-4.6)/2.4)**2))*r;return [Math.cos(a)*q,y,Math.sin(a)*q]},dm=new T.Object3D();
+      if(NL){const L=new T.InstancedMesh(new T.IcosahedronGeometry(.16,0),M(night?0x5fbf5a:0x8ee86a,{flatShading:true}),NL);for(let i=0;i<NL;i++){const [x,y,z]=pt();dm.position.set(x,y,z);dm.rotation.set(rnd()*3,rnd()*3,0);dm.updateMatrix();L.setMatrixAt(i,dm.matrix)}G.add(L)}
+      if(NF){const F=new T.InstancedMesh(new T.SphereGeometry(.17,8,6),M(0xe8322c,{roughness:.4}),NF);for(let i=0;i<NF;i++){const [x,y,z]=pt();dm.position.set(x*1.04,y,z*1.04);dm.rotation.set(0,0,0);dm.updateMatrix();F.setMatrixAt(i,dm.matrix)}G.add(F)}
+      lbl(G,n?`🌳 ${arn(n)} طفل · 🍎 ${arn(hz)} حافظ`:'🌳 شجرة المشتركين',7.6,'#1f5a22')}}
   // أشجار المدينة (العطشى عليها 💧)
   const th=thirsty(),trees=[];
   TREES.forEach(([x,z],i)=>{const G=new T.Group();G.position.set(x,0,z);G.userData.t=i;S.add(G);tree(0,0,G);trees[i]=G;
@@ -2935,6 +2994,11 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     pool(){boy()?A.poolB():A.poolG()},
     house(){card('🏠 بيت من بيوت جيرانك في الحيّ 🤍<br><small>الجار له حقّ: نسلّم عليه، ولا نزعجه، ونساعده إذا احتاج</small>');setTimeout(()=>card(''),2600)},
     // ===== (v16.9) أعمال جديدة (النصوص كتبها Claude والشيخ يراجعها): شيخ المكتبة، النجوم، حلقة القرآن، الطفل الضائع، جدّو، الحنفية، إفطار الصائم، العيدية، الشرطة، المحفظة، الكهرباء =====
+    // (v39.3) 👑 أماكن مدينة المدير (تعمل له ولزوّار مدينته)
+    heroG(){const H=heroTop(),MD=['🥇','🥈','🥉'];card(`🏅 <b>حديقة الأبطال</b><br>${H.length?H.map((r,i)=>MD[i]+' '+String(r.nick||'').replace(/[<>&]/g,'')).join(' · '):'لا أبطال بعد هذا الأسبوع'}<br><small>أبطال هذا الأسبوع تُكتب أسماؤهم هنا، وتتبدّل كل أسبوع. ${B('اعمل','اعملي')} الخير ${B('واحفظ','واحفظي')} ${B('وصلِّ','وصلّي')} ليظهر اسمك هنا! ✨</small>`,[['حسنًا 🌷',null]])},
+    shkM(){const D=new Date(),h=SHK_D.hk||HKM[(D.getFullYear()*372+D.getMonth()*31+D.getDate())%HKM.length];
+      card(`🏛️ <b>مضيف الشيخ</b><br><span style="font-size:1.08em;font-weight:800;color:#0b4d30">«${String(h).replace(/[<>&]/g,'')}»</span><br><small>حكمة اليوم من الشيخ 🤍</small>`,V?[['حسنًا 🌷',null]]:[['📜 سؤال اليوم',()=>A.sheikh()],['حسنًا 🌷',null,'sec']])},
+    shkT(){const st=SHK_D.st||{};card(`🌳 <b>شجرة المشتركين</b><br>${st.n?`🍃 ${arn(st.n|0)} ورقة = ${arn(st.n|0)} طفل في جنّتي<br>🍎 ${arn(st.hz|0)} ثمرة = ${arn(st.hz|0)} طفل حفظ سورًا`:'تكبر الشجرة كلّما سجّل طفل جديد، وتثمر كلّما حفظ طفل سورة'}<br><small>كلّ طفل ورقة في هذه الشجرة، ${B('واحفظ','واحفظي')} سورة لتصير ثمرة 🍎</small>`,[['حسنًا 🌷',null]])},
     sheikh(){const D=day(),Sh=life.sheikh;if(!Sh.visible){card(`📜 شيخ المكتبة يجلس هنا في النهار… ${B('تعال','تعالي')} صباحًا 🌞`);setTimeout(()=>card(''),2200);return}
       go({x:-2.45,z:SHK[1]-.5,via:null},()=>{life.say(Sh,'السلام عليكم'+yaN()+' 📜',3,2.4);
         if(D.shq){card(`📜 الشيخ: بارك اللَّهُ فيك… ${B('تعال','تعالي')} غدًا لسؤال جديد من كتاب «أصول ديني الخمسة» 🤍`,[['إن شاء اللَّه',null]]);return}
@@ -3002,13 +3066,13 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         f.slice(0,6).map(r=>[`${v[r.id]?'✔':n<FV_MAX?'💎':'🏙️'} ${short(r.nick)}`,()=>A.visit(r)]).concat([['إلغاء',null,'sec']]));
       ui.card.querySelector('.row').style.flexWrap='wrap'},
     visit(r,byCar){if(drv&&carTrip){carTrip=0;carAway(r);return}carTrip=0;adm=null;vr=r;const AF=!!(r.adm||r.p&&r.p.adm||r.h&&r.h.adm); // (v19.9) مدينة المدير تظهر للزائر مكتملة كما يراها هو
-      V={lv:Madina.fromCode(AF?'33333':r.m||'00000'),f:AF?5:r.f,u:AF?'333333':r.u||'',nick:short(r.nick),flg:r.p&&r.p.flg,pq:AF||!!(r.h&&r.h.q),pl:AF?3:(r.h&&r.h.ql)|0,sd:AF?'3333':String((r.h&&r.h.sd)||''),pj:AF||!!(r.h&&r.h.qj),yt:AF?5:(r.h&&r.h.yt)|0,mr:AF?2:(r.h&&r.h.mr)|0,sx:r.p&&r.p.sx,dt:0};
+      V={am:AF,lv:Madina.fromCode(AF?'33333':r.m||'00000'),f:AF?5:r.f,u:AF?'333333':r.u||'',nick:short(r.nick),flg:r.p&&r.p.flg,pq:AF||!!(r.h&&r.h.q),pl:AF?3:(r.h&&r.h.ql)|0,sd:AF?'3333':String((r.h&&r.h.sd)||''),pj:AF||!!(r.h&&r.h.qj),yt:AF?5:(r.h&&r.h.yt)|0,mr:AF?2:(r.h&&r.h.mr)|0,sx:r.p&&r.p.sx,dt:0};
       at=byCar?(PALZ?{x:-12,z:-3.9,via:-4.6}:{x:-10.2,z:3.9,via:4.6}):{x:0,z:-15,via:null};kid.position.set(at.x,0,at.z);kid.visible=true;path=[];refresh();setBar();
       ui.msg.textContent=`🏙️ ${B('أنت','أنتِ')} الآن في مدينة ${V.nick} 🤍`;{const mt=ui.msg.textContent;setTimeout(()=>{if(ui.msg.textContent===mt)ui.msg.textContent=''},4000)}
       // (v19.7) طلب الشيخ: لا بطاقة كبيرة تغطّي المدينة — سطر صغير يظهر ثم يختفي وحده
       go({x:-2.6,z:1,via:null},()=>{const v=fv();
         const give=!v[r.id]&&Object.keys(v).length<FV_MAX;if(give){v[r.id]=1;dsv();jewels(FV_J)}
-        const tt=document.createElement('div');tt.className='m3vt';tt.innerHTML=r.hero?`🌟 ${B('أنت','أنتِ')} في مدينة البطل ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">بناها بالصلاة والحفظ والأعمال الصالحة… ${B('ابنِ','ابني')} مثلها! 🤍</small>`:`🤝 ${B('زرتَ','زرتِ')} ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">زيارة الصديق من الأخلاق الجميلة 🤍</small>`;ov.appendChild(tt);
+        const tt=document.createElement('div');tt.className='m3vt';tt.innerHTML=r.shk?`👑 ${B('أهلًا بك','أهلًا بكِ')} في مدينة الشيخ${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">${B('زُر','زوري')} حديقة الأبطال ومضيف الشيخ وشجرة المشتركين 🤍</small>`:r.hero?`🌟 ${B('أنت','أنتِ')} في مدينة البطل ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">بناها بالصلاة والحفظ والأعمال الصالحة… ${B('ابنِ','ابني')} مثلها! 🤍</small>`:`🤝 ${B('زرتَ','زرتِ')} ${V.nick.replace(/[<>&]/g,'')}${give?' 💎 +'+arn(FV_J):''}<br><small style="font-weight:700;color:#557">زيارة الصديق من الأخلاق الجميلة 🤍</small>`;ov.appendChild(tt);
         setTimeout(()=>{tt.style.opacity=0;setTimeout(()=>tt.remove(),700)},4000)})},
     fhouse(){const r=vr;if(!r)return;closeTo(()=>{if(window.Deco&&Deco.visit)Deco.visit({id:r.id,h:r.h,p:r.p},()=>{show('bayt');Bayt.menu()})})},
     // (v18.7) 👑 مرحلة القصر (بعد الطوابق الخمسة): صلاة على النبي ٣٣ بالصوت + تسبيح ٣٣ بالصوت + اختبار ١٠ أسئلة (النجاح ٨)،
@@ -3107,6 +3171,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // (v15.6) طلب الشيخ: الوصول إلى الأماكن صعب على الطفل → زر كبير «🗺️ إلى أين؟» يفتح لوحة صور لكل الأماكن،
   // يلمس الطفل المكان فيمشي إليه وحده (أسرع في الرحلات) والكاميرا تتبعه، ثم يبدأ العمل الصالح هناك
   function follow(f){if(busy)return;fol=1;fast=1;foc='kid';hosLbl();f();if(!path.length)fast=0}
+  // (v39.3) 👑 الأطفال يزورون مدينة الشيخ (uid المدير من voices/st)
+  async function shkVisit(){const API=window.OnlineAPI,u=SHK_D.st&&SHK_D.st.u;if(!API||!u)return;if(!navigator.onLine){card('📡 زيارة مدينة الشيخ تحتاج إنترنت');setTimeout(()=>card(''),1800);return}
+    let h={},p={};try{if(API.init)await API.init();const [x,y]=await Promise.all([API.db.ref('houses/'+u).get(),API.db.ref('profiles/'+u).get()]);h=x.val()||{};p=y.val()||{}}catch(e){}
+    if(drv)leaveCar(1);inSchool=false;A.visit({id:u,nick:'الشيخ',av:'🏙️',adm:true,f:5,u:'333333',m:'33333',h,p,shk:1});setTimeout(()=>{try{if(V&&V.am)lookPt(-27,-43)}catch(e){}},1800)}
   const PLACES=()=>[['🏡','بيتي',()=>go(homeAt(),()=>tap({p:'home'}))],['🕌','الجامع',()=>A.mosque()],['🎒','مدرستي',()=>A.mySchool()],
     ['🏫','مدرسة القرآن',()=>A.school()],['📚','المكتبة',()=>A.library()],['🏥','المستشفى',()=>{if(hpLv()>0)A.hospital();else{hosView();setTimeout(()=>{try{Binaa.open('hp')}catch(e){}},700)}},1],
     ['🎡','مدينة الألعاب',()=>A.park(),1],['🛒','السوق',()=>card('🛒 أيّ دكّان؟',[...MKT.map(m=>[m[4],()=>follow(()=>A.mk(m[0]))]),['لاحقًا',null,'sec']])],
@@ -3114,7 +3182,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     ['🔥','التنّور',()=>A.tannour()],['⚽','الملعب',()=>A.football()],['🚌','موقف الباص',()=>A.busStop()],
     ['🏠','دار الأيتام',()=>A.yatim()],['👮','مركز الشرطة',()=>A.police()],['⚡','محطة الكهرباء',()=>A.power()],['📜','شيخ المكتبة',()=>A.sheikh()],['👴','بيت جدّو',()=>A.grandpa()],...(palaceMe()?[['👑','قصري',()=>A.palace(),1],['🤲','حيّ الخير',()=>A.sdNext()]]:[]),['📖','حلقة القرآن',()=>A.halaqa()],['🔭','النجوم',()=>A.stars()],
     ...(festNow()==='ramadan'?[['🌴','إفطار صائم',()=>A.iftar()]]:[]),
-    ['🏙️','المدينة كلها',()=>{goBox.hidden=true;cityView()},1],['🏳️','علم مدرستي',()=>{try{Flag.pick(()=>{})}catch(e){}},1],['🚦','تعليم السياقة',()=>A.drvs()],['🚗','معرض السيارات',()=>A.showroom()],...(CARS.cur?[['🚙','سيارتي',()=>A.mycar()]]:[]),['🏊',B('مسبح الأولاد','مسبح البنات'),()=>A.pool()],
+    ...(!ADMF()&&SHK_D.st&&SHK_D.st.u?[['👑','مدينة الشيخ',()=>{goBox.hidden=true;shkVisit()},1]]:[]),['🏙️','المدينة كلها',()=>{goBox.hidden=true;cityView()},1],['🏳️','علم مدرستي',()=>{try{Flag.pick(()=>{})}catch(e){}},1],['🚦','تعليم السياقة',()=>A.drvs()],['🚗','معرض السيارات',()=>A.showroom()],...(CARS.cur?[['🚙','سيارتي',()=>A.mycar()]]:[]),['🏊',B('مسبح الأولاد','مسبح البنات'),()=>A.pool()],
     ['☕','الدربونة القديمة',()=>A.cafe()],['🕰️','برج الساعة',()=>go({x:19.2,z:-.9,via:null},()=>A.clock())],['🐾','حيواني الأليف',()=>A.pet(),1],['🎨','سمِّ ولوّن',()=>A.paint(),1],['🖼️','ألبومي',()=>openAlbum(),1]];
   const goBox=document.createElement('div');goBox.className='m3go';goBox.hidden=true;ov.appendChild(goBox);
   const srN=t=>String(t||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
@@ -3687,7 +3755,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // ٦ أهل المدينة يرحّبون بالطفل باسمه عند الدخول
   setTimeout(()=>{if(!alive||V||sleeping||!kidN())return;const F=life.father&&life.father.visible?life.father:life.peds.find(P=>P.visible);if(F)life.say(F,'أهلًا'+yaN()+'! '+B('نوّرت','نوّرتِ')+' مدينتك 🌷',3.5,F.userData&&F.userData.u?F.userData.u.h:2.4)},2600);
   if(hosBtn){hosBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}if(drv){trips();return}if(V)return;openGo()};hosLbl()}
-  setBar();try{preNX()}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._wst=()=>Object.assign({},WST,{ms:+WST.ms.toFixed(1),mx:+WST.mx.toFixed(1)});City3D._walk=()=>WALK&&{bt:WALK.bt,meshes:WALK.meshes,tris:WALK.tris,cnt:WALK.cnt,c:WC};City3D._wAt=wAt;City3D._reTr=()=>{day().tr={};day().lt={}};City3D._reach=(a,b)=>WALK?(wSegOK(a[0],a[1],b[0],b[1])||!!wAstar(a,b)):null;City3D._wBad=wBad;City3D._go=(x,z)=>{go({x,z,via:Math.abs(x)>2.6&&Math.abs(Math.abs(z)-4.6)<.9?Math.sign(z)*4.6:null},null);detour();wKid()}; /* للتجربة فقط */City3D._walkPNG=walkPNG;City3D._chs=()=>{const D=day(),r=[];thirsty().forEach(i=>{const p=treeSpot(i);r.push(Object.assign({k:'t',ch:1},p))});litter().forEach(i=>{const p=litSpot(i);r.push(Object.assign({k:'l',ch:1},p))});return r};City3D._go2=o=>{busy=0;go(Object.assign({},o),null)};City3D._tp=(x,z)=>{path=[];onArrive=null;busy=0;lookT=0;kid.position.set(x,0,z);at=here()};/* للتجربة فقط */City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
+  setBar();try{preNX()}catch(e){}try{shkLoad().then(()=>{})}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._wst=()=>Object.assign({},WST,{ms:+WST.ms.toFixed(1),mx:+WST.mx.toFixed(1)});City3D._walk=()=>WALK&&{bt:WALK.bt,meshes:WALK.meshes,tris:WALK.tris,cnt:WALK.cnt,c:WC};City3D._wAt=wAt;City3D._reTr=()=>{day().tr={};day().lt={}};City3D._reach=(a,b)=>WALK?(wSegOK(a[0],a[1],b[0],b[1])||!!wAstar(a,b)):null;City3D._wBad=wBad;City3D._go=(x,z)=>{go({x,z,via:Math.abs(x)>2.6&&Math.abs(Math.abs(z)-4.6)<.9?Math.sign(z)*4.6:null},null);detour();wKid()}; /* للتجربة فقط */City3D._walkPNG=walkPNG;City3D._chs=()=>{const D=day(),r=[];thirsty().forEach(i=>{const p=treeSpot(i);r.push(Object.assign({k:'t',ch:1},p))});litter().forEach(i=>{const p=litSpot(i);r.push(Object.assign({k:'l',ch:1},p))});return r};City3D._go2=o=>{busy=0;go(Object.assign({},o),null)};City3D._tp=(x,z)=>{path=[];onArrive=null;busy=0;lookT=0;kid.position.set(x,0,z);at=here()};/* للتجربة فقط */City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
   // (v13.8) تهنئة مرة في اليوم أيام رمضان والعيد
   {const oc=occNow(),D=day();if(oc&&!V&&D.oc!==oc.id&&!sleepNow()){D.oc=oc.id;D.fs=1;dsv();setTimeout(()=>card(`<b>${oc.t}</b><br><small>${oc.msg}</small><br><small>${oc.k==='sad'?'لبست '+B('مدينتك','مدينتكِ')+' السواد في هذه الأيام 🖤':'زُيّنت '+B('مدينتك','مدينتكِ')+' بالأضواء والفوانيس والبالونات ✨'}</small>`,[[oc.k==='sad'?'🤍 حسنًا':'🤍 الحمد لله',null]]),900)}}
   {const f=occNow()&&occNow().k==='sad'?null:festNow(),D=day();if(f&&!V&&!D.fs&&!sleepNow()){D.fs=1;dsv();setTimeout(()=>card(f==='ramadan'?`🌙 رمضان كريم! تقبّل الله صيامكم 🤲<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالفوانيس والأضواء ✨</small>`:`🎉 عيد مبارك! كل عام ${B('وأنت','وأنتِ')} بخير 🤍<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالبالونات والأضواء 🎈</small>`,[['🤍 آمين',null]]),900)}}
@@ -3697,7 +3765,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     for(const h of ray.intersectObjects(S.children,true)){let o=h.object,hv=0;for(let x=o;x;x=x.parent)if(!x.visible){hv=1;break}if(hv)continue;while(o&&!(o.userData&&(o.userData.p||o.userData.t!=null||o.userData.l!=null||o.userData.cat||o.userData.ped||o.userData.fk||o.userData.act)))o=o.parent;if(o)return o.userData}return null}
   function tap(u){if(!u)return;try{window.Bayt&&Bayt.sTap()}catch(e){}if(sleeping&&!adm){sleepCard();return}if(inSchool&&!V&&u.p!=='sc'){schoolCard();return}
     if(u.ped){if(!busy&&(!path.length||wander))A.salam(u.ped-1);return}
-    if(u.act){if(V&&u.act==='mycar'){card(`🚗 ${B('سيارتك','سيارتكِ')} واقفة قرب بيت ${V.nick}`,[['🏙️ ارجع لمدينتي',()=>A.back()],['لاحقًا',null,'sec']]);return}if(V&&u.act==='guards'){A.guards();return}if(V){card('🤍 هذا في مدينة '+V.nick);setTimeout(()=>card(''),1600);return}if(!busy&&(!path.length||wander)){const a=u.act;if(a.indexOf('bn_')===0&&ADMF()){card('👑 ★★★ مكتمل · مدينة المدير مثالية دائمًا ✨');setTimeout(()=>card(''),2000);return}if(a.indexOf('bn_')===0){try{Bayt.sTap()}catch(e){}if(window.Binaa)Binaa.open(a.slice(3));return}if(a.indexOf('mk_')===0)A.mk(a.slice(3));else if(a.indexOf('sd_')===0)A.sd(a.slice(3));else if(A[a])A[a]()}return}
+    if(u.act){if(V&&u.act==='mycar'){card(`🚗 ${B('سيارتك','سيارتكِ')} واقفة قرب بيت ${V.nick}`,[['🏙️ ارجع لمدينتي',()=>A.back()],['لاحقًا',null,'sec']]);return}if(V&&u.act==='guards'){A.guards();return}if(V&&V.am&&/^(heroG|shkM|shkT)$/.test(u.act)){A[u.act]();return}if(V){card('🤍 هذا في مدينة '+V.nick);setTimeout(()=>card(''),1600);return}if(!busy&&(!path.length||wander)){const a=u.act;if(a.indexOf('bn_')===0&&ADMF()){card('👑 ★★★ مكتمل · مدينة المدير مثالية دائمًا ✨');setTimeout(()=>card(''),2000);return}if(a.indexOf('bn_')===0){try{Bayt.sTap()}catch(e){}if(window.Binaa)Binaa.open(a.slice(3));return}if(a.indexOf('mk_')===0)A.mk(a.slice(3));else if(a.indexOf('sd_')===0)A.sd(a.slice(3));else if(A[a])A[a]()}return}
     if(u.fk){if(V){card(`🐄 مزرعة ${V.nick} 🤍`);setTimeout(()=>card(''),1800);return}if(!busy&&(!path.length||wander))A.farm(u.fk);return}
     if(adm&&u.p==='home'){A.aInfo();return}
     if(V){if(u.p==='home')card(`🏡 بيت ${V.nick}`,[['🏡 ادخل بيته',()=>A.fhouse()],['حسنًا',null,'sec']]);
@@ -3828,7 +3896,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     // الأشجار التي تكبر الآن تبقى بحجمها
     old.userData.trees.forEach((G,i)=>{if(G&&S.userData.trees[i])S.userData.trees[i].scale.copy(G.scale)});
     drops.concat(sparks).forEach(d=>{old.remove(d);S.add(d)});dispose(old);showJ()}
-  return {refresh,aVisit:r=>A.aVisit(r),hVisit(r){if(drv)leaveCar(1);card('');inSchool=false;A.visit(r)},act(k,a){if(V||!A[k])return;if(sleeping){sleepCard();return}if(inSchool){schoolCard();return}try{goBox.hidden=true}catch(e){}follow(()=>A[k](a))},stop(){alive=false;try{sounds.stop()}catch(e){}Object.assign(cam0,foc?HOME:{th,ph,dist});removeEventListener('resize',rs);dispose(S);R.dispose();R.forceContextLoss&&R.forceContextLoss()}}}
+  return {refresh,aVisit:r=>A.aVisit(r),sVisit:()=>shkVisit(),hVisit(r){if(drv)leaveCar(1);card('');inSchool=false;A.visit(r)},act(k,a){if(V||!A[k])return;if(sleeping){sleepCard();return}if(inSchool){schoolCard();return}try{goBox.hidden=true}catch(e){}follow(()=>A[k](a))},stop(){alive=false;try{sounds.stop()}catch(e){}Object.assign(cam0,foc?HOME:{th,ph,dist});removeEventListener('resize',rs);dispose(S);R.dispose();R.forceContextLoss&&R.forceContextLoss()}}}
 
 function dispose(S){S.traverse(o=>{o.geometry&&o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{x.map&&x.map.dispose();x.dispose()})}})}
 
@@ -3881,6 +3949,9 @@ let pendGo=null;function goTo(k,a){if(!webgl())return oldHouse();if(cur){try{cur
 // (v18.4) المدير يدخل مدينة أي طفل من بطاقته في الإدارة
 function adminVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.aVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
 // (v30.0) زيارة مدينة بطل من قائمة الأبطال (مشاهدة فقط، مثل زيارة الصديق)
+// (v39.3) 👑 زيارة مدينة الشيخ من خارج المدينة (صفحة الأبطال)
+function shkGo(){if(!webgl())return false;const go=()=>{if(!(SHK_D.st&&SHK_D.st.u))return;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.sVisit()}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w()};
+  if(SHK_D.st&&SHK_D.st.u)go();else shkLoad(1).then(go);return true}
 function heroVisit(r){if(!webgl())return false;if(!cur&&!document.getElementById('m3d'))open();let n=0;const w=()=>{if(cur){setTimeout(()=>{try{cur&&cur.hVisit(r)}catch(e){console.error(e)}},cur._a?0:900);cur._a=1;return}if(document.getElementById('m3d')&&n++<60)setTimeout(w,300)};w();return true}
 // ===== (v35.8) 🔍 «افحص المدينة» — زر في لوحة الإدارة (طلب الشيخ: يفحص بنفسه من تلفونه) =====
 // يفتح المدينة ويراقب دقيقة كاملة (بالسرعة العادية): كل الناس والطفل والأغنام والحيوان الأليف، ٤ مرات في الثانية،
@@ -3925,7 +3996,7 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
     m.querySelector('[data-c]').onclick=e=>{const b=e.currentTarget;const done=()=>{b.textContent='✓ نُسخ'};try{navigator.clipboard.writeText(txt).then(done,()=>{prompt('انسخ التقرير:',txt)})}catch(er){prompt('انسخ التقرير:',txt)}};
     try{console.log(txt)}catch(e){}}
   const B2=s=>s;go();return true}
-window.City3D={open,refresh,oldHouse,goTo,adminVisit,check:selfCheck,heroVisit,occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),
+window.City3D={open,refresh,oldHouse,goTo,adminVisit,check:selfCheck,heroVisit,shkReload:()=>shkLoad(1),shkGo,shkOK:()=>!!(SHK_D.st&&SHK_D.st.u),occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),
   // (v34.1) واجبات المدينة لسعادة اليوم: [المنجز، الكلّ] للأشجار العطشى والنفايات
   _carB:()=>CARB&&CARB(),
   chores(){const D=day(),t=[...new Set(thirsty())],l=[...new Set(litter())];return {t:[t.filter(k=>D.tr[k]).length,t.length],l:[l.filter(k=>D.lt[k]).length,l.length]}}};
