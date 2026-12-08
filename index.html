@@ -1296,7 +1296,7 @@ document.addEventListener('keydown',e=>{if($('#zoomv').classList.contains('on'))
   if(!$('#reader').classList.contains('on'))return;
   if(e.key=='ArrowLeft')rGo(rCur+1);else if(e.key=='ArrowRight')rGo(rCur-1);else if(e.key=='Escape')closeReader()});
 
-const APP_VER='38.8';
+const APP_VER='38.9';
 $('#verLine').textContent=`الإصدار ${ar(APP_VER).replace('.','٫')} · ${ar(ALLQ.length)} سؤالًا`;
 renderHome();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
@@ -1333,6 +1333,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 <script src="hafiza.js?v=38.6"></script><!-- (v38.6) 🃏 لعبة الذاكرة -->
 <script src="lughz.js?v=38.7"></script><!-- (v38.7) 🧩 لغز الصورة -->
 <script src="usra.js?v=38.8"></script><!-- (v38.8) 👨‍👩‍👧 مسابقة العائلة -->
+<script src="haywan.js?v=38.9"></script><!-- (v38.9) 🐝 حيوانات من القرآن -->
 <script>/* (v21.5) إذا لم يُعرف الجهاز من مواصفاته: نقيس سرعة الرسم مرّة على الرئيسية؛ أقل من ٣٢ إطارًا بالثانية = تلفون بسيط */
 (function(){var K='jannah_lowfx';try{if(localStorage.getItem(K)!==null||document.documentElement.classList.contains('lowfx'))return}catch(e){return}
 addEventListener('load',function(){setTimeout(function(){var h=document.getElementById('home');if(document.hidden||!h||!h.classList.contains('on'))return;
