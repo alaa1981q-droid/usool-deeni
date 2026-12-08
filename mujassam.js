@@ -2344,7 +2344,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       const ux=dx/d,uz=dz/d,ov=(md-d),k=Math.min(1,ov),sx=(ux+uz*.45)*k,sz=(uz-ux*.45)*k,f=.35;
       // (v38.2) الشيخ: «الطفل يضرب الناس ويطشرهم… يدفع المرة على الرصيف» → الطفل لا يدفع أحدًا أبدًا: هو الذي يتنحّى ويمرّ بجانبهم بأدب
       // (ينزلق جانبًا على مربع فارغ فقط)، والناس يكملون طريقهم كأنه غير موجود في الدفع
-      if(a.K||b.K){const Kk=a.K||b.K,sg=a.K?-1:1,nx=Kk.x+sg*sx,nz=Kk.z+sg*sz;if(!WALK||WALK.old||!wBad(nx,nz)){Kk.x=nx;Kk.z=nz}else if(!wBad(nx,Kk.z))Kk.x=nx;else if(!wBad(Kk.x,nz))Kk.z=nz;continue}
+      if(a.K||b.K){if(!(a.K?b:a).mv&&o.kidSt>.6)continue; /* (v38.4) واقف يسدّ طريق الطفل ولم يتقدّم ⇒ يمرّ بجانبه ولا يعلق */const Kk=a.K||b.K,sg=a.K?-1:1,nx=Kk.x+sg*sx,nz=Kk.z+sg*sz;if(!WALK||!wBad(nx,nz)){Kk.x=nx;Kk.z=nz}else if(!wBad(nx,Kk.z))Kk.x=nx;else if(!wBad(Kk.x,nz))Kk.z=nz;continue}
       const wa=a.mv/(a.mv+b.mv),wb=b.mv/(a.mv+b.mv);
       if(a.P){a.P.position.x-=sx*wa*f;a.P.position.z-=sz*wa*f}if(b.P){b.P.position.x+=sx*wb*f;b.P.position.z+=sz*wb*f}}}
     // (v19.2) الدفع لا يُنزل أحدًا من الرصيف إلى الشارع (إلا عند ممرّ المشاة)
@@ -2650,6 +2650,9 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(i<11&&(G.position.x||G.position.z)&&wBad(G.position.x,G.position.z)){const q=wSnap([G.position.x,G.position.z]);G.position.x=q[0];G.position.z=q[1]}})});
     // (v35.8) الطفل واقف عند باب بيته (أول فتح المدينة) ومكان الباب على مربع مسدود (بوابة السور) ⇒ خطوة إلى أقرب فارغ
     if(!path.length&&!drv&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);kid.position.x=q[0];kid.position.z=q[1];try{at=here()}catch(e){}}
+    // (v38.4) وإن كان واقفًا في جيب مغلق (بين باب البيت والورد والأعمدة) لا يُوصَل منه إلى الرصيف ⇒ يخرج إلى أول مربع فارغ بعده نحو الرصيف
+    if(!path.length&&!drv&&Math.abs(kid.position.x)>2.2){const kx=kid.position.x,kz=kid.position.z,sx=kx<0?-2.5:2.5;let ok=null;try{ok=wAstar([kx,kz],wSnap([sx,kz]))}catch(e){}
+      if(!ok){let pb=0;for(let d=.1;d<=Math.abs(sx-kx)+.01;d+=.1){const x=kx+Math.sign(sx-kx)*d;if(wBad(x,kz))pb=1;else if(pb){kid.position.x=x+Math.sign(sx-kx)*.15;WST.kpocket=(WST.kpocket||0)+1;try{at=here()}catch(e){}break}}}}
     wKid()}catch(e){}}
   function card(html,btns){const c=ui.card;if(!html){c.classList.remove('on');return}c.innerHTML=html+(btns?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div>`:'');
     c.classList.add('on');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=btns[+b.dataset.i][1];card('');f&&f()})}
@@ -3768,11 +3771,15 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         if(ek!==kEk){kEk=ek;kBest=Lr;kNo=0;kLv=0}else if(Lr<kBest-.25){kBest=Lr;kNo=0}else if((kNo+=dt)>1.4){kNo=0;kBest=1e9;kLv++;WST.kre++;(WST.kl=WST.kl||[]).push([+kid.position.x.toFixed(2),+kid.position.z.toFixed(2),kLv,path.slice(0,2).map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),[+E[0].toFixed(2),+E[1].toFixed(2)]]);if(WST.kl.length>40)WST.kl.shift();
           if(kLv===1){try{wKid()}catch(e){}}
           else if(kLv===2&&WALK&&!WALK.old){let m=null;try{m=wAstar([kid.position.x,kid.position.z],[E[0],E[1]])}catch(e){}if(m)path=m.concat([E]);else kLv=3}
-          if(kLv>=3){const q=WALK?wSnapTo([E[0],E[1]],[kid.position.x,kid.position.z]):[E[0],E[1]];kid.position.x=q[0];kid.position.z=q[1];path=[E];kLv=0;WST.kjump++;
+          if(kLv>=3){WST.kjump++;
+            // (v38.4) الهدف بعيد ⇒ لا قفزة عبر المدينة: خطوة هادئة ١٫٢ م نحو النقطة التالية على مربع فارغ ثم تخطيط جديد
+            const kx=kid.position.x,kz=kid.position.z,F=path[0]||E,dF=Math.hypot(F[0]-kx,F[1]-kz);
+            if(Math.hypot(E[0]-kx,E[1]-kz)>3&&WALK){const s=Math.min(1.2,dF)/(dF||1),q=wSnap([kx+(F[0]-kx)*s,kz+(F[1]-kz)*s]);if(Math.hypot(q[0]-kx,q[1]-kz)<2){kid.position.x=q[0];kid.position.z=q[1]}try{wKid()}catch(e){}kLv=0}
+            else{const q=WALK?wSnapTo([E[0],E[1]],[kx,kz]):[E[0],E[1]];kid.position.x=q[0];kid.position.z=q[1];path=[E];kLv=0}
 }}}
 
       const sw=Math.sin(t*4)*.6;L.legs[0].rotation.x=sw;L.legs[1].rotation.x=-sw;L.arms[0].rotation.x=-sw;L.arms[1].rotation.x=sw;kid.position.y=Math.abs(Math.sin(t*4))*.06}
-    else{kNo=0;kLv=0;kEk='';L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;waveT+=dt;
+    else{kNo=0;kLv=0;kEk='';/* (v38.4) فحص الشيخ: «الطفل قرب البيت دخل في جدار ١٫٣ ثانية» — الطفل الواقف لا يبقى على مربع مسدود أبدًا */if(WALK&&!WALK.old&&!busy&&kid.visible&&still>.3&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);if(Math.hypot(q[0]-kid.position.x,q[1]-kid.position.z)<1.5){kid.position.x=q[0];kid.position.z=q[1];WST.kidle=(WST.kidle||0)+1}}L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;waveT+=dt;
       // يلتفت نحوك ليظهر وجهه
       const ta=Math.atan2(cam.position.x-kid.position.x,cam.position.z-kid.position.z);let da=ta-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=da*Math.min(1,dt*4);
       if(joyT>0){joyT-=dt;const k=1.1-joyT;kid.position.y=Math.abs(Math.sin(k*Math.PI*2.7))*.45;L.arms[0].rotation.z=-2.6;L.arms[1].rotation.z=2.6}
@@ -3802,7 +3809,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       // (v13.8) إذا بدأ المطر أو توقّف أو ظهر قوس قزح أو بدأت المناسبة: يُعاد رسم المشهد، وتتلوّن السماء حسب الوقت
       {const bk=(window.Binaa?Binaa.code()+'|'+(Binaa.job?Binaa.job.p+(Binaa.job.ready?'r':''):''):'')+'|'+dirtLv();if(!V&&bk!==bKey){bKey=bk;refresh()}}wxFetch();showWx();const wk=rainNow()+'|'+rainbowNow()+'|'+festNow()+'|'+(occNow()||{}).id+'|'+winter()+'|'+cloudLv()+'|'+iftarNow()+'|'+halaqaNow()+'|'+poolOpen();wRain=rainNow();pkO=parkOpen();if(wk!==wKey){wKey=wk;refresh()}applySky();kidUmb.visible=wRain&&!night;ytMkUp()}
     if(zz.visible){zz.position.y=zz.userData.y+Math.sin(t*.8)*.25;zz.material.opacity=.75+Math.sin(t*1.3)*.25}
-    life.update(t,dt,{pal:V?!!V.pq:palaceMe(),sd:V?String(V.sd||'0000'):sdCode(),yt:V?V.yt|0:ytLv(),kcar:KC,v:!!V,pkDone:!!day().pk,hosp:V?0:hpLv(),prayer:sleeping?null:prC,mosque:V?(V.lv.m|0):(mLvs().m|0),kid:kid.position,kidOn:kid.visible,kidWait:lookT>0,sleep:sleeping,rain:wRain&&!night,bagsDone:!!(day().br&&day().br.b)});sounds&&sounds.tick(dt);
+    life.update(t,dt,{pal:V?!!V.pq:palaceMe(),sd:V?String(V.sd||'0000'):sdCode(),yt:V?V.yt|0:ytLv(),kcar:KC,v:!!V,pkDone:!!day().pk,hosp:V?0:hpLv(),prayer:sleeping?null:prC,mosque:V?(V.lv.m|0):(mLvs().m|0),kid:kid.position,kidOn:kid.visible,kidWait:lookT>0,kidSt:kNo,sleep:sleeping,rain:wRain&&!night,bagsDone:!!(day().br&&day().br.b)});sounds&&sounds.tick(dt);
     sparks=sparks.filter(s=>{s.userData.k+=dt;const k=s.userData.k;s.position.addScaledVector(s.userData.v,dt);s.rotation.y+=dt*6;s.material.opacity=Math.max(0,1-k/1.3);
       if(k>1.3){S.remove(s);s.geometry.dispose();s.material.dispose();return false}return true});
     drops=drops.filter(d=>{d.position.y-=dt*4;if(d.position.y<.1){S.remove(d);d.geometry.dispose();d.material.dispose();return false}return true});
