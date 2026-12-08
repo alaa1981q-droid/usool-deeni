@@ -2086,7 +2086,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   const ppl=()=>{const r=Math.random();return person(r<.5?'man':r<.85?'woman':'kid',Math.floor(Math.random()*12))};
   function busArrive(c){const st=c.st,dx=st.dir*2.05;
     const n=Math.floor(Math.random()*4);for(let i=0;i<n;i++)setTimeout(()=>{const p=ppl();if(p.userData.bag)p.userData.bag.visible=false;p.userData.bs=p.scale.x;p.scale.setScalar(.01);
-        const away=st.z+(Math.random()<.5?-1:1)*(16+Math.random()*14),o=(Math.random()-.5)*.5;walk(p,[[dx,st.z+.3],[st.sx,st.z+.3+o],[st.sx,away]],1.3+Math.random()*.3,'gone');walkers[walkers.length-1].grow=0},400+i*750);
+        const o=(Math.random()-.5)*.5,hm=Math.random()<.5,dst=hm?[[st.sx,NBZ-.6],[st.sx<0?-4.5:4.6,NBZ]]:[[st.sx,72+Math.random()*20]]; /* (v38.3) لا يختفي في وسط الرصيف: يذهب إلى باب بيت الجار أو إلى آخر الشارع البعيد */walk(p,[[dx,st.z+.3],[st.sx,st.z+.3+o]].concat(dst),1.3+Math.random()*.3,'gone');walkers[walkers.length-1].grow=0},400+i*750);
     st.q.forEach((w,i)=>{w.bus=c;setTimeout(()=>{w.pts=[[st.sx,st.z+.3],[dx,st.z+.3]];w.end='enter';w.sp=1.5},900+i*650)});st.q=[]}
 
   // مشاة (طلاب ينزلون/يصعدون، ومصلّون)
@@ -2106,13 +2106,15 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     setTimeout(()=>{p.visible=true;if(r.grow)p.scale.setScalar(.01);walk(p,pts,1.5,r.end);const w=walkers[walkers.length-1];w.cross=1;if(r.grow)w.grow=0},i*650)}}
   // (v14.0) طلب الشيخ: المصلّون لا يمشون في وسط الشارع. يمشون على الأرصفة (x=±2.7)، وإذا جاؤوا من يسار الطريق الرئيسي
   // يقفون عند ممرّ المشاة (z=4.95) وينظرون يمينًا ويسارًا ثم يعبرون، والسيارات تقف لهم، ثم يمشون على رصيف الجامع إلى بابه.
-  const PR=[[[2.8,30]],[[2.8,-30]],[[14,4.1]],[[-14,5.1],[-2.6,5.1]],[[-14,-5.1],[-2.6,-5.1]],[[-2.6,30]],[[-2.6,-30]]];let prT=0,prN=0;
+  const PR=[[[2.8,62],[2.8,30]],[[2.8,-62],[2.8,-30]],[[14,4.1]],[[-14,5.1],[-2.6,5.1]],[[-14,-5.1],[-2.6,-5.1]],[[-2.6,30]],[[-2.6,-30]]];let prT=0,prN=0;
   // (v14.3) يوم الجمعة: يأتي ناس كثيرون، كثير منهم من القرى القريبة (VIL) عبر الدرب الترابي ثم الرصيف، وبعد الصلاة يرجعون إلى قراهم
   const VR=VIL.map(([x,z])=>x<0?[[x+8,z],[-2.6,z]]:[[x-8,z],[2.8,z]]);
   function worshipper(jum,back){const far=jum&&Math.random()<.6,r=far?VR[Math.floor(Math.random()*VR.length)]:(L=>L[Math.floor(Math.random()*L.length)])(PR.filter(q=>!inPal(q))),
       p=person(Math.random()<.65?'man':'woman',Math.floor(Math.random()*9)),o=(Math.random()-.5)*.3;
     let pts=r.map(q=>[q[0]+(Math.abs(q[0])<3?o:0),q[1]]);const left=pts[pts.length-1][0]<0;
-    const zj=(Math.random()-.5)*.56;if(left)pts.push([-2.6+o,4.6+zj,1.4],[2.8+o,4.6+zj]); // (v31.5) يتوزّعون على عرض الممرّ لا في نقطة واحدةif(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
+    const zj=(Math.random()-.5)*.56;if(left)pts.push([-2.6+o,4.6+zj,1.4],[2.8+o,4.6+zj]); // (v31.5) يتوزّعون على عرض الممرّ لا في نقطة واحدة
+    // (v38.3) الشيخ: «ناس تختفي قبل ما توصل الباب» — هذا السطر كان ملتصقًا بالتعليق أعلاه فلم يعمل منذ v31.5، فكان المصلّون يختفون عند الرصيف
+    if(pts[pts.length-1][0]<5)pts.push([2.8+o,4.1]);pts.push([6+MDX+(Math.random()-.5)*.8,4.1],[6+MDX,3.75]);
     if(back){pts=pts.map(q=>[q[0],q[1]]).reverse();if(left){const k=pts.findIndex(q=>q[0]>2&&Math.abs(q[1]-4.6)<.3);if(k>=0)pts[k][2]=1.4}
       p.userData.bs=p.scale.x;p.scale.setScalar(.01)}
     walk(p,pts,1.4+Math.random()*.4,back?'gone':'enter');const w=walkers[walkers.length-1];w.wor=1;if(left)w.cross=1;if(back)w.grow=0;prN++}
