@@ -1831,7 +1831,8 @@ function wGate(p,px,pz,dst){if(!WALK||WALK.old)return false;const x=p.x,z=p.z;if
 // إن لم يوجد طريق (هدف داخل سياج مغلق مثلًا) يبقى المقطع القديم كما هو، فلا يتعطّل أحد.
 const WC=.5,WX0=-66,WZ0=-110,WNX=264,WNZ=440;let WALK=null;const WST={n:0,fix:0,fail:0,snap:0,push:0,step:0,re:0,gate:0,kre:0,kjump:0,ms:0,mx:0,lg:[]};
 const wIdx=(x,z)=>{const i=Math.floor((fX(x)-WX0)/WC),j=Math.floor((z-WZ0)/WC);return i<0||j<0||i>=WNX||j>=WNZ?-1:j*WNX+i};
-function wBad(x,z){if(!WALK)return false;const c=CARB&&CARB();if(c&&x>c[0]&&x<c[1]&&z>c[2]&&z<c[3])return true;const k=wIdx(x,z);return k>=0&&WALK.g[k]!==0}
+// (v38.0) هامش حول السيارة الواقفة CM: لا تُوضع نقطة في الشقّ الضيّق بين السيارة والسور (الطفل كان يرتجّ هناك ويعلق)
+const CM=.35;function wBad(x,z){if(!WALK)return false;const c=CARB&&CARB();if(c&&x>c[0]-CM&&x<c[1]+CM&&z>c[2]-CM&&z<c[3]+CM)return true;const k=wIdx(x,z);return k>=0&&WALK.g[k]!==0}
 // المقطع سالم؟ (يُعفى ما حول طرفٍ واقفٍ هو نفسه على مربع مسدود: الخروج من باب أو الوصول إليه)
 function wSegOK(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az);if(L<1e-3)return true;const ra=wBad(ax,az)?1.1:0,rb=wBad(bx,bz)?1.1:0,n=Math.ceil(L/.08);
   for(let s=1;s<n;s++){const f=s/n,d=f*L;if(d<ra||L-d<rb)continue;if(wBad(ax+(bx-ax)*f,az+(bz-az)*f))return false}return true}
@@ -1839,7 +1840,7 @@ let wG=null,wS=null,wP=null,wStamp=0;
 // A* على المربعات (٨ اتجاهات، بلا قصّ الزوايا) داخل نافذة حول المقطع. يرجع قائمة نقاط بإحداثيات المنطق أو null
 function wAstar(a,b){const N=WNX*WNZ;if(!wG){wG=new Float32Array(N);wS=new Uint32Array(N);wP=new Int32Array(N)}
   let si=wIdx(a[0],a[1]),gi=wIdx(b[0],b[1]);if(si<0||gi<0)return null;const g=WALK.g,car=CARB&&CARB();
-  const bad=k=>{if(g[k]!==0)return true;if(!car)return false;const x=fXi(WX0+(k%WNX+.5)*WC),z=WZ0+((k/WNX|0)+.5)*WC;return x>car[0]-.15&&x<car[1]+.15&&z>car[2]-.15&&z<car[3]+.15};
+  const bad=k=>{if(g[k]!==0)return true;if(!car)return false;const x=fXi(WX0+(k%WNX+.5)*WC),z=WZ0+((k/WNX|0)+.5)*WC;return x>car[0]-CM-.1&&x<car[1]+CM+.1&&z>car[2]-CM-.1&&z<car[3]+CM+.1};
   const near=(k,R)=>{if(!bad(k))return k;const ci=k%WNX,cj=k/WNX|0;let best=-1,bd=1e9;for(let dj=-R;dj<=R;dj++)for(let di=-R;di<=R;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=WNX||j>=WNZ)continue;const q=j*WNX+i,d=di*di+dj*dj;if(d<bd&&!bad(q)){bd=d;best=q}}return best};
   si=near(si,4);if(si<0)return null;const gFree=!bad(gi),gx=gi%WNX,gz=gi/WNX|0;
   const ai=si%WNX,aj=si/WNX|0,M=24,i0=Math.max(0,Math.min(ai,gx)-M),i1=Math.min(WNX-1,Math.max(ai,gx)+M),j0=Math.max(0,Math.min(aj,gz)-M),j1=Math.min(WNZ-1,Math.max(aj,gz)+M);
@@ -1864,7 +1865,10 @@ function wSnap(p){if(!wBad(p[0],p[1]))return p;const k=wIdx(p[0],p[1]);if(k<0)re
 function wSnapTo(p,q){if(!WALK||!q||!wBad(p[0],p[1]))return wSnap(p);const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);if(L<1e-3)return wSnap(p);
   for(let s=.1;s<=Math.min(2,L);s+=.1){const x=p[0]+dx/L*s,z=p[1]+dz/L*s;if(!wBad(x,z)){WST.snap++;const o=p.slice();o[0]=x+dx/L*.12;o[1]=z+dz/L*.12;return o}}return wSnap(p)}
 // يصلح مسارًا كاملًا [[x,z,(انتظار)],...] — النقطة الأولى هي موضع الماشي الآن
-function wRoute(pts){if(!WALK||!pts||pts.length<2)return pts;const t0=performance.now(),o=[pts[0]];pts=pts.map((p,i,A)=>i?(i===A.length-1?wSnapTo(p,A[i-1]):wSnap(p)):p);
+function wRoute(pts){if(!WALK||!pts||pts.length<2)return pts;
+  // (v38.0) نقطة مكتوبة باليد تقع على السيارة الواقفة (مثل نقطة الطريق الجانبي z −٤٫٦ حين تقف السيارة عليه) تُحذف ولا تُزاح: الإزاحة كانت ترمي الطفل في شقّ ضيّق بجنب السيارة فيعلق
+  {const c=CARB&&CARB();if(c){const m=CM+.6;pts=pts.filter((p,i,A)=>!i||i===A.length-1||!(p[0]>c[0]-m&&p[0]<c[1]+m&&p[1]>c[2]-m&&p[1]<c[3]+m));if(pts.length<2)return pts}}
+  const t0=performance.now(),o=[pts[0]];pts=pts.map((p,i,A)=>i?(i===A.length-1?wSnapTo(p,A[i-1]):wSnap(p)):p);
   for(let q=1;q<pts.length;q++){const a=o[o.length-1],b=pts[q];
     if(performance.now()-t0<30&&!wSegOK(a[0],a[1],b[0],b[1])){const m=wAstar(a,b);if(m){m.forEach(p=>o.push(p));WST.fix++}else WST.fail++}o.push(b)}
   const ms=performance.now()-t0;WST.n++;WST.ms+=ms;if(ms>WST.mx)WST.mx=ms;return o}
@@ -3369,7 +3373,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       if(!force){card(`🅿️ ${B('السائق','السائقة')} لا يوقف سيارته في الشارع… نذهب إلى أقرب موقف`);setTimeout(()=>card(''),2600);driveTo(0,0,p,()=>leaveCar());return}
       cS.x=p.x;cS.z=p.side?sign(p.z)*SZ:p.z;cS.h=p.side?(p.x<0?Math.PI/2:-Math.PI/2):(p.x<0?-Math.PI/2:Math.PI/2);cS.pd=p.side?null:{x:p.x,z:p.z}}
     drv=0;cS.path=[];cS.go=null;cS.park=1;cS.sp=0;cS.st=0;dropP();evOn=0;let kx,kz;
-    if(cS.pd){kx=sign(cS.x)*2.5;kz=cS.z+1.6}else{cS.z=sign(cS.z)*SZ;kx=cS.x;kz=cS.z+sign(cS.z)*1.05}
+    if(cS.pd){kx=sign(cS.x)*2.5;kz=cS.z+1.6}else{cS.z=sign(cS.z)*SZ;kx=cS.x;kz=cS.z+sign(cS.z)*1.45}
     kid.position.set(kx,0,kz);kid.visible=!sleeping;at=here();path=[];card('');dUI()}
   // مربّع العمل الصوتي (الصلاة على النبي وآله / التسبيح) — Voice.counter من sawt.js
   function voiceDeed(D,n,title,done){const o=document.createElement('div');o.className='m3go';
