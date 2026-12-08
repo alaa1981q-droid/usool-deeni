@@ -355,3 +355,6 @@ Owner approved 5 ideas for HIS city only («بس مدينة المدير») + «
 - Publishing: Metricool brand `8628808` (timezone Asia/Dubai) = Instagram alaa.almotory (REEL), TikTok jannati_iq.5, YouTube Shorts. 3 videos a week: Wednesday, Saturday + one more (owner to confirm the day); time 8:30 pm Baghdad = 21:30 Asia/Dubai. Show the video to the owner before scheduling.
 - From Saturday 2026-12-12: when the owner says «حضّر فيديوهات أسبوع», Claude makes the whole week's videos (each one explains ONE feature of the app, same voice, cover first) and schedules them all in Metricool. Frequency: 3/week agreed; owner also said «يوميًا» — asked him to confirm. First scheduled by this rule: «مسابقة العائلة» Wed 2026-12-09 21:30 Dubai (social/usra.mp4).
 - Every Friday the owner sends screenshots of views from the 3 accounts; Claude says what worked and what to change.
+
+## v39.4 (2026-12-08)
+Owner: the app is not a book → never «تأليف» for the app. Home `#cpLine` and privacy.html now say «© جميع الحقوق محفوظة — فكرة وتصميم الشيخ علاء المطوري». «تأليف» stays ONLY for the book «أصول ديني الخمسة» (book cards, certificate of the book).
