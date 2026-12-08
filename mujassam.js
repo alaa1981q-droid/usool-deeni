@@ -536,28 +536,78 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     const rm=M(0xc0563b);[1.6,2.8].forEach(x=>{const a=box(.08,1.8,.08,rm,x,.9,yz+2.1,G),b=box(.08,1.8,.08,rm,x,.9,yz+2.7,G);a.rotation.x=.18;b.rotation.x=-.18});
     box(1.3,.08,.08,rm,2.2,1.75,yz+2.4,G);box(.5,.06,.25,wood,2.2,.5,yz+2.4,G);
     return H+3.6}
-  // (v15.0) طلب الشيخ: بيت الطفل أجمل وأكثر واقعية وأضخم (أعرض وأقلّ ارتفاعًا): قاعدة حجرية، أحزمة بيضاء بين الطوابق، نوافذ بإطارات وعتبات،
-  // شرفات بدرابزين في الطوابق العليا، باب خشبي بإطار ودرجتين ومصباح، مكيّفات على الجدار الجانبي، وسقف جملوني بقرميد أحمر وحافة بارزة ومدخنة.
-  // الواجهة نحو الشارع (+x). المجموعة مكبّرة ×1.25 (BS.home).
-  function home(G){const fh=1.42,hw=4.2,hd=4.2,wallC=[0xf6e3b4,0xf9d9d0,0xd8e9f3,0xdff0d2],wh=M(0xffffff),stn=M(night?0x8a8070:0xb7a990),frm=M(0xf4f1ea),dk=M(0x4a3426);
-    box(hw+.16,.32,hd+.16,stn,0,.16,0,G);
-    const win=(x,y,z,ax)=>{const w=.7,h=.62;if(ax==='x'){box(.06,h+.12,w+.12,frm,x,y,z,G);box(.07,h,w,winM,x+(x>0?.01:-.01),y,z,G);box(.16,.06,w+.2,wh,x,y-h/2-.07,z,G);box(.07,.03,w,frm,x+(x>0?.02:-.02),y,z,G)}
-      else{box(w+.12,h+.12,.06,frm,x,y,z,G);box(w,h,.07,winM,x,y,z+(z>0?.01:-.01),G);box(w+.2,.06,.16,wh,x,y-h/2-.07,z,G);box(.03,h,.07,frm,x,y,z+(z>0?.02:-.02),G)}};
-    for(let i=0;i<floors;i++){const y0=.32+i*fh,yc=y0+fh/2;box(hw,fh,hd,M(wallC[i%4]),0,yc,0,G);box(hw+.14,.1,hd+.14,wh,0,y0+fh-.02,0,G);
-      [-1.25,1.25].forEach(z=>{if(!(i===0&&z>0))win(hw/2+.03,yc+.08,z,'x');win(-hw/2-.03,yc+.08,z,'x')});
-      [-1.15,1.15].forEach(x=>{win(x,yc+.08,hd/2+.03,'z');win(x,yc+.08,-hd/2-.03,'z')});
-      if(i>0){box(.35,.06,1.9,wh,hw/2+.2,y0+.06,0,G);for(let k=-4;k<=4;k++)box(.03,.42,.03,frm,hw/2+.36,y0+.27,k*.22,G);box(.04,.04,1.9,frm,hw/2+.36,y0+.48,0,G);
-        box(.06,.95,.62,dk,hw/2+.02,y0+.5,0,G)}
-      if(i<floors-1||floors===1){const ac=box(.32,.38,.75,wh,0,yc+.25,-hd/2-.2,G);ac.rotation.y=Math.PI/2;box(.03,.26,.55,M(0x9aa3ab),.17,yc+.25,-hd/2-.2,G)}}
-    // الباب الأمامي (نحو الشارع) بإطار ودرجتين ومصباح
-    box(.08,1.35,1.05,frm,hw/2+.04,.32+.68,1.0,G);box(.07,1.2,.85,M(0x7a4a26),hw/2+.06,.32+.62,1.0,G);add(new T.SphereGeometry(.035,8,6),M(0xffd23f,{metalness:.6}),hw/2+.12,.32+.62,.7,G);
-    box(.5,.12,1.3,stn,hw/2+.25,.06,1.0,G);box(.28,.12,1.3,stn,hw/2+.14,.18,1.0,G);
-    add(new T.SphereGeometry(.09,10,8),M(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.6:.2}),hw/2+.12,1.65,.35,G);
-    // السقف: جملوني رباعي بقرميد أحمر، حافة بارزة، ومدخنة
-    const top=.32+floors*fh;box(hw+.5,.12,hd+.5,M(0xe9e2d4),0,top+.06,0,G);
-    const roof=add(new T.ConeGeometry((hw/2+.32)*Math.SQRT2,1.55,4),M(night?0x8a3a2c:0xc4513b,{roughness:.7}),0,top+.12+.775,0,G);roof.rotation.y=Math.PI/4;
-    box(.4,.9,.4,M(0xb07a5a),-1,top+1.15,-.9,G);box(.5,.1,.5,wh,-1,top+1.62,-.9,G);
-    return top+1.9}
+  // (v36.7) طلب الشيخ (صورة بيت الحكايات): بيت الطفل يبدأ بيتًا صغيرًا ملوّنًا — باب قوس قزح، برج مدوّر بقبّعة مخروطية
+  // (وردية للبنت، زرقاء للولد؛ القبّة الذهبية للجامع والقصر فقط)، سقف قرميد وردي برتقالي، شبابيك بصناديق ورد، ورد متسلّق، قاعدة حجر.
+  // ويكبر مع الطوابق: ٢ شرفة بورد · ٣ برج ثانٍ ونافورة صغيرة · ٤ ممرّ حجر وفوانيس · ٥ برج ثالث. الواجهة نحو الشارع (+x)، الباب عند z=.8.
+  function home(G){const n=Math.max(1,Math.min(5,(V?V.f:bFl())|0||1)),fh=1.42,P0=.32,girl=V?V.sx==='g':!boy(),MC={},m=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return MC[k]||(MC[k]=M(c,o))};
+    const WALL=m(girl?0xf9d6e8:0xb4e4fa),WING=m(0xfbe49a),TWR=m(0xf8c9b0),WOOD=m(0xd9955a),DOOR=m(0xb8773e),CONE=m(girl?(night?0xb0507a:0xf27aa8):(night?0x2f5f9e:0x4a8fe6),{roughness:.5}),
+      GLD=m(0xf2c230,{metalness:.6,roughness:.3,emissive:0x5a3c00,emissiveIntensity:.3}),TL=[m(0xf28a7c),m(0xf6a0aa),m(0xf5a866)],ST=[m(night?0x8a8070:0xc9bca4),m(night?0x7a7468:0xa9a196)],
+      LF=m(0x5fae3e),LF2=m(0x7cc84f),FLW=[m(0xff7aa8),m(0xfff2f6),m(0xffd23f),m(0xc79bf2),m(0xff6b6b)],FR=[m(0xf6a0c8),m(0x9fb6f2),m(0xffd27a),m(0xf28a7c)];
+    const grp=(x,y,z,ry,p)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry||0;(p||G).add(g);return g};
+    // نافذة (في إحداثيات محلية تواجه +z): مدوّرة أو مقوّسة، بإطار ملوّن وصليب خشبي وصندوق ورد
+    const win=(x,y,z,ry,fc,round,fb)=>{const g=grp(x,y,z,ry),F=FR[fc%4];
+      if(round){add(new T.TorusGeometry(.28,.07,8,20),F,0,0,.03,g);add(new T.CircleGeometry(.28,20),winM,0,0,.02,g)}
+      else{add(new T.CircleGeometry(.24,16,0,Math.PI),winM,0,.18,.02,g);box(.48,.36,.03,winM,0,0,.02,g);const a=add(new T.TorusGeometry(.24,.06,6,14,Math.PI),F,0,.18,.03,g);
+        box(.08,.42,.08,F,-.27,0,.03,g);box(.08,.42,.08,F,.27,0,.03,g);box(.62,.08,.08,F,0,-.22,.03,g)}
+      box(.04,round?.56:.7,.04,WOOD,0,round?0:.06,.05,g);box(round?.56:.48,.04,.04,WOOD,0,round?0:.08,.05,g);
+      if(fb!==0){box(.66,.14,.2,WOOD,0,-.36,.12,g);for(let i=0;i<5;i++){add(new T.SphereGeometry(.07,6,5),i%2?LF:LF2,-.24+i*.12,-.26,.12,g);add(new T.SphereGeometry(.055,6,5),FLW[(i+fc)%5],-.24+i*.12,-.2,.16,g)}}};
+    // سقف جملوني بقرميد على صفوف ملوّنة: الحافّة على طول x، يميل نحو ±z
+    const roof=(x0,x1,zc,W,y,RH,GM,p)=>{const L=x1-x0+.5,xc=(x0+x1)/2,a=Math.atan2(RH,W/2),s=Math.hypot(W/2,RH)+.28;
+      [-1,1].forEach(k=>{const g=grp(xc,y+RH/2,zc+k*W/4,0,p);g.rotation.x=k*a;box(L,.1,s,WOOD,0,0,0,g);
+        const rows=Math.round(s/.27);for(let r=0;r<rows;r++){const tz=k*(-s/2+.14+r*.27),tm=TL[r%3];for(let c=0;c<Math.round(L/.34);c++){const t=box(.32,.07,.3,tm,-L/2+.17+c*.34+(r%2)*.08,.08,tz,g);t.rotation.x=k*.16}}});
+      const sh=new T.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(0,RH);sh.lineTo(-W/2,0);
+      [x1+.02,x0-.07].forEach(xx=>{const tr=add(new T.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false}),GM,xx,y,zc,p||G);tr.rotation.y=Math.PI/2});
+      const rb=add(new T.CylinderGeometry(.09,.09,L+.1,8),WOOD,xc,y+RH+.06,zc,p||G);rb.rotation.z=Math.PI/2;
+      [-1,1].forEach(k=>{const b=box(.16,.14,s+.05,WOOD,x1+.26,y+RH/2+.05,zc+k*W/4,p||G);b.rotation.x=k*a})};
+    // برج مدوّر بقبّعة مخروطية وكرة ذهبية
+    const tower=(x,z,r,h,y0)=>{add(new T.CylinderGeometry(r,r*1.04,h,22),TWR,x,y0+h/2,z,G);for(let i=0;i<5;i++){const an=i*1.3+.4,b=box(.18,.11,.05,FR[i%4],x+Math.sin(an)*(r+.01),y0+.4+((i*.53)%(h-.8)),z+Math.cos(an)*(r+.01),G);b.rotation.y=an}
+      add(new T.CylinderGeometry(r+.14,r+.14,.16,22),WOOD,x,y0+h+.08,z,G);add(new T.ConeGeometry(r+.2,r*2.1,22),CONE,x,y0+h+.16+r*1.05,z,G);
+      add(new T.SphereGeometry(.12,12,10),GLD,x,y0+h+.2+r*2.1,z,G);add(new T.CylinderGeometry(.025,.025,.3,6),GLD,x,y0+h+.4+r*2.1,z,G);return y0+h+.55+r*2.1};
+    // قاعدة حجر وممرّ
+    const plinth=(x0,x1,z0,z1)=>{box(x1-x0,P0,z1-z0,ST[1],(x0+x1)/2,P0/2,(z0+z1)/2,G);let k=0;
+      for(let z=z0+.22;z<z1-.1;z+=.46)box(.07,.24,.4,ST[k++%2],x1+.02,P0/2,z,G)};
+    // البيت الرئيسي (الجملون نحو الشارع)
+    const MZ=.8,MW=2.6,mh=n*fh,mt=P0+mh;plinth(-2.1,2.1,MZ-MW/2,MZ+MW/2);box(4.2,mh,MW,WALL,0,P0+mh/2,MZ,G);
+    for(let i=1;i<n;i++)box(4.3,.1,MW+.1,WOOD,0,P0+i*fh,MZ,G);
+    // باب قوس قزح: ٤ أقواس + أعمدتها حتى الأرض، باب خشبي مقوّس بألواح ومقبض ذهبي
+    const dg=grp(2.11,0,MZ,Math.PI/2),RC=[0xff5f5f,0xffc93c,0x5fcf6a,0x4fa3f0],ay=P0+.78;
+    RC.forEach((c,i)=>{const r=.74-i*.13,mt2=m(c,{roughness:.45});add(new T.TorusGeometry(r,.07,8,24,Math.PI),mt2,0,ay,.06,dg);box(.14,ay-P0,.14,mt2,-r,(ay+P0)/2,.06,dg);box(.14,ay-P0,.14,mt2,r,(ay+P0)/2,.06,dg)});
+    box(.56,ay-P0,.05,DOOR,0,(ay+P0)/2,.03,dg);add(new T.CircleGeometry(.28,16,0,Math.PI),DOOR,0,ay,.035,dg);for(let i=-1;i<=1;i++)box(.025,ay-P0+.2,.02,m(0x8a5228),i*.14,(ay+P0)/2+.08,.06,dg);
+    add(new T.SphereGeometry(.04,8,6),GLD,.17,P0+.38,.08,dg);
+    // درجات ومصباح وممرّ حجري قصير
+    box(.32,.1,.9,ST[0],2.27,.05,MZ,G);[[2.6,.55],[2.62,1.1]].forEach(([x,z],i)=>{const s=add(new T.CylinderGeometry(.18,.2,.05,7),ST[i%2],x,.03,z,G);s.rotation.y=i});
+    add(new T.SphereGeometry(.08,10,8),m(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.6:.2}),2.18,ay+.95,MZ-.95,G);
+    // نوافذ البيت الرئيسي
+    for(let i=0;i<n;i++){const yc=P0+i*fh+fh*.55;
+      if(i>0)win(2.12,yc,MZ,Math.PI/2,i,i%2===1);
+      win(-.6,yc,MZ+MW/2+.02,0,i+1,false);win(1.2,yc,MZ+MW/2+.02,0,i+2,i%2===0);win(-1.6,yc,MZ-MW/2-.02,Math.PI,i+3,false)}
+    win(2.15,mt+.55,MZ,Math.PI/2,0,true,0); // الشبّاك المدوّر في الجملون
+    // ورد متسلّق على جانبي الباب
+    [-1,1].forEach(k=>{for(let j=0;j<7;j++){const y=P0+.2+j*.24,z=MZ+k*(.95+Math.sin(j*1.7)*.06);add(new T.SphereGeometry(.07,6,5),j%2?LF:LF2,2.13,y,z,G);if(j%2===0)add(new T.SphereGeometry(.05,6,5),FLW[(j+(k>0?1:3))%5],2.17,y+.06,z+k*.05,G)}});
+    roof(-2.1,2.1,MZ,MW+.1,mt,1.25,WALL);
+    // الجناح الأصفر الجانبي (أقصر) بحجارة زوايا ملوّنة
+    const wn=Math.max(1,n-1),wh2=wn*fh*.92,WZ=-1.3,WW=1.55;plinth(-.3,2.1,WZ-WW/2,WZ+WW/2);box(2.4,wh2,WW,WING,.9,P0+wh2/2,WZ,G);
+    for(let y=P0+.12;y<P0+wh2;y+=.3){const k=Math.round(y/.3);box(.2,.26,.16,FR[k%4],2.05,y+.1,WZ-WW/2+.05,G)}
+    for(let i=0;i<wn;i++)win(2.12,P0+i*fh*.92+fh*.5,WZ,Math.PI/2,i+2,false);
+    roof(-.3,2.1,WZ,WW+.1,P0+wh2,.9,WING);
+    // البرج المدوّر خلف البيت
+    let top=tower(-1.25,-1.3,.72,mt+1.9-P0,P0);win(-1.25+.5,P0+fh*.6,-1.3+.5,Math.PI/4,1,false);win(-1.25+.52,mt+1.25,-1.3+.5,Math.PI/4,2,true);
+    // شجيرات وورد وخزامى عند القاعدة
+    [[2.35,-.35],[2.35,2.0],[2.3,-2.05],[-2.25,1.6]].forEach(([x,z],i)=>{add(new T.SphereGeometry(.26,8,6),i%2?LF:LF2,x,.22,z,G);for(let q=0;q<3;q++)add(new T.SphereGeometry(.07,6,5),FLW[(i+q)%5],x+.12,.36+q*.04,z-.15+q*.15,G)});
+    [-.2,0,.2].forEach((d,i)=>{add(new T.CylinderGeometry(.03,.03,.5,5),m(0xa98be0),2.36,.3,-2.45+d,G);add(new T.CylinderGeometry(.015,.015,.3,4),LF,2.36,.12,-2.45+d+.04,G)});
+    // ٢: شرفة بورد فوق الباب
+    if(n>=2){const y=P0+fh;box(.5,.08,1.5,WOOD,2.35,y,MZ,G);for(let k=-3;k<=3;k++)box(.04,.38,.04,WOOD,2.58,y+.2,MZ+k*.24,G);box(.05,.05,1.5,WOOD,2.58,y+.4,MZ,G);
+      for(let k=-1;k<=1;k+=2){add(new T.CylinderGeometry(.1,.08,.16,8),m(0xc0562f),2.4,y+.12,MZ+k*.55,G);add(new T.SphereGeometry(.12,7,6),LF2,2.4,y+.27,MZ+k*.55,G);add(new T.SphereGeometry(.05,6,5),FLW[k>0?0:3],2.42,y+.34,MZ+k*.55,G)}}
+    // ٣: برج ثانٍ صغير على زاوية الواجهة + نافورة صغيرة بجانب البيت
+    if(n>=3){top=Math.max(top,tower(1.72,MZ+MW/2-.15,.4,mt-P0-fh+.7,P0+fh));
+      add(new T.CylinderGeometry(.34,.38,.18,16),ST[0],1.2,.09,-2.5,G);add(new T.CylinderGeometry(.28,.28,.02,16),m(0x7fd0ff,{roughness:.2}),1.2,.19,-2.5,G);add(new T.CylinderGeometry(.04,.05,.36,8),ST[1],1.2,.32,-2.5,G);
+      const jet=add(new T.SphereGeometry(.07,8,6),m(0xbfe9ff,{transparent:true,opacity:.8}),1.2,.55,-2.5,G);jet.castShadow=false;anim.push(t=>{jet.scale.setScalar(1+Math.sin(t*5)*.25)})}
+    // ٤: ممرّ حجر وفانوسان على جانبي الدرجات
+    if(n>=4){[-1,1].forEach(k=>{const z=MZ+k*1.05;add(new T.CylinderGeometry(.025,.03,.75,6),m(0x3d3d3d),2.45,.38,z,G);add(new T.SphereGeometry(.09,10,8),m(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.8:.25}),2.45,.82,z,G);box(.2,.04,.2,m(0x3d3d3d),2.45,.92,z,G)});
+      for(let i=0;i<4;i++){const s=add(new T.CylinderGeometry(.15,.17,.04,7),ST[i%2],-2.45,.03,-.6+i*.5,G);s.rotation.y=i}}
+    // ٥: برج ثالث أطول خلف البيت
+    if(n>=5)top=Math.max(top,tower(-1.6,1.55,.55,mt+1.6-P0,P0));
+    return Math.max(top,mt+1.4)}
   // (v18.4) 🧹 وسخ البيت يظهر في المدينة: أكياس نفايات وعلب وأوراق وبقع وذباب حسب الدرجة (١–٤)،
   // للطفل في مدينته، وللمدير حين يدخل مدينة أي طفل (V.dt). الأصدقاء لا يرونه.
   const DL=Math.max(0,Math.min(4,V?(V.dt|0):ADMF()?0:dirtLv())),PAL=V?!!V.pq:palaceMe();

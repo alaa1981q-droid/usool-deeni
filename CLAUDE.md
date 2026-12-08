@@ -244,3 +244,6 @@ Owner: «تمنيته بالواجهة بس ما أحب الواجهة تكبر�
 
 ## v36.6 (2026-12-08)
 Owner: «أنا شاطر بالحساب صارت بالواجهة، شيلها من المزيد» → mahami.js `addMore`/`#hsMore` removed; the math button is only on home (`#hsHome`) + global search. «المزيد» now has an even count (8).
+
+## v36.7 (2026-12-08) — بيت الحكايات
+Owner sent a storybook clay house picture («بيت الطفل أول ما يبدي هالشكل وبعدين يكبر») and approved all of Claude's suggestions. mujassam.js `home(G)` rewritten (palace unchanged): pastel walls (boy sky-blue / girl pink), coral/pink/orange tile gable roof (`roof()` rows of tiles), rainbow arched door at +x z=.8 (4 torus arcs + pillars, wooden arched door), round tower behind with a CONE roof (girl pink / boy blue — the gold dome stays for mosque/palace only, gold ball on top), yellow side wing with coloured corner stones, round/arched windows with colour frames + flower boxes, climbing roses by the door, stone plinth, bushes/lavender. Grows with floors (n 1–5, own count, not the 4-capped `floors`): 2 balcony with flower pots · 3 corner turret + small fountain at the side · 4 two lanterns + stone path · 5 third tall tower. Footprint stays inside ±2.1 local. The 2D house (bayt.js) is unchanged.
