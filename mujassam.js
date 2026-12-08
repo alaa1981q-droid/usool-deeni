@@ -2229,6 +2229,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       if(!inW){if(!u.lp){u.lp=wRoute([[p.position.x,p.position.z],GT]).slice(1);if(!u.lp.length)u.lp=[GT]} /* (v37.3) الخروج للبوابة بطريق حول الزحليقة */
         if(!(u.lv>0)&&u.lp.length>1){if(glide(p,u,u.lp[0][0],u.lp[0][1],1.25,dt,t))u.lp.shift();return}
         if(u.lv>0||glide(p,u,GT[0],GT[1],1.25,dt,t)){u.lv=(u.lv||0)+dt*1.1;setOp(p,1-u.lv);if(u.lv>=1){p.visible=false;u.lv=0;u.fi=0;u.lp=null}}return}
+      {const ox=p.position.x,oz=p.position.z;if(WALK&&!WALK.old&&wBad(ox,oz)){const q=wSnap([ox,oz]);p.position.x=q[0];p.position.z=q[1];if(!(u.w>0))[u.tx,u.tz]=yPt(q[0],q[1],2.6)}} /* (v37.4) طالب وُجد على مربع مسدود (ظهر هناك قبل بناء الخريطة) ⇒ أقرب مربع فارغ */
       if(u.w>0){u.w-=dt;if(u.j>0){u.j-=dt;p.position.y=Math.abs(Math.sin(u.j*9))*.25}else p.position.y*=.8;
         if(u.w<=0){[u.tx,u.tz]=yPt(p.position.x,p.position.z,2.6);if(Math.random()<.3)u.j=1}}
       else{const ox=p.position.x,oz=p.position.z;if(glide(p,u,u.tx,u.tz,1.25,dt,t))u.w=1+Math.random()*3;
@@ -2262,7 +2263,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // (v14.5) الوالدان والجارة بالنهار، والأطفال يلعبون الكرة العصر
     [father,mother].forEach(P=>{P.visible=day&&!o.sleep;const tg=P.userData.tg;if(tg){tg[0].visible=!o.v;tg[1].visible=!!o.v}});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.08:-3.15,0,PALZ?3.55:-.35);mother.position.set(PALZ?-3.08:-3.15,0,PALZ?5.65:2.35)} // (v25.4) مع القصر: الوالدان عند البوابة لا في السور (v33.1: في فتحة البوابة نفسها، لا داخل أرض القصر — الشيخ ظنّهم «ناس داخل القصر»)
     // (v37.3) الواقفون في دار الأيتام و«حيّ الخير» (ومسار الطفل الذي يلعب) كانوا فوق أثاث الساحة ⇒ أقرب مربع فارغ مرة واحدة بعد بناء الخريطة
-    if(WALK&&!WALK.old&&stG!==WALK.g){stG=WALK.g;YTQ.concat(SDQ.map(q=>q.P).filter(P=>P.userData.head)).forEach(P=>{const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]});
+    if(WALK&&!WALK.old&&stG!==WALK.g){stG=WALK.g;YTQ.concat(SDQ.map(q=>q.P).filter(P=>P.userData.head),yard.filter(P=>P.visible)).forEach(P=>{const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]});
       if(!SWW.r){SWW.r=SWW.slice()}const W0=[];SWW.r.map(q=>wSnap(q)).forEach(q=>{if(!W0.length||wSegOK(W0[W0.length-1][0],W0[W0.length-1][1],q[0],q[1]))W0.push(q)});while(W0.length>2&&!wSegOK(W0[W0.length-1][0],W0[W0.length-1][1],W0[0][0],W0[0][1]))W0.pop();SWW.length=0;SWW.push(...W0);SWK.userData.wk=0;SWK.position.x=W0[0][0];SWK.position.z=W0[0][1]; /* نقاط لعبه التي لا يوصلها خطّ مستقيم بلا أعمدة الأرجوحة تُترك */}
     {const yv=day&&!o.sleep&&(o.yt|0)>0;YTQ.forEach((P,i)=>{P.visible=yv;if(yv&&i<3)P.position.y=Math.abs(Math.sin(t*3+i*2))*.06})}
     {const sc=String(o.sd||'0000'),dy=day&&!o.sleep;for(const q of SDQ)q.P.visible=dy&&sc[SDL.indexOf(q.k)]==='3';
