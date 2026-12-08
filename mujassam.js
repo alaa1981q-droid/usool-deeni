@@ -1929,7 +1929,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       if(!ht&&!on){u.gl=(u.gl==null?2+Math.random()*5:u.gl)-dt;if(u.gl<0){u.gla=u.gla?0:(Math.random()-.5)*1.3;u.gl=u.gla?1+Math.random()*1.5:3+Math.random()*6}ht=u.gla||0}else u.gla=0;
       ht=Math.max(-1.05,Math.min(1.05,ht));u.head.rotation.y+=(ht-u.head.rotation.y)*Math.min(1,dt*4);u.head.rotation.x=on?Math.sin(u.ph*2)*.03:0}})}
   // (v13.7) 🏪 باعة السوق خلف دكاكينهم (بالنهار)، يلتفتون يمينًا ويسارًا
-  const sellers={};MKT.forEach(([k,z],i)=>{const P=person('man',i+1);P.position.set(MKX+2.45,0,z);P.rotation.y=-Math.PI/2;P.userData.act='mk_'+k;
+  const sellers={};MKT.forEach(([k,z],i)=>{const P=person('man',i+1);P.position.set(MKX+2.45,0,z);P.rotation.y=-Math.PI/2;P.userData.act='mk_'+k;P.userData.stay=1; /* (v37.3) البائع داخل دكّانه عن قصد — الفحص لا يحسبه */
     if(k==='bak')add(new T.CylinderGeometry(.19,.21,.28,12),M(0xffffff),0,1.68,0,P);sellers[k]=P});
   // (v13.7) 👴 جدّو: رجل كبير بلحية بيضاء وعصا، يحمل كيسين ثقيلين من السوق
   const elder=person('man',0);elder.userData.act='elder';
@@ -1976,6 +1976,8 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   cars.forEach(c=>{c.v.rotation.y=Math.PI;c.v.visible=false});
   // طلاب الساحة
   const YX=[-12.6,-4.3],YZ=[-19.7,-15.2],yard=[];
+  // (v37.3) «فتح العيون» لطلاب الساحة: الهدف الجديد على مربع فارغ والطريق إليه لا يمرّ على الزحليقة/المقاعد/السياج
+  const yPt=(x,z,r)=>{for(let i=0;i<12;i++){const q=nearPt(x,z,YX[0],YX[1],YZ[0],YZ[1],r);if(!wBad(q[0],q[1])&&wSegOK(x,z,q[0],q[1]))return q}return [x,z]};
   for(let i=0;i<10;i++){const p=person('kid',i);p.position.set(YX[0]+Math.random()*(YX[1]-YX[0]),0,YZ[0]+Math.random()*(YZ[1]-YZ[0]));Object.assign(p.userData,{tx:p.position.x,tz:p.position.z,w:Math.random()*3,j:0});yard.push(p)}
   const guard=person('guard',1);guard.position.set(-2.5,0,-17);
   // (v12.1) 💬 فقاعات الكلام تتبع صاحبها
@@ -2139,10 +2141,10 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   sdP('w','man',1,-1.1,1.6,Math.PI);sdP('w','woman',2,2.0,1.35,Math.PI);sdP('b','man',3,1.5,1.3,0);sdP('b','woman',1,.3,2.05,Math.PI);sdP('f','man',0,1.25,2.05,-Math.PI/2);
   const SWS=[0,1].map(i=>{const pv=new T.Group(),[x,z]=sdG('y',2.6+(i?.45:-.45),-.6);pv.position.set(x,2.0,z);pv.rotation.y=rotK('y');pv.visible=false;g.add(pv);
     const rp=M(0x555555);[-.17,.17].forEach(d=>add(new T.CylinderGeometry(.015,.015,1.55,4),rp,d,-.78,0,pv));add(new T.BoxGeometry(.42,.05,.22),M(0xe2504a),0,-1.56,0,pv);
-    const P=person('kid',i+2);pv.add(P);P.position.set(0,-1.88,.02);P.visible=true;SDQ.push({k:'y',P:pv});return pv});
+    const P=person('kid',i+2);pv.add(P);P.position.set(0,-1.88,.02);P.visible=true;P.userData.ride=1;SDQ.push({k:'y',P:pv});return pv});
   // 🏠 (v32.0) أطفال دار الأيتام في ساحتها بالنهار (حين يُبنى طابقها الأول) ومربّيتهم
   const YTQ=[['kid',1,-1.5,3.5,2.4],['kid',3,-.5,2.5,-.6],['kid',0,1.7,3.7,-2.2],['woman',2,-1.1,1.3,Math.PI/2]].map(([k,i,lx,lz,f])=>{const P=person(k,i);P.position.set(YTP[0]-lz,0,YTP[1]+lx);P.rotation.y=f;P.visible=false;return P});
-  const SWK=sdP('y','kid',4,-2.6,1.4,0),SWW=[[-2.9,1.5],[-1.3,1.9],[.4,2.0],[-2.2,.9]].map(q=>sdG('y',q[0],q[1]));SWK.userData.wk=0;
+  let stG=null;const SWK=sdP('y','kid',4,-2.6,1.4,0),SWW=[[-2.9,1.5],[-1.3,1.9],[.4,2.0],[-2.2,.9]].map(q=>sdG('y',q[0],q[1]));SWK.userData.wk=0;
   mother.userData.bags=[-1,1].map(k=>add(new T.BoxGeometry(.24,.28,.14),M(k<0?0xe9e2cf:0xd6e8f5),k*.36,.5,0,mother));
   // ⚽ (v16.4) مباراة حقيقية: فريق أحمر وفريق أزرق بحارسين (حارس أصفر وحارس أخضر). في العطل ٥ ضد ٥ ومتفرّجون، وفي الأيام العادية ٣ ضد ٣.
   // اللاعب يراوغ بالكرة أمام قدميه، يمرّر لزميل متقدّم، يسدّد قرب المرمى، والحارس يصدّ أحيانًا؛ المنافس يلاحق ويخطف الكرة؛
@@ -2150,7 +2152,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   let life_fb=null;const FW=3.1,FL=4.5,TC=[0xd63b3b,0x2f6fd0],KC=[0xffc53a,0x3fbf6a],FBK=[];
   const FORM={5:[[0,-4.1],[-1.5,-2.5],[1.5,-2.5],[-.9,-.4],[1,.7]],3:[[0,-4.1],[-1.2,-1.9],[1.1,-.1]]};
   for(let i=0;i<10;i++){const tm=i<5?0:1,k=i%5,p=person('kid',i*3+1);if(p.userData.bag)p.userData.bag.visible=false;p.userData.act='football';
-    try{p.children[0].material.color.setHex(k?TC[tm]:KC[tm])}catch(e){}p.userData.fb={tm,k,v:0,st:0};p.visible=false;FBK.push(p)}
+    try{p.children[0].material.color.setHex(k?TC[tm]:KC[tm])}catch(e){}p.userData.fb={tm,k,v:0,st:0};if(!k)p.userData.stay=1; /* (v37.3) حارس المرمى داخل مرماه عن قصد — الفحص لا يحسبه */p.visible=false;FBK.push(p)}
   const FAN=['man','woman','kid','kid'].map((k,i)=>{const p=person(k,i+7);if(p.userData.bag)p.userData.bag.visible=false;p.position.set(FB[0]+FW+.9,0,FB[1]-1.8+i*1.2);p.rotation.y=-Math.PI/2;p.visible=false;return p});
   const ball=new T.Mesh(new T.SphereGeometry(.15,14,10),new T.MeshStandardMaterial({color:0xffffff,roughness:.5}));[[0,.15,0],[0,-.15,0],[.15,0,0],[-.15,0,0],[0,0,.15],[0,0,-.15]].forEach(q=>{const d=new T.Mesh(new T.SphereGeometry(.05,6,4),M(0x222222));d.position.set(...q);ball.add(d)});
   ball.position.set(FB[0],.15,FB[1]);ball.userData.act='football';g.add(ball);
@@ -2222,12 +2224,15 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // (v16.1) الطلاب لا يختفون فجأة: كل طالب يدخل من بوابة الساحة صباحًا (واحدًا بعد واحد) ويخرج منها قبل الانصراف
     yard.forEach((p,i)=>{const u=p.userData,inW=dawam&&h>=7.75+i*.03&&h<12.25+i*.05,GT=[-4.7,-17.6];
       if(!u.ini){u.ini=1;if(!inW)p.visible=false;else setOp(p,1);u.fi=inW?1:0}
-      if(inW&&!p.visible){p.position.set(GT[0],0,GT[1]);[u.tx,u.tz]=nearPt(GT[0]-1.5,GT[1],YX[0],YX[1],YZ[0],YZ[1],1.5);u.w=0;u.lv=0;u.fi=0;u.v=0;setOp(p,.02)}
+      if(inW&&!p.visible){p.position.set(GT[0],0,GT[1]);u.lp=null;[u.tx,u.tz]=yPt(GT[0],GT[1],1.5);u.w=0;u.lv=0;u.fi=0;u.v=0;setOp(p,.02)}
       if(!p.visible)return;if(u.fi<1){u.fi=Math.min(1,u.fi+dt*1.1);setOp(p,u.fi)}
-      if(!inW){if(u.lv>0||glide(p,u,GT[0],GT[1],1.25,dt,t)){u.lv=(u.lv||0)+dt*1.1;setOp(p,1-u.lv);if(u.lv>=1){p.visible=false;u.lv=0;u.fi=0}}return}
+      if(!inW){if(!u.lp){u.lp=wRoute([[p.position.x,p.position.z],GT]).slice(1);if(!u.lp.length)u.lp=[GT]} /* (v37.3) الخروج للبوابة بطريق حول الزحليقة */
+        if(!(u.lv>0)&&u.lp.length>1){if(glide(p,u,u.lp[0][0],u.lp[0][1],1.25,dt,t))u.lp.shift();return}
+        if(u.lv>0||glide(p,u,GT[0],GT[1],1.25,dt,t)){u.lv=(u.lv||0)+dt*1.1;setOp(p,1-u.lv);if(u.lv>=1){p.visible=false;u.lv=0;u.fi=0;u.lp=null}}return}
       if(u.w>0){u.w-=dt;if(u.j>0){u.j-=dt;p.position.y=Math.abs(Math.sin(u.j*9))*.25}else p.position.y*=.8;
-        if(u.w<=0){[u.tx,u.tz]=nearPt(p.position.x,p.position.z,YX[0],YX[1],YZ[0],YZ[1],2.6);if(Math.random()<.3)u.j=1}}
-      else if(glide(p,u,u.tx,u.tz,1.25,dt,t))u.w=1+Math.random()*3});
+        if(u.w<=0){[u.tx,u.tz]=yPt(p.position.x,p.position.z,2.6);if(Math.random()<.3)u.j=1}}
+      else{const ox=p.position.x,oz=p.position.z;if(glide(p,u,u.tx,u.tz,1.25,dt,t))u.w=1+Math.random()*3;
+        else if(wBad(p.position.x,p.position.z)&&!wBad(ox,oz)){p.position.x=ox;p.position.z=oz;u.w=.3+Math.random()*.5}}});
     guard.visible=night;if(night){const z=-17+Math.sin(t*.15)*1.4;turn(guard,Math.cos(t*.15)>0?0:Math.PI,dt,3,2);guard.position.z=z;guard.position.y=Math.abs(Math.sin(t*3))*.03}
     // الباص والسيارات: صباحًا يجلبون الطلاب، وظهرًا يأخذونهم
     // (v13.5) يأتون من بعيد (z=150) ويذهبون بعيدًا (z=-150)؛ إذا انتهى الوقت أثناء الطريق يكملون حتى الأفق، ولا يظهرون فجأة في منتصف الطريق
@@ -2256,6 +2261,9 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       if(c.dir>0&&c.z>Z1||c.dir<0&&c.z<Z0){c.z=c.dir>0?Z0:Z1;c.done=0;c.on=trLive(c,rush,trDen());c.v.visible=c.on}c.v.position.z=c.z});
     // (v14.5) الوالدان والجارة بالنهار، والأطفال يلعبون الكرة العصر
     [father,mother].forEach(P=>{P.visible=day&&!o.sleep;const tg=P.userData.tg;if(tg){tg[0].visible=!o.v;tg[1].visible=!!o.v}});if(PALZ!==father.userData.pz){father.userData.pz=PALZ;father.position.set(PALZ?-3.08:-3.15,0,PALZ?3.55:-.35);mother.position.set(PALZ?-3.08:-3.15,0,PALZ?5.65:2.35)} // (v25.4) مع القصر: الوالدان عند البوابة لا في السور (v33.1: في فتحة البوابة نفسها، لا داخل أرض القصر — الشيخ ظنّهم «ناس داخل القصر»)
+    // (v37.3) الواقفون في دار الأيتام و«حيّ الخير» (ومسار الطفل الذي يلعب) كانوا فوق أثاث الساحة ⇒ أقرب مربع فارغ مرة واحدة بعد بناء الخريطة
+    if(WALK&&!WALK.old&&stG!==WALK.g){stG=WALK.g;YTQ.concat(SDQ.map(q=>q.P).filter(P=>P.userData.head)).forEach(P=>{const q=wSnap([P.position.x,P.position.z]);P.position.x=q[0];P.position.z=q[1]});
+      if(!SWW.r){SWW.r=SWW.slice()}const W0=[];SWW.r.map(q=>wSnap(q)).forEach(q=>{if(!W0.length||wSegOK(W0[W0.length-1][0],W0[W0.length-1][1],q[0],q[1]))W0.push(q)});while(W0.length>2&&!wSegOK(W0[W0.length-1][0],W0[W0.length-1][1],W0[0][0],W0[0][1]))W0.pop();SWW.length=0;SWW.push(...W0);SWK.userData.wk=0;SWK.position.x=W0[0][0];SWK.position.z=W0[0][1]; /* نقاط لعبه التي لا يوصلها خطّ مستقيم بلا أعمدة الأرجوحة تُترك */}
     {const yv=day&&!o.sleep&&(o.yt|0)>0;YTQ.forEach((P,i)=>{P.visible=yv;if(yv&&i<3)P.position.y=Math.abs(Math.sin(t*3+i*2))*.06})}
     {const sc=String(o.sd||'0000'),dy=day&&!o.sleep;for(const q of SDQ)q.P.visible=dy&&sc[SDL.indexOf(q.k)]==='3';
       for(let i=0;i<2;i++)if(SWS[i].visible)SWS[i].rotation.x=Math.sin(t*2.1+i*1.3)*.5;
@@ -3855,7 +3863,7 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
     // (v35.9) للمطوّر: النقطتان التاليتان في طريق الشخص (أو نقاط الحارس) تُضاف لسطر صغير في التقرير المنسوخ
     const nx=(o,W)=>{const u=o.userData||{},w=W.get(o),p=w?w.pts:u.u&&u.u.pts,f=q=>[+(+q[0]).toFixed(1),+(+q[1]).toFixed(1)];return p?JSON.stringify(p.slice(0,2).map(f)):u.pw?JSON.stringify(u.pw.w.map(f)):''};
     const iv=setInterval(()=>{if(!cur){clearInterval(iv);chip.remove();ckOn=0;return}if(WALK&&WALK.old)return; /* (v36.2) المدينة تتبدّل الآن والخريطة تُبنى: لا نحاسب على خريطة قديمة */ticks++;const {S,life}=City3D._sc(),W=new Map(),peds=new Set(life.peds);life.walkers.forEach(w=>W.set(w.P,w));
-      life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;for(let a=o;a;a=a.parent)if(!a.visible)return;
+      life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;if(u.stay||u.ride)return; /* (v37.3) البائع في دكّانه والطفل على الأرجوحة */for(let a=o;a;a=a.parent)if(!a.visible)return;
         if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);
           /* (v36.0) داخل من باب (الجامع/بيت): آخر نقطة في طريقه على مربع مغلق وهو قريب منها ← يدخل البناية، ليس خطأ */
           {const pp=wb?wb.pts:u.u&&u.u.pts;if(pp&&pp.length===1){const q=pp[0];if(City3D._wAt(q[0],q[1])&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}}rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});

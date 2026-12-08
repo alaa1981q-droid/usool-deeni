@@ -262,3 +262,6 @@ Owner: shorten the compact madhhab strip: do NOT name the chosen madhhab first. 
 
 ## v37.2 (2026-12-08)
 Owner: «المهام اليومية زغّر شوية». mahami.js: #mhCard chips are one row (icon beside the word, icon 18px), less padding/margins; text size the same.
+
+## v37.3 (2026-12-08) — فحص المدينة: ١٧ مشكلة
+Owner pasted «🔍 فحص المدينة» Tue 8:49 on 37.2 (17 problems, all labelled «🧍 شخص»). Reproduced with debugHour 8.82 / debugWd 2. mujassam.js makeLife: (1) school-yard students picked targets on the slide/benches/fence → `yPt()` = target on a free cell with a clear straight line (wBad/wSegOK), a glide step onto a bad cell reverts and picks a new target, leaving goes to the gate by `wRoute` (`u.lp`). (2) orphanage people (YTQ) and «حيّ الخير» standers (SDQ) were placed on yard furniture → snapped once per walk grid (`stG`, after WALK is built, not while WALK.old); the playing kid's points (SWW, originals in `SWW.r`) keep only points a straight line can reach without the swing poles. (3) intentional, not faults → `userData.stay` (market sellers in their stalls, goalkeepers in their goal) and `userData.ride` (kids on the swings); selfCheck skips both. Re-check Tue 8:49, Tue 12:24, Sat 10:00: 0 problems.
