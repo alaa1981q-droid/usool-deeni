@@ -253,3 +253,6 @@ Owner: «خلي البيت اللي بصفحة الطوابق هم نفس الش
 
 ## v36.9 (2026-12-08)
 Owner: the compact madhhab strip's «التطبيق لكل المذاهب الإسلامية الخمسة» must be the SAME size/bold as «طريقة صلاة العائلة: المذهب …» (no difference between «ours» and «theirs»); «للأهل: اضغطوا هنا للتغيير» stays small. parent.js mNote: that sentence is now a second `<b>` line.
+
+## v37.0 (2026-12-08) — واجهة أقصر
+Owner: «الواجهة كبيرة… شوية تصغرها بس ما تضايق الأطفال». mahami.js home CSS (text sizes unchanged): hero tighter (art 40px, h1 27px), compact madhhab strip less padding, #openBayt shows only title + «مدينتي المجسّمة» pill (description lines hidden), #gSearch slimmer without the hint line, #slLine hidden (title + adhan line stay), hifz/asma subtitles hidden, the 4 tiles less padding. Measured phone 412px: page ≈1395 → ≈1250 px.
