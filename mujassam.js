@@ -788,7 +788,12 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
         pl.position.set(-1.17,h+1.55,z);pl.rotation.y=Math.PI/2;G.add(pl)});
       [[2.6,-3],[2.6,3]].forEach(([x,z])=>{add(new T.CylinderGeometry(.06,.06,1.6,6),M(0x333333),x,.8,z,G);const b=add(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color:night?0xffe08a:0xfff6d8}),x,1.65,z,G);b.castShadow=false});
       for(let k=0;k<10;k++){const a=k*1.7,x=-3.6+(k%5)*.15,z=-3+k*.65;add(new T.SphereGeometry(.12,8,6),M([0xff4f7a,0xffd23f,0xc58bff,0xff8c42][k%4]),x+.2,.18,z,G)}
-      lbl(G,'🏅 حديقة الأبطال',4.2,'#8a5a00')}
+      lbl(G,'🏅 حديقة الأبطال',6.3,'#8a5a00');
+      // (v39.5) لوحة أسماء الأبطال الثلاثة تحت العنوان: تواجه الكاميرا دائمًا وتُرسم فوق كل شيء (الشجر لا يغطّيها)
+      {const c=document.createElement('canvas');c.width=512;c.height=300;const x=c.getContext('2d');x.fillStyle='rgba(255,250,235,.97)';x.strokeStyle='#d8c58a';x.lineWidth=8;
+        x.beginPath();if(x.roundRect)x.roundRect(4,4,504,292,40);else x.rect(4,4,504,292);x.fill();x.stroke();x.textAlign='center';x.textBaseline='middle';try{x.direction='rtl'}catch(e){}
+        [0,1,2].forEach(i=>{const r=H[i];x.fillStyle=['#8a5a00','#4a4f57','#8a4a1a'][i];x.font='800 '+(i?50:56)+'px system-ui,"Segoe UI",sans-serif';x.fillText(MD[i]+' '+(r?String(r.nick||'').slice(0,14):'مكانك هنا!'),256,58+i*92,470)});
+        const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sp.scale.set(3.4,2.0,1);sp.renderOrder=10;sp.position.set(0,4.55,0);G.add(sp)}}
     // 🏛️ مضيف الشيخ: ديوان بقناطر وقبّة خضراء، بابه نحو الشارع، سجّادة ومقاعد
     {const G=new T.Group();G.position.set(-30,0,-51);G.userData.act='shkM';S.add(G);
       const wall=M(night?0xcdbf9e:0xf4e7c8),arch=M(night?0x2a2a2a:0x5b3a1e),grn=M(0x1f8a5a,{metalness:.3,roughness:.4});
@@ -802,7 +807,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       [-1.9,1.9].forEach(z=>{const l=add(new T.CylinderGeometry(.12,.12,.3,6),new T.MeshBasicMaterial({color:0xffcf6a}),3.2,2.2,z,G);l.castShadow=false});
       lbl(G,'🏛️ مضيف الشيخ',5.6,'#0b4d30')}
     // 🌳 شجرة المشتركين: ورقة لكل طفل، ثمرة لكل من حفظ سورة (من voices/st)
-    {const G=new T.Group();G.position.set(-23,0,-39);G.userData.act='shkT';S.add(G);const st=SHK_D.st||{},n=Math.max(0,st.n|0),hz=Math.max(0,st.hz|0);
+    {const G=new T.Group();G.position.set(-35.6,0,-45.8);G.userData.act='shkT';S.add(G);const st=SHK_D.st||{},n=Math.max(0,st.n|0),hz=Math.max(0,st.hz|0);
       add(new T.CylinderGeometry(.45,.75,3.6,10),M(0x6b4423,{flatShading:true}),0,1.8,0,G);
       [[0,4.6,0,2.2],[1.4,4,.6,1.5],[-1.3,4.1,-.4,1.6],[.3,4.2,-1.4,1.5],[-.4,4.3,1.4,1.5],[0,5.7,0,1.4]].forEach(([x,y,z,r],i)=>add(new T.IcosahedronGeometry(r,1),M(i%2?(night?0x2f6f34:0x4caf50):(night?0x285f2c:0x3d9a40),{flatShading:true}),x,y,z,G));
       box(3.2,.25,3.2,M(night?0x7a6a50:0xc9b48a),0,.12,0,G);

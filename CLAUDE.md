@@ -360,3 +360,6 @@ Owner approved 5 ideas for HIS city only («بس مدينة المدير») + «
 
 ## v39.4 (2026-12-08)
 Owner: the app is not a book → never «تأليف» for the app. Home `#cpLine` and privacy.html now say «© جميع الحقوق محفوظة — فكرة وتصميم الشيخ علاء المطوري». «تأليف» stays ONLY for the book «أصول ديني الخمسة» (book cards, certificate of the book).
+
+## v39.5 (2026-12-08) — أسماء الأبطال تبين
+Owner screenshot: the subscribers' tree hid the hero boards in «حديقة الأبطال». mujassam.js (admin city): «شجرة المشتركين» moved from [-23,-39] (in front of the boards, road side) to [-35.6,-45.8] (behind/south-west of the garden, still in ADMZ); title «🏅 حديقة الأبطال» raised to 6.3, and under it ONE sprite board (depthTest off, always facing the camera, drawn above trees) with the 3 lines «🥇/🥈/🥉 name» (or «مكانك هنا!»). citycheck both modes: 0.
