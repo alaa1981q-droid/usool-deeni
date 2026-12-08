@@ -256,3 +256,6 @@ Owner: the compact madhhab strip's «التطبيق لكل المذاهب الإ
 
 ## v37.0 (2026-12-08) — واجهة أقصر
 Owner: «الواجهة كبيرة… شوية تصغرها بس ما تضايق الأطفال». mahami.js home CSS (text sizes unchanged): hero tighter (art 40px, h1 27px), compact madhhab strip less padding, #openBayt shows only title + «مدينتي المجسّمة» pill (description lines hidden), #gSearch slimmer without the hint line, #slLine hidden (title + adhan line stay), hifz/asma subtitles hidden, the 4 tiles less padding. Measured phone 412px: page ≈1395 → ≈1250 px.
+
+## v37.1 (2026-12-08)
+Owner: shorten the compact madhhab strip: do NOT name the chosen madhhab first. Now only «التطبيق لكل المذاهب الإسلامية الخمسة» (bold) + small «للأهل: اختر المذهب» (tap → math gate → mPick, unchanged).
