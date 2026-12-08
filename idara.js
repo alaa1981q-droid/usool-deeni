@@ -131,6 +131,21 @@ body.night .bhouse::before{content:'🌙';position:absolute;right:3%;top:1%;widt
 .idmain .idbox h3{color:#0b4d30;border-bottom:0;padding-bottom:10px;background:linear-gradient(90deg,transparent,#d9b45a 25%,#d9b45a 75%,transparent) bottom/100% 2px no-repeat}
 .idmain .idst b{font-size:21px}.idmain .idst span{font-size:16px}
 .idmain .idst small{font-size:13px;white-space:normal;overflow:visible}
+.idq{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.idq button{font:inherit;cursor:pointer;min-width:0;text-align:center;padding:7px 3px 6px;border-radius:16px;color:#fff;border:1.5px solid #d9b45a;background:linear-gradient(160deg,#17734b,#0b4d31 70%);
+ box-shadow:0 4px 0 #8a6414,0 6px 12px rgba(10,60,35,.2),inset 0 1px 0 rgba(255,240,190,.45)}
+.idq button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6414}
+.idq span{display:block;font-size:26px;line-height:1.15;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.idq b{display:block;font-size:14.5px;font-weight:900;color:#ffe9a8;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idq small{display:block;font-size:11.5px;font-weight:700;color:#cfe8da;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idq #idSubs{background:linear-gradient(160deg,#c9962c,#8a6414 75%);border-color:#ffe08a;box-shadow:0 4px 0 #5e420a,inset 0 1px 0 rgba(255,250,220,.6)}
+.idfold{margin-bottom:8px}.idfold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:right;
+ padding:8px 12px;border-radius:16px;background:linear-gradient(160deg,#fffdf4,#fff3d4);border:1.5px solid #e3cf95;box-shadow:0 4px 0 #e0cc90,0 6px 12px rgba(80,60,10,.06),inset 0 1px 0 #fff}
+.idfold>summary::-webkit-details-marker{display:none}
+.idfold>summary::after{content:'‹';grid-row:1/3;grid-column:3;font-size:24px;font-weight:900;color:#c9962c;transition:transform .2s}
+.idfold[open]>summary::after{transform:rotate(-90deg)}
+.idfold>summary span{grid-row:1/3;font-size:26px}.idfold>summary b{font-size:16px;font-weight:900;color:#0b4d30}.idfold>summary small{font-size:12px;font-weight:700;color:#8a7440;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idfold[open]>summary{margin-bottom:8px}.idfold .idtools{margin-bottom:4px}.idfold .idbox{margin-bottom:4px}
 .idmsg .em{font-size:60px;line-height:1.2}.idmsg p{white-space:pre-wrap;text-align:right;line-height:1.9}
 `;
 document.head.appendChild(css);
@@ -441,6 +456,8 @@ function giftTo(uid,nick,av){const API=O();
     <div class="nav"><button class="btn sec" data-close>إلغاء</button><button class="btn gold" id="gSend">🎁 أرسل</button></div>`,()=>{
     $('#gSend').onclick=async()=>{const msg=$('#gMsg').value.trim(),j=+$('#gJ').value;$('#gSend').disabled=true;
       try{await API.db.ref('prizes/'+uid).push({msg,j,ts:firebase.database.ServerValue.TIMESTAMP});closeModal();API.toast(`أُرسلت الجائزة إلى ${nick||''} ✓`)}catch(e){$('#gSend').disabled=false;API.toast('تعذّر الإرسال')}}})}
+// (v39.2) نصّ قصير للمربعات الصغيرة: «🔴 ٣ جديد» أو «👍 لا شيء»
+const sumS=t=>{const m=String(t).match(/🔴\s*(\S+)/);return m?'🔴 '+m[1]+' جديد':/قواعد/.test(t)?'⚠️ القواعد':'👍 لا شيء'};
 async function panel(){const API=O();heroes=null;all=null;view='main';
   const now=new Date(),day=now.toLocaleDateString('ar-IQ',{weekday:'long'}),dt=now.toLocaleDateString('ar-IQ',{day:'numeric',month:'long',year:'numeric'});
   const hr=now.getHours(),greet=hr<12?'صباح الخير':'مساء الخير';
@@ -449,25 +466,33 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
       <div class="kp"><button data-k0="all"><b id="idK1">…</b><small>👥 المشتركون</small></button><button data-k0="new"><b id="idK2">…</b><small>🆕 الجدد</small></button><button data-k0="pnow"><b id="idK3">…</b><small><span class="on"></span> أونلاين</small></button></div>
       <button class="nw" id="idNew" hidden></button>
       <div class="ft" id="idCnt">جارٍ التحميل…</div></div>
-    <div class="idsect">⚜️ صلاحيات المدير ⚜️</div>
+    <div class="idq">
+      <button id="idSubs"><span>👥</span><b>المشتركون</b><small id="idSubsN">⏳</small></button>
+      <button id="tFb"><span>📬</span><b>الرسائل</b><small id="idFbN">⏳</small></button>
+      <button id="tFind"><span>🔍</span><b>ابحث</b><small>عن طفل</small></button>
+      <button id="tNreq"><span>📨</span><b>الأسماء</b><small id="idNreqN">⏳</small></button>
+      <button id="tReps"><span>🚩</span><b>البلاغات</b><small id="idRepN">⏳</small></button>
+      <button id="tCity"><span>🏙️</span><b>افحص المدينة</b><small>دقيقة واحدة</small></button>
+    </div>
+    <details class="idfold" data-f="send"><summary><span>📢</span><b>أرسل للأطفال</b><small>رسالة · هدية · إعلان مثبّت</small></summary>
     <div class="idtools">
       <button id="tMsg"><span>📢</span><b>رسالة للجميع</b><small>تصل لكل طفل مرة واحدة</small></button>
       <button id="tGift"><span>🎁</span><b>هدية للجميع</b><small>جواهر ونقاط لكل الأطفال</small></button>
-      <button id="tPin"><span>📌</span><b>إعلان مثبّت</b><small>شريط ذهبي في واجهتهم</small></button>
-      <button id="tFind"><span>🔍</span><b>ابحث عن طفل</b><small>بالاسم أو الرمز</small></button>
+      <button id="tPin" style="grid-column:1/-1"><span>📌</span><b>إعلان مثبّت</b><small>شريط ذهبي في واجهتهم</small></button>
+    </div></details>
+    <details class="idfold" data-f="tools"><summary><span>🛠️</span><b>أدوات أخرى</b><small>تقرير · فيديو · صوتي · ميادين النصر</small></summary>
+    <div class="idtools">
       <button id="tRep"><span>📋</span><b>تقرير التطبيق</b><small>انسخه أو شاركه</small></button>
-      <button id="idSubs"><span>👥</span><b>المشتركون</b><small id="idSubsN">⏳</small></button>
-      <button id="tNreq" style="grid-column:1/-1"><span>📨</span><b>طلبات تغيير الأسماء</b><small id="idNreqN">⏳</small></button>
-      <button id="tFb" style="grid-column:1/-1"><span>📬</span><b>رسائل الأطفال</b><small id="idFbN">⏳</small></button>
-      <button id="tReps" style="grid-column:1/-1"><span>🚩</span><b>بلاغات الأسماء</b><small id="idRepN">⏳</small></button>
-      <button id="tYt" style="grid-column:1/-1"><span>📺</span><b>أحدث فيديو للأهل</b><small>ضع رابط فيديو يوتيوب فيظهر في صفحة «للأهل»</small></button>
-      <button id="tVoice" style="grid-column:1/-1"><span>🎙️</span><b>صوتي للأطفال</b><small>اقرأ العبارة بصوتك فيسمعها الأطفال عند كل إنجاز</small></button>
-      <button id="tMaydan" style="grid-column:1/-1"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب، النجوم، أبطال الميادين</small></button>
-      <button id="tCity" style="grid-column:1/-1"><span>🔍</span><b>افحص المدينة</b><small>دقيقة واحدة: هل يدخل أحد في جدار أو الشارع أو الماء؟</small></button>
-    </div>
-    <div class="idbox"><h3>📊 إحصائيات التطبيق</h3><div id="idStats"><p class="tip">⏳</p></div></div>
-    <div class="idbox"><h3>📜 آخر ما أرسلته</h3><div id="idNews"><p class="tip">⏳</p></div></div>
+      <button id="tYt"><span>📺</span><b>فيديو للأهل</b><small>رابط يوتيوب</small></button>
+      <button id="tVoice"><span>🎙️</span><b>صوتي للأطفال</b><small>عند كل إنجاز</small></button>
+      <button id="tMaydan"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب والنجوم</small></button>
+    </div></details>
+    <details class="idfold" data-f="stats"><summary><span>📊</span><b>إحصائيات التطبيق</b><small>الحضور · التعلّم · أونلاين</small></summary>
+    <div class="idbox"><div id="idStats"><p class="tip">⏳</p></div></div></details>
+    <details class="idfold" data-f="news"><summary><span>📜</span><b>آخر ما أرسلته</b><small>الرسائل والهدايا والإعلانات</small></summary>
+    <div class="idbox"><div id="idNews"><p class="tip">⏳</p></div></div></details>
     <p class="idsig">👑 جنّتي الصغيرة · بإشراف الشيخ علاء المطوري</p></div>`;
+  {let F={};try{F=JSON.parse(localStorage.getItem('usul5_idfold')||'{}')}catch(e){}body().querySelectorAll('.idfold').forEach(d=>{if(F[d.dataset.f])d.open=true;d.ontoggle=()=>{F[d.dataset.f]=d.open?1:0;try{localStorage.setItem('usul5_idfold',JSON.stringify(F))}catch(e){}}})}
   body().querySelectorAll('[data-k0]').forEach(b=>b.onclick=()=>{if(all)openKids(b.dataset.k0)});
   $('#idSubs').onclick=()=>{if(all)openKids()};
   $('#tReps').onclick=()=>{if(all)openKids('rep')};
@@ -475,18 +500,18 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
   $('#tMaydan').onclick=()=>{if(all)openMaydan()};
   // (v35.8) 🔍 فحص المدينة: يفتح المدينة ويراقب دقيقة ثم يعرض تقريرًا (mujassam.js selfCheck)
   $('#tCity').onclick=()=>{if(!(window.City3D&&City3D.check&&City3D.check(60)))API.toast('هذا الجهاز لا يعرض المدينة المجسّمة')};
-  $('#tFb').onclick=()=>openFb();loadFb(API).then(()=>{const e=$('#idFbN');if(e)e.textContent=fbSum()});
-  loadReqs(API).then(()=>{const e=$('#idNreqN');if(e)e.textContent=reqSum()});
+  $('#tFb').onclick=()=>openFb();loadFb(API).then(()=>{const e=$('#idFbN');if(e)e.textContent=sumS(fbSum())});
+  loadReqs(API).then(()=>{const e=$('#idNreqN');if(e)e.textContent=sumS(reqSum())});
   $('#tFind').onclick=()=>{if(!all)return;openKids();setTimeout(()=>{const i=$('#kQ');if(i)i.focus()},150)};
   $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tVoice').onclick=()=>{if(window.Hamas)Hamas.recorder()};$('#tYt').onclick=()=>ytSet(API);
-  await loadKids(API);{const e=$('#idMyN'),n=(all||[]).filter(p=>p.mt||p.mn).length;if(e)e.textContent=n?`⚔️ لعبها ${ar(n)} ${n==1?'طفل':n==2?'طفلان':n<=10?'أطفال':'طفلًا'} · النجوم وأبطال الميادين`:'لم يلعبها أحد بعد'}
+  await loadKids(API);{const e=$('#idMyN'),n=(all||[]).filter(p=>p.mt||p.mn).length;if(e)e.textContent=n?`لعبها ${ar(n)}`:'لم يلعبها أحد'}
   {const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=half.length;
     const k=(i,v)=>{const e=$('#idK'+i);if(e)e.textContent=ar(v)};k(1,n);k(2,(all||[]).filter(p=>p.since&&Date.now()-p.since<864e5).length);k(3,(all||[]).filter(onNow).length);
     const fr=lastV?(all||[]).filter(fresh).length:0,nb=$('#idNew');
     if(nb&&fr){nb.hidden=false;nb.innerHTML=`<span class="bl">🔔</span> ${fr==1?'مشترك جديد واحد':fr==2?'مشتركان جديدان':ar(fr)+(fr<=10?' مشتركين جدد':' مشتركًا جديدًا')} من آخر مرة فتحت الإدارة ‹`;nb.onclick=()=>openKids('fresh')}
     if(c){c.innerHTML=`💤 غائبون شهرًا أو أكثر: ${ar(g)}${u?`<br><button id="idHalf" style="margin-top:5px;background:#fff8e1;color:#7a5200;border:1.5px solid #e7c66b;border-radius:12px;padding:5px 12px;font:inherit;font-weight:800;box-shadow:0 3px 0 #c9a23a">❔ فتحوا التطبيق ولم يكتبوا اسمهم بعد: ${ar(u)} ‹</button>`:''}`;const hb=$('#idHalf');if(hb)hb.onclick=()=>openKids('half')}
-    const rq=$('#idRepN');if(rq)rq.textContent=repSum();
-    const sn=$('#idSubsN');if(sn)sn.textContent=`${ar(n)} طفل · ☀️ ${ar((all||[]).filter(p=>p.seen&&Date.now()-p.seen<864e5).length)} اليوم`}
+    const rq=$('#idRepN');if(rq)rq.textContent=sumS(repSum());
+    const sn=$('#idSubsN');if(sn)sn.textContent=`${ar(n)} · ☀️ ${ar((all||[]).filter(p=>p.seen&&Date.now()-p.seen<864e5).length)} اليوم`}
   stats(API);
   // الرسائل
   try{const s=(await API.db.ref('news').orderByChild('ts').limitToLast(10).get()).val()||{};const rows=Object.entries(s).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));

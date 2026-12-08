@@ -334,3 +334,6 @@ Owner: «إذا كثرت الألعاب يترك بناء بيته والأعم�
 - Hard level (h) of hafiza/lughz/kalima needs 2 house floors (`hardOK`, menu shows «🔒 الطابق ٢», tap → modal with «🏗️ ابنِ بيتك»).
 - After every win: bottom strip `#mfHouse` «🏗️ بيتك ينتظر الطابق N!» / «👑 حوّل بيتك إلى قصر!» / jewels line → «ابنِ الآن» (Floors.open() or City3D.open()), hides after 7 s.
 - Key bar `#mfBar` at the top of «🎮 ألعابي» + «➕ اكسب مفاتيح» = list of deeds with buttons straight to them (Alqab.count sal/tas, Salah.openPray, #openWird, #openHifz, City3D.open, Floors.open). State `usul5_miftah_v1` {k,day,earn,gift,snap}.
+
+## v39.2 (2026-12-08) — لوحة الإدارة أقصر
+Owner: «واجهتي الإدارية كبيرة… اختصارات، تفاصيل تحت زر، ما أحب الواجهات الطويلة». idara.js panel: banner unchanged; then `.idq` = 6 small 3D tiles in 3 columns (👥 المشتركون gold, 📬 الرسائل, 🔍 ابحث, 📨 الأسماء, 🚩 البلاغات, 🏙️ افحص المدينة) with short status lines via `sumS()` («🔴 N جديد» / «👍 لا شيء»); everything else is folded in 4 `<details class="idfold">` (📢 أرسل للأطفال: رسالة/هدية/إعلان مثبّت · 🛠️ أدوات أخرى: تقرير/فيديو/صوتي/ميادين النصر · 📊 الإحصائيات · 📜 آخر ما أرسلته), closed by default, open state remembered in `usul5_idfold`. Same ids/handlers. Main page now fits one phone screen.
