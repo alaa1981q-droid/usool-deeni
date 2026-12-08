@@ -94,6 +94,14 @@
         if (state.sxp && window.Cups && Cups.sex) { profile.sx = Cups.sex; db.ref('profiles/' + me).update({ sx: Cups.sex }).catch(() => {}); state.sxp = 0; state.nsx = 0; save(); }
         else if (!state.nsx) { state.nsx = 1; save(); setTimeout(() => { try { window.renderHome && (document.getElementById('home') || {}).classList && document.getElementById('home').classList.contains('on') && renderHome(); } catch (e) {} }, 300); }
       } else if (state.nsx || state.sxp) { state.nsx = 0; state.sxp = 0; save(); }
+      // v37.7 (طلب الشيخ: «أكو بيهم ما محدّدين»): الدولة محفوظة بالجهاز فقط ولم تُرفع للحساب → نرفعها الآن.
+      // وبالعكس: حساب عنده دولة وجهاز جديد بلا دولة → نأخذها من الحساب بدل ما نسأله مرة ثانية.
+      if (profile && profile.nick && window.Flag && localStorage.getItem('usul5_adm') !== '1') {
+        try {
+          if (!profile.flg && flagOK() && Flag.locked && Flag.locked()) { profile.flg = Flag.get(); db.ref('profiles/' + me).update({ flg: profile.flg }).catch(() => {}); }
+          else if (profile.flg && !flagOK() && Flag.set) Flag.set(profile.flg);
+        } catch (e) {}
+      }
       // v30.5 (طلب الشيخ: «مسجّل كلشي وما يطلع عندي»): طفل كتب اسمه بلا إنترنت (localSetup) أو كان النت بطيئًا
       // فبقي اسمه بالجهاز فقط ولا حساب له → يُنشأ حسابه تلقائيًا أول ما يتصل. إذا الاسم مأخوذ نطلب منه تعديله (state.nreg).
       if (!profile && state.nick && window.Cups && Cups.sex && localStorage.getItem('usul5_adm') !== '1') {
