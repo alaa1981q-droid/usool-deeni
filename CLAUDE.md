@@ -276,3 +276,4 @@ Owner pasted «🔍 فحص المدينة» Tue 9:27 on 37.3: 2 people near the 
 - ✖️ Math: times tables 6–10 (buttons 1–10 + «الجدول الكبير ٦–١٠», stars key `mx2`).
 - Parent weekly report with WhatsApp send already existed (parent.js) — nothing added.
 - Rules changed (push, jumua) → owner must publish database.rules.json.
+- v37.6: one-time parent invite (tanbih.js `invite`, store `usul5_tanbih_inv`): on home, after the app was used on 2 different days, a modal «🔔 للأهل الكرام» offers the reminder → «فعّل» goes through Parent.gate (math) to the reminder window; «لاحقًا» = again after 7 days (max 2 shows); «لا شكرًا» = never. Not in the APK, not when already on, not when notifications are blocked, not on iPhone unless installed.

@@ -1296,7 +1296,7 @@ document.addEventListener('keydown',e=>{if($('#zoomv').classList.contains('on'))
   if(!$('#reader').classList.contains('on'))return;
   if(e.key=='ArrowLeft')rGo(rCur+1);else if(e.key=='ArrowRight')rGo(rCur-1);else if(e.key=='Escape')closeReader()});
 
-const APP_VER='37.5';
+const APP_VER='37.6';
 $('#verLine').textContent=`الإصدار ${ar(APP_VER).replace('.','٫')} · ${ar(ALLQ.length)} سؤالًا`;
 renderHome();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
@@ -1327,7 +1327,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 <script src="hamas.js?v=35.2"></script>
 <script src="jamal.js?v=36.4"></script>
 <script src="mahami.js?v=37.5"></script><!-- (v36.3) مهام اليوم + الحساب + واجهة أقصر -->
-<script src="tanbih.js?v=37.5"></script><!-- (v37.5) 🔔 تذكير بالإشعارات من الرابط -->
+<script src="tanbih.js?v=37.6"></script><!-- (v37.5) 🔔 تذكير بالإشعارات من الرابط -->
 <script src="jumua.js?v=37.5"></script><!-- (v37.5) 🏆 مسابقة الجمعة -->
 <script>/* (v21.5) إذا لم يُعرف الجهاز من مواصفاته: نقيس سرعة الرسم مرّة على الرئيسية؛ أقل من ٣٢ إطارًا بالثانية = تلفون بسيط */
 (function(){var K='jannah_lowfx';try{if(localStorage.getItem(K)!==null||document.documentElement.classList.contains('lowfx'))return}catch(e){return}

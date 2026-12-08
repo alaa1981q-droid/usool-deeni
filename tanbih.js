@@ -40,6 +40,25 @@ async function off(){T={};sv();try{const reg=await navigator.serviceWorker.ready
 async function touch(){if(!T.on||!can()||Notification.permission!=='granted')return;if(T.up===dstr())return;try{await save()}catch(e){}}
 setTimeout(touch,6000);
 
+/* (v37.6) طلب الشيخ: رسالة للأهل «مرة وحدة» تعرّفهم بالتذكير.
+   تظهر في الرئيسية بعد أن يستعمل الطفل التطبيق في يومين مختلفين، محمية بسؤال الضرب (Parent.gate).
+   «لاحقًا» = تعود بعد ٧ أيام (مرة واحدة فقط)، «لا شكرًا» = لا تعود أبدًا. لا تظهر في تطبيق الأندرويد ولا إذا كان التذكير مفعّلًا. */
+const IK='usul5_tanbih_inv';let I={};try{I=JSON.parse(localStorage.getItem(IK)||'{}')||{}}catch(e){}
+const isv=()=>{try{localStorage.setItem(IK,JSON.stringify(I))}catch(e){}};
+(function(){const d=dstr();if(I.last!==d){I.last=d;I.days=(I.days|0)+1;isv()}})();
+function invite(){if(window.JannahApp||T.on||I.no||!can()||(ios&&!standalone()))return;
+  if((I.days|0)<2||(I.later&&Date.now()<I.later))return;if(typeof Notification!='undefined'&&Notification.permission==='denied')return;
+  const h=$('#home');if(!h||!h.classList.contains('on')||$('#modal.on'))return;
+  I.shown=(I.shown|0)+1;isv();
+  modal(`<div style="font-size:46px">🔔</div><h3 style="margin:2px 0">للأهل الكرام</h3>
+    <p>تريدون يوصل لطفلكم <b>تذكير لطيف بوقت الصلاة</b> 🕌 أو بورده اليومي، حتى لو كان التطبيق مسدودًا؟</p>
+    <p style="font-size:14px;margin:2px 0">تختارون مرة وحدة فقط، وتگدرون تطفّونه متى ما تريدون من «👨‍👩‍👧 للأهل».</p>
+    <div class="nav"><button class="btn gold" id="tnInvY">🔔 فعّل</button><button class="btn sec" id="tnInvL">لاحقًا</button><button class="btn sec" id="tnInvN">لا شكرًا</button></div>`,()=>{
+      $('#tnInvY').onclick=()=>{I.no=1;isv();closeModal();const P=window.Parent;P&&P.gate?P.gate(web):web()};
+      $('#tnInvL').onclick=()=>{if(I.shown>=2)I.no=1;else I.later=Date.now()+7*864e5;isv();closeModal()};
+      $('#tnInvN').onclick=()=>{I.no=1;isv();closeModal()}})}
+setTimeout(invite,9000);
+
 function web(){const H=[[-1,'بلا'],[16,'٤ العصر'],[17,'٥ العصر'],[18,'٦ المساء'],[19,'٧ المساء'],[20,'٨ المساء']];
   if(!can()||(ios&&!standalone())){modal(`<div style="font-size:44px">🔔</div><h3 style="margin:2px 0">تذكير على الموبايل</h3>
     <p>${ios?'في الآيفون يعمل التذكير بعد <b>تثبيت التطبيق على الشاشة الرئيسية</b>: اضغط زر المشاركة <b>⬆️</b> في سفاري ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته وارجع هنا.':'هذا المتصفّح لا يدعم الإشعارات. جرّبوا متصفّح <b>Chrome</b>.'}</p>
@@ -68,5 +87,5 @@ function web(){const H=[[-1,'بلا'],[16,'٤ العصر'],[17,'٥ العصر'],
 function hook(){const H=window.Hamas;if(!H||H._tn)return false;const old=H.reminder;H._tn=1;
   H.reminder=function(){if(window.JannahApp)return old.apply(this,arguments);return web()};return true}
 if(!hook()){let n=0;const iv=setInterval(()=>{if(hook()||++n>40)clearInterval(iv)},250)}
-window.Tanbih={open:web,_ptimes:ptimes,_st:()=>T};
+window.Tanbih={open:web,_invite:invite,_inv:()=>I,_ptimes:ptimes,_st:()=>T};
 })();
