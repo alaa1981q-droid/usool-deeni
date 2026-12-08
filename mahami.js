@@ -70,7 +70,12 @@ const css=document.createElement('style');css.textContent=`
 .hsop button.ok{background:linear-gradient(180deg,#dcfce7,#86efac);box-shadow:0 5px 0 #22a05a}.hsop button.no{background:linear-gradient(180deg,#fee2e2,#fca5a5);box-shadow:0 5px 0 #dc5050}
 .hstab{display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:rtl}.hstab div{background:#fff;border-radius:12px;padding:7px;font-weight:900;font-size:19px;color:#1d3d6e;box-shadow:0 3px 0 #d6e2f2;direction:rtl;text-align:center}
 .hsend{text-align:center;background:#fff;border-radius:22px;padding:16px 10px;border:2px solid #f0c75a;box-shadow:0 5px 0 #e9b23f}
-.hsend .s{font-size:44px;letter-spacing:4px}.hsend h3{margin:6px 0;color:#7a4a00}.hsend p{margin:4px 0;font-weight:700;color:#5a5a5a}`;
+.hsend .s{font-size:44px;letter-spacing:4px}.hsend h3{margin:6px 0;color:#7a4a00}.hsend p{margin:4px 0;font-weight:700;color:#5a5a5a}/* (v37.2) طلب الشيخ: «المهام اليومية زغّرها شوية» → الأيقونة بجانب الكلمة، وفراغات أقل */
+#mhCard{padding:7px 9px 8px!important}#mhCard .hd{margin:0 4px 6px!important}#mhCard .hd b{font-size:16px!important}
+#mhCard .tk button{flex-direction:row!important;justify-content:center;gap:4px!important;padding:6px 3px 5px!important;box-shadow:0 3px 0 #ecd6a8,inset 0 2px 0 #fff}
+#mhCard .tk button.ok{box-shadow:0 3px 0 #8fd3a6!important}#mhCard .tk button span{font-size:18px!important}
+#mhCard .done{margin-top:6px!important;font-size:13px!important}#mhCard .gift{margin-top:7px!important;padding:8px!important;font-size:16px!important}
+`;
 document.head.appendChild(css);
 
 /* ---------- 🎯 مهام اليوم ---------- */

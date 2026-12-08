@@ -259,3 +259,6 @@ Owner: «الواجهة كبيرة… شوية تصغرها بس ما تضايق
 
 ## v37.1 (2026-12-08)
 Owner: shorten the compact madhhab strip: do NOT name the chosen madhhab first. Now only «التطبيق لكل المذاهب الإسلامية الخمسة» (bold) + small «للأهل: اختر المذهب» (tap → math gate → mPick, unchanged).
+
+## v37.2 (2026-12-08)
+Owner: «المهام اليومية زغّر شوية». mahami.js: #mhCard chips are one row (icon beside the word, icon 18px), less padding/margins; text size the same.
