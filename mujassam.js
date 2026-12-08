@@ -593,7 +593,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     // البرج المدوّر خلف البيت
     let top=tower(-1.25,-1.3,.72,mt+1.9-P0,P0);win(-1.25+.5,P0+fh*.6,-1.3+.5,Math.PI/4,1,false);win(-1.25+.52,mt+1.25,-1.3+.5,Math.PI/4,2,true);
     // شجيرات وورد وخزامى عند القاعدة
-    [[2.35,-.35],[2.35,2.0],[2.3,-2.05],[-2.25,1.6]].forEach(([x,z],i)=>{add(new T.SphereGeometry(.26,8,6),i%2?LF:LF2,x,.22,z,G);for(let q=0;q<3;q++)add(new T.SphereGeometry(.07,6,5),FLW[(i+q)%5],x+.12,.36+q*.04,z-.15+q*.15,G)});
+    [[2.35,-.85],[2.35,2.45],[2.3,-2.05],[-2.25,1.6]].forEach(([x,z],i)=>{add(new T.SphereGeometry(.26,8,6),i%2?LF:LF2,x,.22,z,G);for(let q=0;q<3;q++)add(new T.SphereGeometry(.07,6,5),FLW[(i+q)%5],x+.12,.36+q*.04,z-.15+q*.15,G)});
     [-.2,0,.2].forEach((d,i)=>{add(new T.CylinderGeometry(.03,.03,.5,5),m(0xa98be0),2.36,.3,-2.45+d,G);add(new T.CylinderGeometry(.015,.015,.3,4),LF,2.36,.12,-2.45+d+.04,G)});
     // ٢: شرفة بورد فوق الباب
     if(n>=2){const y=P0+fh;box(.5,.08,1.5,WOOD,2.35,y,MZ,G);for(let k=-3;k<=3;k++)box(.04,.38,.04,WOOD,2.58,y+.2,MZ+k*.24,G);box(.05,.05,1.5,WOOD,2.58,y+.4,MZ,G);
@@ -603,7 +603,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       add(new T.CylinderGeometry(.34,.38,.18,16),ST[0],1.2,.09,-2.5,G);add(new T.CylinderGeometry(.28,.28,.02,16),m(0x7fd0ff,{roughness:.2}),1.2,.19,-2.5,G);add(new T.CylinderGeometry(.04,.05,.36,8),ST[1],1.2,.32,-2.5,G);
       const jet=add(new T.SphereGeometry(.07,8,6),m(0xbfe9ff,{transparent:true,opacity:.8}),1.2,.55,-2.5,G);jet.castShadow=false;anim.push(t=>{jet.scale.setScalar(1+Math.sin(t*5)*.25)})}
     // ٤: ممرّ حجر وفانوسان على جانبي الدرجات
-    if(n>=4){[-1,1].forEach(k=>{const z=MZ+k*1.05;add(new T.CylinderGeometry(.025,.03,.75,6),m(0x3d3d3d),2.45,.38,z,G);add(new T.SphereGeometry(.09,10,8),m(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.8:.25}),2.45,.82,z,G);box(.2,.04,.2,m(0x3d3d3d),2.45,.92,z,G)});
+    if(n>=4){[-1,1].forEach(k=>{const z=MZ+k*.62;add(new T.CylinderGeometry(.025,.03,.75,6),m(0x3d3d3d),2.45,.38,z,G);add(new T.SphereGeometry(.09,10,8),m(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.8:.25}),2.45,.82,z,G);box(.2,.04,.2,m(0x3d3d3d),2.45,.92,z,G)});
       for(let i=0;i<4;i++){const s=add(new T.CylinderGeometry(.15,.17,.04,7),ST[i%2],-2.45,.03,-.6+i*.5,G);s.rotation.y=i}}
     // ٥: برج ثالث أطول خلف البيت
     if(n>=5)top=Math.max(top,tower(-1.6,1.55,.55,mt+1.6-P0,P0));
