@@ -540,7 +540,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   // (وردية للبنت، زرقاء للولد؛ القبّة الذهبية للجامع والقصر فقط)، سقف قرميد وردي برتقالي، شبابيك بصناديق ورد، ورد متسلّق، قاعدة حجر.
   // ويكبر مع الطوابق: ٢ شرفة بورد · ٣ برج ثانٍ ونافورة صغيرة · ٤ ممرّ حجر وفوانيس · ٥ برج ثالث. الواجهة نحو الشارع (+x)، الباب عند z=.8.
   function home(G){const n=Math.max(1,Math.min(5,(V?V.f:bFl())|0||1)),fh=1.42,P0=.32,girl=V?V.sx==='g':!boy(),MC={},m=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return MC[k]||(MC[k]=M(c,o))};
-    const WALL=m(girl?0xf9d6e8:0xb4e4fa),WING=m(0xfbe49a),TWR=m(0xf8c9b0),WOOD=m(0xd9955a),DOOR=m(0xb8773e),CONE=m(girl?(night?0xb0507a:0xf27aa8):(night?0x2f5f9e:0x4a8fe6),{roughness:.5}),
+    const WALL=m(girl?0xffc8e0:0xb4e4fa),WING=m(0xfbe49a),TWR=m(0xf8c9b0),WOOD=m(0xd9955a),DOOR=m(0xb8773e),CONE=m(girl?(night?0xb0507a:0xf27aa8):(night?0x2f5f9e:0x4a8fe6),{roughness:.5}),
       GLD=m(0xf2c230,{metalness:.6,roughness:.3,emissive:0x5a3c00,emissiveIntensity:.3}),TL=[m(0xf28a7c),m(0xf6a0aa),m(0xf5a866)],ST=[m(night?0x8a8070:0xc9bca4),m(night?0x7a7468:0xa9a196)],
       LF=m(0x5fae3e),LF2=m(0x7cc84f),FLW=[m(0xff7aa8),m(0xfff2f6),m(0xffd23f),m(0xc79bf2),m(0xff6b6b)],FR=[m(0xf6a0c8),m(0x9fb6f2),m(0xffd27a),m(0xf28a7c)];
     const grp=(x,y,z,ry,p)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry||0;(p||G).add(g);return g};
