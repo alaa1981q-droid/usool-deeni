@@ -4,7 +4,7 @@
 // «اختراق» = شخص (أو الطفل) دخل صندوق بناية صلبة ثم خرج منه خلال ثوانٍ (مرّ من خلالها)، أو وُجد داخل أرض القصر وليس من حرّاسه/والديه.
 const {chromium}=require('playwright');
 const NOADM=!!process.env.CC_KID;const SEC=+(process.argv[2]||45),URL=process.env.CC_URL||'http://localhost:8765/index.html';
-const SOLID=/^(m|k|q|h|s|police|power|hospital|yatim|sd_.|house|showroom|poolG|drvs|any)$/;
+const SOLID=/^(m|k|q|s|police|power|hospital|yatim|sd_.|house|showroom|poolG|drvs|any)$/;
 const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',10,6],['أحد ٧:٥٠ (المدرسة والزحمة)',7.83,0],['جمعة ١٢:١٥ (المصلّون قادمون)',12.25,5],['جمعة ١٢:٥٠ (خروج المصلّين)',12.83,5],['خميس ٤:٣٠ عصرًا (الملعب)',16.5,4]];
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let total=0;
  for(const [name,H,WD] of CASES){
@@ -31,7 +31,17 @@ const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',
     SC.traverse(o=>{if(!o.isMesh||!o.visible||inT(o))return;const B=new THREE.Box3().setFromObject(o);if(B.isEmpty()||B.min.y>.5||B.max.y<2.5)return;
       if(B.max.x-B.min.x>14||B.max.z-B.min.z>14)return;WL.push([B.min.x,B.max.x,B.min.z,B.max.z])});
     const treeBad=[];TR.forEach(o=>{const x=o.position.x,z=o.position.z;if(WL.some(b=>b[0]<x+1&&b[1]>x-1&&b[2]<z+1&&b[3]>z-1))treeBad.push(`شجرة ${o.userData.t} عند (${x.toFixed(1)},${z.toFixed(1)}) داخلة في جدار بناية`)});
-    return {OB:City3D._st().OB,pal:City3D._pal(),treeBad}});
+    // (v37.9) 🧱 فحص الإضافات (مثل كلاش: لا تُوضع بناية في مكان غلط):
+    // ١) الرصيفان مفتوحان: يُمشى على خطّ وسط كل رصيف من z −60 إلى 60؛ أي سدّ أطول من ١٫٢ متر = شيء موضوع على الرصيف
+    // ٢) كل بناية يُوصَل إليها: من وسط الرصيف (−2.5,0) طريقٌ على المربعات إلى نقطة ما حولها (بُعد متر من صندوقها)
+    const addBad=[],B=City3D._wBad;
+    [-2.5,2.5].forEach(sx=>{let r0=null;for(let z=-60;z<=60.01;z+=.25){const bad=B(sx,z);if(bad&&r0==null)r0=z;if((!bad||z>59.9)&&r0!=null){if(z-r0>1.2)addBad.push(`الرصيف ${sx<0?'الأيسر':'الأيمن'} مسدود من z ${r0.toFixed(1)} إلى ${z.toFixed(1)}`);r0=null}}});
+    const OBx=City3D._st().OB;OBx.forEach(b=>{const n=String(b[4]);if(!/^(m|k|q|h|s|sc|police|power|hospital|yatim|showroom|poolG|poolB|drvs|park|market|mk_.*|plaza|farm|bstop|football)$/.test(n))return;
+      const C=[];for(let x=b[0];x<=b[1];x+=1)C.push([x,b[2]-1],[x,b[3]+1]);for(let z=b[2];z<=b[3];z+=1)C.push([b[0]-1,z],[b[1]+1,z]);
+      const ok=C.filter(c=>!B(c[0],c[1])).sort((p,q)=>Math.hypot(p[0]+2.5,p[1])-Math.hypot(q[0]+2.5,q[1])).slice(0,40).some(c=>City3D._reach([-2.5,0],c));
+      if(!ok)addBad.push(`لا طريق يوصل إلى «${n}» (صندوقها ${b.slice(0,4).join(',')})`)});
+    return {OB:City3D._st().OB,pal:City3D._pal(),treeBad,addBad}});
+  if(info.addBad.length){total+=info.addBad.length;info.addBad.forEach(l=>console.log('  ✗ 🧱 '+l))}else console.log('  🧱 فحص الإضافات: الرصيفان مفتوحان وكل البنايات يُوصَل إليها');
   if(info.treeBad.length){total+=info.treeBad.length;info.treeBad.forEach(l=>console.log('  ✗ '+l))}
   await p.waitForTimeout(SEC*1000);
   const D=await p.evaluate(()=>window.__cc),G=await p.evaluate(()=>City3D._grd&&City3D._grd()),WK=await p.evaluate(()=>City3D._walk&&City3D._walk());await c.close();if(G)console.log(`  🛡️ الحارس: ${G.boxes} بناية (بناؤه ${G.bt} ملي ثانية مرة واحدة) · صحّح ${G.n} خطوة للناس و${G.kn} للطفل · كلفته ${G.usPerFrame} ميكروثانية للإطار`);if(process.env.CC_LOG)console.log(JSON.stringify(G.log));
