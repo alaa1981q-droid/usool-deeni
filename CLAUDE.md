@@ -241,3 +241,6 @@ Owner (phone screenshot): «هاي الرسالة تغطي كل شي، دائم�
 
 ## v36.5 (2026-12-08) — الحساب على الواجهة بلا ما تطول
 Owner: «تمنيته بالواجهة بس ما أحب الواجهة تكبر» → agreed: split the tree row. mahami.js `hsTile()` puts `#hsHome` (class jmtile, «🧮 أنا شاطر بالحساب») right after `#jmTree`; both half width (52 px, tree's «اليوم: N ثمرة» line hidden on home). Re-placed every 1.5 s because jamal.js creates the tree late. Same button stays in ☰ المزيد and search.
+
+## v36.6 (2026-12-08)
+Owner: «أنا شاطر بالحساب صارت بالواجهة، شيلها من المزيد» → mahami.js `addMore`/`#hsMore` removed; the math button is only on home (`#hsHome`) + global search. «المزيد» now has an even count (8).

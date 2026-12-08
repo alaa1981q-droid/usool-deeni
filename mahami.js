@@ -168,13 +168,7 @@ function end(){const k=qz.k,n=qz.ok,s=n>=9?3:n>=7?2:n>=5?1:0,d=day();
 function openHisab(ret){back=ret||null;show('hisab');menu()}
 window.Hisab={open:openHisab};
 
-/* زرّه داخل «☰ المزيد» (لا زر جديد على الواجهة) + في البحث */
-function addMore(){const mb=$q('#wjMoreBody');if(!mb||$q('#hsMore'))return;
-  const b=document.createElement('button');b.className='bookcard';b.id='hsMore';b.style.cssText='--tb:#e5f1ff;border-color:#8fb4e6;box-shadow:0 5px 0 #b9d0f0';
-  b.innerHTML=`<span class="cup">🧮</span><span><b>أنا شاطر بالحساب</b><small>جمع، طرح، جدول الضرب</small></span><span class="go">‹</span>`;
-  b.onclick=()=>{snd();openHisab(()=>show('wjMore'))};
-  const gm=$q('#wjGm');gm&&gm.parentNode===mb?gm.after(b):mb.appendChild(b)}
-addMore();addEventListener('load',addMore);
+/* زرّه على الواجهة فقط (v36.6: شِيل من «☰ المزيد») + في البحث */
 (window.gExtra=window.gExtra||[]).push(['🧮','أنا شاطر بالحساب','حساب رياضيات جمع طرح ضرب جدول الضرب ارقام','🎮 الألعاب',()=>openHisab()],
   ['🎯','مهام اليوم','مهام اليوم هدية صندوق','🤲 أعمالي',()=>{show('home');setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),80)}]);
 
