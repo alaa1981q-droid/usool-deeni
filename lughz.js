@@ -61,12 +61,12 @@ function menu(){G=null;if(!window.Talwin){body.innerHTML='<p class="bcap">…</p
   body.innerHTML=`<p class="bcap" style="text-align:center;margin:6px 0 2px">${B('اختر','اختاري')} صورة، ثم ${B('رتّب','رتّبي')} قطعها حتى تكتمل 🧩</p>
    <div class="lzPics">${P.map((p,i)=>`<button data-p="${i}" class="${i===pi?'on':''}" style="background-image:url('${url(i)}')" aria-label="${p[0]}">${Z.done[i]?'<i>✅</i>':''}</button>`).join('')}</div>
    <div style="text-align:center;font-weight:800;color:#14794f;margin-top:4px">${P[pi][1]} ${P[pi][0]}</div>
-   <div class="lzLv">${Object.keys(LV).map((k,i)=>`<button data-l="${k}" style="--c:${['#eaf7ee','#e8f3ff','#f2ecff'][i]};--d:${['#bfe3c8','#b9d6f2','#cfc1f0'][i]}"><span>${LV[k][2]} ${LV[k][1]} <small>· ${AR(LV[k][0]*LV[k][0])} ${k==='e'?'قطع':'قطعة'}</small></span><small>${Z.best[k]?stars(Z.best[k]):'✨ جديد'}</small></button>`).join('')}</div>`;
+   <div class="lzLv">${Object.keys(LV).map((k,i)=>`<button data-l="${k}" style="--c:${['#eaf7ee','#e8f3ff','#f2ecff'][i]};--d:${['#bfe3c8','#b9d6f2','#cfc1f0'][i]}"><span>${LV[k][2]} ${LV[k][1]} <small>· ${AR(LV[k][0]*LV[k][0])} ${k==='e'?'قطع':'قطعة'}</small></span><small>${(k==='h'&&window.Miftah&&!Miftah.hardOK()?'🔒 الطابق ٢':Z.best[k]?stars(Z.best[k]):'✨ جديد')}</small></button>`).join('')}</div>`;
   body.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{snd(660);Z.pic=+b.dataset.p;sv();menu()});
   body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{snd();start(b.dataset.l)});scrollTo(0,0)}
 
 function shuffle(n){const a=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.filter((v,i)=>v===i).length>Math.floor(n/4));return a}
-function start(k){const n=LV[k][0],pi=Z.pic|0,u=url(pi);G={k,n,pi,pos:shuffle(n*n),sel:-1,moves:0,t0:Date.now(),sig:[...Array(n*n).keys()]};sigs(G,u);
+function start(k){const MF=window.Miftah;if(MF&&k==='h'&&!MF.hardOK()){MF.hardMsg();return}if(MF&&!MF.pay())return;const n=LV[k][0],pi=Z.pic|0,u=url(pi);G={k,n,pi,pos:shuffle(n*n),sel:-1,moves:0,t0:Date.now(),sig:[...Array(n*n).keys()]};sigs(G,u);
   body.innerHTML=`<div class="lzTop"><span>${LV[k][2]} ${LV[k][1]}</span><span id="lzM">🔄 ${AR(0)}</span><button class="lzEye" id="lzE">👁️ الصورة</button></div>
    <div class="lzW" id="lzW"><div class="lzG" id="lzG" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)"></div><div class="lzFull" style="background-image:url('${u}')"></div></div>
    <div class="lzMsg" id="lzMsg">${B('المس','المسي')} قطعة، ثم القطعة التي ${B('تريد','تريدين')} أن تبدّلها معها</div>`;
@@ -91,7 +91,7 @@ function tap(c){if(!G||G.won)return;if(G.sel<0){G.sel=c;snd(700);draw();return}
 function win(){if(!G)return;G.won=1;const k=G.k,N=G.n*G.n,x=G.moves-(N-1);
   const s=x<=Math.ceil(N*.25)?3:x<=N?2:1;if(s>(Z.best[k]|0))Z.best[k]=s;Z.done[G.pi]=1;
   const d=day();let j=0;if((d.paid|0)<3){j=JW[k];d.paid=(d.paid|0)+1;try{window.Deco&&Deco.addJ(j)}catch(e){}}
-  sv();$q('#lzW').classList.add('won');const sec=Math.round((Date.now()-G.t0)/1000),P=Talwin.pics[G.pi];
+  sv();try{window.Miftah&&Miftah.house()}catch(e){}$q('#lzW').classList.add('won');const sec=Math.round((Date.now()-G.t0)/1000),P=Talwin.pics[G.pi];
   try{tone(660,.1);tone(880,.1,'triangle',.16,.1);tone(1320,.18,'triangle',.16,.2)}catch(e){}
   const m=G.moves;
   $q('#lzMsg').outerHTML=`<div class="lzLv" style="margin-top:12px;text-align:center">

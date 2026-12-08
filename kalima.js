@@ -53,7 +53,7 @@ const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
 function menu(){G=null;const ti=Q.th|0;
   body.innerHTML=`<p class="bcap" style="text-align:center;margin:6px 0 2px">${B('دوّر','دوّري')} على الكلمات بين الحروف، ${B('واسحب','واسحبي')} إصبعك عليها 👆</p>
    <div class="kmTh">${TH.map((t,i)=>`<button data-t="${i}" class="${i===ti?'on':''}" style="--c:${['#fff','#eaf7ee','#e8f3ff','#fff7dc'][i]};--d:${['#e3c9d3','#bfe3c8','#b9d6f2','#efd98f'][i]}"><span>${t[0]}</span>${t[1]}</button>`).join('')}</div>
-   <div class="kmLv">${Object.keys(LV).map((k,i)=>`<button data-l="${k}" style="--c:${['#eaf7ee','#e8f3ff','#f2ecff'][i]};--d:${['#bfe3c8','#b9d6f2','#cfc1f0'][i]}"><span>${LV[k][4]} ${LV[k][3]} <small>· ${AR(LV[k][1])} كلمات</small></span><small>${Q.best[k]?stars(Q.best[k]):'✨ جديد'}</small></button>`).join('')}</div>`;
+   <div class="kmLv">${Object.keys(LV).map((k,i)=>`<button data-l="${k}" style="--c:${['#eaf7ee','#e8f3ff','#f2ecff'][i]};--d:${['#bfe3c8','#b9d6f2','#cfc1f0'][i]}"><span>${LV[k][4]} ${LV[k][3]} <small>· ${AR(LV[k][1])} كلمات</small></span><small>${(k==='h'&&window.Miftah&&!Miftah.hardOK()?'🔒 الطابق ٢':Q.best[k]?stars(Q.best[k]):'✨ جديد')}</small></button>`).join('')}</div>`;
   body.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{snd(660);Q.th=+b.dataset.t;sv();menu()});
   body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{snd();start(b.dataset.l)});scrollTo(0,0)}
 
@@ -72,7 +72,7 @@ function build(k){const [n,cnt,dirs]=LV[k],T=TH[Q.th|0];
     return {g,W}}
   return null}
 
-function start(k){const b=build(k);if(!b){menu();return}const n=LV[k][0];G={k,n,g:b.g,W:b.W,got:0,hints:0,t0:Date.now(),sel:null};
+function start(k){const MF=window.Miftah;if(MF&&k==='h'&&!MF.hardOK()){MF.hardMsg();return}if(MF&&!MF.pay())return;const b=build(k);if(!b){menu();return}const n=LV[k][0];G={k,n,g:b.g,W:b.W,got:0,hints:0,t0:Date.now(),sel:null};
   const fs=n<=6?26:n<=8?22:18;
   body.innerHTML=`<div class="kmW" id="kmW">${G.W.map((w,i)=>`<span data-w="${i}" style="--h:${HC[i%HC.length]}">${w.w}</span>`).join('')}</div>
    <div class="kmG" id="kmG" style="grid-template-columns:repeat(${n},minmax(0,1fr));font-size:${fs}px">${G.g.flat().map((ch,i)=>`<div class="kmC" data-i="${i}">${ch}</div>`).join('')}</div>
@@ -104,7 +104,7 @@ function hint(){if(!G)return;const w=G.W.find(x=>!x.f);if(!w)return;G.hints++;sn
   $q('#kmM').textContent=`💡 كلمة «${w.w}» تبدأ من الحرف المضيء`}
 
 function win(){if(!G)return;const k=G.k,s=G.hints===0?3:G.hints<=2?2:1;if(s>(Q.best[k]|0))Q.best[k]=s;Q.n=(Q.n|0)+1;
-  const d=day();let j=0;if((d.paid|0)<3){j=JW[k];d.paid=(d.paid|0)+1;try{window.Deco&&Deco.addJ(j)}catch(e){}}sv();
+  const d=day();let j=0;if((d.paid|0)<3){j=JW[k];d.paid=(d.paid|0)+1;try{window.Deco&&Deco.addJ(j)}catch(e){}}sv();try{window.Miftah&&Miftah.house()}catch(e){}
   const sec=Math.round((Date.now()-G.t0)/1000);try{tone(660,.1);tone(880,.1,'triangle',.16,.1);tone(1320,.18,'triangle',.16,.2)}catch(e){}
   $q('#kmM').outerHTML=`<div style="text-align:center;margin-top:10px"><div style="font-size:34px">${stars(s)}</div>
     <div style="font-weight:800;font-size:18px;color:#14794f">ما شاء اللَّه! ${B('لقيتَ','لقيتِ')} كل الكلمات 🔎</div>

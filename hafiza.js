@@ -49,12 +49,12 @@ const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
 function menu(){G=null;const si=H.set|0;
   body.innerHTML=`<p class="bcap" style="text-align:center;margin:6px 0 2px">${B('اقلب','اقلبي')} كارتين ${B('ودوّر','ودوّري')} على الصورتين المتشابهتين 🃏</p>
   <div class="hfSet">${SETS.map((s,i)=>`<button data-s="${i}" class="${i===si?'on':''}" style="--c:${['#ffeef4','#fff7dc','#e8f3ff'][i]};--d:${['#f3c3d3','#efd98f','#b9d6f2'][i]}">${s[0]}</button>`).join('')}</div>
-  <div class="hfLv">${Object.keys(LV).map((k,i)=>`<button data-l="${k}" style="--c:${['#eaf7ee','#e8f3ff','#f2ecff'][i]};--d:${['#bfe3c8','#b9d6f2','#cfc1f0'][i]}"><span>${LV[k][2]} ${LV[k][1]} <small>· ${AR(LV[k][0])} أزواج</small></span><small>${H.best[k]?stars(H.best[k]):'✨ جديد'}</small></button>`).join('')}</div>`;
+  <div class="hfLv">${Object.keys(LV).map((k,i)=>`<button data-l="${k}" style="--c:${['#eaf7ee','#e8f3ff','#f2ecff'][i]};--d:${['#bfe3c8','#b9d6f2','#cfc1f0'][i]}"><span>${LV[k][2]} ${LV[k][1]} <small>· ${AR(LV[k][0])} أزواج</small></span><small>${(k==='h'&&window.Miftah&&!Miftah.hardOK()?'🔒 الطابق ٢':H.best[k]?stars(H.best[k]):'✨ جديد')}</small></button>`).join('')}</div>`;
   body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{snd(660);H.set=+b.dataset.s;sv();menu()});
   body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{snd();start(b.dataset.l)});scrollTo(0,0)}
 
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function start(k){const S=SETS[H.set|0],n=LV[k][0],pick=shuf(S[1].slice()).slice(0,n);
+function start(k){const MF=window.Miftah;if(MF&&k==='h'&&!MF.hardOK()){MF.hardMsg();return}if(MF&&!MF.pay())return;const S=SETS[H.set|0],n=LV[k][0],pick=shuf(S[1].slice()).slice(0,n);
   const cards=shuf(pick.concat(pick).map(x=>x));G={k,S,cards,open:[],got:0,tries:0,lock:0,t0:Date.now()};
   const cols=n<=4?4:4;
   body.innerHTML=`<div class="hfTop"><span>${LV[k][2]} ${LV[k][1]}</span><span id="hfT">🔄 ${AR(0)}</span><span id="hfP">✅ ${AR(0)} / ${AR(n)}</span></div>
@@ -76,7 +76,7 @@ function flip(b){if(!G||G.lock)return;const i=+b.dataset.i;if(b.classList.contai
 function win(){if(!G)return;const k=G.k,n=G.cards.length/2,x=G.tries-n;
   const s=x<=Math.ceil(n*.5)?3:x<=n*1.5?2:1;if(s>(H.best[k]|0))H.best[k]=s;
   const d=day();let j=0;if((d.paid|0)<3){j=JW[k];d.paid=(d.paid|0)+1;try{window.Deco&&Deco.addJ(j)}catch(e){}}
-  sv();const sec=Math.round((Date.now()-G.t0)/1000);
+  sv();try{window.Miftah&&Miftah.house()}catch(e){}const sec=Math.round((Date.now()-G.t0)/1000);
   try{tone(660,.1);tone(880,.1,'triangle',.16,.1);tone(1320,.18,'triangle',.16,.2)}catch(e){}
   body.querySelector('.hfG').insertAdjacentHTML('afterend',`<div class="hfLv" style="margin-top:12px;text-align:center">
     <div style="font-size:34px">${stars(s)}</div>

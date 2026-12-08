@@ -119,7 +119,7 @@ function menu(){cur=-1;
     return `<button class="twT" data-i="${i}" style="--c:${t[0]};--d:${t[1]}">${svg(i)}${p[1]} ${p[0]}<small>${pc>=80?'✅ ملوّنة':pc>0?'🖌️ '+AR(pc)+'٪':'✨ جديدة'}</small></button>`}).join('')}</div>`;
   body.querySelectorAll('.twT').forEach(b=>b.onclick=()=>{snd();open(+b.dataset.i)});scrollTo(0,0)}
 
-function open(i){cur=i;undo=[];const p=PICS[i];
+function open(i){const MF=window.Miftah,tk=T.tk;if(MF&&!(tk&&tk.i===i&&Date.now()-tk.t<20*60e3)){if(!MF.pay())return;T.tk={i,t:Date.now()};tsv()}cur=i;undo=[];const p=PICS[i];
   body.innerHTML=`<div class="twLine">${p[1]} ${p[0]}</div><div id="twPic">${svg(i,1)}</div>
    <div class="twBar"><i id="twPr"></i></div>
    <div class="twPal">${PAL.map((c,k)=>`<button data-c="${k}" class="${k===ER?'er':''}${k===col?' on':''}" style="background:${c}" aria-label="${k===ER?'ممحاة':'لون'}">${k===ER?'🧽':''}</button>`).join('')}</div>
@@ -140,7 +140,7 @@ function prog(){const b=$q('#twPr');if(b)b.style.width=Math.round(done(cur)*100)
 function reward(){const d=day();if(done(cur)<.8||d.pd.includes(cur)||d.pd.length>=3)return;
   d.pd.push(cur);tsv();try{window.Deco&&Deco.addJ(3)}catch(e){}
   try{tone(660,.1);tone(880,.1,'triangle',.16,.1);tone(1175,.16,'triangle',.16,.2)}catch(e){}
-  modal(`<div class="lvup"><div class="big">🎨</div><h3 style="margin:2px 0;color:#14794f">ما شاء اللَّه! لوحة جميلة</h3><p style="margin:4px 0">💎 +${AR(3)} جواهر لبيتك</p><div class="nav"><button class="btn gold" data-close>${B('أكمل','أكملي')} 🖌️</button></div></div>`)}
+  setTimeout(()=>{try{window.Miftah&&Miftah.house()}catch(e){}},2500);modal(`<div class="lvup"><div class="big">🎨</div><h3 style="margin:2px 0;color:#14794f">ما شاء اللَّه! لوحة جميلة</h3><p style="margin:4px 0">💎 +${AR(3)} جواهر لبيتك</p><div class="nav"><button class="btn gold" data-close>${B('أكمل','أكملي')} 🖌️</button></div></div>`)}
 
 /* 💾 حفظ: SVG ← صورة PNG (مشاركة إن أمكن، وإلا تنزيل) */
 function save(i){const s=svg(i,1).replace('class="twBig"','width="900" height="900"');
