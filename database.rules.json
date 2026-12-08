@@ -97,6 +97,28 @@
         ".validate": "!newData.exists() || (newData.isString() && newData.val().length === 6 && root.child('codes/' + newData.val()).val() === $uid)"
       }
     },
+    "push": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('s').isString() && newData.child('s').val().length < 1500 && newData.child('h').isNumber() && newData.child('tz').isNumber()",
+        "s": { ".validate": true }, "h": { ".validate": "newData.isNumber()" }, "pr": { ".validate": "newData.isNumber()" }, "tz": { ".validate": "newData.isNumber()" }, "sn": { ".validate": "newData.isString() && newData.val().length < 12" }, "ts": { ".validate": "newData.isNumber()" }, "k": { ".validate": true },
+        "t": { "$p": { ".validate": "$p.length < 8 && newData.hasChildren()" } },
+        "$other": { ".validate": false }
+      }
+    },
+    "jumua": {
+      "$d": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && $d.length === 10 && ((auth.uid === $uid && !data.child('s').exists() && (!root.child('bans/' + auth.uid).exists() || root.child('bans/' + auth.uid + '/until').val() < now)) || root.child('admins/' + auth.uid).val() === true)",
+          ".validate": "root.child('admins/' + auth.uid).val() === true || (newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('st').isNumber() && ((!data.exists() && newData.child('st').val() === now && !newData.child('s').exists()) || (data.exists() && newData.child('st').val() === data.child('st').val() && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 10 && newData.child('ts').val() === now && now - data.child('st').val() >= newData.child('s').val() * 1000)))",
+          "n": { ".validate": "newData.val().matches(/^[^<>]*$/)" },
+          "av": { ".validate": "newData.isString() && newData.val().length <= 8 && newData.val().matches(/^[^<>]*$/)" },
+          "st": { ".validate": true }, "s": { ".validate": true }, "ts": { ".validate": true },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "priv": {
       ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
       "$uid": {

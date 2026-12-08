@@ -85,6 +85,12 @@ function tasks(){const g=G(),wd=typeof state!='undefined'&&state.wird&&state.wir
   const L=[{e:'🔥',t:'وردي اليومي',ok:wd,go:clk('#openWird')},
     {e:'🤲',t:'الصلاة على النبي',ok:!!g.sal,go:()=>window.Alqab&&Alqab.count&&Alqab.count('sal',()=>show('home'))}];
   const r=dayN()%3;
+  tri(L,r,g);
+  // (v37.5) 🌙 بالليل (٧ المساء – ٥ الفجر): إذا لم تُنجز المهمة الثالثة صارت «قصة قبل النوم» (قصص الأنبياء)
+  const hr=new Date().getHours(),Q=window.Qisas;
+  if(Q&&Q.open&&(hr>=19||hr<5)&&!L[2].ok)L[2]={e:'🌙',t:'قصة قبل النوم',ok:!!Q.tonight,go:()=>Q.open()};
+  return L}
+function tri(L,r,g){
   if(r===0)L.push({e:'📖',t:'آية اليوم',ok:!!(g.ayah||g.hifz),go:()=>window.Jamal&&Jamal.ayah?Jamal.ayah():clk('#openHifz')()});
   else if(r===1)L.push({e:'🧮',t:'حساب اليوم',ok:day().math>0,go:()=>openHisab()});
   else L.push({e:'📿',t:'التسبيح',ok:!!g.tas,go:()=>window.Alqab&&Alqab.count&&Alqab.count('tas',()=>show('home'))});
@@ -135,7 +141,7 @@ function mk(kind,n){let a,b,ans,sym,em='';
   else if(kind==='a20'){a=R(3,15);b=R(2,20-a);ans=a+b;sym='+'}
   else if(kind==='s10'){a=R(2,10);b=R(1,a-1);ans=a-b;sym='−'}
   else if(kind==='s20'){a=R(8,20);b=R(2,a-1);ans=a-b;sym='−'}
-  else if(kind==='mx'){a=n||R(1,5);b=R(1,10);if(Math.random()<.5&&!n)[a,b]=[b,a];ans=a*b;sym='×'}
+  else if(kind==='mx'||kind==='mx2'){a=n||(kind==='mx2'?R(6,10):R(1,5));b=R(1,10);if(Math.random()<.5&&!n)[a,b]=[b,a];ans=a*b;sym='×'}
   else{const s=story();return {st:s.t,ans:s.ans,opts:opts(s.ans)}}
   if((kind==='a10'||kind==='s10')){const f=FR[R(0,FR.length-1)];em=sym==='+'?f.repeat(a)+' + '+f.repeat(b):f.repeat(a)}
   return {pr:`${AR(a)} ${sym} ${AR(b)} = ؟`,em,ans,opts:opts(ans)}}
@@ -148,14 +154,14 @@ function menu(){qz=null;const st=k=>{const s=stars(k);return `<i>${s?'⭐'.repea
   body.innerHTML=`<p class="hscap">${B('اختر','اختاري')} تمرينًا · ١٠ أسئلة 👇</p>
   <div class="hsgrid">${KINDS.map(k=>`<button data-k="${k[0]}" class="${k[0]==='st'?'wide':''}" style="--c:${k[4]};--d:${k[5]}"><span>${k[1]}</span><b>${k[2]}</b><small>${k[3]}</small>${st(k[0])}</button>`).join('')}</div>
   <p class="hscap" style="margin-top:6px">✖️ جدول الضرب</p>
-  <div class="hsrow">${[1,2,3,4,5].map(n=>`<button data-m="${n}" style="--c:#fff7d6;--d:#e9c75a">${AR(n)}</button>`).join('')}</div>
-  <div class="hsgrid"><button data-k="mx" class="wide" style="--c:#fff7d6;--d:#e9c75a"><span>✖️</span><b>الجدول كله (١–٥)</b>${st('mx')}</button></div>`;
+  <div class="hsrow">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-m="${n}" style="--c:#fff7d6;--d:#e9c75a">${AR(n)}</button>`).join('')}</div>
+  <div class="hsgrid"><button data-k="mx" class="wide" style="--c:#fff7d6;--d:#e9c75a"><span>✖️</span><b>الجدول كله (١–٥)</b>${st('mx')}</button><button data-k="mx2" class="wide" style="--c:#ffefd9;--d:#eab26a"><span>✖️</span><b>الجدول الكبير (٦–١٠)</b>${st('mx2')}</button></div>`;
   body.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{snd();start(b.dataset.k)});
   body.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{snd();table(+b.dataset.m)});scrollTo(0,0)}
 function table(n){body.innerHTML=`<div class="hsq"><div class="pr" style="font-size:30px">جدول ${AR(n)}</div><div class="hstab">${[...Array(10)].map((_,i)=>`<div>${AR(n)} × ${AR(i+1)} = ${AR(n*(i+1))}</div>`).join('')}</div></div>
   <div class="hsgrid"><button class="wide" id="hsGo" style="--c:#e8f8ee;--d:#9fd8b2"><span>🚀</span><b>${B('اختبر','اختبري')} نفسك بجدول ${AR(n)}</b></button></div>`;
   $q('#hsGo').onclick=()=>{snd();start('m'+n)};scrollTo(0,0)}
-function start(k){const n=/^m\d$/.test(k)?+k[1]:0,kind=n?'mx':k;
+function start(k){const n=/^m\d+$/.test(k)?+k.slice(1):0,kind=n?'mx':k;
   const qs=[];const seen=new Set();for(let g=0;qs.length<10&&g<80;g++){const q=n?mk("mx",n):mk(kind);const key=q.pr||q.st;if(seen.has(key))continue;seen.add(key);qs.push(q)}
   qz={k,qs,i:0,ok:0,lock:false};ask()}
 function ask(){const q=qz.qs[qz.i];
@@ -169,7 +175,7 @@ function pick(b,v){if(qz.lock)return;qz.lock=true;const q=qz.qs[qz.i],good=v===q
   else{b.classList.add('no');body.querySelectorAll('.hsop button').forEach(x=>{if(+x.dataset.v===q.ans)x.classList.add('ok')});try{tone(220,.15,'triangle',.1)}catch(e){};try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
   setTimeout(()=>{qz.lock=false;qz.i++;if(qz.i<qz.qs.length)ask();else end()},good?650:1500)}
 function end(){const k=qz.k,n=qz.ok,s=n>=9?3:n>=7?2:n>=5?1:0,d=day();
-  M.best=M.best||{};const bk=/^m\d$/.test(k)?'mx':k;if(s>(M.best[bk]|0))M.best[bk]=s;
+  M.best=M.best||{};const bk=/^m\d+$/.test(k)?(+k.slice(1)>5?'mx2':'mx'):k;if(s>(M.best[bk]|0))M.best[bk]=s;
   let j=0;if(n>=5){d.math=(d.math|0)+1;if((d.paid|0)<3){j=s===3?5:s===2?3:2;d.paid=(d.paid|0)+1;try{window.Deco&&Deco.addJ(j)}catch(e){}}}
   msv();if(s>=2)try{tone(660,.1,'sine',.12);tone(880,.1,'sine',.12,.1);tone(1175,.18,'sine',.12,.2)}catch(e){}
   const msg=s===3?'ممتاز! ما شاء الله 🌟':s===2?`أحسنت${B('','ِ')}! 👏`:s===1?`جيد، ${B('تدرّب','تدرّبي')} أكثر 💪`:`لا بأس، ${B('حاول','حاولي')} مرة ثانية 🤍`;

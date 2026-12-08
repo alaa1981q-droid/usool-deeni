@@ -189,12 +189,14 @@ function quiz(s,i,score){const q=s.q[i];$('#qsTitle').textContent='📝 أسئل
     try{window.onAnswer&&onAnswer({id:'qisas:'+s.id+':'+i,g:1,q:q.q},ok,'qisas')}catch(e){}
     setTimeout(()=>{i+1<s.q.length?quiz(s,i+1,score+(ok?1:0)):finish(s,score+(ok?1:0))},1100)})}
 
-function finish(s,score){inStory=false;const first=!qs.done[s.id];let jw='';
+function finish(s,score){inStory=false;const first=!qs.done[s.id];let jw='';qs.nt=new Date().toDateString();qsave();
   if(first){qs.done[s.id]=1;qsave();if(window.Deco&&Deco.addJ){Deco.addJ(10+score*5);jw=`<div class="cupbox win" style="border-color:#9fd3f0;background:linear-gradient(160deg,#eaf6ff,#fff);color:#1d4e9e"><b>💎 +${ar(10+score*5)}</b>جواهر لبيتك في الجنة!</div>`}
     try{window.Aamal&&Aamal.grow('dars')}catch(e){}}
   line();try{typeof tone=='function'&&[523,659,784].forEach((f,k)=>tone(f,.15,'triangle',.14,k*.12))}catch(e){}
   body().innerHTML=`<div class="qshead"><div class="em">${score==s.q.length?'🌟':'👏'}</div><h2>${score==s.q.length?'ما شاء الله! أجبتَ على كل الأسئلة':'أحسنت! ('+ar(score)+' من '+ar(s.q.length)+')'}</h2><p>${boy()?'أنهيتَ':'أنهيتِ'} قصة ${s.n} ${s.sal||'عليه السلام'}</p></div>${jw}
    <div class="nav"><button class="btn gold" id="qsAgain">أقرأها مرة ثانية 📖</button><button class="btn sec" id="qsList">كل القصص</button></div>`;
   $('#qsAgain').onclick=()=>read(s,0);$('#qsList').onclick=list;window.scrollTo(0,0)}
-window.Qisas={stories:STORIES,get done(){return qs.done}};
+// (v37.5) 🌙 قصة قبل النوم: مهام اليوم (mahami.js) تفتح قصة لم تُقرأ بعد، وتُحسب إذا أنهى قصة اليوم
+function open(id){const L=STORIES.filter(s=>s.ok),s=L.find(x=>x.id===id)||L.find(x=>!qs.done[x.id])||L[Math.floor(Math.random()*L.length)];if(!s)return;show('qisas');read(s,0)}
+window.Qisas={stories:STORIES,get done(){return qs.done},open,get tonight(){return qs.nt===new Date().toDateString()}};
 })();

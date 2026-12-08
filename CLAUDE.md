@@ -268,3 +268,11 @@ Owner pasted «🔍 فحص المدينة» Tue 8:49 on 37.2 (17 problems, all l
 
 ## v37.4 (2026-12-08) — فحص المدينة: طالبان قرب المدرسة
 Owner pasted «🔍 فحص المدينة» Tue 9:27 on 37.3: 2 people near the school on a blocked cell ([-11.4,-18.4], [-11.4,-19.4]). Cause: yard students are placed at RANDOM spots in the yard when the city is built (before the walk grid exists), so some started on the slide/bench cells, and the v37.3 revert only works when the previous step was free. Fix (mujassam.js makeLife yard loop): a visible yard student found on a bad cell (once WALK is built and not old) moves to the nearest free cell (wSnap) and, if not waiting, picks a new target (yPt); visible yard students are also snapped in the one-time stG block. Re-test Tue 9:27 ×4 opens: 0 bad samples near the school; citycheck 5 cases: 0.
+
+## v37.5 (2026-12-08) — owner: «كلشي يخص جنتي عمله»
+- 🔔 `tanbih.js` + `tools/push.js` + `.github/workflows/push.yml`: Web Push reminders for link/PWA users (APK keeps its own Reminder.java). Parents: «للأهل ← 🔔 تذكير» → daily hour (sent only if the child did not open the app that day) + prayer-time reminder (times computed on the device for 14 days via `Adhan.times`, refreshed once a day on open). Data `push/$uid` {s,h,pr,tz,sn,ts,t,k} (write own uid, read only by the service account). Action runs every 10 min; needs repo secrets `FIREBASE_SA` (service-account JSON) and `VAPID_PRIVATE` (pair of the public key in tanbih.js/push.js); without them it skips quietly. sw.js has push + notificationclick. iPhone: only when installed to the home screen.
+- 🏆 `jumua.js`: «مسابقة الجمعة» — Fridays, 10 general questions (q.g && !q.sh && !q.gl), same for all (seeded by date), one attempt, `jumua/$d/$uid` {n,av,st,s,ts} (server times; rule: ≥1 s per correct answer, no retry). 💎3 per correct. In ☰ المزيد/search + one toast on Friday. No new home button.
+- 🌙 «قصة قبل النوم»: from 19:00–05:00, if the 3rd daily task is not done it becomes a prophets' story (`Qisas.open`, `Qisas.tonight`).
+- ✖️ Math: times tables 6–10 (buttons 1–10 + «الجدول الكبير ٦–١٠», stars key `mx2`).
+- Parent weekly report with WhatsApp send already existed (parent.js) — nothing added.
+- Rules changed (push, jumua) → owner must publish database.rules.json.
