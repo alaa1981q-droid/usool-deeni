@@ -19,14 +19,14 @@ const CSS=`
 #kh3d .khouse{background:#fff3c4;border-radius:16px;padding:5px 4px;text-align:center;box-shadow:0 4px 0 #e3c26a;font-weight:800;font-size:12px;line-height:1.3}
 #kh3d .khouse b{display:block;font-size:24px;transition:transform .3s}#kh3d .khouse .g{font-size:13px;min-height:17px;word-break:break-all}
 #kh3d canvas.kmap{position:static;inset:auto;width:96px;height:96px;border-radius:16px;background:#f3e2bf;box-shadow:0 4px 0 #d3b47e;display:block}
-#kh3d .kjoy{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.85);touch-action:none}
+#kh3d .kjoy{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.85);touch-action:none}
 #kh3d .kknob{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:#ffd36b;box-shadow:0 5px 0 #d9a63a;pointer-events:none}
 #kh3d .rb{position:absolute;border:0;border-radius:50%;font:800 15px "Cairo",system-ui,sans-serif;color:#3a2a10;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0}
 #kh3d .rb span{font-size:30px}
-#kh3d .krun{right:20px;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:74px;height:74px;background:#cfe9ff;box-shadow:0 6px 0 #8fb8dc}
+#kh3d .krun{left:20px;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:74px;height:74px;background:#cfe9ff;box-shadow:0 6px 0 #8fb8dc}
 #kh3d .krun.on{background:#9fd0ff}
-#kh3d .rot{bottom:calc(236px + env(safe-area-inset-bottom,0px));width:48px;height:48px;background:#fff8ec;box-shadow:0 4px 0 #d9b98a;font-size:24px}#kh3d .krl{right:74px}#kh3d .krr{right:18px}
-#kh3d .kact{right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:112px;height:112px;background:#ffd36b;box-shadow:0 8px 0 #d9a63a,0 12px 20px rgba(0,0,0,.25);display:none;animation:khpulse 1s infinite}
+#kh3d .rot{bottom:calc(236px + env(safe-area-inset-bottom,0px));width:48px;height:48px;background:#fff8ec;box-shadow:0 4px 0 #d9b98a;font-size:24px}#kh3d .krl{left:18px}#kh3d .krr{left:74px}
+#kh3d .kact{left:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:112px;height:112px;background:#ffd36b;box-shadow:0 8px 0 #d9a63a,0 12px 20px rgba(0,0,0,.25);display:none;animation:khpulse 1s infinite}
 #kh3d .rb:active{box-shadow:0 1px 0 #d9a63a}
 #kh3d button:focus-visible{outline:3px solid #2b6cb0;outline-offset:3px}
 @keyframes khpulse{50%{transform:scale(1.06)}}
@@ -39,6 +39,8 @@ const CSS=`
 #kh3d .kpop .box{background:#fff8ec;border-radius:22px;padding:20px 22px;max-width:420px;width:calc(100% - 36px);text-align:center;box-shadow:0 7px 0 #d9b98a,0 16px 36px rgba(0,0,0,.3)}
 #kh3d .kpop h2{margin:0 0 6px;font-size:24px}#kh3d .kpop p{margin:6px 0;font-size:16px;font-weight:600;line-height:1.65}
 #kh3d .ktoast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#kh3d .kedge{position:absolute;left:0;top:0;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#ffc928;box-shadow:0 0 0 5px #fff,0 6px 14px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+#kh3d .kedge i{display:block;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:30px solid #5a3a10;margin-top:-6px}
 @media(max-width:600px){#kh3d .krow{display:none}#kh3d .kcard{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#kh3d .kact{animation:none}#kh3d .kinfo{transition:none}}`;
 
@@ -58,7 +60,7 @@ function open(opt){
 <button class="rb kact" data-k="act"><span>⛏️</span>احفر!</button>
 <div class="ktip" data-k="tip">👆 اضغط على الأرض، والبطل يمشي لهناك وحده</div>
 <button class="rb rot krl" data-k="rl" aria-label="لفّ الكاميرا يسار">⟲</button><button class="rb rot krr" data-k="rr" aria-label="لفّ الكاميرا يمين">⟳</button>
-<div class="ktoast" data-k="toast"></div>
+<div class="ktoast" data-k="toast"></div><div class="kedge" data-k="edge"><i data-k="edgeI"></i></div>
 <div class="kinfo" data-k="info"><h3 data-k="ih"></h3><p data-k="ip"></p><button data-k="ib">فهمت ✓</button></div>
 <div class="kpop" data-k="pop"><div class="box"><h2>⛏️ ميدان الخندق</h2><p>يلا يا ${String(nm).replace(/[&<>"']/g,'')}! جاءت قبائل كثيرة تريد المدينة المنوّرة، فأشار سلمان الفارسي أن يحفروا خندقًا، واشتغل المسلمون كلّهم بأيديهم.</p><p style="color:#3c7a37">امشِ في الميدان، واقرأ اللافتات ℹ️، وساعد إخوانك في الحفر ⛏️</p><button data-k="go">يلا نبدأ 💪</button></div></div>`;
  document.body.appendChild(root);
@@ -190,7 +192,12 @@ function open(opt){
  // ---- البطل ----
  const hero=person(0xf4f1ea,0xffffff,0x2f8f4e,{kid:1});hero.userData.arms[1].add(tool());S.add(hero);
  const target=new T.Mesh(new T.RingGeometry(1.8,2.3,36),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.8,side:T.DoubleSide}));target.rotation.x=-Math.PI/2;S.add(target);
- const arrow=new T.Group();{const m=new T.MeshBasicMaterial({color:0xffc928});const c=new T.Mesh(new T.ConeGeometry(.45,1.1,4),m);c.rotation.x=Math.PI/2;c.position.z=.6;arrow.add(c);arrow.add(new T.Mesh(new T.BoxGeometry(.3,.15,.9),m))}S.add(arrow);
+ // (v40.9) الشيخ: «المؤشّر مو واضح» → سهم كبير على الأرض أمام البطل، وسهم ذهبي كبير ينطّ فوق الهدف، وسهم على حافة الشاشة إذا الهدف خارجها
+ const GOLD=new T.MeshBasicMaterial({color:0xffc928,depthTest:false,side:T.DoubleSide}),EDGE=new T.MeshBasicMaterial({color:0x5a3a10,depthTest:false,side:T.DoubleSide});
+ const arrow=new T.Group();{const sh=new T.Shape();sh.moveTo(0,2.6);sh.lineTo(1.4,.8);sh.lineTo(.55,.8);sh.lineTo(.55,-1.4);sh.lineTo(-.55,-1.4);sh.lineTo(-.55,.8);sh.lineTo(-1.4,.8);sh.closePath();
+  const g=new T.ShapeGeometry(sh),a=new T.Mesh(g,GOLD),b=new T.Mesh(g,EDGE);a.rotation.x=b.rotation.x=Math.PI/2;b.scale.set(1.22,1.22,1);b.position.y=-.02;a.renderOrder=12;b.renderOrder=11;arrow.add(b,a)}S.add(arrow);
+ const beacon=new T.Group();{const c=new T.Mesh(new T.ConeGeometry(1,2.2,20),GOLD),o=new T.Mesh(new T.ConeGeometry(1.3,2.8,20),EDGE);c.rotation.x=o.rotation.x=Math.PI;o.position.y=.1;c.renderOrder=12;o.renderOrder=11;beacon.add(o,c)}S.add(beacon);
+ const pv=new T.Vector3();
  const bits=[],bitG=new T.BoxGeometry(.2,.2,.2);function dirt(x,z,c=0x8a5a2b,n=8){for(let i=0;i<n;i++){const b=mesh(bitG,c,x,.4,z,false);b.userData.v=new T.Vector3((Math.random()-.5)*4,3+Math.random()*3,-1-Math.random()*2.5);S.add(b);bits.push(b)}}
  const clouds=[];{const cm=new T.MeshLambertMaterial({color:0xffffff});for(let i=0;i<9;i++){const g=new T.Group();for(let k=0;k<4;k++){const m=new T.Mesh(new T.SphereGeometry(3+k%2*1.5,10,8),cm);m.position.set(k*3.2,Math.sin(k)*1,0);g.add(m)}g.position.set(-150+i*36,45+(i%3)*8,-90+(i*53)%150);S.add(g);clouds.push(g)}}
 
@@ -291,8 +298,14 @@ function open(opt){
   if(phase=='learn'){let best=1e9;for(const s of INFO){s.sp.position.y=3.6+Math.sin(t*3+s.x)*.15;if(s.done)continue;const d=Math.hypot(hero.position.x-s.x,hero.position.z-s.z);if(d<best){best=d;tx=s}if(d<2.3&&!openS&&!s.seen){s.seen=1;showInfo(s)}if(d>4)s.seen=0}}
   else if(phase=='dig'){tx={x:(GAP[0]+GAP[1])/2,z:TZ+4.6};near=Math.hypot(hero.position.x-tx.x,hero.position.z-tx.z)<3.4}
   if(tx){target.visible=true;target.position.set(tx.x,hgt(tx.x,tx.z)+.15,tx.z);target.material.opacity=.55+Math.sin(t*4)*.25;
-   const d=Math.hypot(tx.x-hero.position.x,tx.z-hero.position.z);arrow.visible=d>3;arrow.position.set(hero.position.x,hero.position.y+4+Math.sin(t*4)*.15,hero.position.z);arrow.rotation.y=Math.atan2(tx.x-hero.position.x,tx.z-hero.position.z)}
-  else target.visible=arrow.visible=false;
+   const dx=tx.x-hero.position.x,dz=tx.z-hero.position.z,d=Math.hypot(dx,dz);
+   arrow.visible=d>4;const k=2.6+Math.sin(t*5)*.5;arrow.position.set(hero.position.x+dx/d*k,hgt(hero.position.x+dx/d*k,hero.position.z+dz/d*k)+.25,hero.position.z+dz/d*k);arrow.rotation.y=Math.atan2(dx,dz);
+   beacon.visible=true;beacon.position.set(tx.x,hgt(tx.x,tx.z)+5.2+Math.abs(Math.sin(t*3))*1.2,tx.z);beacon.rotation.y=t*1.5;
+   // سهم على حافة الشاشة إذا الهدف خارجها
+   pv.copy(beacon.position).project(cam);const E=$('edge'),W=root.clientWidth,H=root.clientHeight,beh=pv.z>1;let sx=pv.x,sy=pv.y;if(beh){sx=-sx;sy=-sy}
+   if(!busy&&d>4&&(beh||Math.abs(sx)>.92||Math.abs(sy)>.92)){const ang=Math.atan2(sx,sy),mx2=W/2-50,my2=H/2-150,s=Math.min(mx2/Math.max(.001,Math.abs(Math.sin(ang))),my2/Math.max(.001,Math.abs(Math.cos(ang))));
+    E.style.display='flex';E.style.transform=`translate(${W/2+Math.sin(ang)*s}px,${H/2-Math.cos(ang)*s}px)`;$('edgeI').style.transform=`rotate(${ang}rad)`}else E.style.display='none'}
+  else{target.visible=arrow.visible=beacon.visible=false;$('edge').style.display='none'}
   $('act').style.display=near&&!busy?'flex':'none';
   // الريح: الخيام تطير، النار تنطفئ، والأحزاب يرجعون (لا أحد يموت)
   if(wind>0&&!openS){wind=Math.min(1,wind+dt*.12);

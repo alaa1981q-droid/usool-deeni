@@ -242,7 +242,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
 
 <script src="../vendor/three.min.js"></script>
-<script src="khandaq3d.js?v=40.7"></script>
+<script src="khandaq3d.js?v=40.9"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -582,7 +582,7 @@ function menu(){
     <button class="bt gold" id="bRank" style="flex:1">${RANKS[rankI(n)][2]} رتبتي: ${RANKS[rankI(n)][1]}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">${ADM?'👑 وضع المدير: كل الغزوات مفتوحة · ':''}إصدار اللعبة ٣٠</div>`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">${ADM?'👑 وضع المدير: كل الغزوات مفتوحة · ':''}إصدار اللعبة ٣١</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;$('bRank').onclick=ranksModal;dChal();if(window.TMAP)TMAP.show();if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
