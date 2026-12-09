@@ -404,3 +404,4 @@ Owner said the v40.2 plain list was not pretty either; shown 3 mockups, he picke
 - v41.2 (2026-12-09, owner: «المدير ما عنده مفاتيح؟» — he read ∞ as zeros): admin key bar in «🎮 ألعابي» reads «🔑 مفاتيح اللعب: بلا حدود ∞ / حساب المدير · العب قد ما تريد».
 
 - v41.3 (owner: «شجرة أعمالي» و«أنا شاطر بالحساب» مظلومات، كبّرهن شوية): mahami.js home CSS: the two half tiles min-height 62px, padding 10px, tree svg 44×38, math icon 29px, title 15.5px nowrap (was ~52px tall, 14.5px).
+- v41.4 (owner: أزرار مهام اليوم ضايعة، جمّلها): mahami.js #mhCard chips = coloured 3D pastel tiles (1st blue, 2nd pink, 3rd lilac via --c/--d/--t; done = green), coloured border, min-height 50px, text 14px.

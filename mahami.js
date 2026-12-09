@@ -73,7 +73,10 @@ const css=document.createElement('style');css.textContent=`
 .hsend .s{font-size:44px;letter-spacing:4px}.hsend h3{margin:6px 0;color:#7a4a00}.hsend p{margin:4px 0;font-weight:700;color:#5a5a5a}/* (v37.2) طلب الشيخ: «المهام اليومية زغّرها شوية» → الأيقونة بجانب الكلمة، وفراغات أقل */
 #mhCard{padding:7px 9px 8px!important}#mhCard .hd{margin:0 4px 6px!important}#mhCard .hd b{font-size:16px!important}
 #mhCard .tk button{flex-direction:row!important;justify-content:center;gap:4px!important;padding:6px 3px 5px!important;box-shadow:0 3px 0 #ecd6a8,inset 0 2px 0 #fff}
-#mhCard .tk button.ok{box-shadow:0 3px 0 #8fd3a6!important}#mhCard .tk button span{font-size:18px!important}
+#mhCard .tk button{--c:#e3f0ff;--d:#8fb6ea;--t:#1d4f91;min-height:50px;font-size:14px!important;color:var(--t)!important;background:linear-gradient(180deg,#fff 0%,var(--c) 70%)!important;border:2px solid var(--d)!important;box-shadow:0 4px 0 var(--d),0 6px 10px #0001,inset 0 2px 0 #fff!important}
+#mhCard .tk button:nth-child(2){--c:#ffe6f1;--d:#eea2c4;--t:#8c1d55}#mhCard .tk button:nth-child(3){--c:#efe7ff;--d:#b9a2ea;--t:#4b2a8c}
+#mhCard .tk button.ok{--c:#c9f0d6;--d:#5fbf86;--t:#0e6b3f}
+#mhCard .tk button span{filter:drop-shadow(0 2px 1px #0002)}#mhCard .tk button span{font-size:18px!important}
 #mhCard .done{margin-top:6px!important;font-size:13px!important}#mhCard .gift{margin-top:7px!important;padding:8px!important;font-size:16px!important}
 `;
 document.head.appendChild(css);
