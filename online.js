@@ -213,7 +213,7 @@
         <div class="pick-h">صورتك</div><div class="chips">${list().map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
         <div class="pick-h">✏️ اسمك</div>
         <input class="inp" id="ownNick" maxlength="12" placeholder="${sx === 'g' ? 'اسم مستعار، مثل: زهرة' : 'اسم مستعار، مثل: صقر'}" value="${esc(own)}" autocomplete="off">
-        <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية فقط، من ٣ إلى ١٠ حروف 🤍 <b id="nkCnt"></b></div>
+        <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية أو إنكليزية وأرقام، من ٣ إلى ١٠ 🤍 <b id="nkCnt"></b></div>
         ${profile && profile.nick ? `<p style="text-align:center;font-size:14px;color:var(--muted);margin:4px 0">${(profile.nc | 0) < 1 ? '✏️ يمكنك تغيير اسمك مرة واحدة فقط' : '📨 تغيير اسمك مرة أخرى يحتاج موافقة الإدارة'}</p>` : ''}
         ${state.by ? `<p style="text-align:center;font-size:15px;margin:4px 0">🎂 عمري: <b>${ageNow() >= 19 ? '١٩+' : ageNow().toLocaleString('ar-EG')}</b> سنة <button class="rzlink" id="ageEd" style="display:inline">تغيير</button></p>` : ''}
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
@@ -274,14 +274,25 @@
   const locked = () => { const t = window.Aamal && Aamal.d && Aamal.d.nickLock; return profile && profile.nick && t && t > Date.now() ? t : 0; };
   // الاسم والصورة الجديدان يظهران فورًا في أبطال الأسبوع (إن كان الطفل فيهم)
   function refreshLeader() { const lr = db.ref(`leader/${week()}/${me}`); lr.once('value').then(s => { if (s.exists()) return lr.update({ nick: profile.nick, av: profile.av }); }).catch(() => {}); }
-  // لقب يكتبه الطفل: حروف عربية ومسافات فقط (بلا أرقام هواتف ولا روابط)، وبلا كلمات غير لائقة
+  // لقب يكتبه الطفل: حروف عربية أو إنكليزية وأرقام (٣ على الأكثر، بلا أرقام هواتف ولا روابط)، وبلا كلمات غير لائقة
   // كلمات ممنوعة أينما جاءت داخل الاسم (حتى لو فُصلت حروفها بمسافات أو كُرّرت: «ن ع ا ل»، «نعاااال»)
   const BAD = ['غبي', 'حمار', 'كلب', 'زبال', 'قذر', 'حقير', 'تافه', 'لعن', 'منيوك', 'نيوك', 'طيز', 'شرموط', 'عاهر', 'قحب', 'خنزير', 'وسخ', 'سافل', 'جحش', 'زمال',
     'نعال', 'قندره', 'صرمايه', 'كواد', 'قواد', 'ديوث', 'زرب', 'خرا', 'خره', 'منغول', 'معفن', 'حيوان', 'بهيم', 'ملعون', 'لوطي', 'ابليس', 'شيطان', 'مخنث', 'عرص', 'كحبه', 'سكس', 'نياك', 'اثول', 'دايح', 'خايس', 'ممسوخ', 'جريذي', 'جرذي', 'كيرك'];
   // كلمات تُمنع فقط إذا جاءت كلمة كاملة (لأنها جزء من أسماء بريئة: مطيع، كسّار، زقاق…)
   const BAD_W = ['كس', 'طز', 'تفو', 'تف', 'زفت', 'جلب', 'كير', 'عير', 'قرد', 'بقره', 'ثور', 'نجس', 'مطي', 'زق', 'فرخ', 'نيك', 'زنا', 'زاني', 'عرس'];
   // إزالة التشكيل وتوحيد الهمزات والتاء المربوطة والياء — نفس الاسم بأشكال مختلفة يُعدّ اسمًا واحدًا
-  const normNick = t => String(t || '').trim().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ');
+  // v40.4: والإنكليزي بلا فرق بين الكبير والصغير (Ali = ali)، والأرقام العربية مثل الإنكليزية (علي٧ = علي7)
+  const normNick = t => String(t || '').trim().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ')
+    .toLowerCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  // v40.4 (طلب الشيخ: «يقبل إنكليزي وأرقام بس مو بذيئة»): كلمات إنكليزية ممنوعة أينما جاءت داخل الاسم
+  const BAD_EN = ['fuck', 'fuk', 'fck', 'shit', 'bitch', 'btch', 'pussy', 'dick', 'cock', 'cunt', 'slut', 'whore', 'porn', 'sex', 'nigg', 'niga', 'penis',
+    'vagina', 'boob', 'bastard', 'asshole', 'motherf', 'wtf', 'horny', 'nude', 'naked', 'satan', 'devil', 'hitler', 'nazi', 'stupid', 'idiot', 'dumb',
+    'retard', 'bullsh', 'dildo', 'kiss', 'xxx', 'damn', 'loser', 'fool', 'jerk'];
+  // وكلمات إنكليزية تُمنع فقط إذا جاءت كلمة كاملة (لأنها جزء من أسماء بريئة: Hassan، skill، butter…)
+  const BAD_EN_W = ['ass', 'rape', 'kill', 'fag', 'hoe', 'hell', 'gay', 'pig', 'dog', 'donkey', 'ugly', 'die', 'poop', 'pee', 'butt', 'anal', 'cum',
+    'tit', 'tits', 'piss', 'crap', 'suck', 'sucks', 'shut', 'fat', 'trash', 'monkey', 'cow', 'rat'];
+  // الأرقام اللي تشبه حروف (f4ck، sh1t) نرجّعها حروف قبل الفحص
+  const leet = s => s.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
   const nickKey = t => normNick(t).replace(/ /g, '');
   // كل اسم لطفل واحد فقط: nicks/{مفتاح الاسم} = uid (يُحجز بمعاملة، ويُحرَّر الاسم القديم عند التغيير)
   async function claimNick(nick) {
@@ -314,8 +325,13 @@
       if (t.split(' ').length > 2) return '🚫 لا تكتب اسمك الثلاثي! اكتب اسمًا مستعارًا من كلمة أو كلمتين فقط';
       if (n > NKMAX) return '🚫 الاسم طويل: ' + n.toLocaleString('ar-EG') + ' حرفًا. اكتب اسمًا مستعارًا من ١٠ حروف أو أقل، لا اسمك الثلاثي';
     }
-    if (!/^[\u0621-\u064A\u0660-\u0669\u064B-\u0652 ]+$/.test(t) || /[\u0660-\u0669]/.test(t)) return 'حروف عربية فقط، بلا أرقام ولا رموز';
+    // v40.4: حروف عربية أو إنكليزية وأرقام؛ ٣ أرقام على الأكثر حتى لا يُكتب رقم هاتف
+    if (!/^[\u0621-\u064A\u0660-\u0669\u064B-\u0652A-Za-z0-9 ]+$/.test(t)) return 'حروف (عربي أو إنكليزي) وأرقام فقط، بلا رموز';
+    if (!/[\u0621-\u064AA-Za-z]/.test(t)) return 'اكتب حروفًا، مو أرقام بس 🙂';
+    if ((t.match(/[0-9\u0660-\u0669]/g) || []).length > 3) return '🚫 لا تكتب رقم هاتف! ٣ أرقام على الأكثر';
     const plain = normNick(t), words = plain.split(' ').map(w => w.replace(/(.)\1+/g, '$1'));
+    { const en = leet(plain), ew = en.split(' ').map(w => w.replace(/[^a-z]/g, '')), ej = en.replace(/[^a-z]/g, ''), ejs = ej.replace(/(.)\1+/g, '$1');
+      if (BAD_EN.some(w => ej.includes(w) || ejs.includes(w)) || BAD_EN_W.some(w => ew.includes(w) || ew.includes(w + 's') || ej === w)) return 'هذا الاسم غير لائق 🌷 اختر اسمًا جميلًا يليق بك'; }
     // الحروف المفصولة بمسافات تُجمع: «ن ع ا ل» ← «نعال»، والحرف المكرّر يُختصر: «نعااال» ← «نعال»
     const glued = plain.split(' ').reduce((a, w) => { const L = a.length - 1; if (w.length <= 2 && L >= 0 && a[L].sh) a[L].s += w; else a.push({ s: w, sh: w.length <= 2 }); return a; }, []).map(p => p.s.replace(/(.)\1+/g, '$1'));
     if (BAD.some(w => glued.some(p => p.includes(w))) || BAD_W.some(w => words.includes(w) || words.includes('ال' + w))) return 'هذا الاسم غير لائق 🌷 اختر اسمًا جميلًا يليق بك';
@@ -873,7 +889,7 @@
         <div class="pick-h">صورتك</div><div class="chips">${list.map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
         <div class="pick-h">✏️ اسمك</div>
         <input class="inp" id="ownNick" maxlength="12" placeholder="${sx === 'g' ? 'اسم مستعار، مثل: زهرة' : 'اسم مستعار، مثل: صقر'}" value="${esc(own)}" autocomplete="off">
-        <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية فقط، من ٣ إلى ١٠ حروف 🤍 <b id="nkCnt"></b></div>
+        <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية أو إنكليزية وأرقام، من ٣ إلى ١٠ 🤍 <b id="nkCnt"></b></div>
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
       body().querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sx = b.dataset.sx; draw(); });
       if (!sx) return;
