@@ -61,6 +61,14 @@ css.textContent=`
 .psi{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:900;box-shadow:inset 0 1px 0 #ffffff44,0 2px 5px #0002}
 .pso .pt{flex:1;min-width:0}.pso b{display:block;font-size:15px}.pso small{display:block;font-size:12px;font-weight:700;color:var(--muted)}.pso .pa{color:#9aa8a0;font-size:22px;font-weight:900}.pso:active{background:#f4f7f5}
 .pcard .pyv{margin:2px 0 10px;border:1px solid #e6ebe8;box-shadow:0 2px 8px #0000000f}.pcard .pyv small,.pcard .pyv i{color:#b0322a}
+/* v40.5 (الشيخ اختار الشكل ١): «تابعونا» بطاقات ناعمة — يوتيوب بالعرض، والباقي مربعات كل ثنين بسطر */
+.pfol .pch{background:#fff;border-bottom:1px solid #eef2ef}.pfol .pch small{color:#7b8c83}
+.pfg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pft{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px 11px;border-radius:18px;background:var(--t);text-decoration:none;color:var(--ink);border:1px solid #0000000a;text-align:center;line-height:1.4}
+.pft .pfi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:21px;font-weight:900;background:var(--c);box-shadow:0 4px 10px var(--sh);margin-bottom:3px}
+.pft b{font-size:15px;font-weight:900}.pft small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.pft.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 13px;text-align:right}.pft.wide .pfi{margin:0}
+.pft2{display:flex;flex-direction:column;min-width:0}.pft:active{transform:scale(.97)}
 .plk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,var(--g));color:#fff;font-weight:900;font-size:15px;text-decoration:none;text-align:center;box-shadow:0 4px 0 var(--s),0 8px 14px #0002,inset 0 2px 0 #ffffff44}
 .plk span{font-size:28px}.plk small{font-size:11.5px;font-weight:700;opacity:.9;direction:rtl}.plk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
 .pkb{background:#eef3ff;border:2px solid #c7d4f3;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;color:#2b3a72;margin:4px 0 10px;line-height:1.7}
@@ -163,14 +171,14 @@ function home(){
         <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
         <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
       </div></div>
-    <div class="pcard" style="--k:#2f4a3e;--kb:#eef2ef"><div class="pch"><span>🔗</span>تابعونا</div>
+    <div class="pcard pfol" style="--k:#1f4d38;--kb:#e6efe9"><div class="pch"><span>🔗</span>تابعونا<small>على كل المنصّات</small></div>
       <div id="pgYt"></div>
-      <div class="plist">
-        <a class="pso" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener"><span class="psi" style="background:#e2231a">▶</span><span class="pt"><b>قناتنا على YouTube</b><small>شرح التطبيق ودروس الكتاب</small></span><span class="pa">‹</span></a>
-        <a class="pso" href="${LIB}" target="_blank" rel="noopener"><span class="psi" style="background:#1e2a55">📚</span><span class="pt"><b>مكتبة الشيخ</b><small>كتب للقراءة والتحميل مجانًا</small></span><span class="pa">‹</span></a>
-        <a class="pso" href="${WEB}" target="_blank" rel="noopener"><span class="psi" style="background:#1f8a4c">🌐</span><span class="pt"><b>موقع الشيخ</b><small>دروس وأعمال الشيخ</small></span><span class="pa">‹</span></a>
-        <a class="pso" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener"><span class="psi" style="background:linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9)">📷</span><span class="pt"><b>انستغرام</b><small><bdi>alaa.almotory</bdi></small></span><span class="pa">‹</span></a>
-        <a class="pso" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener"><span class="psi" style="background:#111">♪</span><span class="pt"><b>تيك توك</b><small><bdi>jannati_iq.5</bdi></small></span><span class="pa">‹</span></a>
+      <div class="pfg">
+        <a class="pft wide" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener" style="--t:#fff4f3;--c:#e2231a;--sh:#e2231a55"><span class="pfi">▶</span><span class="pft2"><b>قناتنا على YouTube</b><small>شرح التطبيق ودروس الكتاب</small></span></a>
+        <a class="pft" href="${LIB}" target="_blank" rel="noopener" style="--t:#f2f4fb;--c:#1e2a55;--sh:#1e2a5555"><span class="pfi">📚</span><b>مكتبة الشيخ</b><small>كتب مجانًا</small></a>
+        <a class="pft" href="${WEB}" target="_blank" rel="noopener" style="--t:#effaf3;--c:#1f8a4c;--sh:#1f8a4c55"><span class="pfi">🌐</span><b>موقع الشيخ</b><small>دروس وأعمال</small></a>
+        <a class="pft" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--t:#fdf1f6;--c:linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9);--sh:#e1306c55"><span class="pfi">📷</span><b>انستغرام</b><small><bdi>alaa.almotory</bdi></small></a>
+        <a class="pft" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--t:#f3f3f3;--c:#111;--sh:#0005"><span class="pfi">♪</span><b>تيك توك</b><small><bdi>jannati_iq.5</bdi></small></a>
       </div></div>
     <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,

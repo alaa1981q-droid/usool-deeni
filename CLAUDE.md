@@ -391,3 +391,6 @@ Owner: adults play the app more than kids; add his adult book «دروس في ا
 
 ## v40.2 (2026-12-09) — «تابعونا» بشكل هادئ
 Owner screenshot: the big coloured tiles in «تابعونا» (parents page) looked childish. parent.js: now ONE white list like «الإعدادات» (`.pso` rows: small brand-coloured icon square `.psi`, title, handle, ‹) — YouTube, مكتبة الشيخ، موقع الشيخ، انستغرام، تيك توك; card header neutral grey-green; latest-video card `.pyv` softer (thin border). `.plk` CSS kept but unused.
+
+## v40.5 (2026-12-09) — «تابعونا» الشكل ١
+Owner said the v40.2 plain list was not pretty either; shown 3 mockups, he picked #1: parent.js `.pfol` card (white header + «على كل المنصّات»), `.pfg` grid — YouTube `.pft.wide` full row, then 2×2 soft-tinted tiles (`--t` tint, `.pfi` brand-coloured rounded icon). Not the old loud gradient tiles (too childish) and not the plain list.
