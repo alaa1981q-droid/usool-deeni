@@ -363,3 +363,6 @@ Owner: the app is not a book → never «تأليف» for the app. Home `#cpLine
 
 ## v39.5 (2026-12-08) — أسماء الأبطال تبين
 Owner screenshot: the subscribers' tree hid the hero boards in «حديقة الأبطال». mujassam.js (admin city): «شجرة المشتركين» moved from [-23,-39] (in front of the boards, road side) to [-35.6,-45.8] (behind/south-west of the garden, still in ADMZ); title «🏅 حديقة الأبطال» raised to 6.3, and under it ONE sprite board (depthTest off, always facing the camera, drawn above trees) with the 3 lines «🥇/🥈/🥉 name» (or «مكانك هنا!»). citycheck both modes: 0.
+
+## v39.6 (2026-12-09) — لوحات الأبطال أنيقة ومتدرّجة
+Owner screenshot: «خليهم بس تحت، واضحين، أناقة: الأول مميز والثاني أقل والثالث أقل». mujassam.js حديقة الأبطال: the floating sprite list (v39.5) is removed; names only on the podium boards (`RK`, `rkMat`): 1st gold gradient 2.7×2.0 with gold posts/balls + a 3D gold crown with red gems on top, 2nd silver 2.2×1.6, 3rd bronze 2.0×1.45 (wooden posts, coloured balls); framed rounded canvas: medal, big name, «بطل الأسبوع الأول/الثاني/الثالث»; slightly emissive by day (.22), brighter at night. Title sprite at 5.6.

@@ -782,18 +782,27 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       box(9,.08,7,M(night?0x3f7d3a:0x86d66e),0,.04,0,G);box(.9,.1,7,M(night?0x9a8a70:0xe8d6aa),3.6,.06,0,G);
       [[-4.5,0,.5,7],[0,-3.5,9,.5],[0,3.5,9,.5]].forEach(([x,z,w,d])=>box(w,.6,d,hedge,x,.3,z,G));
       const H=heroTop(),MD=['🥇','🥈','🥉'],PC=[0xffd23f,0xd9dde4,0xe0995a];
-      [[0,0],[1,-2.35],[2,2.35]].forEach(([i,z])=>{const h=[.9,.6,.4][i],r=H[i];box(1.7,h,1.7,M(PC[i],{metalness:.25,roughness:.4}),-1.2,h/2,z,G);
-        [-.95,.95].forEach(k=>add(new T.CylinderGeometry(.06,.06,2.4,6),wd,-1.25,h+1.2,z+k*.97,G));
-        const pl=new T.Mesh(new T.PlaneGeometry(2.0,1.5),board([[MD[i],'900 54px system-ui',46],[r?String(r.nick||'').slice(0,14):'مكانك هنا!','900 34px system-ui',112],[r?'بطل الأسبوع':'اعمل الخير ✨','700 24px system-ui',160]],'#fffaf0','#3b2a00'));
-        pl.position.set(-1.17,h+1.55,z);pl.rotation.y=Math.PI/2;G.add(pl)});
+      // (v39.6) لوحات المنصّة أنيقة ومتدرّجة: الأول ذهبي أكبر بتاج، الثاني فضي، الثالث برونزي أصغر (لا لوحة طائرة فوقها)
+      const RK=[{w:2.7,h:2.0,g:['#fff6d0','#ffd45a'],f:'#b8860b',f2:'#fff1a8',n:'#5a3a00',s:'⭐ بطل الأسبوع الأول ⭐',fs:64},
+                {w:2.2,h:1.6,g:['#ffffff','#d5dbe4'],f:'#8a94a3',f2:'#f4f6f9',n:'#2f3640',s:'بطل الأسبوع الثاني',fs:56},
+                {w:2.0,h:1.45,g:['#fff1e4','#e8b183'],f:'#a0582a',f2:'#ffe2c8',n:'#4a2508',s:'بطل الأسبوع الثالث',fs:54}];
+      const rkMat=(i,r)=>{const o=RK[i],c=document.createElement('canvas');c.width=512;c.height=Math.round(512*o.h/o.w);const W=512,Hh=c.height,x=c.getContext('2d');
+        const rr=(p,q,w,h,rd)=>{x.beginPath();if(x.roundRect)x.roundRect(p,q,w,h,rd);else x.rect(p,q,w,h)};
+        x.fillStyle=o.f;rr(0,0,W,Hh,46);x.fill();const gr=x.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,o.g[0]);gr.addColorStop(1,o.g[1]);x.fillStyle=gr;rr(14,14,W-28,Hh-28,34);x.fill();
+        x.strokeStyle=o.f2;x.lineWidth=5;rr(26,26,W-52,Hh-52,26);x.stroke();
+        x.textAlign='center';x.textBaseline='middle';try{x.direction='rtl'}catch(e){}
+        x.font='900 '+(i?70:84)+'px system-ui,"Segoe UI",sans-serif';x.fillText(MD[i],W/2,Hh*.24);
+        x.fillStyle=o.n;x.shadowColor='rgba(255,255,255,.9)';x.shadowBlur=6;x.font='900 '+o.fs+'px system-ui,"Segoe UI",sans-serif';x.fillText(r?String(r.nick||'').slice(0,14):'مكانك هنا!',W/2,Hh*.55,W-70);
+        x.shadowBlur=0;x.globalAlpha=.85;x.font='800 '+(i?28:32)+'px system-ui,"Segoe UI",sans-serif';x.fillText(r?o.s:'اعمل الخير ✨',W/2,Hh*.81,W-80);x.globalAlpha=1;
+        const t=new T.CanvasTexture(c);return new T.MeshStandardMaterial({map:t,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:night?.55:.22})};
+      [[0,0],[1,-2.5],[2,2.5]].forEach(([i,z])=>{const h=[.9,.6,.4][i],r=H[i],o=RK[i];box(1.7,h,1.7,M(PC[i],{metalness:.35,roughness:.35}),-1.2,h/2,z,G);
+        const po=i?wd:gd,ph=o.h+.9;[-1,1].forEach(k=>{add(new T.CylinderGeometry(.07,.07,ph,8),po,-1.25,h+ph/2,z+k*(o.w/2+.04),G);add(new T.SphereGeometry(.12,10,8),i?M(PC[i],{metalness:.4,roughness:.3}):gd,-1.25,h+ph+.08,z+k*(o.w/2+.04),G)});
+        const pl=new T.Mesh(new T.PlaneGeometry(o.w,o.h),rkMat(i,r));pl.position.set(-1.17,h+.9+o.h/2-.1,z);pl.rotation.y=Math.PI/2;G.add(pl);
+        if(!i){const cr=new T.Group();cr.position.set(-1.2,h+.9+o.h+.28,z);G.add(cr);add(new T.CylinderGeometry(.34,.38,.22,14,1,true),M(0xf0bf2a,{metalness:.3,roughness:.35,side:T.DoubleSide}),0,0,0,cr);
+          for(let k=0;k<5;k++){const a=k/5*Math.PI*2;add(new T.ConeGeometry(.08,.26,6),gd,Math.cos(a)*.34,.22,Math.sin(a)*.34,cr);add(new T.SphereGeometry(.05,8,6),M(0xff3b5c,{metalness:.2,roughness:.3}),Math.cos(a)*.37,.04,Math.sin(a)*.37,cr)}}});
       [[2.6,-3],[2.6,3]].forEach(([x,z])=>{add(new T.CylinderGeometry(.06,.06,1.6,6),M(0x333333),x,.8,z,G);const b=add(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color:night?0xffe08a:0xfff6d8}),x,1.65,z,G);b.castShadow=false});
       for(let k=0;k<10;k++){const a=k*1.7,x=-3.6+(k%5)*.15,z=-3+k*.65;add(new T.SphereGeometry(.12,8,6),M([0xff4f7a,0xffd23f,0xc58bff,0xff8c42][k%4]),x+.2,.18,z,G)}
-      lbl(G,'🏅 حديقة الأبطال',6.3,'#8a5a00');
-      // (v39.5) لوحة أسماء الأبطال الثلاثة تحت العنوان: تواجه الكاميرا دائمًا وتُرسم فوق كل شيء (الشجر لا يغطّيها)
-      {const c=document.createElement('canvas');c.width=512;c.height=300;const x=c.getContext('2d');x.fillStyle='rgba(255,250,235,.97)';x.strokeStyle='#d8c58a';x.lineWidth=8;
-        x.beginPath();if(x.roundRect)x.roundRect(4,4,504,292,40);else x.rect(4,4,504,292);x.fill();x.stroke();x.textAlign='center';x.textBaseline='middle';try{x.direction='rtl'}catch(e){}
-        [0,1,2].forEach(i=>{const r=H[i];x.fillStyle=['#8a5a00','#4a4f57','#8a4a1a'][i];x.font='800 '+(i?50:56)+'px system-ui,"Segoe UI",sans-serif';x.fillText(MD[i]+' '+(r?String(r.nick||'').slice(0,14):'مكانك هنا!'),256,58+i*92,470)});
-        const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sp.scale.set(3.4,2.0,1);sp.renderOrder=10;sp.position.set(0,4.55,0);G.add(sp)}}
+      lbl(G,'🏅 حديقة الأبطال',5.6,'#8a5a00')}
     // 🏛️ مضيف الشيخ: ديوان بقناطر وقبّة خضراء، بابه نحو الشارع، سجّادة ومقاعد
     {const G=new T.Group();G.position.set(-30,0,-51);G.userData.act='shkM';S.add(G);
       const wall=M(night?0xcdbf9e:0xf4e7c8),arch=M(night?0x2a2a2a:0x5b3a1e),grn=M(0x1f8a5a,{metalness:.3,roughness:.4});
