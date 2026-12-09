@@ -280,6 +280,8 @@ if(me())save=me().s||{};
 if(APP)store(); // يحفظ لاعب الحساب (ونجومه المنقولة) من أول فتح
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* العمر: اللعبة للأشبال من ٩ سنين فما فوق (طلب الشيخ). أقلّ من ٩ لا يدخل المعارك. ٩–١١ مستوى سهل، ١٣+ يقدر يختار «وضع القائد» */
+/* (v40.8) الشيخ: «القوانين ما تنطبق على المدير» — حساب المدير (usul5_adm من «جنّتي»، يُضبط بعد فحص admins/$uid في Firebase) يرى كل الغزوات مفتوحة وبلا شرط العمر */
+const ADM=(()=>{try{return localStorage.getItem('usul5_adm')==='1'}catch(e){return false}})();
 const MINAGE=9,AGES=[6,7,8,9,10,11,12,13,14,15,16,17,18,19];
 const ageTxt=a=>a>=19?'١٩+':AR(a);
 const agesHTML=sel=>`<div class="ages" id="pAge">${AGES.map(a=>`<button data-g="${a}" class="${a===sel?'on':''}">${ageTxt(a)}</button>`).join('')}</div>`;
@@ -488,7 +490,7 @@ const BATTLES=[
 BATTLES[0].val='الشورى: النزول عند الآبار';BATTLES[1].val='الطاعة: الرماة فوق الجبل في البداية';
 const PLAY=BATTLES.filter(b=>!b.lock);
 const prevPlay=b=>{const i=BATTLES.indexOf(b);for(let j=i-1;j>=0;j--)if(!BATTLES[j].lock)return BATTLES[j];return null};
-const isOpen=b=>{if(b.lock)return false;if((save[b.id]||0)>=1)return true;const p=prevPlay(b);return !p||(save[p.id]||0)>=1}; // (v12) ما لعبه الطفل من قبل يبقى مفتوحًا
+const isOpen=b=>{if(b.lock)return false;if(ADM)return true;if((save[b.id]||0)>=1)return true;const p=prevPlay(b);return !p||(save[p.id]||0)>=1}; // (v12) ما لعبه الطفل من قبل يبقى مفتوحًا
 const nextPlay=b=>BATTLES.slice(BATTLES.indexOf(b)+1).find(x=>!x.lock);
 
 /* ===================== (v28) تحدّي اليوم، الرتب، الذكر، نداء القائد، المراجعة ===================== */
@@ -567,11 +569,11 @@ function menu(){
   const p=me(),n=pStars(p);
   $('meBox').innerHTML=`<span class="av">${p.av}</span><div><b>${esc(p.nm)}</b><small>${rank(n)} · ⭐ ${AR(n)} من ${AR(BATTLES.filter(b=>!b.lock).length*3)}${p.age?' · '+ageTxt(p.age)+' سنة':''}</small></div>`;
   const appBtn=FROMAPP?`<button class="bt plain" id="bApp" style="width:100%">🏡 رجوع إلى «جنّتي الصغيرة»</button>`:'';
-  if(APP&&!p.age){ // التطبيق لم يسأل عمره بعد
+  if(APP&&!p.age&&!ADM){ // التطبيق لم يسأل عمره بعد
     $('meExtra').innerHTML=`<div class="gate"><div class="big">🎂</div>اختر عمرك في «جنّتي الصغيرة» أولًا، ثم ارجع إلى الميادين.</div>
       <a class="bt gold" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="../index.html">🏡 اذهب واختر عمرك</a>`;
     $('cards').innerHTML='';$('dChal').innerHTML='';return}
-  if((p.age||0)<MINAGE){ // أقل من ٩ سنين: لا يدخل المعارك
+  if((p.age||0)<MINAGE&&!ADM){ // أقل من ٩ سنين: لا يدخل المعارك
     $('meExtra').innerHTML=`<div class="gate"><div class="big">🦁</div>«ميادين النصر» للأشبال من ٩ سنين فما فوق.<br>اكبر شويّة يا ${esc(p.nm)} وتعال قُد الجيش إن شاء الله 🌱<br>والآن اقرأ قصص الأنبياء والعب في «ركن الصغار» في تطبيق «جنّتي الصغيرة».</div>
       <a class="bt gold" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="../index.html">🏡 اذهب إلى «جنّتي الصغيرة»</a>`;
     $('cards').innerHTML='';$('dChal').innerHTML='';return}
@@ -580,7 +582,7 @@ function menu(){
     <button class="bt gold" id="bRank" style="flex:1">${RANKS[rankI(n)][2]} رتبتي: ${RANKS[rankI(n)][1]}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٩</div>`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">${ADM?'👑 وضع المدير: كل الغزوات مفتوحة · ':''}إصدار اللعبة ٣٠</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;$('bRank').onclick=ranksModal;dChal();if(window.TMAP)TMAP.show();if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
@@ -616,7 +618,7 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 /* ===================== حالة اللعب ===================== */
 let G=null;
 function start(b){
-  const P=me();if(!P||(P.age||0)<MINAGE||!isOpen(b)){menu();return}
+  const P=me();if(!P||((P.age||0)<MINAGE&&!ADM)||!isOpen(b)){menu();return}
   P.t=Date.now();store(); // آخر لعب (تراه الإدارة)
   if(b.id==='khandaq'&&startKh(b))return; // (v40.7) ميدان الخندق الجديد: يمشي الطفل ببطله ويقرأ ويحفر
   let id=0;
