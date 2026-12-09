@@ -148,7 +148,7 @@ function tips(d){
 const LIB='https://alaa1981q-droid.github.io/usool-deeni/maktaba/',WEB='https://alaa1981q-droid.github.io/usool-deeni/mawqi/';
 const pHead=(t,sub,back)=>`<div class="phd">${back?'<button class="phx" id="pgBack" aria-label="رجوع">→</button>':'<button class="phx" data-close aria-label="إغلاق">✕</button>'}<div class="pht"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span class="phe">👨‍👩‍👧</span></div>`;
 /* v40.1 (owner: «صفحة الأهل اريدها اجمل رتبها»): الصفحة صارت بطاقات مرتّبة:
-   ملخّص الطفل ← لطفلي ← للكبار (كتاب العقيدة حسب مذهب العائلة + اختبار الكبار للجعفري فقط) ← الإعدادات ← تابعونا. */
+   v40.6 ترتيب الشيخ: ملخّص الطفل ← طريقة صلاة العائلة ← للكبار (دروس في العقيدة) ← لطفلي (مهمة + تذكير) ← تابعونا ← الإعدادات. */
 function home(){
   const d=data(),gps=window.Adhan&&Adhan.gps,low=window.isLow&&isLow(),B=kBook(),kb=kBest();
   modal(`<div id="pgFull">${pHead('صفحة الأهل','لمتابعة '+esc2(d.name)+' وإعدادات التطبيق')}
@@ -156,20 +156,17 @@ function home(){
       <span class="phn"><b>${esc2(d.name)}</b><small>هذا الأسبوع</small></span>
       <span class="phs"><i><b>${ar(d.active)}</b>أيام نشاط</i><i><b>${ar(d.q)}</b>سؤالًا</i><i><b>${ar(d.acc)}٪</b>صحيح</i></span>
       <span class="phl">📊 التقرير الكامل ونصائح لكم ‹</span></button>
-    <div class="pcard" style="--k:#1f9a66;--kb:#e3f6e9"><div class="pch"><span>🌱</span>لطفلي</div>
-      <div class="pgrid">
-        <button class="ptile" id="pgTask" style="--c:#fff4d6;--d:#efd48a"><span>📝</span>مهمة لطفلي<small>اكتبوا له مهمة اليوم</small></button>
-        <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
+    <div class="pcard" style="--k:#1f6b46;--kb:#e3f6e9"><div class="plist">
+        <button class="psw" id="pgMdh"><span class="pi">🕌</span><span class="pt"><b>طريقة صلاة العائلة: المذهب ${mName()}</b><small>الوضوء والصلاة والأسئلة والكتاب على طريقتكم</small></span><i class="on">تغيير</i></button>
       </div></div>
     <div class="pcard" style="--k:#2b4590;--kb:#eef3ff"><div class="pch"><span>📖</span>للكبار<small>للمذهب ${mName()}</small></div>
       <button class="pbook" id="pgKib"><span class="pbc">📖</span><span class="pt"><b>${B.t}</b><small>${B.by}</small><em>${B.sub}</em></span><span class="pa">‹</span></button>
       ${B.q?`<button class="pquiz" id="pgKq"><span>🧠</span><span class="pt"><b>اختبر نفسك — للكبار</b><small>${kb.n?'أفضل نتائجك: '+ar(kb.n)+' فصول · '+ar(kb.p)+'٪':'أسئلة من الكتاب، لكل فصل'}</small></span><span class="pa">‹</span></button>`:''}
     </div>
-    <div class="pcard" style="--k:#6b5a2a;--kb:#fbf6ea"><div class="pch"><span>⚙️</span>الإعدادات</div>
-      <div class="plist">
-        <button class="psw" id="pgMdh"><span class="pi">🕌</span><span class="pt"><b>طريقة صلاة العائلة: المذهب ${mName()}</b><small>الوضوء والصلاة والأسئلة والكتاب على طريقتكم</small></span><i class="on">تغيير</i></button>
-        <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
-        <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
+    <div class="pcard" style="--k:#1f9a66;--kb:#e3f6e9"><div class="pch"><span>🌱</span>لطفلي</div>
+      <div class="pgrid">
+        <button class="ptile" id="pgTask" style="--c:#fff4d6;--d:#efd48a"><span>📝</span>مهمة لطفلي<small>اكتبوا له مهمة اليوم</small></button>
+        <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
       </div></div>
     <div class="pcard pfol" style="--k:#1f4d38;--kb:#e6efe9"><div class="pch"><span>🔗</span>تابعونا<small>على كل المنصّات</small></div>
       <div id="pgYt"></div>
@@ -179,6 +176,11 @@ function home(){
         <a class="pft" href="${WEB}" target="_blank" rel="noopener" style="--t:#effaf3;--c:#1f8a4c;--sh:#1f8a4c55"><span class="pfi">🌐</span><b>موقع الشيخ</b><small>دروس وأعمال</small></a>
         <a class="pft" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--t:#fdf1f6;--c:linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9);--sh:#e1306c55"><span class="pfi">📷</span><b>انستغرام</b><small><bdi>alaa.almotory</bdi></small></a>
         <a class="pft" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--t:#f3f3f3;--c:#111;--sh:#0005"><span class="pfi">♪</span><b>تيك توك</b><small><bdi>jannati_iq.5</bdi></small></a>
+      </div></div>
+    <div class="pcard" style="--k:#6b5a2a;--kb:#fbf6ea"><div class="pch"><span>⚙️</span>الإعدادات</div>
+      <div class="plist">
+        <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
+        <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
       </div></div>
     <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,

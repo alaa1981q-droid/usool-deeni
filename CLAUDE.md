@@ -394,3 +394,4 @@ Owner screenshot: the big coloured tiles in «تابعونا» (parents page) lo
 
 ## v40.5 (2026-12-09) — «تابعونا» الشكل ١
 Owner said the v40.2 plain list was not pretty either; shown 3 mockups, he picked #1: parent.js `.pfol` card (white header + «على كل المنصّات»), `.pfg` grid — YouTube `.pft.wide` full row, then 2×2 soft-tinted tiles (`--t` tint, `.pfi` brand-coloured rounded icon). Not the old loud gradient tiles (too childish) and not the plain list.
+- v40.6: owner reordered the parents page: report → family prayer way (madhhab, own card) → للكبار (دروس في العقيدة) → لطفلي (task + reminder) → تابعونا → الإعدادات (GPS, simple phones) last.
