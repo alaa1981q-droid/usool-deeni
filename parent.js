@@ -61,6 +61,28 @@ css.textContent=`
 .plk span{font-size:28px}.plk small{font-size:11.5px;font-weight:700;opacity:.9;direction:rtl}.plk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
 .pkb{background:#eef3ff;border:2px solid #c7d4f3;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;color:#2b3a72;margin:4px 0 10px;line-height:1.7}
 .pls{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:#fff;border:2px solid #c7d4f3;box-shadow:0 4px 0 #c7d4f3;text-decoration:none;color:#24336e;font-size:16px}.pls b{flex:1}.pls .pn{min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#3a5fb0,#24336e);color:#fff;font-weight:900}.pls .pa{font-size:24px;font-weight:900;color:#8a9bc8}.pls:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d4f3}
+.phero{display:block;width:100%;font:inherit;text-align:right;cursor:pointer;border:0;border-radius:22px;padding:14px 14px 10px;color:#fff;background:linear-gradient(150deg,#3fbf6f,#14794f);box-shadow:0 5px 0 #0e5a3a,0 10px 18px #0e5a3a33}
+.phero:active{transform:translateY(3px);box-shadow:0 2px 0 #0e5a3a}
+.phn{display:flex;align-items:baseline;gap:8px}.phn b{font-size:21px}.phn small{font-size:13px;font-weight:700;opacity:.9}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px}.phs i{font-style:normal;background:#ffffff26;border-radius:14px;padding:6px 4px;text-align:center;font-size:12px;font-weight:800}.phs i b{display:block;font-size:22px;line-height:1.3}
+.phl{display:block;text-align:center;font-size:14px;font-weight:900;background:#ffffff2e;border-radius:12px;padding:7px}
+.pcard{margin-top:14px;background:#fff;border-radius:20px;padding:10px 10px 12px;border:2px solid var(--kb);box-shadow:0 4px 0 var(--kb),0 8px 16px #0001}
+.pch{display:flex;align-items:center;gap:7px;margin:-10px -10px 10px;padding:9px 12px;border-radius:18px 18px 0 0;background:var(--kb);color:var(--k);font-weight:900;font-size:16.5px}.pch span{font-size:20px}.pch small{margin-inline-start:auto;font-size:12px;font-weight:800;opacity:.8}
+.pcard .plist{border:0;border-radius:14px}.pcard .psw{padding:10px 4px}
+.pbook{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:right;cursor:pointer;border:0;border-radius:18px;padding:12px;color:#fff;background:linear-gradient(150deg,#3a5fb0,#24336e);box-shadow:0 5px 0 #18224d,0 10px 16px #0003}
+.pbook:active{transform:translateY(3px);box-shadow:0 2px 0 #18224d}.pbook .pbc{font-size:34px;flex:none;width:52px;height:64px;display:grid;place-items:center;border-radius:8px 14px 14px 8px;background:linear-gradient(160deg,#e3bf6a,#b58a2c);box-shadow:inset 4px 0 0 #0002}
+.pbook .pt{flex:1;min-width:0}.pbook b{display:block;font-size:17px}.pbook small{display:block;font-size:12.5px;font-weight:700;opacity:.9}.pbook em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e3bf6a;margin-top:2px}.pbook .pa,.pquiz .pa{font-size:28px;font-weight:900}
+.pquiz{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;font:inherit;text-align:right;cursor:pointer;border:2px solid #f0c95a;border-radius:18px;padding:11px 12px;background:#fff8e1;color:#6b4a00;box-shadow:0 4px 0 #f0c95a}
+.pquiz:active{transform:translateY(3px);box-shadow:0 1px 0 #f0c95a}.pquiz>span:first-child{font-size:30px}.pquiz .pt{flex:1}.pquiz b{display:block;font-size:16px}.pquiz small{display:block;font-size:12.5px;font-weight:700;color:#8a6d22}
+.pls-w{display:grid;gap:8px}button.pls{width:100%;font:inherit;text-align:right;cursor:pointer}.pls b small{display:block;font-size:12px;color:#6b7aa6}
+.pscore{flex:none;font-size:13px;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef1ef;color:#5b6b63}.pscore.g{background:#1fa463;color:#fff}.pscore.y{background:#f3c64c;color:#5a4300}
+.kqbar{height:8px;border-radius:8px;background:#e3e8f5;overflow:hidden;margin:2px 0 12px}.kqbar i{display:block;height:100%;background:linear-gradient(90deg,#3a5fb0,#24336e)}
+.kqq{background:#fff;border:2px solid #c7d4f3;border-radius:18px;padding:14px;font-size:18px;font-weight:800;color:#1f2a4d;line-height:1.8}
+.kqo{display:grid;gap:8px;margin-top:10px}.kqb{font:inherit;font-size:16px;font-weight:800;text-align:right;padding:12px 14px;border-radius:16px;border:2px solid #d5dcee;background:#fff;color:#24336e;box-shadow:0 4px 0 #d5dcee;cursor:pointer}
+.kqb:active{transform:translateY(3px);box-shadow:0 1px 0 #d5dcee}.kqb.ok{background:#e3f6e9;border-color:#1fa463;box-shadow:0 4px 0 #1fa463;color:#0e5a3a}.kqb.no{background:#fde8e8;border-color:#d64545;box-shadow:0 4px 0 #d64545;color:#8a1f1f}.kqb:disabled{cursor:default}
+.kqx{margin:12px 0 10px;padding:12px;border-radius:16px;font-size:15px;line-height:1.8}.kqx.g{background:#e3f6e9;color:#0e5a3a}.kqx.r{background:#fff4e5;color:#7a4a00}.kqx p{margin:6px 0 0;font-weight:700}
+#kqE .btn{width:100%}
+.kqres{text-align:center;background:#fff;border-radius:22px;padding:18px;margin-bottom:12px;border:2px solid #c7d4f3}.kqres div{font-size:56px}.kqres b{display:block;font-size:24px;color:#24336e}.kqres span{display:block;font-size:34px;font-weight:900;color:#1fa463}.kqres p{font-weight:700;margin:6px 0 0}
 .ppriv{display:block;text-align:center;font-size:13.5px;font-weight:700;color:var(--muted);margin:14px 0 2px}
 .pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pstats div{background:var(--c);border-radius:18px;padding:12px 8px;text-align:center;font-weight:800;font-size:13.5px;color:#3a4a42;border-bottom:4px solid var(--d)}
 .pstats b{display:block;font-size:30px;line-height:1.2;color:var(--d)}.pstats b small{font-size:15px}
@@ -113,46 +135,102 @@ function tips(d){
 /* v34.6 صفحة الأهل بملء شاشة الموبايل: واجهة مرتّبة بمربعات، وتفاصيل التقرير داخل «📊 تقرير الأسبوع» فقط */
 const LIB='https://alaa1981q-droid.github.io/usool-deeni/maktaba/',WEB='https://alaa1981q-droid.github.io/usool-deeni/mawqi/';
 const pHead=(t,sub,back)=>`<div class="phd">${back?'<button class="phx" id="pgBack" aria-label="رجوع">→</button>':'<button class="phx" data-close aria-label="إغلاق">✕</button>'}<div class="pht"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span class="phe">👨‍👩‍👧</span></div>`;
+/* v40.1 (owner: «صفحة الأهل اريدها اجمل رتبها»): الصفحة صارت بطاقات مرتّبة:
+   ملخّص الطفل ← لطفلي ← للكبار (كتاب العقيدة حسب مذهب العائلة + اختبار الكبار للجعفري فقط) ← الإعدادات ← تابعونا. */
 function home(){
-  const d=data(),gps=window.Adhan&&Adhan.gps,low=window.isLow&&isLow();
+  const d=data(),gps=window.Adhan&&Adhan.gps,low=window.isLow&&isLow(),B=kBook(),kb=kBest();
   modal(`<div id="pgFull">${pHead('صفحة الأهل','لمتابعة '+esc2(d.name)+' وإعدادات التطبيق')}
-    <button class="prep" id="pgRep"><span class="pi">📊</span><span class="pt"><b>تقرير ${esc2(d.name)} هذا الأسبوع</b><small>النشاط، الأسئلة، الصلاة، الحفظ، ونصائح لكم</small></span><span class="pa">‹</span></button>
-    <div class="psec">🌱 لطفلي</div>
-    <div class="pgrid">
-      <button class="ptile" id="pgTask" style="--c:#fff4d6;--d:#efd48a"><span>📝</span>مهمة لطفلي<small>اكتبوا له مهمة اليوم</small></button>
-      <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
-      <button class="ptile wide" id="pgMdh" style="--c:#e3f6e9;--d:#a9dcb8"><span>🕌</span>طريقة صلاة العائلة: المذهب ${mName()}<small>الوضوء والصلاة والأسئلة على طريقة عائلتكم ✏️</small></button>
+    <button class="phero" id="pgRep">
+      <span class="phn"><b>${esc2(d.name)}</b><small>هذا الأسبوع</small></span>
+      <span class="phs"><i><b>${ar(d.active)}</b>أيام نشاط</i><i><b>${ar(d.q)}</b>سؤالًا</i><i><b>${ar(d.acc)}٪</b>صحيح</i></span>
+      <span class="phl">📊 التقرير الكامل ونصائح لكم ‹</span></button>
+    <div class="pcard" style="--k:#1f9a66;--kb:#e3f6e9"><div class="pch"><span>🌱</span>لطفلي</div>
+      <div class="pgrid">
+        <button class="ptile" id="pgTask" style="--c:#fff4d6;--d:#efd48a"><span>📝</span>مهمة لطفلي<small>اكتبوا له مهمة اليوم</small></button>
+        <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
+      </div></div>
+    <div class="pcard" style="--k:#2b4590;--kb:#eef3ff"><div class="pch"><span>📖</span>للكبار<small>للمذهب ${mName()}</small></div>
+      <button class="pbook" id="pgKib"><span class="pbc">📖</span><span class="pt"><b>${B.t}</b><small>${B.by}</small><em>${B.sub}</em></span><span class="pa">‹</span></button>
+      ${B.q?`<button class="pquiz" id="pgKq"><span>🧠</span><span class="pt"><b>اختبر نفسك — للكبار</b><small>${kb.n?'أفضل نتائجك: '+ar(kb.n)+' فصول · '+ar(kb.p)+'٪':'أسئلة من الكتاب، لكل فصل'}</small></span><span class="pa">‹</span></button>`:''}
     </div>
-    <div class="psec">📖 للكبار</div>
-    <button class="prep" id="pgKib" style="background:linear-gradient(160deg,#3a5fb0,#24336e);box-shadow:0 5px 0 #18224d,0 10px 16px #0003"><span class="pi">📖</span><span class="pt"><b>دروس في العقيدة</b><small>11 فصلًا تشرح الأصول الخمسة — اقرؤوها من هنا</small></span><span class="pa">‹</span></button>
-    <div class="psec">⚙️ الإعدادات</div>
-    <div class="plist">
-      <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
-      <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
-    </div>
-    <div class="psec">🔗 تابعونا</div>
-    <div id="pgYt"></div>
-    <div class="pgrid">
-      <a class="plk" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener" style="--g:#ff5a4f,#e2231a;--s:#a5140e"><span>📺</span>قناتنا على YouTube<small>شرح التطبيق ودروس الكتاب</small></a>
-      <a class="plk" href="${LIB}" target="_blank" rel="noopener" style="--g:#24336e,#0d1530;--s:#050a1c;color:#e3bf6a"><span>📚</span>مكتبة الشيخ<small>كتب للقراءة والتحميل مجانًا</small></a>
-      <a class="plk" href="${WEB}" target="_blank" rel="noopener" style="--g:#3bb46e,#1f8a4c;--s:#14603a"><span>🌐</span>موقع الشيخ<small>دروس وأعمال الشيخ</small></a>
-      <a class="plk" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--g:#f9a03f,#e1306c 55%,#8a3ab9;--s:#8e1f50"><span>📸</span>انستغرام<small>alaa.almotory</small></a>
-      <a class="plk wide" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--g:#3a3a3a,#111;--s:#000"><span>🎵</span>تيك توك<small>jannati_iq.5</small></a>
-    </div>
+    <div class="pcard" style="--k:#6b5a2a;--kb:#fbf6ea"><div class="pch"><span>⚙️</span>الإعدادات</div>
+      <div class="plist">
+        <button class="psw" id="pgMdh"><span class="pi">🕌</span><span class="pt"><b>طريقة صلاة العائلة: المذهب ${mName()}</b><small>الوضوء والصلاة والأسئلة والكتاب على طريقتكم</small></span><i class="on">تغيير</i></button>
+        <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
+        <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
+      </div></div>
+    <div class="pcard" style="--k:#b0322a;--kb:#fff1ef"><div class="pch"><span>🔗</span>تابعونا</div>
+      <div id="pgYt"></div>
+      <div class="pgrid">
+        <a class="plk wide" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener" style="--g:#ff5a4f,#e2231a;--s:#a5140e"><span>📺</span>قناتنا على YouTube<small>شرح التطبيق ودروس الكتاب</small></a>
+        <a class="plk" href="${LIB}" target="_blank" rel="noopener" style="--g:#24336e,#0d1530;--s:#050a1c;color:#e3bf6a"><span>📚</span>مكتبة الشيخ<small>كتب مجانًا</small></a>
+        <a class="plk" href="${WEB}" target="_blank" rel="noopener" style="--g:#3bb46e,#1f8a4c;--s:#14603a"><span>🌐</span>موقع الشيخ<small>دروس وأعمال</small></a>
+        <a class="plk" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--g:#f9a03f,#e1306c 55%,#8a3ab9;--s:#8e1f50"><span>📸</span>انستغرام<small>alaa.almotory</small></a>
+        <a class="plk" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--g:#3a3a3a,#111;--s:#000"><span>🎵</span>تيك توك<small>jannati_iq.5</small></a>
+      </div></div>
     <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,
-    ()=>{$('#modalIn').scrollTop=0;ytLast();$('#pgRep').onclick=report;$('#pgKib').onclick=kibar;$('#pgMdh').onclick=()=>mPick(home);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};
+    ()=>{$('#modalIn').scrollTop=0;ytLast();$('#pgRep').onclick=report;$('#pgKib').onclick=kibar;if($('#pgKq'))$('#pgKq').onclick=kQuizList;$('#pgMdh').onclick=()=>mPick(home);
+      $('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};
       $('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};
       $('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
         document.documentElement.classList.toggle('lowfx',on);const i=$('#pgLow i');i.textContent=on?'شغّال':'مطفأ';i.className=on?'on':''}})}
-/* v40.0 (owner): «للكبار» — دروس في العقيدة (11 فصلًا، موقع الشيخ) تُقرأ من الرابط، لا PDF. كل فصل يفتح الموقع على الدرس نفسه (#aqida-N). */
+/* v40.0/40.1 «للكبار»: الجعفري = «دروس في العقيدة» للشيخ (11 فصلًا في موقعه، #aqida-N) + أسئلة الكبار.
+   بقية المذاهب: كتاب عقيدة موثوق عندهم (اختيار الشيخ 2026-12-09)، رابط يُقرأ مجانًا، بلا أسئلة. */
 const AQD=['الدين بين الأصول والفروع','إثبات وجود الله تعالى','التوحيد','التوحيد والعبادة','معرفة المعبود وعوالم الوجود','الواحد والأحد','الوحدانية بين الكفر والشرك','العدل','النبوّة','الإمامة','المعاد'];
-function kibar(){
-  modal(`<div id="pgFull">${pHead('📖 دروس في العقيدة','للكبار — شرح الأصول الخمسة، تأليف الشيخ علاء المطوري',1)}
+const TAHAWI='https://ar.wikisource.org/wiki/%D9%85%D8%AA%D9%86_%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%AF%D8%A9_%D8%A7%D9%84%D8%B7%D8%AD%D8%A7%D9%88%D9%8A%D8%A9';
+const KBOOK={
+  j:{t:'دروس في العقيدة',by:'تأليف الشيخ علاء المطوري',sub:'11 فصلًا تشرح الأصول الخمسة',q:1},
+  h:{t:'العقيدة الطحاوية',by:'الإمام أبو جعفر الطحاوي الحنفي (ت ٣٢١هـ)',sub:'متن عقيدة أهل السنة على مذهب أبي حنيفة وصاحبيه',url:TAHAWI},
+  m:{t:'مقدمة «الرسالة» في العقيدة',by:'الإمام ابن أبي زيد القيرواني المالكي (ت ٣٨٦هـ)',sub:'باب ما تنطق به الألسنة وتعتقده الأفئدة',url:'https://shamela.ws/book/11373/1'},
+  s:{t:'العقيدة الطحاوية',by:'الإمام أبو جعفر الطحاوي (ت ٣٢١هـ)',sub:'متن مختصر يقبله أهل السنة جميعًا',url:TAHAWI},
+  b:{t:'لمعة الاعتقاد',by:'الإمام ابن قدامة المقدسي الحنبلي (ت ٦٢٠هـ)',sub:'متن مختصر في عقيدة أهل السنة',url:'https://ar.wikisource.org/wiki/%D9%84%D9%85%D8%B9%D8%A9_%D8%A7%D9%84%D8%A7%D8%B9%D8%AA%D9%82%D8%A7%D8%AF_%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A_%D8%A5%D9%84%D9%89_%D8%B3%D8%A8%D9%8A%D9%84_%D8%A7%D9%84%D8%B1%D8%B4%D8%A7%D8%AF'}};
+const kBook=()=>{const B=KBOOK[mGet()]||KBOOK.j;return Object.assign({},B,{q:B.q&&kQs().length})};
+function kibar(){const B=kBook();
+  if(B.url){window.open(B.url,'_blank','noopener');return}
+  modal(`<div id="pgFull">${pHead('📖 '+B.t,B.by+' — للكبار',1)}
     <div class="pkb">اقرؤوها من هنا مباشرة، ما تحتاج تحميل. اضغط على أي فصل فينفتح في موقع الشيخ، وبيه «التالي» و«السابق».</div>
-    <div class="plist">${AQD.map((t,i)=>`<a class="pls" href="${WEB}#aqida-${i+1}" target="_blank" rel="noopener"><span class="pn">${i+1}</span><b>${t}</b><span class="pa">‹</span></a>`).join('')}</div>
+    <div class="pls-w">${AQD.map((t,i)=>`<a class="pls" href="${WEB}#aqida-${i+1}" target="_blank" rel="noopener"><span class="pn">${ar(i+1)}</span><b>${t}</b><span class="pa">‹</span></a>`).join('')}</div>
     <div class="nav"><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
     ()=>{$('#modalIn').scrollTop=0;$('#pgBack').onclick=home;$('#pgBack2').onclick=home})}
+/* اختبار الكبار: الأسئلة في kibar-q.js (window.KQ = [{l:رقم الفصل,q,o:[…],a:رقم الجواب,e:توضيح من الكتاب}]).
+   النتيجة تُحفظ وحدها في state.kib (أفضل نسبة لكل فصل)، ولا تدخل في نقاط الطفل ولا في تقريره. */
+const kQs=()=>{let p=0;try{if(/[?&]kq=1/.test(location.search))localStorage.setItem('kq_prev','1');p=localStorage.getItem('kq_prev')==='1'}catch(e){}return Array.isArray(window.KQ)&&(window.KQ_OK||p)?window.KQ:[]};
+function kBest(){const b=(state.kib&&state.kib.b)||{},v=Object.values(b);return {n:v.length,p:v.length?Math.round(v.reduce((a,x)=>a+x,0)/v.length):0,b}}
+function kQuizList(){const Q=kQs(),kb=kBest();
+  const rows=AQD.map((t,i)=>{const n=Q.filter(x=>x.l===i+1).length;if(!n)return '';const p=kb.b[i+1];
+    return `<button class="pls" data-kl="${i+1}"><span class="pn">${ar(i+1)}</span><b>${t}<small>${ar(n)} أسئلة</small></b><span class="pscore${p==null?'':p>=80?' g':' y'}">${p==null?'ابدأ':ar(p)+'٪'}</span></button>`}).join('');
+  modal(`<div id="pgFull">${pHead('🧠 اختبر نفسك — للكبار','أسئلة من كتاب «دروس في العقيدة»',1)}
+    <div class="pkb">اختاروا فصلًا وجاوبوا. بعد كل جواب يطلع التوضيح من الكتاب. النتيجة لكم وحدكم، وما تدخل بنقاط الطفل.</div>
+    <button class="pquiz" data-kl="0" style="margin-bottom:10px"><span>🏆</span><span class="pt"><b>الامتحان الشامل</b><small>${ar(Math.min(20,Q.length))} سؤالًا من كل الفصول</small></span><span class="pscore${kb.b[0]==null?'':kb.b[0]>=80?' g':' y'}">${kb.b[0]==null?'ابدأ':ar(kb.b[0])+'٪'}</span></button>
+    <div class="pls-w">${rows}</div>
+    <div class="nav"><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
+    ()=>{$('#modalIn').scrollTop=0;$('#pgBack').onclick=home;$('#pgBack2').onclick=home;
+      document.querySelectorAll('[data-kl]').forEach(b=>b.onclick=()=>kQuiz(+b.dataset.kl))})}
+function kQuiz(l){const all=kQs();let Q=l?all.filter(x=>x.l===l):all.slice().sort(()=>Math.random()-.5).slice(0,20);
+  if(!Q.length)return;Q=Q.map(x=>{const o=x.o.map((t,i)=>({t,ok:i===x.a})).sort(()=>Math.random()-.5);return Object.assign({},x,{oo:o})});
+  let i=0,ok=0;const ttl=l?'الفصل '+ar(l)+': '+AQD[l-1]:'الامتحان الشامل';
+  const show=()=>{const x=Q[i];
+    modal(`<div id="pgFull">${pHead('🧠 '+ttl,'سؤال '+ar(i+1)+' من '+ar(Q.length),1)}
+      <div class="kqbar"><i style="width:${Math.round(100*i/Q.length)}%"></i></div>
+      <div class="kqq">${x.q}</div>
+      <div class="kqo">${x.oo.map((o,j)=>`<button class="kqb" data-j="${j}">${o.t}</button>`).join('')}</div>
+      <div id="kqE"></div>
+      <div class="nav"><button class="btn sec" id="pgBack2">خروج</button></div></div>`,
+      ()=>{$('#modalIn').scrollTop=0;$('#pgBack').onclick=kQuizList;$('#pgBack2').onclick=kQuizList;
+        document.querySelectorAll('.kqb').forEach(b=>b.onclick=()=>{if($('#kqE').innerHTML)return;const j=+b.dataset.j,good=x.oo[j].ok;if(good)ok++;
+          document.querySelectorAll('.kqb').forEach((c,k)=>{c.disabled=true;if(x.oo[k].ok)c.classList.add('ok');else if(k===j)c.classList.add('no')});
+          $('#kqE').innerHTML=`<div class="kqx ${good?'g':'r'}"><b>${good?'✅ أحسنت':'❌ الجواب الصحيح مظلَّل بالأخضر'}</b>${x.e?`<p>📖 ${x.e}</p>`:''}</div><button class="btn" id="kqN">${i+1<Q.length?'السؤال التالي ←':'النتيجة 🏁'}</button>`;
+          $('#kqN').onclick=()=>{i++;i<Q.length?show():end()}})})};
+  const end=()=>{const p=Math.round(100*ok/Q.length);state.kib=state.kib||{};state.kib.b=state.kib.b||{};
+    if(state.kib.b[l]==null||p>state.kib.b[l])state.kib.b[l]=p;save();
+    modal(`<div id="pgFull">${pHead('🏁 النتيجة',ttl,1)}
+      <div class="kqres"><div>${p>=80?'🌟':p>=50?'👍':'📖'}</div><b>${ar(ok)} من ${ar(Q.length)}</b><span>${ar(p)}٪</span>
+      <p>${p>=80?'ما شاء الله، فهمكم للفصل ممتاز.':p>=50?'جيد، راجعوا الفصل مرة ثانية حتى تكمل الصورة.':'اقرؤوا الفصل بهدوء ثم جرّبوا مرة ثانية.'}</p></div>
+      ${l?`<a class="pls" href="${WEB}#aqida-${l}" target="_blank" rel="noopener" style="margin-bottom:10px"><span class="pn">📖</span><b>اقرأ الفصل: ${AQD[l-1]}</b><span class="pa">‹</span></a>`:''}
+      <div class="nav"><button class="btn gold" id="kqR">🔁 أعد المحاولة</button><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
+      ()=>{$('#pgBack').onclick=kQuizList;$('#pgBack2').onclick=kQuizList;$('#kqR').onclick=()=>kQuiz(l)})};
+  show()}
 function report(){
   const d=data(),mx=Math.max(1,...d.days.map(x=>x.q));
   const row=(a,b)=>`<div class="prow"><span>${a}</span><b>${b}</b></div>`;
