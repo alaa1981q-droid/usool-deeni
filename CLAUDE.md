@@ -366,3 +366,6 @@ Owner screenshot: the subscribers' tree hid the hero boards in «حديقة ال
 
 ## v39.6 (2026-12-09) — لوحات الأبطال أنيقة ومتدرّجة
 Owner screenshot: «خليهم بس تحت، واضحين، أناقة: الأول مميز والثاني أقل والثالث أقل». mujassam.js حديقة الأبطال: the floating sprite list (v39.5) is removed; names only on the podium boards (`RK`, `rkMat`): 1st gold gradient 2.7×2.0 with gold posts/balls + a 3D gold crown with red gems on top, 2nd silver 2.2×1.6, 3rd bronze 2.0×1.45 (wooden posts, coloured balls); framed rounded canvas: medal, big name, «بطل الأسبوع الأول/الثاني/الثالث»; slightly emissive by day (.22), brighter at night. Title sprite at 5.6.
+
+## v39.7 (2026-12-09) — لوحات الأبطال مرفوعة ومائلة
+Owner (screenshot from afar: the city swallows the garden): «الأسماء ترفع شوية… مو عمودية، شوية مائلة حتى تبين». Each podium board is now a group `Gb` (rotation order YXZ, tilted back −.42 rad like an easel) raised `L` above the podium (1.7 / 1.3 / 1.1), boards a bit bigger (2.9×2.15 / 2.3×1.7 / 2.1×1.55), the gold one slightly forward; posts + crown inside the tilted group. Title sprite at 7.3. An unclear first phrase of the owner's voice message («شوية رجال يا ورب الخريطة») was asked about, not guessed.
