@@ -369,3 +369,6 @@ Owner screenshot: «خليهم بس تحت، واضحين، أناقة: الأو
 
 ## v39.7 (2026-12-09) — لوحات الأبطال مرفوعة ومائلة
 Owner (screenshot from afar: the city swallows the garden): «الأسماء ترفع شوية… مو عمودية، شوية مائلة حتى تبين». Each podium board is now a group `Gb` (rotation order YXZ, tilted back −.42 rad like an easel) raised `L` above the podium (1.7 / 1.3 / 1.1), boards a bit bigger (2.9×2.15 / 2.3×1.7 / 2.1×1.55), the gold one slightly forward; posts + crown inside the tilted group. Title sprite at 7.3. An unclear first phrase of the owner's voice message («شوية رجال يا ورب الخريطة») was asked about, not guessed.
+
+## v39.8 (2026-12-09) — صورة البطل على لوحته
+Owner: «كبّر الخط شوية وحط صورة الشخص اللي هو حاطها». rkMat: the hero's chosen avatar (`r.av` from the leader cache) in a white circle with a rank-coloured ring at the top, medal on both sides, name font +18px, subtitle bigger. Owner asked whether kids should upload their OWN photo or get more avatars — Claude advised MORE drawn avatars (no real photos in a kids app: privacy, Play Families, no moderation); waiting for his answer.

@@ -791,9 +791,13 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
         x.fillStyle=o.f;rr(0,0,W,Hh,46);x.fill();const gr=x.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,o.g[0]);gr.addColorStop(1,o.g[1]);x.fillStyle=gr;rr(14,14,W-28,Hh-28,34);x.fill();
         x.strokeStyle=o.f2;x.lineWidth=5;rr(26,26,W-52,Hh-52,26);x.stroke();
         x.textAlign='center';x.textBaseline='middle';try{x.direction='rtl'}catch(e){}
-        x.font='900 '+(i?70:84)+'px system-ui,"Segoe UI",sans-serif';x.fillText(MD[i],W/2,Hh*.24);
-        x.fillStyle=o.n;x.shadowColor='rgba(255,255,255,.9)';x.shadowBlur=6;x.font='900 '+o.fs+'px system-ui,"Segoe UI",sans-serif';x.fillText(r?String(r.nick||'').slice(0,14):'مكانك هنا!',W/2,Hh*.55,W-70);
-        x.shadowBlur=0;x.globalAlpha=.85;x.font='800 '+(i?28:32)+'px system-ui,"Segoe UI",sans-serif';x.fillText(r?o.s:'اعمل الخير ✨',W/2,Hh*.81,W-80);x.globalAlpha=1;
+        // (v39.8) صورة البطل (التي اختارها) في دائرة، والميدالية بالزاوية، والاسم بخطّ أكبر
+        const cy=Hh*.29,cr=Hh*.2,EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif';
+        x.beginPath();x.arc(W/2,cy,cr+8,0,Math.PI*2);x.fillStyle=o.f;x.fill();x.beginPath();x.arc(W/2,cy,cr,0,Math.PI*2);x.fillStyle='#ffffff';x.fill();
+        x.font=Math.round(cr*1.3)+'px '+EF;x.fillText(r&&r.av?String(r.av).slice(0,12):'🌟',W/2,cy+cr*.06);
+        x.font=(i?62:72)+'px '+EF;x.fillText(MD[i],W/2-cr-48,cy+4);x.fillText(MD[i],W/2+cr+48,cy+4);
+        x.fillStyle=o.n;x.shadowColor='rgba(255,255,255,.9)';x.shadowBlur=6;x.font='900 '+(o.fs+18)+'px system-ui,"Segoe UI",sans-serif';x.fillText(r?String(r.nick||'').slice(0,14):'مكانك هنا!',W/2,Hh*.67,W-56);
+        x.shadowBlur=0;x.globalAlpha=.85;x.font='800 '+(i?32:36)+'px system-ui,"Segoe UI",sans-serif';x.fillText(r?o.s:'اعمل الخير ✨',W/2,Hh*.87,W-70);x.globalAlpha=1;
         const t=new T.CanvasTexture(c);return new T.MeshStandardMaterial({map:t,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:night?.55:.22})};
       [[0,0],[1,-2.5],[2,2.5]].forEach(([i,z])=>{const h=[.9,.6,.4][i],r=H[i],o=RK[i];box(1.7,h,1.7,M(PC[i],{metalness:.35,roughness:.35}),-1.2,h/2,z,G);
         // (v39.7) اللوحة مرفوعة أعلى ومائلة للخلف (مثل حامل الرسم) حتى تُقرأ من فوق ومن بعيد
