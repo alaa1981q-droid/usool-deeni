@@ -884,8 +884,21 @@
         if (!flagOK()) return flagNeed(sx, draw);
         if (state.nsx) { state.nsx = 0; state.sxp = 1; } // يُرفع للحساب أول ما يرجع الإنترنت
         const why = badNick(own, state.nick && own.trim().replace(/\s+/g, ' ') === state.nick); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#ownNick').focus(); return; }
-        if (window.Cups && Cups.setSex) Cups.setSex(sx);
-        state.nick = own.trim().replace(/\s+/g, ' '); state.av = av; save(); toast('حُفظ اسمك وصورتك ✓'); goHome();
+        // v40.3 (طلب الشيخ: «سجّلت احمد وقبله وما طلع بالإدارة»): كان يقبل الاسم بصمت إذا النت بطيء.
+        // الآن نحاول نتصل وقت أطول ونفحص الاسم؛ إذا اتصل نكمل بشاشة التسجيل الحقيقية (تحجز الاسم أو تگول «مأخوذ»)،
+        // وإذا ماكو نت نگول له بصراحة إن الاسم محفوظ بالجهاز ونتأكد منه بعدين.
+        const nk = own.trim().replace(/\s+/g, ' '), btn = $('#saveProf');
+        btn.disabled = true; btn.textContent = '⏳ لحظة، نتأكد من اسمك…';
+        const keep = () => { if (window.Cups && Cups.setSex) Cups.setSex(sx); state.nick = nk; state.av = av; save(); };
+        Promise.race([init(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))]).then(() => {
+          if ($('#saveProf') !== btn) return;   // الطفل طلع من الشاشة
+          keep(); afterProf = goHome; window.onlineReturn = goHome;
+          setupProfile(); const b = $('#saveProf'); if (b) b.click();
+        }).catch(() => {
+          if ($('#saveProf') !== btn) return;
+          keep(); goHome();
+          modal(`<div style="font-size:50px">📶</div><h3 style="margin:4px 0">حُفظ اسمك بالجهاز 🤍</h3><p>ماكو إنترنت هسه، فما گدرنا نتأكد إن اسم «${esc(nk)}» مو مأخوذ.<br>أول ما يرجع النت نسوّي حسابك، وإذا الاسم مأخوذ نطلب منك تغيّره شوية.</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);
+        });
       };
     };
     draw();
