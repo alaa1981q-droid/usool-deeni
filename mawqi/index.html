@@ -338,6 +338,8 @@ document.getElementById('rdClose').onclick=function(){rd.close()};
 rd.addEventListener('click',function(e){if(e.target===rd)rd.close()});
 document.getElementById('rdPrev').onclick=function(){if(cur2)openLesson(cur2.s.id,cur2.i-1)};
 document.getElementById('rdNext').onclick=function(){if(cur2)openLesson(cur2.s.id,cur2.i+1)};
+/* رابط مباشر لدرس: #aqida-3 أو #tafsir-5 (تستعمله صفحة الأهل في جنّتي) */
+(function(){var m=/^#(aqida|tafsir)-([0-9]+)$/.exec(location.hash);if(m)openLesson(m[1],+m[2]-1)})();
 document.getElementById('q').addEventListener('input',render);
 var tot=function(id){return SERIES.filter(function(s){return s.id===id})[0].lessons.length};
 document.getElementById('s1').textContent=ar(tot('tafsir'));

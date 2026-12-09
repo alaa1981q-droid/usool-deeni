@@ -59,6 +59,8 @@ css.textContent=`
 .psw i{flex:none;font-style:normal;font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef1ef;color:#6b7c72}.psw i.on{background:#1fa463;color:#fff}
 .plk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,var(--g));color:#fff;font-weight:900;font-size:15px;text-decoration:none;text-align:center;box-shadow:0 4px 0 var(--s),0 8px 14px #0002,inset 0 2px 0 #ffffff44}
 .plk span{font-size:28px}.plk small{font-size:11.5px;font-weight:700;opacity:.9;direction:rtl}.plk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
+.pkb{background:#eef3ff;border:2px solid #c7d4f3;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;color:#2b3a72;margin:4px 0 10px;line-height:1.7}
+.pls{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:#fff;border:2px solid #c7d4f3;box-shadow:0 4px 0 #c7d4f3;text-decoration:none;color:#24336e;font-size:16px}.pls b{flex:1}.pls .pn{min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#3a5fb0,#24336e);color:#fff;font-weight:900}.pls .pa{font-size:24px;font-weight:900;color:#8a9bc8}.pls:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d4f3}
 .ppriv{display:block;text-align:center;font-size:13.5px;font-weight:700;color:var(--muted);margin:14px 0 2px}
 .pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pstats div{background:var(--c);border-radius:18px;padding:12px 8px;text-align:center;font-weight:800;font-size:13.5px;color:#3a4a42;border-bottom:4px solid var(--d)}
 .pstats b{display:block;font-size:30px;line-height:1.2;color:var(--d)}.pstats b small{font-size:15px}
@@ -121,6 +123,8 @@ function home(){
       <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
       <button class="ptile wide" id="pgMdh" style="--c:#e3f6e9;--d:#a9dcb8"><span>🕌</span>طريقة صلاة العائلة: المذهب ${mName()}<small>الوضوء والصلاة والأسئلة على طريقة عائلتكم ✏️</small></button>
     </div>
+    <div class="psec">📖 للكبار</div>
+    <button class="prep" id="pgKib" style="background:linear-gradient(160deg,#3a5fb0,#24336e);box-shadow:0 5px 0 #18224d,0 10px 16px #0003"><span class="pi">📖</span><span class="pt"><b>دروس في العقيدة</b><small>11 فصلًا تشرح الأصول الخمسة — اقرؤوها من هنا</small></span><span class="pa">‹</span></button>
     <div class="psec">⚙️ الإعدادات</div>
     <div class="plist">
       <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
@@ -137,10 +141,18 @@ function home(){
     </div>
     <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,
-    ()=>{$('#modalIn').scrollTop=0;ytLast();$('#pgRep').onclick=report;$('#pgMdh').onclick=()=>mPick(home);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};
+    ()=>{$('#modalIn').scrollTop=0;ytLast();$('#pgRep').onclick=report;$('#pgKib').onclick=kibar;$('#pgMdh').onclick=()=>mPick(home);$('#pgTask').onclick=()=>{if(window.Hamas)Hamas.parentTask()};$('#pgRem').onclick=()=>{if(window.Hamas)Hamas.reminder()};
       $('#pgGps').onclick=()=>{if(window.Adhan)Adhan.gpsAsk(null,1)};
       $('#pgLow').onclick=()=>{const on=!(window.isLow&&isLow());try{localStorage.setItem('jannah_lowfx',on?'1':'0');localStorage.removeItem('usul5_m3lite')}catch(e){}
         document.documentElement.classList.toggle('lowfx',on);const i=$('#pgLow i');i.textContent=on?'شغّال':'مطفأ';i.className=on?'on':''}})}
+/* v40.0 (owner): «للكبار» — دروس في العقيدة (11 فصلًا، موقع الشيخ) تُقرأ من الرابط، لا PDF. كل فصل يفتح الموقع على الدرس نفسه (#aqida-N). */
+const AQD=['الدين بين الأصول والفروع','إثبات وجود الله تعالى','التوحيد','التوحيد والعبادة','معرفة المعبود وعوالم الوجود','الواحد والأحد','الوحدانية بين الكفر والشرك','العدل','النبوّة','الإمامة','المعاد'];
+function kibar(){
+  modal(`<div id="pgFull">${pHead('📖 دروس في العقيدة','للكبار — شرح الأصول الخمسة، تأليف الشيخ علاء المطوري',1)}
+    <div class="pkb">اقرؤوها من هنا مباشرة، ما تحتاج تحميل. اضغط على أي فصل فينفتح في موقع الشيخ، وبيه «التالي» و«السابق».</div>
+    <div class="plist">${AQD.map((t,i)=>`<a class="pls" href="${WEB}#aqida-${i+1}" target="_blank" rel="noopener"><span class="pn">${i+1}</span><b>${t}</b><span class="pa">‹</span></a>`).join('')}</div>
+    <div class="nav"><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
+    ()=>{$('#modalIn').scrollTop=0;$('#pgBack').onclick=home;$('#pgBack2').onclick=home})}
 function report(){
   const d=data(),mx=Math.max(1,...d.days.map(x=>x.q));
   const row=(a,b)=>`<div class="prow"><span>${a}</span><b>${b}</b></div>`;
