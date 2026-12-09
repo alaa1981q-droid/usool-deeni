@@ -388,3 +388,6 @@ Owner: adults play the app more than kids; add his adult book «دروس في ا
 - mawqi/index.html (GitHub copy of the green site): added deep link — `#aqida-N` / `#tafsir-N` opens that lesson in the reader. Keep this line if mawqi is re-copied from the artifact.
 - NEXT (approved by owner): adults quiz «🧠 اختبر نفسك — للكبار» in the parents page — questions ONLY from the 11 lessons, written by Claude ~8–10 per lesson, owner reviews before going live; adult score stored apart from the child's XP.
 - PENDING: «أنا على حق» story (added to the library + site artifacts on 12-07) is not yet in maktaba/ and mawqi/ — waiting for the owner to download the 11.6 MB combined PDF (tools can't fetch >4 MB); updated pages are prepared from the artifacts (strip the runtime wrapper line + last line; maktaba story paths → ../mawqi/story/).
+
+## v40.2 (2026-12-09) — «تابعونا» بشكل هادئ
+Owner screenshot: the big coloured tiles in «تابعونا» (parents page) looked childish. parent.js: now ONE white list like «الإعدادات» (`.pso` rows: small brand-coloured icon square `.psi`, title, handle, ‹) — YouTube, مكتبة الشيخ، موقع الشيخ، انستغرام، تيك توك; card header neutral grey-green; latest-video card `.pyv` softer (thin border). `.plk` CSS kept but unused.

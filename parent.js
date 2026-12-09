@@ -57,6 +57,10 @@ css.textContent=`
 .psw{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:#fff;font:inherit;text-align:right;cursor:pointer;color:var(--ink)}.psw+.psw{border-top:1px dashed var(--line)}
 .psw .pi{font-size:24px}.psw .pt{flex:1;min-width:0}.psw b{display:block;font-size:15px}.psw small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
 .psw i{flex:none;font-style:normal;font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef1ef;color:#6b7c72}.psw i.on{background:#1fa463;color:#fff}
+.pso{display:flex;align-items:center;gap:11px;padding:10px 4px;text-decoration:none;color:var(--ink)}.pso+.pso{border-top:1px solid #eef1ef}
+.psi{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:900;box-shadow:inset 0 1px 0 #ffffff44,0 2px 5px #0002}
+.pso .pt{flex:1;min-width:0}.pso b{display:block;font-size:15px}.pso small{display:block;font-size:12px;font-weight:700;color:var(--muted)}.pso .pa{color:#9aa8a0;font-size:22px;font-weight:900}.pso:active{background:#f4f7f5}
+.pcard .pyv{margin:2px 0 10px;border:1px solid #e6ebe8;box-shadow:0 2px 8px #0000000f}.pcard .pyv small,.pcard .pyv i{color:#b0322a}
 .plk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,var(--g));color:#fff;font-weight:900;font-size:15px;text-decoration:none;text-align:center;box-shadow:0 4px 0 var(--s),0 8px 14px #0002,inset 0 2px 0 #ffffff44}
 .plk span{font-size:28px}.plk small{font-size:11.5px;font-weight:700;opacity:.9;direction:rtl}.plk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
 .pkb{background:#eef3ff;border:2px solid #c7d4f3;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;color:#2b3a72;margin:4px 0 10px;line-height:1.7}
@@ -159,14 +163,14 @@ function home(){
         <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
         <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
       </div></div>
-    <div class="pcard" style="--k:#b0322a;--kb:#fff1ef"><div class="pch"><span>🔗</span>تابعونا</div>
+    <div class="pcard" style="--k:#2f4a3e;--kb:#eef2ef"><div class="pch"><span>🔗</span>تابعونا</div>
       <div id="pgYt"></div>
-      <div class="pgrid">
-        <a class="plk wide" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener" style="--g:#ff5a4f,#e2231a;--s:#a5140e"><span>📺</span>قناتنا على YouTube<small>شرح التطبيق ودروس الكتاب</small></a>
-        <a class="plk" href="${LIB}" target="_blank" rel="noopener" style="--g:#24336e,#0d1530;--s:#050a1c;color:#e3bf6a"><span>📚</span>مكتبة الشيخ<small>كتب مجانًا</small></a>
-        <a class="plk" href="${WEB}" target="_blank" rel="noopener" style="--g:#3bb46e,#1f8a4c;--s:#14603a"><span>🌐</span>موقع الشيخ<small>دروس وأعمال</small></a>
-        <a class="plk" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--g:#f9a03f,#e1306c 55%,#8a3ab9;--s:#8e1f50"><span>📸</span>انستغرام<small>alaa.almotory</small></a>
-        <a class="plk" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--g:#3a3a3a,#111;--s:#000"><span>🎵</span>تيك توك<small>jannati_iq.5</small></a>
+      <div class="plist">
+        <a class="pso" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener"><span class="psi" style="background:#e2231a">▶</span><span class="pt"><b>قناتنا على YouTube</b><small>شرح التطبيق ودروس الكتاب</small></span><span class="pa">‹</span></a>
+        <a class="pso" href="${LIB}" target="_blank" rel="noopener"><span class="psi" style="background:#1e2a55">📚</span><span class="pt"><b>مكتبة الشيخ</b><small>كتب للقراءة والتحميل مجانًا</small></span><span class="pa">‹</span></a>
+        <a class="pso" href="${WEB}" target="_blank" rel="noopener"><span class="psi" style="background:#1f8a4c">🌐</span><span class="pt"><b>موقع الشيخ</b><small>دروس وأعمال الشيخ</small></span><span class="pa">‹</span></a>
+        <a class="pso" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener"><span class="psi" style="background:linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9)">📷</span><span class="pt"><b>انستغرام</b><small><bdi>alaa.almotory</bdi></small></span><span class="pa">‹</span></a>
+        <a class="pso" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener"><span class="psi" style="background:#111">♪</span><span class="pt"><b>تيك توك</b><small><bdi>jannati_iq.5</bdi></small></span><span class="pa">‹</span></a>
       </div></div>
     <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,
