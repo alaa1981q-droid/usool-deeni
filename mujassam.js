@@ -2041,7 +2041,59 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   const lathe=(pts,seg)=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),seg||18);
   const BODY={man:lathe([[.001,0],[.3,.02],[.29,.35],[.25,.75],[.24,1.0],[.27,1.16],[.22,1.24],[.1,1.3],[.001,1.31]]),
     woman:lathe([[.001,0],[.36,.02],[.32,.4],[.26,.8],[.24,1.0],[.26,1.15],[.2,1.24],[.1,1.3],[.001,1.31]]),
-    kid:lathe([[.001,.45],[.25,.45],[.26,.62],[.23,.85],[.25,.98],[.2,1.04],[.08,1.08],[.001,1.09]])};
+    kid:lathe([[.001,.45],[.25,.45],[.26,.62],[.23,.85],[.25,.98],[.2,1.04],[.08,1.08],[.001,1.09]]),
+    gd:lathe([[.001,.5],[.25,.5],[.255,.62],[.24,.85],[.26,1.0],[.27,1.16],[.22,1.24],[.1,1.3],[.001,1.31]])};
+  // (v41.7) رسمات الكبار تُبنى مرّة لكل شكل (kind + i%12) وتُعاد: جسم/وجه/يد/رجل بألوان الرؤوس (vertex colors) بمادّة مشتركة
+  let ASL0=null;const AGC=new Map();
+  const ASL=()=>ASL0||(ASL0=new T.CylinderGeometry(.075,.095,.55,8));
+  function adultGeo(kind,i){const key=kind+'|'+(i%12);if(AGC.has(key))return AGC.get(key);
+    const N=NL(),at=N.at,mC=N.mergeC,PI=Math.PI;
+    const Cy=(a,b,h,s,o,t0,tl)=>new T.CylinderGeometry(a,b,h,s||8,1,!!o,t0||0,tl||PI*2),Sp=(r,w,h,...x)=>new T.SphereGeometry(r,w||8,h||6,...x),Bx=(a,b,c)=>new T.BoxGeometry(a,b,c),To=(r,t,a,b,arc)=>new T.TorusGeometry(r,t,a,b,arc);
+    const sh=(c,f)=>new T.Color(c).multiplyScalar(f).getHex();
+    const gd=kind==='guard',wm=kind==='woman',shp=kind==='shep',man=kind==='man';
+    const sk=skinC[i%4],skD=sh(sk,.86),old=man&&i%4===0,hairC=old?0xdcdcdc:0x2a1d14;
+    const robeC=man?(i%3?0xf5f5f0:0xd8d8d0):wm?0x1d1d24:shp?0x7a5a3a:0x1f3a6b,rD=sh(robeC,wm?1.6:.86);
+    // ---- الجسم: الرقبة + تفاصيل الثوب + الحذاء ----
+    const body=[[at(Cy(.072,.08,.16,8),0,1.33),sk]];
+    if(gd){body.push([at(To(.257,.03,4,16),0,.63,0,PI/2),0x111111],[at(Bx(.09,.07,.03),0,.63,.27),0xe0b030],
+        [at(Bx(.03,.5,.02),0,.95,.255),sh(robeC,.8)],...[1.08,.96,.84,.74].map(y=>[at(Sp(.017,5,4),0,y,.262),0xe0b030]),
+        ...[-1,1].map(k=>[at(Bx(.09,.07,.02),k*.12,1.04,.25),sh(robeC,.85)]),[at(Bx(.05,.06,.02),.12,1.12,.258),0xe0b030],
+        [at(To(.1,.025,4,10),0,1.27,0,PI/2),sh(robeC,.8)])}
+    else if(wm)body.push([at(To(.355,.018,4,18),0,.05,0,PI/2),0x3a3a48],[at(Bx(.02,.9,.02),0,.75,.26),0x34343f],...[-1,1].map(k=>[at(Sp(.075,6,4),k*.11,.03,.3,0,0,0,1,.5,1.4),0x2a2028]));
+    else body.push([at(To(.1,.02,4,12),0,1.27,0,PI/2),rD],[at(Bx(.025,.3,.02),0,1.1,.258),rD],...[1.2,1.12,1.04].map(y=>[at(Sp(.014,5,4),0,y,.262),rD]),
+        [at(To(.3,.015,4,18),0,.06,0,PI/2),rD],...[-1,1].map(k=>[at(Sp(.08,6,4),k*.11,.035,.27,0,0,0,1,.5,1.5),0x3a2a1e]));
+    // ---- اليد: كفّ وإبهام ----
+    const hand=mC([[at(Sp(.07,8,6),0,0,0,0,0,0,1,1.1,.85),sk],[at(Sp(.028,6,4),0,.02,.05),sk]]);
+    // ---- رجل الحارس: بنطلون وبسطال أسود بنعل؛ أسفل النعل على الأرض (y=0) ----
+    const leg=gd?mC([[at(Cy(.1,.085,.46,8),0,-.23),0x1b2840],[at(Cy(.09,.09,.12,8),0,-.44),0x111111],[at(Sp(.1,8,5),0,-.48,.05,0,0,0,1,.55,1.5),0x141414],[at(Bx(.17,.035,.3),0,-.505,.05),0x050505]]):null;
+    // ---- الوجه (محور الرقبة 1.368؛ مركز الرأس hc) — نفس رسمة وجه الطفل بقياس الكبار ----
+    const R=.19,hc=.152,f=R/.3,e=.85,zf=(x,y)=>Math.sqrt(Math.max(0,R*R-x*x-y*y)),beard=(man&&i%2===0)||shp,mus=beard||gd||(man&&i%3===1);
+    const face=[[at(Sp(R,14,11),0,hc,0,0,0,0,1,1.06,.98),sk]];
+    for(const k of [-1,1]){const ex=k*.112*f,ey=hc+.03*f,ez=zf(ex,.03*f);
+      face.push([at(Sp(.072*f*e,8,6),ex,ey,ez-.03*f,0,0,0,1,.95,.5),0xffffff],[at(Sp(.046*f*e,8,5),ex,ey-.003,ez-.004,0,0,0,1,1.05,.45),0x3a2414],
+        [at(Sp(.024*f*e,6,4),ex,ey-.003,ez+.004,0,0,0,1,1,.4),0x0d0a08],[at(Sp(.011,5,3),ex-k*.008+.004,ey+.011,ez+.009),0xffffff],
+        [at(Bx(.1*f*e,.02*f,.02*f),ex,ey+.065*f,ez-.026*f,0,k*-.06),0x2a1a10],[at(Bx(.12*f,.024*f,.02*f),ex,hc+.13*f,zf(.11*f,.13*f)+.004,0,k*-.12),hairC],
+        [at(Sp(.065*f,8,6),k*.295*f,hc,0,0,0,0,.45,1,.75),skD]);
+      if(wm)face.push([at(Sp(.05*f,8,5),k*.17*f,hc-.075*f,zf(.17*f,-.075*f)-.022,0,0,0,1,.7,.35),0xf2a0a8])}
+    face.push([at(Sp(.034*f,8,6),0,hc-.04*f,zf(0,-.04*f)-.004,0,0,0,1,1.2,.85),skD],
+      [at(To(.055*f,.011*f,5,12,PI),0,hc-.125*f,zf(0,-.125*f)-.004+(beard?.012:0),0,PI,0,1,.85,1),0xa8383c]);
+    if(beard){const bc=old?0xe8e8e8:0x2a1d14;face.push([at(Sp(R*1.04,14,8,PI/2-1.35,2.7,PI*.6,PI*.3),0,hc,0),bc],[at(Sp(.085,8,6),0,hc-.165,.1,0,0,0,1.15,.8,.8),bc])}
+    if(mus)face.push([at(Sp(.05,8,5),0,hc-.098,zf(0,-.098)+.004,0,0,0,1.45,.34,.5),old?0xe8e8e8:0x2a1d14]);
+    let cloth=null,hat=null;const hd=[];
+    if(wm){const hj=[0x1d1d24,0x2a3550,0x4a3a32][i%3],hj2=sh(hj,1.35);
+      cloth=mC([[at(Sp(R*1.13,16,12,PI/2+.78,PI*2-1.56,0,PI*.82),0,hc+.01,-.012),hj],[at(Cy(R*.86,.31,.27,14,true),0,-.05,-.015),hj],
+        [at(To(R*.88,.026,6,18),0,hc-.005,.055,0,0,0,.92,1.18,1),hj2]])}
+    else if(shp||(man&&i%3===0)){const gc=shp?0xf4f0e6:(i%2?0xf4f0e6:0xe9e3d6);
+      cloth=mC([[at(Sp(R*1.13,16,12,PI/2+.82,PI*2-1.64,0,PI*.72),0,hc+.012,-.01),gc],[at(Cy(R*1.0,R*1.3,R*1.05,14,true,.95,PI*2-1.9),0,hc-R*.62,-R*.1),gc],
+        [at(Sp(R*1.135,14,6,0,PI*2,0,PI*.22),0,hc+.012,-.01),gc]]);
+      hd.push([at(To(R*.93,.022,6,18),0,hc+R*.6,-.01,PI/2),0x151515],[at(To(R*.9,.02,6,18),0,hc+R*.72,-.012,PI/2),0x151515])}
+    else if(gd){hd.push([at(Cy(.2,.185,.1,14),0,hc+.15,-.01),0x152a4f],[at(Cy(.225,.2,.045,14),0,hc+.215,-.01),0x152a4f],[at(To(.188,.012,4,14),0,hc+.11,-.01,PI/2),0x0a0a0a],
+        [at(Bx(.25,.022,.13),0,hc+.11,.17,.22),0x0a0a0a],[at(Sp(.03,6,4),0,hc+.17,.19),0xe0b030],
+        );face.push([at(Sp(R*1.03,12,6,PI/2+1.05,PI*2-2.1,PI*.12,PI*.45),0,hc+.01,-.02),0x2a1d14]); /* شعر قصير (يبقى ظاهرًا تحت خوذة حرّاس القصر) */}
+    else if(man&&i%3===1)hd.push([at(Sp(R*1.08,14,7,0,PI*2,0,PI*.47),0,hc+.03,-.01,0,0,0,1,1.05,1),0xffffff],[at(To(R*1.07,.012,4,18),0,hc+.04,-.01,PI/2),0xe6e6e6]);
+    else hd.push([at(Sp(R*1.1,14,9,0,PI*2,0,PI*.5),0,hc+.012,-.02,-.62,0,0,1,1.06,1),hairC],...[-1,1].map(k=>[at(Bx(.03,.08,.06),k*.18,hc+.04,-.02),hairC]));
+    if(hd.length)hat=mC(hd);
+    const o={body:mC(body),hand,leg,face:mC(face),cloth,hat};AGC.set(key,o);return o}
   function person(kind,i){const P=new T.Group(),sk=M(skinC[i%4]),dk=M(0x2a1d14),kid=kind==='kid';let s=1;
     const ball=(m,r,x,y,z,sx,sy,sz,p)=>{const o=add(r>.12?PG.hd:PG.sm,m,x,y,z,p||P);o.scale.set(r*(sx||1),r*(sy||1),r*(sz||1));return o};
     const robeC=kind==='man'?(i%3?0xf5f5f0:0xd8d8d0):kind==='woman'?0x1d1d24:kind==='shep'?0x7a5a3a:kind==='guard'?0x1f3a6b:[0xff6b6b,0x4fc3ff,0xffd23f,0x7be37b,0xb07cff,0xff9f43][i%6];
@@ -2049,38 +2101,22 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     if(kid){const gl=i%3===2,K=NL().kid({skin:skinC[i%4],em:.3,hd:gl?(i%2?'hj':'hjp'):(i%4===1?'kufi':'hair')},gl,{shirt:robeC,pants:[0x2b3a55,0x3d4a5c,0x5a4632][i%3],lite:true});
       K.userData.bag=add(new T.BoxGeometry(.34,.38,.16),M([0x2f6fd0,0xd94f8a,0x1fa463][i%3]),0,.8,-.25,K);K.userData.lp=null;K.userData.ph=Math.random()*6;
       mergeKids(K);K.scale.setScalar(.62*1.35*PS);g.add(K);return K}
-    const robe=M(robeC);add(kid?BODY.kid:kind==='woman'?BODY.woman:BODY.man,robe,0,0,0,P);
-    const shoe=M(kid?[0xffffff,0x2b3a55,0xe2504a][i%3]:0x3a2a1e);
-    if(kid){const pant=M(0x2b3a55);P.userData.legs=[-.1,.1].map(x=>{const L=new T.Group();L.position.set(x,.48,0);P.add(L);add(new T.CylinderGeometry(.085,.075,.42,8),pant,0,-.21,0,L);ball(shoe,.1,0,-.44,.04,1,.55,1.4,L);return L});
-      P.userData.bag=add(new T.BoxGeometry(.34,.38,.16),M([0x2f6fd0,0xd94f8a,0x1fa463][i%3]),0,.8,-.25,P)} // حقيبة
-    else[-.1,.1].forEach(x=>ball(shoe,.09,x,.04,.08,1,.5,1.5));
-    // اليدان: محور عند الكتف حتى تتأرجحا
-    const sh=kid?.97:1.18,sw=kid?.22:.27,al=kid?.4:.55;
-    P.userData.arms=[-1,1].map(k=>{const A=new T.Group();A.position.set(k*sw,sh,0);P.add(A);ball(robe,kid?.085:.1,0,0,0,1,1,1,A);
-      const sl=add(new T.CylinderGeometry(kid?.065:.075,kid?.075:.095,al,8),kind==='guard'||kind==='woman'||kind==='shep'||kind==='man'?robe:M(robeC),0,-al/2,0,A);sl.rotation.z=k*.08;
-      ball(sk,kid?.06:.07,k*.02,-al-.04,0,1,1.1,1,A);return A});
-    // الرقبة والرأس
-    const hy=kid?1.3:1.52,hr=kid?.24:.19;add(new T.CylinderGeometry(hr*.38,hr*.42,.14,8),sk,0,hy-hr*.95,0,P);const n0=P.children.length;
-    ball(sk,hr,0,hy,0,1,1.08,1);
-    [-1,1].forEach(k=>{ball(M(0xffffff),hr*.2,k*hr*.38,hy+hr*.12,hr*.84,1,1.1,.6);ball(dk,hr*.11,k*hr*.38,hy+hr*.11,hr*.95);
-      add(new T.BoxGeometry(hr*.32,hr*.06,hr*.06),dk,k*hr*.38,hy+hr*.4,hr*.86,P).rotation.z=k*-.15;
-      ball(sk,hr*.22,k*hr*.98,hy,0,.6,1,1)});
-    ball(M(skinC[(i+1)%4]),hr*.13,0,hy-hr*.12,hr*1.0,1,1,1);
-    add(new T.BoxGeometry(hr*.38,hr*.06,hr*.05),M(0xb5524a),0,hy-hr*.45,hr*.9,P);
-    if(kid){if(i%2){const kc=new T.Mesh(new T.SphereGeometry(hr*1.05,16,8,0,Math.PI*2,0,Math.PI*.42),M(0xffffff));kc.position.set(0,hy+.03,-.01);kc.castShadow=true;P.add(kc)}else{const hc=new T.Mesh(new T.SphereGeometry(hr*1.06,16,10,0,Math.PI*2,0,Math.PI*.5),M(0x3b2414));hc.position.set(0,hy+.02,-.03);hc.rotation.x=-.3;hc.castShadow=true;P.add(hc)}}
-    if(kind==='man'||kind==='guard'||kind==='shep'){
-      if((kind==='man'&&i%2===0)||kind==='shep'){const bd=new T.Mesh(new T.SphereGeometry(hr*1.02,16,10,0,Math.PI*2,Math.PI*.55,Math.PI*.45),M(i%4===0?0xdedede:0x2a1d14));bd.position.set(0,hy+.01,.02);bd.rotation.x=.35;P.add(bd)}
-      if(kind==='shep'||kind==='man'&&i%3===0){const gh=new T.Mesh(new T.SphereGeometry(hr*1.12,16,12,Math.PI/2+.85,Math.PI*2-1.7,0,Math.PI*.7),M(kind==='shep'||i%2?0xf4f0e6:0xf2f2f2,{side:T.DoubleSide}));gh.position.set(0,hy+.02,-.01);P.add(gh);
-        add(new T.CylinderGeometry(hr*1.0,hr*1.15,hr*.95,14,1,true,.95,Math.PI*2-1.9),M(0xf4f0e6,{side:T.DoubleSide}),0,hy-hr*.55,-hr*.1,P);
-        add(new T.TorusGeometry(hr*.92,.025,6,18),M(0x151515),0,hy+hr*.62,-.01,P).rotation.x=Math.PI/2}
-      else if(kind==='man'){const kc=new T.Mesh(new T.SphereGeometry(hr*1.04,16,8,0,Math.PI*2,0,Math.PI*.42),M(0xffffff));kc.position.set(0,hy+.02,-.01);kc.castShadow=true;P.add(kc)}}
-    if(kind==='woman'){const hj=M(0x1d1d24,{side:T.DoubleSide});const hd=new T.Mesh(new T.SphereGeometry(hr*1.16,18,12,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.78),hj);hd.position.set(0,hy+.01,-.01);hd.castShadow=true;P.add(hd);
-      add(new T.CylinderGeometry(hr*1.05,.3,.3,18,1,true),hj,0,hy-hr*.9-.15,-.01,P)}
-    // (v16.6) الرأس مجموعة وحدها محورها الرقبة: يلتفت الرأس وحده (يمينًا ويسارًا) والجسم ثابت، بحدّ أقصى طبيعي
-    {const H=new T.Group(),py=hy-hr*.8;H.position.set(0,py,0);P.children.slice(n0).forEach(c=>{P.remove(c);c.position.y-=py;H.add(c)});P.add(H);P.userData.head=H}
+    // (v41.7) طلب الشيخ: الكبار (رجال، نساء، حرّاس، الراعي) بنفس شكل الأطفال الجديد: وجه حقيقي (عينان بلمعة وجفن، حاجبان، أنف، فم مبتسم، أذنان)،
+    // لحية للرجال، يشماغ بعقال أو طاقية أو شعر، حجاب يغطّي الرأس والكتفين للنساء، والحارس ببدلة وبنطلون وبسطال وقبّعة.
+    // نفس الهيكل القديم حتى تبقى الإضافات في أماكنها: children[0] = الثوب (يتغيّر لونه)، الكتف 1.18، الرقبة 1.37، مركز الرأس 1.52.
+    const gd=kind==='guard',wm=kind==='woman',skH=skinC[i%4],robe=M(robeC);
+    add(gd?BODY.gd:wm?BODY.woman:BODY.man,robe,0,0,0,P);
+    const A1=adultGeo(kind,i),VMn=NL().VM,mt=VMn({roughness:.75}),mf=VMn({roughness:.55,emissive:0x4a3020,emissiveIntensity:.25}),md=VMn({roughness:.85,side:T.DoubleSide}); // مواد لكل شخص (setOp يغيّر شفافيتها)
+    add(A1.body,mt,0,0,0,P);
+    if(gd)P.userData.legs=[-1,1].map(k=>{const L=new T.Group();L.position.set(k*.11,.52,0);P.add(L);add(A1.leg,mt,0,0,0,L);return L});
+    // اليدان: محور عند الكتف حتى تتأرجحا (الكمّ بمادّة الثوب)
+    P.userData.arms=[-1,1].map(k=>{const A=new T.Group();A.position.set(k*.27,1.18,0);P.add(A);add(PG.sm,robe,0,0,0,A).scale.setScalar(.1);
+      const sl=add(ASL(),robe,0,-.275,0,A);sl.rotation.z=k*.08;add(A1.hand,mt,k*.02,-.6,0,A);return A});
+    // الرأس مجموعة وحدها محورها الرقبة (v16.6): يلتفت الرأس وحده والجسم ثابت
+    {const H=new T.Group();H.position.set(0,1.368,0);P.add(H);P.userData.head=H;add(A1.face,mf,0,0,0,H);
+      if(A1.cloth)add(A1.cloth,md,0,0,0,H);if(A1.hat){const c=add(A1.hat,mt,0,0,0,H);if(gd)P.userData.cap=c}}
     if(kind==='shep'){add(new T.CylinderGeometry(.025,.025,1.9,6),M(0x6b4423),.34,.95,.12,P);add(new T.TorusGeometry(.1,.025,5,10,Math.PI),M(0x6b4423),.44,1.9,.12,P)}
-    if(kind==='guard'){add(new T.CylinderGeometry(.22,.22,.14,12),M(0x152a4f),0,hy+.13,0,P);add(new T.BoxGeometry(.3,.03,.18),M(0x101010),0,hy+.07,.17,P);
-      add(new T.SphereGeometry(.11,10,8),new T.MeshStandardMaterial({color:0xfff1b0,emissive:0xffd860,emissiveIntensity:1.6}),.32,.8,.15,P);
+    if(gd){add(new T.SphereGeometry(.11,10,8),new T.MeshStandardMaterial({color:0xfff1b0,emissive:0xffd860,emissiveIntensity:1.6}),.32,.8,.15,P);
       if(night){const pl=new T.PointLight(0xffd27a,1.2,9,1.4);pl.position.set(.32,1,.3);P.add(pl);P.userData.lamp=pl}} // (v19.6) ضوء الفانوس فقط بالليل
     if(kid)s=.62;P.userData.lp=null;P.userData.ph=Math.random()*6;
     mergeKids(P);P.scale.setScalar(s*1.35*PS);g.add(P);return P}
@@ -2297,7 +2333,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   function pgFit(){const zc=PZC();if(pgZ===zc)return;pgZ=zc;palG.forEach((P,i)=>{const w=PGL[i].map(q=>[q[0]+SPOT.home[0],q[2]?q[1]:q[1]+zc]);P.userData.pw.w=w;P.userData.pw.k=w.length>1?1:0;P.position.set(w[0][0],0,w[0][1]);P.rotation.y=Math.PI/2})}
   const palG=PGW.map((w,i)=>{const P=person('guard',i);if(P.userData.lamp){P.userData.lamp.parent.remove(P.userData.lamp);delete P.userData.lamp}P.position.set(w[0][0],0,w[0][1]); // (v19.6) حرّاس القصر بلا ضوء حقيقي (٦ أضواء كانت تثقل المدينة)
     P.rotation.y=Math.PI/2;P.userData.act='guards';P.userData.pw={w,k:1,p:Math.random()*2};
-    try{P.children[0].material=M(0xb3202a)}catch(e){}const gold=new T.MeshStandardMaterial({color:0xf0bf2a,metalness:.3,roughness:.35,emissive:0x5a3e00,emissiveIntensity:.3});
+    try{P.children[0].material.color.setHex(0xb3202a)}catch(e){}if(P.userData.cap)P.userData.cap.visible=false;const gold=new T.MeshStandardMaterial({color:0xf0bf2a,metalness:.3,roughness:.35,emissive:0x5a3e00,emissiveIntensity:.3});
     add(new T.CylinderGeometry(.27,.29,.08,14),gold,0,.85,0,P);add(new T.SphereGeometry(.22,12,8,0,Math.PI*2,0,Math.PI/2),gold,0,1.66,0,P);add(new T.ConeGeometry(.06,.3,6),M(0xe2232a),0,1.95,-.02,P);
     add(new T.CylinderGeometry(.025,.025,2.2,6),M(0x6b4423),.36,1.1,.05,P);add(new T.ConeGeometry(.075,.26,6),gold,.36,2.32,.05,P);
     const sh=add(new T.CylinderGeometry(.24,.24,.05,16),gold,-.33,.85,.08,P);sh.rotation.z=Math.PI/2;P.scale.multiplyScalar(1.45);P.visible=false;return P});

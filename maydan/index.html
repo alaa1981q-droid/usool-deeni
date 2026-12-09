@@ -182,6 +182,27 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .gb i.fc{display:block;height:4px;border-radius:3px;margin:2px 6px 0;background:var(--fc,#fff);box-shadow:0 0 0 1px #0003}
 @media (prefers-reduced-motion:reduce){.tml.now{animation:none}.u3s{animation:none}}
 @media (prefers-reduced-motion:reduce){.bt{transition:none}}
+/* (v41.7) 🎬 كيف صارت المعركة؟ */
+.film{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:10px}
+.film .fin{background:var(--paper);border-radius:18px;width:min(460px,100%);max-height:100%;overflow-y:auto;overflow-x:hidden;padding:10px 12px 12px;box-shadow:0 6px 0 #cdb37c,0 10px 30px #0008}
+.film .fh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;color:var(--ink)}
+.film .fx{border:0;background:#fff6e2;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #cdb37c}
+.film .fsv{width:100%;display:block;border-radius:12px;margin:6px 0;border:3px solid #cdb37c}
+.film .fg{transition:transform 1.4s ease-in-out,opacity .9s}.film.n0 .fg{transition:none}
+.film .fg.pulse rect:first-child{animation:fpl 1s ease-in-out infinite}
+@keyframes fpl{50%{stroke:#ffd23f;stroke-width:5}}
+.film .fgn{font:800 9.5px var(--fb);fill:#2a1d10}.film .flb{font:800 11px var(--fb);fill:#4a3418;text-anchor:middle;paint-order:stroke;stroke:#f7ecd2;stroke-width:3px}
+.film .fln{animation:fdash 1s linear infinite}@keyframes fdash{to{stroke-dashoffset:-15}}
+.film .fwd{animation:fwd 1.2s linear infinite}@keyframes fwd{to{transform:translateX(20px)}}
+.film .fl{transition:opacity .9s}
+.film .fcap{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:14px;padding:10px 12px;min-height:74px;box-shadow:0 3px 0 #e2d3ad;font-weight:700;font-size:15.5px;line-height:1.7;color:var(--ink)}
+.film .fcap p{margin:0}.film .fcap .fk{font-size:22px}
+.film .fcap.ok{background:#eaf7ee;box-shadow:0 3px 0 #b6dcc3}.film .fcap.no{background:#fdecea;box-shadow:0 3px 0 #efbcb5}
+.film .fcap.why{background:#fff4d6;box-shadow:0 3px 0 #e8cf88}.film .fcap.why p{display:flex;flex-direction:column;gap:4px}
+.film .fwy{display:block;background:#fff;border-radius:10px;padding:4px 10px;box-shadow:0 2px 0 #e8cf88}
+.film .fdots{display:flex;justify-content:center;gap:6px;margin:8px 0}.film .fdots i{width:9px;height:9px;border-radius:50%;background:#d8c59a}.film .fdots i.on{background:var(--gold);transform:scale(1.3)}
+.film .fnav{display:flex;gap:8px}.film .fnav .bt{flex:1}
+@media (prefers-reduced-motion:reduce){.film .fg{transition:none}.film .fln,.film .fwd,.film .fg.pulse rect:first-child{animation:none}}
 </style>
 
 <!-- القائمة -->
@@ -580,7 +601,7 @@ function menu(){
     <button class="bt gold" id="bRank" style="flex:1">${RANKS[rankI(n)][2]} رتبتي: ${RANKS[rankI(n)][1]}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">${ADM?'👑 وضع المدير: كل الغزوات مفتوحة · ':''}إصدار اللعبة ٣٢</div>`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">${ADM?'👑 وضع المدير: كل الغزوات مفتوحة · ':''}إصدار اللعبة ٣٣</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;$('bRank').onclick=ranksModal;dChal();if(window.TMAP)TMAP.show();if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
@@ -604,9 +625,10 @@ function brief(b){
    <div class="note">${b.story.map(t=>`<p>${t}</p>`).join('')}</div>
    ${(me()||{}).age>=13&&b.more?`<details class="note"><summary style="font-weight:800;cursor:pointer">📜 للكبار: تفاصيل أكثر</summary><p>${b.more}</p></details>`:''}
    <div class="note">${b.goals.map(g=>`<div class="goal">${g}</div>`).join('')}</div>
+   <button class="bt plain" id="bFilm" style="width:100%;margin-bottom:8px">🎬 كيف صارت المعركة؟ (خريطة تتحرّك)</button>
    <button class="bt gold" id="bStart">🗺️ ادخل الميدان</button>
    <button class="bt plain" id="bMenu">→ الغزوات</button>`;
-  $('bStart').onclick=()=>start(b);$('bMenu').onclick=menu;picsDots($('briefIn'));
+  $("bFilm").onclick=()=>film(b);$("bStart").onclick=()=>start(b);$("bMenu").onclick=menu;picsDots($('briefIn'));
 }
 /* صور المكان الحقيقي اليوم (من ويكيميديا كومنز برخصة حرّة) */
 function picsHTML(b){return `<div class="phs">${b.pics.map(p=>`<figure class="ph"><img src="img/${p[0]}.jpg" alt="${p[1]}" loading="lazy"><figcaption>📷 ${p[1]}<small>تصوير: ${p[2]}</small></figcaption></figure>`).join('')}</div><div class="dots">${b.pics.map((p,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`}
@@ -1048,7 +1070,8 @@ function end(res){
   else gift('fath_aman',20,'أدخلتَ أهل مكة في الأمان 🕋');
   const head={win:b.id==='khandaq'?`أحسنت يا ${nm||'قائد'}! حفرتَ وحرستَ وصبرتَ حتى جاء نصر الله.`:b.id==='hunayn'?`أحسنت يا ${nm||'قائد'}! جمعتَ الجيش بعد التفرّق، فجاء نصر الله.`:b.id==='khaybar'?`أحسنت يا ${nm||'قائد'}! صبرتَ على الحصار حتى فُتحت الحصون.`:`أحسنت يا ${nm||'قائد'}! قُدتَ جيشك بحكمة.`,held:`أحسنت يا ${nm||'بطل'}! جمعتَ الجيش وثبتَّ.`,peace:`أحسنت يا ${nm||'قائد'}! دخلتَ مكة بالرحمة، وأمِن الناس كلّهم.`}[res];
   modal({win:'نصرٌ من الله 🌟',held:'ثبتَّ مع المؤمنين 🤲',peace:'فتحُ مكّة بالرحمة 🕊️'}[res],[head,...hist],
-    [['📖 أسئلة الدرس (نجمة إضافية)','gold',()=>quiz(b,res)]],'',false,reviewHTML());
+    [['📖 أسئلة الدرس (نجمة إضافية)','gold',()=>quiz(b,res)]],FILM[b.id]?`<button class="bt" id="bFilmE" style="width:100%;margin:4px 0 8px">🎬 ${FILM[b.id].why[0]} شوف الخريطة</button>`:'',false,reviewHTML());
+  {const x=$('bFilmE');if(x)x.onclick=()=>film(b)}
 }
 function quiz(b,res){
   const Q=b.quiz.map(q=>{const o=q[1].map((t,i)=>({t,ok:i===0}));for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return{q:q[0],o}});
@@ -1088,6 +1111,106 @@ function quiz(b,res){
 }
 
 
+
+/* ===================== (v41.7) 🎬 «كيف صارت المعركة؟» — طلب الشيخ: يرى الطفل كيف تمشي المعركة، وكيف يأتي النصر، ومتى ولماذا لم ينتصر المسلمون =====================
+   خريطة مرسومة تتحرّك خطوة بخطوة: المجموعات تمشي بأسهم، وتحت الخريطة جملة قصيرة، وآخرها «ليش انتصرنا؟ / ليش ما انتصرنا؟». النصوص من السيرة (يراجعها الشيخ).
+   الأرض: [نوع، x، y، عرض، ارتفاع، اسم]  المجموعات: id:[جهة m/q/p، رمز، اسم]  الخطوة: {c:نص، k:'ok'|'no'، g:{id:[x,y,ظهور 0..1]}، a:[[x1,y1,x2,y2,جهة]]، s:[أسماء أرض تظهر]} */
+const FILM={
+ badr:{land:[['sand',0,0,360,320],['well',180,175,70,34,'آبار بدر'],['txt',180,308,0,0,'العُدوة الدنيا (جهة المدينة)'],['txt',180,14,0,0,'العُدوة القصوى']],
+  g:{m:['m','⚔️','المسلمون ٣١٣'],q:['q','⚔️','قريش ١٠٠٠'],qc:['q','🐎','خيل قريش']},
+  st:[{c:'جاء المسلمون، وهم نحو ثلاثمئة وبضعة عشر، وجاءت قريش بنحو ألف مقاتل ومعها الخيل والسلاح.',g:{m:[180,280],q:[170,45],qc:[290,55]}},
+   {c:'أشار الحُباب بن المنذر: ننزل عند أقرب ماء من القوم. فنزل المسلمون عند الآبار، فصار الماء لهم 💧',k:'ok',g:{m:[180,215]},a:[[180,270,180,228,'m']]},
+   {c:'صفّ المسلمون صفوفًا متراصّة 🧱، وصبروا ودعوا الله 🤲',k:'ok',g:{m:[180,215]},p:'m'},
+   {c:'هجمت قريش ⚔️ فثبت المسلمون في صفوفهم ولم يتفرّقوا.',g:{q:[175,150],qc:[255,160]},a:[[170,60,175,135,'q'],[285,70,258,145,'q']]},
+   {c:'تراجعت قريش 🏳️ وانتصر المسلمون نصرًا عظيمًا مع قلّة عددهم، وسمّاه الله «يوم الفرقان».',k:'ok',g:{q:[95,40,.35],qc:[300,40,.35],m:[180,205]},a:[[170,140,110,55,'q']]}],
+  why:['ليش انتصرنا؟','✅ الشورى: أخذوا برأي الحُباب','✅ الصفوف المتراصّة والطاعة','✅ الصبر والدعاء، والنصر من الله']},
+ uhud:{land:[['sand',0,0,360,320],['mt',180,8,360,62,'جبل أُحُد'],['hill',70,150,74,46,'جبل الرماة']],
+  g:{m:['m','⚔️','المسلمون ٧٠٠'],ar:['m','🏹','الرماة ٥٠'],ar2:['m','🏹','بقي قليل منهم'],q:['q','⚔️','قريش ٣٠٠٠'],qc:['q','🐎','خيل قريش']},
+  st:[{c:'جعل المسلمون جبل أُحُد خلف ظهورهم، ووضع النبيّ ﷺ خمسين من الرماة على جبل الرماة، وأمرهم ألّا يتركوا مكانهم مهما حدث.',g:{m:[185,110],ar:[70,140],ar2:[70,140,0],q:[185,265],qc:[45,280]}},
+   {c:'بدأت المعركة فانتصر المسلمون أولًا، وتراجعت قريش ✅، والرماة يحمون ظهر الجيش، ويردّون الخيل.',k:'ok',g:{m:[185,190],q:[185,278]},a:[[185,125,185,175,'m'],[50,265,62,175,'q'],[75,160,55,250,'m']]},
+   {c:'ظنّ أكثر الرماة أنّ المعركة انتهت، فنزلوا يجمعون الغنائم وتركوا أمر النبيّ ﷺ ❌',k:'no',g:{ar:[105,240],ar2:[70,140,1]},a:[[80,160,100,225,'m']]},
+   {c:'رأت خيل قريش الجبل شبه فارغ، فالتفّت من خلفه وهجمت على المسلمين من الخلف ↩️',k:'no',g:{qc:[120,90],ar2:[70,140,.25]},a:[[40,270,25,120,'q'],[25,120,110,92,'q']]},
+   {c:'اضطرب الجيش وتفرّق كثير منهم، ورجعت قريش تهاجم من الأمام، واستُشهد سبعون منهم حمزة سيّد الشهداء.',k:'no',g:{q:[185,240],m:[215,170],ar:[110,235]},p:'m',a:[[185,285,185,248,'q']]},
+   {c:'فجمع الثابتون الجيش وصعدوا إلى شِعب جبل أُحُد ⛰️ فلم تستطع قريش أن تصل إليهم، فرجعت إلى مكة.',g:{m:[200,62],ar:[200,62,0],ar2:[200,62,0],q:[185,280,.4],qc:[60,280,.4]},a:[[200,165,200,82,'m']]}],
+  why:['ليش ما انتصرنا؟','❌ الرماة تركوا أمر النبيّ ﷺ','❌ انشغلوا بالغنائم','✅ لكن الثابتين جمعوا الجيش، والدرس: الطاعة']},
+ khandaq:{land:[['sand',0,0,360,320],['city',180,32,170,40,'المدينة المنوّرة'],['harra',22,70,46,190,'الحِرار'],['harra',338,70,46,190,'الحِرار'],['trench',180,158,250,14,'الخندق']],
+  g:{m:['m','⛏️','المسلمون ٣٠٠٠'],q:['q','⚔️','الأحزاب ١٠٠٠٠'],qc:['q','🐎','خيل الأحزاب']},
+  st:[{c:'تجمّعت قبائل كثيرة مع قريش، نحو عشرة آلاف، يريدون أن يقضوا على المسلمين في المدينة المنوّرة.',g:{m:[180,95],q:[180,300],qc:[290,300]},s:[]},
+   {c:'أشار سلمان الفارسي أن يحفروا خندقًا من جهة الشمال المفتوحة، فحفر المسلمون معًا، والنبيّ ﷺ يحفر معهم ⛏️',k:'ok',g:{m:[180,110]},s:['الخندق']},
+   {c:'وصلت الأحزاب فوقفت أمام الخندق متحيّرة! لم تستطع الخيل أن تعبره ✋',k:'ok',g:{q:[175,225],qc:[275,200]},a:[[180,290,178,240,'q'],[290,290,276,215,'q']],s:['الخندق']},
+   {c:'حاصروا المدينة نحو شهر، والمسلمون يحرسون الخندق ليلًا ونهارًا، ويصبرون على البرد والجوع 🤲',k:'ok',g:{m:[180,118]},p:'m',s:['الخندق']},
+   {c:'ثم أرسل الله على الأحزاب ريحًا شديدة باردة 🌪️ فاقتلعت خيامهم، فرحلوا خائبين.',k:'ok',g:{q:[150,320,.2],qc:[320,320,.2]},a:[[175,235,150,305,'q']],s:['الخندق'],w:1}],
+  why:['ليش انتصرنا؟','✅ الشورى: أخذوا برأي سلمان','✅ التعاون في حفر الخندق','✅ الصبر، والنصر من الله بالريح']},
+ khaybar:{land:[['sand',0,0,360,320],['fort',90,60,60,44,'حصن ناعم'],['fort',190,48,60,44,'حصن الصَّعب'],['fort',150,120,70,46,'حصن القَموص'],['road',330,10,24,300,'طريق غطفان']],
+  g:{m:['m','⚔️','المسلمون ١٤٠٠'],mc:['m','🚧','يقطعون الطريق'],gh:['q','🐎','غطفان']},
+  st:[{c:'كانت خيبر بلدًا كثير الحصون، وقد أعانت الأحزاب على المسلمين، وكانت غطفان حليفتها تستطيع أن ترسل لها المدد.',g:{m:[170,290],mc:[170,290,0],gh:[312,30]}},
+   {c:'نزل النبيّ ﷺ بين خيبر وغطفان، فلم تستطع غطفان أن ترسل المدد لحلفائها ✅',k:'ok',g:{mc:[305,175,1]},a:[[190,280,295,185,'m'],[330,45,330,150,'q']]},
+   {c:'حاصر المسلمون الحصون أيامًا كثيرة، وأهلها يرمون من فوقها، فصبر المسلمون 🤲',k:'ok',g:{m:[160,215]},p:'m'},
+   {c:'يوم الراية: أعطى النبيّ ﷺ الراية لعليّ بن أبي طالب، ففتح الله الحصون حصنًا بعد حصن 🚩',k:'ok',g:{m:[150,190]},a:[[160,205,152,200,'m']],f:1}],
+  why:['ليش انتصرنا؟','✅ قطع طريق المدد قبل أن يصل','✅ الصبر على الحصار الطويل','✅ الثقة بالقائد وطاعته']},
+ fath:{land:[['sand',0,0,360,320],['kaaba',180,160,60,60,'المسجد الحرام'],['house',280,95,50,34,'دار أبي سفيان']],
+  g:{k1:['m','🟢','كتيبة'],k2:['m','🟢','كتيبة الزبير'],k3:['m','🟢','كتيبة خالد'],k4:['m','🟢','كتيبة أبي عبيدة'],p1:['p','👪','أهل مكة'],p2:['p','👪','أهل مكة']},
+  st:[{c:'نقضت قريش صلح الحُديبية، فخرج النبيّ ﷺ بنحو عشرة آلاف، وأراد أن يدخل مكة بلا قتال.',g:{k1:[180,25],k2:[45,165],k3:[315,165],k4:[180,285],p1:[100,240],p2:[260,230]}},
+   {c:'نادى المنادي: «من دخل المسجد فهو آمن، ومن دخل دار أبي سفيان فهو آمن، ومن أغلق عليه بابه فهو آمن» 🏠',k:'ok',g:{p1:[175,205],p2:[285,125]},a:[[105,232,165,210,'p'],[262,220,283,140,'p']]},
+   {c:'دخلت الكتائب الأربع من جهات مكة الأربع بهدوء 🕊️',k:'ok',g:{k1:[180,85],k2:[90,160],k3:[260,170],k4:[180,262]},a:[[180,35,180,75,'m'],[60,175,80,168,'m'],[300,175,272,172,'m'],[180,270,180,262,'m']]},
+   {c:'طاف النبيّ ﷺ بالكعبة، وأزال الأصنام، وأذّن بلال فوقها، وقال لأهل مكة: «اذهبوا فأنتم الطلقاء» فأسلم كثير منهم.',k:'ok',g:{k1:[180,110],k2:[130,160],k3:[230,160],k4:[180,215]}}],
+  why:['كيف فُتحت مكة؟','✅ بالرحمة، بلا قتال يُذكر','✅ أماكن الأمان لأهل مكة','✅ العفو عمّن آذى، فأسلم كثير منهم']},
+ hunayn:{land:[['sand',0,0,360,320],['valley',180,160,140,320,'وادي حُنَين'],['txt',60,60,0,0,'شِعاب'],['txt',300,60,0,0,'شِعاب']],
+  g:{m:['m','⚔️','المسلمون ١٢٠٠٠'],th:['m','🛡️','الثابتون'],a1:['q','🏹','كمين'],a2:['q','🏹','كمين'],q:['q','⚔️','هوازن وثقيف']},
+  st:[{c:'خرج المسلمون في اثني عشر ألفًا، فأعجبت بعضَهم كثرتُهم وقالوا: لن نُغلب اليوم من قلّة!',k:'no',g:{m:[180,290],th:[180,290,0],a1:[45,165,0],a2:[315,165,0],q:[180,35]}},
+   {c:'دخلوا وادي حُنَين قبل الفجر… وكان رماة هوازن مختبئين في الشِّعاب على الجانبين 👀',g:{m:[180,175],a1:[45,165,1],a2:[315,165,1]},a:[[180,280,180,190,'m']]},
+   {c:'رمتهم السهام فجأة من الجانبين، فتفرّق كثير من المسلمين ورجعوا ❌',k:'no',g:{m:[180,280,.55],th:[180,175,1]},a:[[62,165,160,172,'q'],[298,165,200,172,'q']]},
+   {c:'ثبت النبيّ ﷺ ومعه قليل، ونادى العبّاس بصوته العالي، فرجع المسلمون إليه 📣',k:'ok',g:{m:[180,200,1]},a:[[180,270,180,212,'m']]},
+   {c:'حملوا معًا، وأنزل الله سكينته، فتراجعت هوازن وانتصر المسلمون ✅',k:'ok',g:{m:[180,120],th:[180,120,0],q:[180,10,.3],a1:[20,60,.3],a2:[340,60,.3]},a:[[180,190,180,135,'m']]}],
+  why:['ليش انهزموا أولًا ثم انتصروا؟','❌ الإعجاب بالكثرة، والغفلة عن الكمين','✅ الثبات والرجوع بعد الخطأ','✅ النصر من الله، لا بكثرة العدد']}
+};
+function film(b,after){const F=FILM[b.id];if(!F)return;let i=0,auto=null;
+  const C={m:['#2f9a62','#1d6b42'],q:['#b8473a','#7d2a20'],p:['#e9c46a','#a8812a']};
+  const landSVG=l=>{const [t,x,y,w,h,n]=l,lab=n?`<text class="flb" x="${x}" y="${y+(t==='txt'?4:h/2+14)}">${n}</text>`:'';
+    if(t==='sand')return `<rect x="0" y="0" width="360" height="320" fill="#ead7a8"/><g opacity=".25" fill="#c9a96a">${[...Array(26)].map((_,k)=>`<circle cx="${(k*67)%350+5}" cy="${(k*41)%310+5}" r="${2+k%3}"/>`).join('')}</g>`;
+    if(t==='txt')return `<text class="flb" x="${x}" y="${y+4}" style="font-size:11px">${n}</text>`;
+    const body={mt:`<path d="M0 ${y+h} Q40 ${y} 90 ${y+h*.45} T180 ${y+h*.2} T270 ${y+h*.5} T360 ${y+h*.25} V0 H0Z" fill="#9b5a3c"/><path d="M0 ${y+h*.7} Q60 ${y+h*.2} 120 ${y+h*.6}" stroke="#7a4128" stroke-width="3" fill="none"/>`,
+      hill:`<ellipse cx="${x}" cy="${y}" rx="${w/2}" ry="${h/2}" fill="#a8693f"/><ellipse cx="${x}" cy="${y-4}" rx="${w/2.6}" ry="${h/3.2}" fill="#c08452"/>`,
+      well:`<ellipse cx="${x}" cy="${y}" rx="${w/2}" ry="${h/2}" fill="#5aa9d6" stroke="#2c6f96" stroke-width="3"/><circle cx="${x-15}" cy="${y}" r="5" fill="#2c6f96"/><circle cx="${x+14}" cy="${y+2}" r="5" fill="#2c6f96"/>`,
+      city:`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="8" fill="#d9c39a" stroke="#a88c5a" stroke-width="2"/>${[0,1,2,3,4].map(k=>`<rect x="${x-w/2+10+k*31}" y="${y-h/2+8}" width="20" height="${h-16}" fill="#f4e7c8" stroke="#a88c5a"/>`).join('')}<path d="M${x+60} ${y-h/2} q8 -18 16 0" fill="#3f8a5a"/>`,
+      harra:`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="14" fill="#3b3430"/>${[0,1,2,3,4,5].map(k=>`<circle cx="${x-w/4+(k%2)*w/2}" cy="${y+18+k*30}" r="7" fill="#57504a"/>`).join('')}`,
+      trench:`<rect class="ftr" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="5" fill="#5a3b22" stroke="#3a2412" stroke-width="2"/>`,
+      fort:`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#b08a5c" stroke="#7d5f3a" stroke-width="2"/>${[0,1,2,3].map(k=>`<rect x="${x-w/2+k*w/4+2}" y="${y-h/2-8}" width="${w/8}" height="8" fill="#b08a5c" stroke="#7d5f3a"/>`).join('')}<g class="fflag" opacity="0"><line x1="${x}" y1="${y-h/2}" x2="${x}" y2="${y-h/2-26}" stroke="#333" stroke-width="2"/><path d="M${x} ${y-h/2-26} h18 l-5 6 l5 6 h-18z" fill="#2f9a62"/></g>`,
+      road:`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" fill="#d2b57c" stroke="#b39352" stroke-dasharray="6 5"/>`,
+      kaaba:`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="30" fill="#efe6d2" stroke="#c9b89a" stroke-width="3"/><rect x="${x-11}" y="${y-11}" width="22" height="22" fill="#151515"/><rect x="${x-11}" y="${y-6}" width="22" height="3" fill="#d4af37"/>`,
+      house:`<rect x="${x-w/2}" y="${y-h/2+8}" width="${w}" height="${h-8}" fill="#e6cfa4" stroke="#a88c5a" stroke-width="2"/><path d="M${x-w/2-4} ${y-h/2+10} L${x} ${y-h/2-6} L${x+w/2+4} ${y-h/2+10}Z" fill="#b5653f"/>`,
+      valley:`<path d="M0 0 L110 0 Q140 160 110 320 L0 320Z M360 0 L250 0 Q220 160 250 320 L360 320Z" fill="#b98a55"/><path d="M110 0 Q140 160 110 320 M250 0 Q220 160 250 320" stroke="#8d6236" stroke-width="3" fill="none"/>`}[t]||'';
+    return `<g class="fl" data-n="${n||''}">${body}${t==='mt'||t==='valley'?`<text class="flb" x="${t==='mt'?60:180}" y="${t==='mt'?y+22:312}">${n}</text>`:lab}</g>`};
+  const grpSVG=(id,[s,ic,nm])=>`<g class="fg" id="fg_${id}" style="opacity:0"><rect x="-38" y="-15" width="76" height="30" rx="10" fill="${C[s][0]}" stroke="${C[s][1]}" stroke-width="3"/><text x="0" y="6" text-anchor="middle" font-size="16">${ic.repeat(3)}</text><rect x="-44" y="17" width="88" height="15" rx="7" fill="#fffaf0e0"/><text x="0" y="28.5" text-anchor="middle" class="fgn">${nm}</text></g>`;
+  const el=document.createElement('div');el.className='film';
+  el.innerHTML=`<div class="fin"><div class="fh"><b>🎬 كيف صارت غزوة ${b.name}؟</b><button class="fx" aria-label="إغلاق">✕</button></div>
+    <svg viewBox="0 0 360 320" class="fsv"><defs>${['m','q','p'].map(s=>`<marker id="fa_${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${C[s][1]}"/></marker>`).join('')}</defs>
+    ${F.land.map(landSVG).join('')}<g class="fwind"></g><g class="far"></g>${Object.entries(F.g).map(([k,v])=>grpSVG(k,v)).join('')}</svg>
+    <div class="fcap"><span class="fk"></span><p></p></div><div class="fdots">${F.st.map(()=>'<i></i>').join('')}<i class="w"></i></div>
+    <div class="fnav"><button class="bt plain fp">→ رجوع</button><button class="bt gold fn2">التالي ←</button></div></div>`;
+  document.body.appendChild(el);
+  const pos={};Object.keys(F.g).forEach(k=>pos[k]=[180,160,0]);
+  const close=()=>{clearTimeout(auto);el.remove();try{after&&after()}catch(e){}};
+  el.querySelector('.fx').onclick=close;
+  const draw=()=>{const last=i>=F.st.length,st=F.st[Math.min(i,F.st.length-1)];
+    // المواقع حتى هذه الخطوة (الخطوات تتراكم)
+    Object.keys(F.g).forEach(k=>pos[k]=[180,160,0]);for(let j=0;j<=Math.min(i,F.st.length-1);j++){const g=F.st[j].g||{};for(const k in g){const v=g[k];pos[k]=[v[0],v[1],v[2]!=null?v[2]:(pos[k][2]||1)]}}
+    Object.keys(F.g).forEach(k=>{const n=el.querySelector('#fg_'+k),p=pos[k];n.style.transform=`translate(${p[0]}px,${p[1]}px)`;n.style.opacity=p[2];n.classList.toggle('pulse',!last&&st.p===k)});
+    el.querySelector('.far').innerHTML=last?'':(st.a||[]).map(([x1,y1,x2,y2,s])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C[s][1]}" stroke-width="4" stroke-dasharray="9 6" marker-end="url(#fa_${s})" class="fln"/>`).join('');
+    el.querySelectorAll('.fl').forEach(l=>{const n=l.dataset.n;if(n==='الخندق'){const sh=F.st.slice(0,i+1).some(s=>s.s&&s.s.includes(n));l.style.opacity=sh||last?1:.12}});
+    el.querySelectorAll('.fflag').forEach(f=>f.setAttribute('opacity',(last||st.f)?1:0));
+    el.querySelector('.fwind').innerHTML=st.w&&!last?[0,1,2,3,4].map(k=>`<text x="${40+k*70}" y="${230+(k%2)*40}" font-size="26" class="fwd">🌪️</text>`).join(''):'';
+    const cap=el.querySelector('.fcap');
+    if(last){cap.querySelector('.fk').textContent='';cap.querySelector('p').innerHTML=`<b style="font-size:17px">${F.why[0]}</b>${F.why.slice(1).map(t=>`<span class="fwy">${t}</span>`).join('')}`;cap.className='fcap why'}
+    else{cap.className='fcap '+(st.k||'');cap.querySelector('.fk').textContent=st.k==='ok'?'✅':st.k==='no'?'❌':'📍';cap.querySelector('p').textContent=st.c}
+    el.querySelectorAll('.fdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+    el.querySelector('.fp').style.visibility=i?'visible':'hidden';
+    el.querySelector('.fn2').textContent=last?'✔️ فهمت':'التالي ←';
+    try{SND.chime&&i&&SND.chime()}catch(e){}};
+  el.querySelector('.fn2').onclick=()=>{if(i>=F.st.length){close();return}i++;draw()};
+  el.querySelector('.fp').onclick=()=>{if(i>0){i--;draw()}};
+  el.classList.add("n0");draw();setTimeout(()=>el.classList.remove("n0"),60);
+}
 
 /* ===================== أصوات الحرب (تُصنع بالمتصفح، بلا ملفات) ===================== */
 const SND=(()=>{
@@ -1724,7 +1847,7 @@ const R3=(()=>{
   function put(name,i,m,col){const im=IM[name];im.setMatrixAt(i,m);if(col!=null&&im.instanceColor){if(!cols[col])cols[col]=C(col);im.setColorAt(i,cols[col])}}
   const Mr=new T3.Matrix4(),M6=new T3.Matrix4();
   function drawFigs(t){
-    let n=0,h=0,lg=0,lp=0;
+    let n=0,h=0,lg=0,lp=0;const ZK=1+Math.max(0,Math.min(1,(40-sph.r)/22))*.25; // (v41.7) طلب الشيخ: جنود أكبر بالقرب (حتى ١٫٢٥ مرّة) فيرى الطفل الوجوه والملابس
     const one=(f,tilt,sink)=>{
       const hy=hW(f.x,f.z)-(sink||0); // القدم على الأرض تمامًا
       const bob=f.mv&&!f.cav?Math.abs(Math.sin(t*9+f.ph))*.05:0;
@@ -1733,7 +1856,7 @@ const R3=(()=>{
       else if(f.mv)arm=.35;
       Mb.makeRotationY(f.yaw);if(tilt){M5.makeRotationX(tilt);Mb.multiply(M5)}
       Mb.setPosition(f.x+Math.sin(f.yaw)*lunge,hy+bob,f.z+Math.cos(f.yaw)*lunge);
-      if(f.sc!==1){M5.makeScale(f.sc,f.sc,f.sc);Mb.multiply(M5)}
+      {const ss=f.sc*ZK;if(ss!==1){M5.makeScale(ss,ss,ss);Mb.multiply(M5)}} // (v41.7) أكبر حين تقترب الكاميرا
       let base=Mb;const ride=f.cav;
       if(ride){ // الحصان وعليه فارسه
         const gl=t*11+f.ph;if(f.mv){M5.makeTranslation(0,HBY+Math.abs(Math.sin(gl))*.05,0);Mb.multiply(M5);M5.makeRotationX(Math.sin(gl)*.07);Mb.multiply(M5);M5.makeTranslation(0,-HBY,0);Mb.multiply(M5)}
@@ -2173,7 +2296,7 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-window.__G=()=>G;window.__R3=R3;window.__step=step;window.__start=id=>start(BATTLES.find(b=>b.id===id));window.__go=()=>setupBattle();
+window.__G=()=>G;window.__R3=R3;window.__step=step;window.__start=id=>start(BATTLES.find(b=>b.id===id));window.__go=()=>setupBattle();window.__film=id=>film(BATTLES.find(b=>b.id===id));window.__FILM=FILM;
 menu();requestAnimationFrame(loop);
 })();
 </script>
