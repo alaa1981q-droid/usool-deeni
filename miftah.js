@@ -54,7 +54,7 @@ document.head.appendChild(css);
 /* شريط المفاتيح أعلى «🎮 ألعابي» */
 function bar(){const gb=$q('#wjGamesBody');if(!gb)return;let b=$q('#mfBar');
   if(!b){b=document.createElement('div');b.id='mfBar';const cap=gb.querySelector('.bcap');if(cap)cap.after(b);else gb.prepend(b)}
-  day();b.innerHTML=ADM()?`<span><b>🔑 مفاتيح اللعب: ∞</b><small>حساب المدير</small></span>`:
+  day();b.innerHTML=ADM()?`<span><b>🔑 مفاتيح اللعب: بلا حدود ∞</b><small>حساب المدير · العب قد ما تريد</small></span>`:
    `<span><b>🔑 مفاتيح اللعب: ${AR(M.k|0)}</b><small>${B('تكسبها','تكسبينها')} بالأعمال الصالحة وبناء بيتك</small></span><button id="mfHow">➕ ${B('اكسب','اكسبي')} مفاتيح</button>`;
   const h=$q('#mfHow');if(h)h.onclick=()=>how()}
 setInterval(()=>{if($q('#wjGames.on'))bar()},1500);setTimeout(bar,1200);
