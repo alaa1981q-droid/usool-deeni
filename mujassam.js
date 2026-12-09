@@ -282,28 +282,14 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   const nC=c=>night?new T.Color(c).multiplyScalar(.66).getHex():c;
   const LF=SCL[0].map(c=>new T.MeshStandardMaterial(LVm(nC(c)))),LF2=SCL[1].map(c=>new T.MeshStandardMaterial(LVm(nC(c))));
   const BLS=new T.MeshStandardMaterial(LVm(night?0xc0789a:0xf590b8)),FRT=M(0xff9a1f,{roughness:.5});
+  // (v41.1) طلب الشيخ «شويه نضيف للأشجار»: شجرة أكمل بثلاث كتل على أغصان غليظة ظاهرة + كتلة بالقمة (NL().tree)؛ البعيدة والوضع الخفيف بتفاصيل أقل
+  const barkV=M(night?0x4a3626:0x6b4a2f,{roughness:1,vertexColors:true}),TLITE=liteOn();
   const tree=(x,z,p,s=1)=>{const h=Math.abs(Math.round(x*7+z*13)),kind=h%3,bl=SEA==='sp'&&h%3===0,G=new T.Group();G.position.set(x,0,z);G.scale.setScalar(s);G.rotation.y=h*.7;(p||S).add(G);
-    const tall=kind===1,th=tall?1.75:1.15,m1=LF[h%4],m2=bl?BLS:LF2[h%4];
-    const tk=add(TRK,bark,0,th/2,0,G);tk.scale.set(1,th,1);
-    [[.55,0],[-.5,2.2],[.45,4.1]].forEach(([lean,ry])=>{const b=new T.Group();b.position.set(0,th*.82,0);b.rotation.set(0,ry,0);G.add(b);const m=add(BRG,bark,0,.3,0,b);m.scale.set(1,.65,1);b.children[0].rotation.z=lean;m.position.x=-Math.sin(lean)*.3});
-    // (v24.8) طلب الشيخ: شجر أكثر واقعية → تاج غير منتظم من عناقيد أوراق كثيرة صغيرة حول قلب أغمق، يظهر منه الجذع والأغصان
-    let hs=h*9301+49297;const rn=()=>{hs=(hs*16807)%2147483647;return hs/2147483647};
-    const far=Math.hypot(x,z)>26,CY=tall?2.5:1.95,RX=tall?.62:.92,RY=tall?1.05:.72,nS=far?6:tall?10:9;
-    const core=add(TG[h%3],m1,0,CY-.05,0,G);core.scale.set(RX*.82,RY*.8,RX*.82);
-    for(let i=0;i<nS;i++){const yy=.92-1.55*(i+.5)/nS,rr=Math.sqrt(Math.max(.1,1-yy*yy)),ph=i*2.399+h,sz=(.36+rn()*.2)*(tall?1:1.25);
-      const m=add((far?TGL:TG)[(h+i)%3],bl?(yy>-.1?m2:m1):yy>.05?m2:m1,Math.cos(ph)*rr*RX*.82,CY+yy*RY*.85,Math.sin(ph)*rr*RX*.82,G);m.scale.set(sz,sz*(.8+rn()*.25),sz);m.rotation.set(rn()*3,rn()*3,0)}
-    if(kind===2&&!bl)for(let i=0;i<9;i++){const a=i*2.4+h,y=1.45+(i*37%10)/10*.95,r=Math.sqrt(Math.max(.05,1-((y-1.95)/.8)**2))*.98;add(FRG,FRT,Math.cos(a)*r,y,Math.sin(a)*r,G)}};
+    NL().tree(G,h,LF[h%4],bl?BLS:LF2[h%4],barkV,TLITE||Math.hypot(x,z)>26);
+    if(kind===2&&!bl)for(let i=0;i<10;i++){const a=i*2.4+h,y=1.7+(i*37%10)/10*1.05,r=Math.sqrt(Math.max(.05,1-((y-2.2)/.95)**2))*1.22;add(FRG,FRT,Math.cos(a)*r,y,Math.sin(a)*r,G)}};
   const anim=[];S.userData.anim=anim;
-  // (v13.6) نخلة واقعية: جذع منحنٍ بحلقات، وسعف متدلٍّ، وعذوق تمر
-  const PTG=new T.CylinderGeometry(.11,.14,.52,8),PRG=new T.TorusGeometry(.125,.025,3,8),FRDG=new T.SphereGeometry(1,8,3),DTG=new T.SphereGeometry(.06,5,3); // (v17.8) أخفّ: السعف مسطّح فلا تظهر الفروق
-  const ptr=M(night?0x5a4630:0x8a6a45,{roughness:1}),frd=M(night?0x2d6b30:0x3f9a3c,{roughness:.8,side:T.DoubleSide}),frd2=M(night?0x3a7a35:0x5aac45,{roughness:.8,side:T.DoubleSide}),dtm=M(0xb5651d,{roughness:.6});
-  const palm=(x,z,p)=>{const h=Math.abs(Math.round(x*11+z*5)),G=new T.Group();G.position.set(x,0,z);G.rotation.y=h*.9;(p||S).add(G);
-    let px=0,py=0;for(let i=0;i<5;i++){const lx=.018*i*i,m=add(PTG,ptr,lx,py+.26,0,G);m.rotation.z=-.035*i;const r=add(PRG,ptr,lx,py+.5,0,G);r.rotation.x=Math.PI/2;px=lx;py+=.5}
-    const C=new T.Group();C.position.set(px+.05,py,0);G.add(C);
-    for(let k=0;k<10;k++){const f=new T.Group();f.rotation.y=k/10*Math.PI*2+(k%2)*.2;f.rotation.x=k%2?.55:.25;C.add(f);
-      const l1=add(FRDG,k%2?frd:frd2,0,0,.62,f);l1.scale.set(.2,.03,.68);l1.castShadow=true;
-      const f2=new T.Group();f2.position.z=1.2;f2.rotation.x=.55;f.add(f2);const l2=add(FRDG,k%2?frd:frd2,0,0,.5,f2);l2.scale.set(.16,.025,.55)}
-    for(let i=0;i<7;i++){const a=i*.9;add(DTG,dtm,Math.cos(a)*.16,-.12-(i%3)*.06,Math.sin(a)*.16,C)}};
+  // (v41.1) نخلة أكمل: جذع أعرض وأطول بقشور، سعف حقيقي بخوص (١٦ سعفة، رسمة واحدة)، عذوق تمر — مادّتان مشتركتان لكل النخيل
+  const palm=(x,z,p)=>{const h=Math.abs(Math.round(x*11+z*5)),G=new T.Group();G.position.set(x,0,z);G.rotation.y=h*.9;(p||S).add(G);NL().palm(G,h,TLITE||Math.hypot(x,z)>30,night)};
   // الأرض والطرق
   // (v24.7) الشيخ فضّل الأخضر الواحد الأوّل: لا نسيج للأرض، وخصل العشب في الربيع فقط؛ وبقيت الزهور بساق وبتلات
   const g=add(new T.CircleGeometry(900,64),M(night?0x3f9149:0x5cc455),0,-.06,0); // (v17.6) أخفض قليلًا: من مقعد السائق كان العشب يظهر فوق الإسفلت (دقّة العمق)
@@ -1733,33 +1719,119 @@ function kidLook(){let av='';try{av=(window.OnlineAPI&&OnlineAPI.profile&&Online
   const TN={'🏻':[0xfbe0c8,.3],'🏼':[0xeec39a,.3],'🏽':[0xd4a073,.22],'🏾':[0xa86f45,.16],'🏿':[0x6f4528,.12]};let tn=[0xf6cfa6,.35];for(const k in TN)if(av.includes(k))tn=TN[k];
   const hd=/🧕/.test(av)?'hj':/👸/.test(av)?'hjc':/👧/.test(av)?'hjp':/🤴/.test(av)?'crown':/👲/.test(av)?'cap':/🧒/.test(av)?'hair':'kufi';
   return {skin:tn[0],em:tn[1],hd}}
-function makeKid(){const T=THREE,G=new T.Group(),M=(c)=>new T.MeshStandardMaterial({color:c,roughness:.7}),LK=kidLook(),gold=()=>new T.MeshStandardMaterial({color:0xf2c230,metalness:.6,roughness:.3,emissive:0x5a3c00,emissiveIntensity:.3});
-  const add=(geo,m,x,y,z,p)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(p||G).add(o);return o};
-  const girl=!boy(),skin=M(LK.skin),shirt=M(girl?0xd94f8a:0x2f6fd0),pants=M(girl?0xd94f8a:0x2b3a55),shoe=M(0x3a2a1a),dk=M(0x222222);
-  const legs=[-1,1].map(k=>{const L=new T.Group();L.position.set(k*.11,.5,0);G.add(L);add(new T.CylinderGeometry(.08,.08,.45,8),pants,0,-.22,0,L);add(new T.BoxGeometry(.14,.08,.22),shoe,0,-.46,.04,L);return L});
-  if(girl)add(new T.CylinderGeometry(.2,.34,.6,14),shirt,0,.62,0);else add(new T.CylinderGeometry(.2,.24,.5,14),shirt,0,.72,0);
-  const arms=[-1,1].map(k=>{const A=new T.Group();A.position.set(k*.27,.92,0);G.add(A);add(new T.CylinderGeometry(.06,.06,.42,8),shirt,0,-.2,0,A);add(new T.SphereGeometry(.065,8,6),skin,0,-.43,0,A);return A});
-  // (v11.4) وجه أوضح: رأس أكبر، عيون كبيرة لامعة، خدود وردية وابتسامة
-  const face=new T.MeshStandardMaterial({color:LK.skin,roughness:.6,emissive:0x4a3020,emissiveIntensity:LK.em});
-  const n0=G.children.length;add(new T.SphereGeometry(.32,20,16),face,0,1.32,0);
-  const wh=new T.MeshBasicMaterial({color:0xffffff}),pu=new T.MeshBasicMaterial({color:0x1a1a2a});
-  [-.115,.115].forEach(x=>{add(new T.SphereGeometry(.085,12,10),wh,x,1.35,.24);add(new T.SphereGeometry(.052,10,8),pu,x,1.35,.31);add(new T.SphereGeometry(.018,6,4),wh,x-.018,1.375,.36)});
-  const ck=new T.MeshBasicMaterial({color:0xff9aa8});[-.2,.2].forEach(x=>{const c=add(new T.SphereGeometry(.055,10,8),ck,x,1.25,.24);c.scale.z=.4});
-  const sm=add(new T.TorusGeometry(.085,.02,6,14,Math.PI),new T.MeshBasicMaterial({color:0xc0343a}),0,1.22,.285);sm.rotation.z=Math.PI;
-  if(girl){const pk=LK.hd=='hjp',hc=window.Hijab&&Hijab.col3(),hj=M(hc!=null?hc:(pk?0xf06fa0:0xffffff));const h=add(new T.SphereGeometry(.36,20,14,0,Math.PI*2,0,Math.PI*.6),hj,0,1.33,-.04);h.rotation.x=-.55;
-    add(new T.SphereGeometry(.37,20,14,Math.PI,Math.PI,Math.PI*.5,Math.PI*.5),hj,0,1.33,-.06);
-    add(new T.ConeGeometry(.4,.4,20,1,true),hj,0,1.05,-.02);add(new T.TorusGeometry(.31,.035,8,24),M(pk?0xffe0ec:0xff7fb0),0,1.36,.06).rotation.x=-.3;
-    if(LK.hd=='hjc'){const g=gold();const tr=add(new T.CylinderGeometry(.2,.23,.1,18,1,true),g,0,1.72,-.06);tr.rotation.x=-.3;
-      [-.13,-.065,0,.065,.13].forEach((x,i)=>add(new T.ConeGeometry(.04,i==2?.18:i%2?.13:.1,6),g,x,i==2?1.85:1.81,.1-Math.abs(x)*.5));add(new T.SphereGeometry(.04,8,6),M(0xe0306a),0,1.74,.15)}}
-  else{const hair=M(0x3b2414);const hr=add(new T.SphereGeometry(.335,20,12,0,Math.PI*2,0,Math.PI*.5),hair,0,1.33,-.03);hr.rotation.x=-.35;
-    if(LK.hd=='kufi')add(new T.SphereGeometry(.26,16,8,0,Math.PI*2,0,Math.PI/2),M(0xffffff),0,1.5,-.04);
-    else if(LK.hd=='cap'){add(new T.SphereGeometry(.27,16,8,0,Math.PI*2,0,Math.PI/2),M(0xc8283a),0,1.49,-.04);add(new T.SphereGeometry(.045,8,6),M(0xf2c230),0,1.77,-.04)}
-    else if(LK.hd=='crown'){const g=gold();add(new T.CylinderGeometry(.24,.25,.13,18,1,true),g,0,1.62,-.03);
-      for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(new T.ConeGeometry(.045,.13,6),g,Math.sin(a)*.235,1.74,Math.cos(a)*.235-.03)}
-      add(new T.SphereGeometry(.035,8,6),M(0xd8203a),0,1.63,.22)}}
-  const H=new T.Group();H.position.y=1.08;G.children.slice(n0).forEach(c=>{G.remove(c);c.position.y-=1.08;H.add(c)});G.add(H);
-  G.scale.setScalar(KS);G.userData={legs,arms,head:H};return G}
+/* (v41.1) طلب الشيخ: «الناس تجسم والطفل بالذات، وشويه نضيف للأشجار» — الطفل والطلاب والأشجار والنخيل بالشكل الجديد
+   (نفس طريقة «ميادين النصر» R3: قطع مدموجة بألوان في الرؤوس). الطفل ٨ رسمات تقريبًا بدل ٣٠+؛ الوضع الخفيف = تفاصيل أقل. */
+function mkNL(T){
+  const at=(g,x=0,y=0,z=0,rx=0,rz=0,ry=0,sx=1,sy=1,sz=1)=>{if(sx!==1||sy!==1||sz!==1)g.scale(sx,sy,sz);if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);if(ry)g.rotateY(ry);return g.translate(x,y,z)};
+  const Cy=(a,b,h,s,o)=>new T.CylinderGeometry(a,b,h,s||10,1,!!o),Sp=(r,w,h,...x)=>new T.SphereGeometry(r,w||10,h||8,...x),Bx=(a,b,c)=>new T.BoxGeometry(a,b,c),To=(r,t,a,b,arc)=>new T.TorusGeometry(r,t,a,b,arc);
+  const La=(pts,seg)=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),seg||16);
+  const mergeC=(parts)=>{const P=[],N=[],Cl=[],cc=new T.Color();for(const [g0,c] of parts){const q=g0.index?g0.toNonIndexed():g0;cc.setHex(c==null?0xffffff:c);
+      P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array);for(let i=0;i<q.attributes.position.count;i++)Cl.push(cc.r,cc.g,cc.b)}
+    const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('color',new T.Float32BufferAttribute(Cl,3));return o};
+  const VM=(o)=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.72},o||{}));
+  const mesh=(geo,mat,p,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+  const shade=(c,f)=>new T.Color(c).multiplyScalar(f).getHex();
 
+  /* ---- الطفل ----  LK={skin,em,hd}  girl  o={shirt,pants,hij,lite}
+     الارتفاع والمحاور مثل الطفل القديم: الورك .52، الكتف 1.0، الرقبة 1.08 (الأرجل والأذرع والرأس مجموعات تتحرّك) */
+  function kid(LK,girl,o){o=o||{};const G=new T.Group(),sk=LK.skin,skD=shade(sk,.86),lite=!!o.lite,S=lite?6:12;
+    const shirt=o.shirt!=null?o.shirt:(girl?0xe45b95:0x2f7be0),pants=o.pants!=null?o.pants:(girl?0x6a4a8a:0x34507a),shoe=girl?0xf2f2f2:0xffffff,sole=girl?0xe45b95:0x2b2b33,trim=girl?0xffffff:0xffd23f;
+    const mt=VM({roughness:.75}),mtF=VM({roughness:.55,emissive:0x4a3020,emissiveIntensity:LK.em||.25});
+    // الرجلان: بنطلون، جوراب، حذاء رياضي بنعل — أسفل الحذاء على الأرض تمامًا (y=0)
+    const legG=mergeC([[at(Cy(.092,.08,.44,S),0,-.2),pants],[at(Cy(.07,.068,.06,S),0,-.44),0xf4f4f4],
+      [at(Sp(.1,S,6),0,-.49,.05,0,0,0,1,.6,1.55),shoe],[at(Bx(.17,.04,.31),0,-.53,.05),sole],[at(Bx(.12,.012,.12),0,-.455,.12),0xd0d0d0]]);
+    // الجسم أوّلًا: children[0] = القميص/الثوب بمادّته الخاصة (لونه يتغيّر: فريق الكرة، جدّو…)
+    mesh(girl?La([[.001,.24],[.3,.24],[.28,.45],[.23,.75],[.22,.92],[.24,1.0],[.2,1.06],[.08,1.1],[.001,1.11]],S+2):La([[.001,.5],[.2,.5],[.215,.62],[.21,.8],[.235,.95],[.2,1.05],[.08,1.1],[.001,1.11]],S+2),new T.MeshStandardMaterial({color:shirt,roughness:.75}),G);
+    const legs=[-1,1].map(k=>{const L=new T.Group();L.position.set(k*.1,.55,0);G.add(L);mesh(legG,mt,L);return L});
+    // تفاصيل الجسم: ياقة + حزام + خطوط؛ البنت: ثوب طويل واسع (فوق البنطلون) بأزرار وحزام
+    const body=girl?[
+        [at(To(.3,.025,4,S+4),0,.27,0,Math.PI/2),trim],...[.95,.83,.71].map(y=>[at(Sp(.022,6,4),0,y,.225),trim]),
+        [at(To(.232,.022,4,S+4),0,.66,0,Math.PI/2),trim],[at(Sp(.035,6,4),0,.66,.24),0xfff1a8]]
+      :[
+        [at(Cy(.212,.205,.09,S+2),0,.55),pants],[at(Bx(.07,.05,.03),0,.55,.205),0xc9a227],
+        [at(To(.085,.022,4,S),0,1.08,0,Math.PI/2),trim],[at(Bx(.3,.055,.03),0,.86,.215),trim],[at(Bx(.3,.025,.03),0,.8,.216),trim]];
+    mesh(mergeC(body),mt,G);
+    // الذراعان: كتف، كمّ (قصير للولد، طويل للبنت)، ساعد، كفّ بإبهام
+    const armG=mergeC(girl?[[at(Sp(.085,S,6),0,0),shirt],[at(Cy(.072,.066,.42,S),0,-.21),shirt],[at(To(.066,.015,4,S),0,-.41,0,Math.PI/2),trim],[at(Sp(.062,S,6),0,-.47,0,0,0,0,1,1.1,.85),sk],[at(Sp(.026,6,4),0,-.45,.05),sk]]
+      :[[at(Sp(.085,S,6),0,0),shirt],[at(Cy(.078,.072,.2,S),0,-.1),shirt],[at(Cy(.058,.052,.25,S),0,-.32),sk],[at(Sp(.062,S,6),0,-.47,0,0,0,0,1,1.1,.85),sk],[at(Sp(.026,6,4),0,-.45,.05),sk]]);
+    const arms=[-1,1].map(k=>{const A=new T.Group();A.position.set(k*.27,1.0,0);A.rotation.z=k*.05;G.add(A);mesh(armG,mt,A);return A});
+    // الرأس (محوره الرقبة 1.08): رقبة، وجه بعينين لامعتين ورموش، حاجبان، أنف، فم مبتسم، خدود، أذنان
+    const H=new T.Group();H.position.y=1.08;G.add(H);const hy=.3,R=.3;
+    const zf=(x,y)=>Math.sqrt(Math.max(0,R*R-x*x-y*y));
+    const face=[[at(Cy(.085,.095,.12,S),0,.03),sk],[at(Sp(R,lite?12:20,lite?9:16),0,hy,0,0,0,0,1,1.04,.98),sk]];
+    for(const k of [-1,1]){const ex=k*.112,ey=hy+.03,ez=zf(.112,.03);
+      face.push([at(Sp(.072,S,8),ex,ey,ez-.03,0,0,0,1,1.12,.5),0xffffff],[at(Sp(.046,S,6),ex,ey-.005,ez-.005,0,0,0,1,1.1,.45),0x3a2414],
+        [at(Sp(.024,6,4),ex,ey-.005,ez+.008,0,0,0,1,1,.4),0x0d0a08],[at(Sp(.014,5,3),ex-k*.012+.006,ey+.018,ez+.016),0xffffff],
+        [at(Bx(.1,.022,.02),ex,ey+.082,ez-.028,0,k*-.06),0x2a1a10],[at(Bx(.12,.018,.02),ex,hy+.135,zf(.11,.135)+.005,0,k*-.14),girl?0x3a2414:0x2a1a10],
+        [at(Sp(.06,S,6),k*.17,hy-.075,zf(.17,-.075)-.035,0,0,0,1,.7,.35),0xff9aa8],[at(Sp(.065,S,6),k*.295,hy,0,0,0,0,.45,1,.75),skD]);}
+    face.push([at(Sp(.035,S,6),0,hy-.045,zf(0,-.045)-.008,0,0,0,1,.95,.85),skD],[at(To(.068,.017,5,12,Math.PI),0,hy-.12,zf(0,-.12)-.012,0,Math.PI,0,1,.9,1),0xc0343a],
+      [at(Sp(.04,8,4,0,Math.PI*2,Math.PI/2,Math.PI/2),0,hy-.125,zf(0,-.125)-.02,0,0,0,1.4,.6,.6),0xffffff]);
+    mesh(mergeC(face),mtF,H);
+    // الشعر/غطاء الرأس
+    if(girl){const pk=LK.hd=='hjp',hc=o.hij!=null?o.hij:(pk?0xf06fa0:0xffffff),hc2=shade(hc,.9),band=pk?0xffe0ec:0xff7fb0;
+      // حجاب يغطّي الرأس كله والرقبة والكتفين ويترك الوجه فقط
+      const hjb=mergeC([[at(Sp(R*1.13,lite?14:20,14,Math.PI/2+.78,Math.PI*2-1.56,0,Math.PI*.82),0,hy+.01,-.012),hc],
+        [at(Cy(R*.86,.34,.3,S+6,true),0,.02,-.02),hc],[at(Cy(.34,.36,.07,S+6,true),0,-.16,-.02),hc2],
+        [at(To(R*.88,.04,6,20),0,hy-.005,.085,0,0,0,.92,1.18,1),hc2],[at(To(R*.97,.026,4,20,Math.PI*1.1),0,hy+.04,.03,0,-Math.PI*.05,0,1,1.1,1),band]]);
+      mesh(hjb,VM({side:T.DoubleSide,roughness:.85}),H);
+      if(LK.hd=='hjc'){const g=mergeC([[at(Cy(.17,.2,.07,14,true),0,hy+.33,-.02,-.3),0xf2c230],...[-.11,-.055,0,.055,.11].map((x,i)=>[at(new T.ConeGeometry(.032,i==2?.15:i%2?.1:.08,6),x,hy+.41,.03-Math.abs(x)*.4),0xf2c230]),[at(Sp(.03,6,4),0,hy+.33,.15),0xe0306a]]);
+        mesh(g,VM({metalness:.6,roughness:.3}),H)}}
+    else{const hair=0x3b2414,parts=[[at(Sp(R*1.05,lite?14:18,10,0,Math.PI*2,0,Math.PI*.5),0,hy+.01,-.015,-.28),hair],
+        ...[-.12,-.04,.05,.13].map((x,i)=>[at(Sp(.07,8,5),x,hy+.2,zf(x,.2)-.02,0,0,0,1.2,.6,.8),hair]),
+        ...[-1,1].map(k=>[at(Bx(.05,.13,.1),k*.285,hy+.07,-.03),hair])];
+      if(LK.hd=='kufi')parts.push([at(Sp(R*.9,lite?14:18,8,0,Math.PI*2,0,Math.PI/2),0,hy+.1,-.03),0xffffff],[at(To(R*.9,.012,4,18),0,hy+.1,-.03,Math.PI/2),0xe6e6e6]);
+      else if(LK.hd=='cap')parts.push([at(Sp(R*.92,14,8,0,Math.PI*2,0,Math.PI/2),0,hy+.08,-.03),0xc8283a],[at(Cy(.17,.17,.02,14),0,hy+.1,.2,0,0,0,1,1,.7),0xc8283a],[at(Sp(.035,6,4),0,hy+.36,-.03),0xf2c230]);
+      else if(LK.hd=='crown'){parts.push([at(Cy(.21,.22,.11,16,true),0,hy+.27,-.02),0xf2c230]);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;parts.push([at(new T.ConeGeometry(.04,.11,6),Math.sin(a)*.205,hy+.37,Math.cos(a)*.205-.02),0xf2c230])}parts.push([at(Sp(.03,6,4),0,hy+.28,.19),0xd8203a])}
+      mesh(mergeC(parts),mt,H)}
+    G.userData={legs,arms,head:H};return G}
+
+  /* ---- شجرة أكمل: جذع بجذور ظاهرة وأغصان، تاج كثيف من طبقتين (داخل غامق، أطراف فاتحة) ---- */
+  function leafBlob(det,seed){const g=new T.IcosahedronGeometry(1,det),p=g.attributes.position,v=new T.Vector3(),cl=[];
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const sp=Math.sin(v.x*17+seed*3)*Math.sin(v.y*15+seed)*Math.sin(v.z*16+seed*2);
+      const c=Math.max(.5,Math.min(1.18,.78+.26*v.y+.14*sp));cl.push(c,c,c);const A=det>1?1:.45;v.multiplyScalar(1+A*(.16*Math.sin(v.x*5.3+seed)*Math.cos(v.y*4.1+seed*2)+.09*sp));p.setXYZ(i,v.x,v.y,v.z)}
+    {const nr=[],o=new T.Vector3();for(let i=0;i<p.count;i++){o.fromBufferAttribute(p,i).normalize();nr.push(o.x,o.y*.8+.2,o.z)}g.setAttribute("normal",new T.Float32BufferAttribute(nr,3));g.normalizeNormals()}g.setAttribute('color',new T.Float32BufferAttribute(cl,3));return g}
+  const BL=[0,1,2].map(s=>leafBlob(2,s+1)),BLL=[0,1,2].map(s=>leafBlob(1,s+1));
+  function tree(G,h,LF,LF2,bark,lite){const kind=h%3,tall=kind===1,th=tall?1.7:1.15;
+    let hs=h*9301+49297;const rn=()=>{hs=(hs*16807)%2147483647;return hs/2147483647};
+    // التاج: ثلاث كتل (فصوص) حول الأعلى + فص في القمة، كل فص قلب ناعم وعناقيد صغيرة حوله → شجرة ممتلئة لها عمق
+    const CY=tall?2.6:2.1,RX=tall?.85:1.25,RY=tall?1.25:.92,LB=[[0,CY+RY*.38,0,.68]];
+    for(let i=0;i<3;i++){const a=i*2.094+h*.7;LB.push([Math.cos(a)*RX*.52,CY-RY*.1+(i%2)*.14,Math.sin(a)*RX*.52,.68])}
+    // جذع + جذور + أغصان غليظة تذهب إلى الفصوص (رسمة واحدة)
+    const tk=[[at(Cy(.12,.21,th,lite?6:9),0,th/2),null],...(lite?[]:[0,1,2,3]).map(i=>[at(Cy(.025,.11,.4,5),Math.cos(i*1.6+h)*.17,.1,Math.sin(i*1.6+h)*.17),null])];
+    const up=new T.Vector3(0,1,0);for(const [x,y,z] of LB.slice(1)){const d=new T.Vector3(x,y-th*.92,z),ln=d.length()*.8,g=Cy(.04,.085,ln,6);g.translate(0,ln/2,0);
+      g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize())));g.translate(0,th*.92,0);tk.push([g,null])}
+    mesh(mergeC(tk),bark,G);
+    const nO=lite?2:6;
+    LB.forEach(([x,y,z,s],j)=>{const r=RX*s,ry=RY*s*.95;
+      const c=new T.Mesh((lite?BLL:BL)[(h+j)%3],j?LF:LF2);c.position.set(x,y,z);c.scale.set(r*.9,ry*.85,r*.9);c.castShadow=true;G.add(c);
+      for(let i=0;i<nO;i++){const yy=.9-1.7*(i+.5)/nO,rr=Math.sqrt(Math.max(.15,1-yy*yy)),ph=i*2.399+h+j,sz=(.46+rn()*.2)*r;
+        const m=new T.Mesh(BLL[(h+i+j)%3],yy>-.1?LF2:LF);m.position.set(x+Math.cos(ph)*rr*r*.85,y+yy*ry*.8,z+Math.sin(ph)*rr*r*.85);m.scale.set(sz,sz*(.8+rn()*.25),sz);m.rotation.set(rn()*3,rn()*3,0);m.castShadow=i%2===0;G.add(m)}})}
+
+  /* ---- نخلة أكمل: جذع منحنٍ أعرض من أسفل بقشور، سعف حقيقي بوريقات (رسمة واحدة)، عذوق تمر ---- */
+  function frondGeo(len,seg){const P=[],C=[],c1=new T.Color(0x2e7d32),c2=new T.Color(0x5fae45),cr=new T.Color(0x3d6b2a);
+    const pt=t=>[0,-Math.pow(t,1.7)*len*.5,t*len]; // الضلع يتدلّى للأسفل
+    for(let i=0;i<seg;i++){const t0=i/seg,t1=(i+1)/seg,a=pt(t0),b=pt(t1),w=(.04+.3*Math.sin(Math.PI*Math.min(1,t0*1.1)))*len*.4,dr=-.16*len*(.3+t0);
+      for(const s of [-1,1]){const tip=[s*w,a[1]+dr,a[2]+.12*len/seg*2];const cc=(i&1)?c2:c1;
+        P.push(...a,...b,...tip);C.push(cr.r,cr.g,cr.b,cr.r,cr.g,cr.b,cc.r,cc.g,cc.b)}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
+  const FR=frondGeo(1.9,22),FRS=frondGeo(1.9,10);
+  const PMS={};const pMat=n=>PMS[n?1:0]||(PMS[n?1:0]=[VM({roughness:1,color:n?0x9a9aa8:0xffffff}),VM({side:T.DoubleSide,roughness:.85,color:n?0x8a95a0:0xffffff})]); // مادّتان لكل النخيل → تندمج برسمات قليلة
+  function palm(G,h,lite,night){const PM=pMat(night);const tr=[],seg=lite?5:7,TH=3.0;let px=0,py=0;
+    for(let i=0;i<seg;i++){const lx=.015*i*i,r0=.22-i*.014,r1=r0-.014,hh=TH/seg;tr.push([at(Cy(r1,r0,hh,lite?7:9),lx,py+hh/2,0,0,-.03*i),0x8a6a45],[at(new T.ConeGeometry(r0+.035,.12,lite?7:9,1,true),lx,py+hh*.88,0,Math.PI),0x6e5234]);px=lx;py+=hh}
+    tr.push([at(Sp(.2,8,6),px+.04,py+.02,0),0x6a7a35]);
+    const nF=lite?10:16;
+    const fg=(lite?FRS:FR),fronds=[];
+    for(let k=0;k<nF;k++){const g=fg.clone(),ry=k/nF*Math.PI*2+(k%2)*.2,up=k<nF/4?-.35:k%2?.35:.12;g.rotateX(up);g.rotateY(ry);g.translate(px+.04,py+.05,0);fronds.push([g,null])}
+    // عذوق التمر
+    for(let i=0;i<(lite?4:10);i++){const a=i*.63;tr.push([at(Sp(.075,6,4),px+.04+Math.cos(a)*.2,py-.15-(i%3)*.08,Math.sin(a)*.2,0,0,0,1,1.3,1),i%2?0xc0651d:0xd98a2b])}
+    const tm=mesh(mergeC(tr),PM[0],G);tm.receiveShadow=true;
+    const fgm=mergeC(fronds.map(([g])=>[g,null]));// ألوان السعف من رسمته
+    {const cs=[];fronds.forEach(([g])=>cs.push(...g.attributes.color.array));fgm.setAttribute('color',new T.Float32BufferAttribute(cs,3))}
+    const fm=new T.Mesh(fgm,PM[1]);fm.castShadow=true;G.add(fm)}
+  return {kid,tree,palm,mergeC,at,VM}}
+let NLC=null;const NL=()=>NLC||(NLC=mkNL(THREE));
+function makeKid(){const LK=kidLook(),girl=!boy(),hc=girl&&window.Hijab&&Hijab.col3?Hijab.col3():null;
+  const G=NL().kid(LK,girl,{hij:hc!=null?hc:undefined,lite:liteOn()});G.scale.setScalar(KS);return G}
 /* ---------- (v11.9) حياة المدينة: طلاب في ساحة المدرسة نهارًا، حارس ليلًا، باص وسيارات صباحًا وعند الانصراف، ومصلّون وقت الصلاة ---------- */
 // الأوقات حسب ساعة الجهاز: الوصول ٦–٨ صباحًا، الانصراف ١–٢:٣٠ ظهرًا. (City3D.debugHour للتجربة فقط)
 // (v13.8) الطقس والمناسبات: يوم ممطر واحد من كل ٥ أيام تقريبًا (ليس في الشتاء لأن فيه ثلجًا)، مطر ٧–١٥ ثم قوس قزح حتى ١٦:٣٠
@@ -1973,6 +2045,10 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
   function person(kind,i){const P=new T.Group(),sk=M(skinC[i%4]),dk=M(0x2a1d14),kid=kind==='kid';let s=1;
     const ball=(m,r,x,y,z,sx,sy,sz,p)=>{const o=add(r>.12?PG.hd:PG.sm,m,x,y,z,p||P);o.scale.set(r*(sx||1),r*(sy||1),r*(sz||1));return o};
     const robeC=kind==='man'?(i%3?0xf5f5f0:0xd8d8d0):kind==='woman'?0x1d1d24:kind==='shep'?0x7a5a3a:kind==='guard'?0x1f3a6b:[0xff6b6b,0x4fc3ff,0xffd23f,0x7be37b,0xb07cff,0xff9f43][i%6];
+    // (v41.1) الطلاب والأطفال في المدينة بالشكل الجديد (وجه حقيقي، قميص وبنطلون وحذاء رياضي)؛ كل ثالث طفلة بحجاب
+    if(kid){const gl=i%3===2,K=NL().kid({skin:skinC[i%4],em:.3,hd:gl?(i%2?'hj':'hjp'):(i%4===1?'kufi':'hair')},gl,{shirt:robeC,pants:[0x2b3a55,0x3d4a5c,0x5a4632][i%3],lite:true});
+      K.userData.bag=add(new T.BoxGeometry(.34,.38,.16),M([0x2f6fd0,0xd94f8a,0x1fa463][i%3]),0,.8,-.25,K);K.userData.lp=null;K.userData.ph=Math.random()*6;
+      mergeKids(K);K.scale.setScalar(.62*1.35*PS);g.add(K);return K}
     const robe=M(robeC);add(kid?BODY.kid:kind==='woman'?BODY.woman:BODY.man,robe,0,0,0,P);
     const shoe=M(kid?[0xffffff,0x2b3a55,0xe2504a][i%3]:0x3a2a1e);
     if(kid){const pant=M(0x2b3a55);P.userData.legs=[-.1,.1].map(x=>{const L=new T.Group();L.position.set(x,.48,0);P.add(L);add(new T.CylinderGeometry(.085,.075,.42,8),pant,0,-.21,0,L);ball(shoe,.1,0,-.44,.04,1,.55,1.4,L);return L});
