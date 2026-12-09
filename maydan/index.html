@@ -242,6 +242,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
 
 <script src="../vendor/three.min.js"></script>
+<script src="khandaq3d.js?v=40.7"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -415,7 +416,7 @@ const BATTLES=[
  {id:'khandaq',name:'الخندق',year:'السنة الخامسة للهجرة',m:3000,q:'نحو ١٠٠٠٠',qLab:'الأحزاب',qShort:'الأحزاب',
   story:['في السنة الخامسة للهجرة تجمّعت قبائل كثيرة من العرب مع قريش، نحو عشرة آلاف مقاتل، يريدون أن يقضوا على المسلمين في المدينة المنوّرة، فسُمّوا «الأحزاب».',
          'فاستشار النبيّ ﷺ أصحابه، فأشار سلمان الفارسي أن يحفروا خندقًا من جهة الشمال حيث الأرض مفتوحة، أمّا الجهات الأخرى فتحميها الحِرار (صخور سوداء بركانية) والبيوت والنخيل. فحفر المسلمون الخندق معًا، وكان النبيّ ﷺ يحفر معهم وينقل التراب.'],
-  goals:['⛏️ احفر الخندق كلّه قبل أن يصل الأحزاب: اسحب إصبعك على خطّ الخندق ذهابًا وإيابًا.','🛡️ ضع جيشك عند الثغرات 🔴 والأماكن الضيّقة ⚠️، فالخيل تبحث عن مكان تعبر منه.','🤲 اصبر واحرس الخندق حتى يأتي نصر الله.'],
+  goals:['👆 اضغط على الأرض فيمشي بطلك، وامشِ إلى اللافتات الزرقاء ℹ️ لتعرف كل مكان.','⛏️ ساعد إخوانك: احفر القطعة الناقصة من الخندق.','🤲 اذكر الله واصبر حتى يأتي نصر الله.'],
   more:'وفي أثناء الحصار نقضت بنو قريظة عهدها مع المسلمين، فاشتدّ الخوف، واشتدّ البرد والجوع حتى ربط بعضهم الحجر على بطنه، وصبر المؤمنون. ثم جاء نُعيم بن مسعود وقد أسلم سرًّا، ففرّق بين الأحزاب وبني قريظة بحيلة، فلم يعد يثق بعضهم ببعض.',
   where:'شمال المدينة المنوّرة، عند جبل سَلْع، حيث «المساجد السبعة» اليوم',
   heroes:['salman','hudhayfa'],val:'التعاون: حفرتَ الخندق كاملًا',
@@ -496,7 +497,7 @@ const DCH=[
  {b:'badr',t:'انتصر في بدر دون أن تتعب أيّ مجموعة من جيشك 💪',k:r=>r.res==='win'&&!G.tiredAny},
  {b:'badr',t:'انتصر في بدر قبل أن تمرّ دقيقتان ⏱️',k:r=>r.res==='win'&&G.t-G.t0<120},
  {b:'uhud',t:'في أُحُد: اجمع الجيش في الشِّعب خلال دقيقة واحدة ⛰️',k:r=>r.res==='held'&&G.heldIn<60},
- {b:'khandaq',t:'احفر الخندق كلّه، واحرسه حتى تأتي الريح ⛏️',k:r=>r.res==='win'&&!!G.ev.dig},
+ {b:'khandaq',t:'اقرأ لافتات الميدان، واحفر الخندق، واصبر حتى تأتي الريح ⛏️',k:r=>r.res==='win'&&!!G.ev.dig},
  {b:'khaybar',t:'اقطع طريق غطفان، ثم افتح حصون خيبر 🚧',k:r=>r.res==='win'&&!!G.ev.cut},
  {b:'hunayn',t:'في حُنَين: اجمع الجيش حول الثابتين بسرعة، ثم انتصر 📣',k:r=>r.res==='win'&&!!G.ev.back},
  {b:'fath',t:'أدخل أهل مكة كلّهم في الأمان قبل دقيقتين ونصف 🕊️',k:r=>r.res==='peace'&&G.meetT-G.t0<150},
@@ -549,7 +550,8 @@ function reviewHTML(){const b=G.b,ok=[],im=[];const add=(c,y,n)=>c?ok.push(y):im
   if(G.dhikr)ok.push('ذكرتَ الله بصوتك قبل المعركة 🤲');
   const R={badr:()=>add(G.wells,'نزلتَ عند الآبار بالشورى 💧','خذ بمشورة الحُباب وانزل عند الآبار 💧'),
     uhud:()=>{add(G.ev.arch,'وضعتَ الرماة فوق الجبل كما أمر النبيّ ﷺ 🏹','ضع الرماة فوق جبل الرماة قبل أن تبدأ 🏹');if(G.ev.vol)ok.push('استعملتَ رشقة التحذير لتوقف الخيل 🏹')},
-    khandaq:()=>{add(G.ev.dig,'حفرتَ الخندق كاملًا ⛏️','احفر الخندق كلّه قبل وصول الأحزاب ⛏️');add(!G.breach,'لم تعبر الخيل من أيّ ثغرة 🛡️','احرس الثغرات 🔴 والأماكن الضيّقة ⚠️ أكثر')},
+    khandaq:()=>{if(G.kh){add(G.ev.learn,'قرأتَ لافتات الميدان كلّها ⭐','اقرأ كل لافتات الميدان ℹ️');add(G.ev.dig,'حفرتَ مع إخوانك القطعة الناقصة من الخندق ⛏️','احفر القطعة الناقصة من الخندق ⛏️');return}
+      add(G.ev.dig,'حفرتَ الخندق كاملًا ⛏️','احفر الخندق كلّه قبل وصول الأحزاب ⛏️');add(!G.breach,'لم تعبر الخيل من أيّ ثغرة 🛡️','احرس الثغرات 🔴 والأماكن الضيّقة ⚠️ أكثر')},
     khaybar:()=>add(G.ev.cut,'قطعتَ طريق غطفان 🚧','ضع مجموعة على طريق غطفان قبل المعركة 🚧'),
     hunayn:()=>add(G.ev.back,'جمعتَ الجيش حول الثابتين بسرعة 📣','بعد النداء اختر «الكل» وأسرع إلى الدائرة الذهبية 📣'),
     fath:()=>add(G.ev.rahma,'اخترتَ الرحمة: «اليوم يوم المرحمة» 🕊️','تذكّر: اليوم يوم المرحمة 🕊️')}[b.id];if(R)R();
@@ -559,6 +561,7 @@ function reviewHTML(){const b=G.b,ok=[],im=[];const add=(c,y,n)=>c?ok.push(y):im
 
 /* ===================== القائمة ===================== */
 function menu(){
+  if(window.KH3D&&KH3D.on){KH3D.close();if(G&&G.kh)G=null}
   if(!me()){players();return}
   show('menu');
   const p=me(),n=pStars(p);
@@ -577,7 +580,7 @@ function menu(){
     <button class="bt gold" id="bRank" style="flex:1">${RANKS[rankI(n)][2]} رتبتي: ${RANKS[rankI(n)][1]}</button>
     ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
     ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}
-    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٨</div>`;
+    <button class="bt plain" id="bLite" style="flex:1">${LITE.on?'⚙️ رسوم خفيفة: تعمل ✓':'⚙️ رسوم خفيفة (أسرع)'}</button></div>${appBtn}<div style="text-align:center;font-size:12px;opacity:.7;margin-top:6px">إصدار اللعبة ٢٩</div>`;
   $('bLite').onclick=()=>{LITE.set(!LITE.on);if(R3.ok&&R3.setLite)R3.setLite(LITE.on);menu();tip0(LITE.on?'⚙️ الرسوم الخفيفة تعمل: اللعبة أسرع على الموبايلات الضعيفة':'🎨 رجعت الرسوم الكاملة بالظلال والوجوه')};
   $('bAlbum').onclick=album;$('bRank').onclick=ranksModal;dChal();if(window.TMAP)TMAP.show();if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='../index.html'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
@@ -615,6 +618,7 @@ let G=null;
 function start(b){
   const P=me();if(!P||(P.age||0)<MINAGE||!isOpen(b)){menu();return}
   P.t=Date.now();store(); // آخر لعب (تراه الإدارة)
+  if(b.id==='khandaq'&&startKh(b))return; // (v40.7) ميدان الخندق الجديد: يمشي الطفل ببطله ويقرأ ويحفر
   let id=0;
   G={b,t:0,phase:'deploy',speed:1,paused:false,sel:null,ev:{},over:false,
      diff:P.hard?'hard':P.age<=11?'easy':'normal',
@@ -647,6 +651,20 @@ function start(b){
          ['نبقى مكاننا','',()=>tip('فكّر جيّدًا… الماء مهمّ في الصحراء! تقدر تحرّك مجموعة إلى دائرة الآبار 💧')]],'',true)},2600);
   }else tip('رتّب جيشك: ضع الرماة فوق جبل الرماة 🏹 (المس «الرماة» ثم المس الجبل)');
 }
+/* (v40.7) «ميدان الخندق» المجسّم (khandaq3d.js): اللافتات ← الحفر ← الذكر ← الريح ← أسئلة الدرس والنجوم */
+function startKh(b){
+  if(!window.KH3D)return false;
+  G={b,t:0,phase:'kh',kh:1,paused:true,ev:{},over:false,units:[],sel:null,speed:1,diff:'normal'};
+  const g=G;
+  const ok=KH3D.open({name:me().nm,lite:LITE.on,
+    onStart:()=>{try{SND.init()}catch(e){}},
+    onLearn:()=>{g.ev.learn=1;gift('khandaq_learn',10,'تعرّفتَ على ميدان الخندق وأماكنه 🗺️')},
+    onDig:()=>{g.ev.dig=1;gift('khandaq_dig',10,'تعاونتَ مع إخوانك في حفر الخندق ⛏️')},
+    onDua:next=>{if(G===g)dhikr(next);else next()},
+    onWin:()=>{if(G!==g)return;G.cineE=1;try{SND.win()}catch(e){}end('win')},
+    onExit:()=>{KH3D.close();if(G===g)G=null;menu()}});
+  if(!ok){G=null;return false}
+  show('kh3d');return true}
 const mUnits=()=>G.units.filter(u=>u.side==='m');
 const qUnits=()=>G.units.filter(u=>u.side==='q'&&u.st!=='gone');
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -2113,6 +2131,7 @@ function loop(now){
   if(G&&R3.ok&&!LITE.on&&LITE.auto&&G.phase==='battle'&&!G.paused&&!document.hidden&&raw<1){slowT+=raw;slowN++;
     if(slowT>6){if(slowN/slowT<22){LITE.set(true,'a1');R3.setLite(true);tip0('⚙️ شغّلنا «الرسوم الخفيفة» حتى تصير اللعبة أسرع على موبايلك')}slowT=0;slowN=0}}
   if(!G&&window.TMAP)TMAP.frame(dt);
+  if(G&&G.kh){requestAnimationFrame(loop);return} // ميدان الخندق يرسم نفسه
   if(G){ if(!G.paused&&G.phase!=='done'){for(let i=0;i<G.speed;i++)step(dt)}
     SND.tick(dt,G);
     if(R3.ok)R3.frame(dt);else draw();
