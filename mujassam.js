@@ -177,6 +177,8 @@ const CPADS=[[-4.75,-13],[4.75,-27.75],[-4.75,-28.85],[4.75,43.7]]; // مواق�
 const onPad=(x,z)=>CPADS.some(p=>Math.sign(p[0])===Math.sign(x)&&Math.abs(x)<7.8&&Math.abs(z-p[1])<2.8); // (v34.2) أرض الموقف ومدخله: لا ورد ولا شجر ولا عشب (كانت السيارة تدوسها)
 const LITTER=[[-16.3,4.6],[16.3,-4.6],[-16.3,-4.6],[16.3,4.6],[-2.5,-15],[2.75,15]]; // (v13.9) آخر اثنتين على الرصيف لا في الشارع
 const thirsty=()=>{const s=seed(),r=[];for(let i=0;i<5;i++)r.push((s+i*7)%TREES.length);return r};
+// (v41.8) 🗑️ سلّة مهملات قرب كل مكان نفايات، على الرصيف نفسه
+const binP=i=>{const [x,z]=LITTER[i],g=Math.sign(z)||1;return Math.abs(x)>3?[x,z+g*2.3]:[x,z-g*2.3]};
 const litter=()=>{const s=seed(),r=[];for(let i=0;i<3;i++)r.push((s+i*5)%LITTER.length);return r};
 const PNAME={fajr:'الفجر',dhuhr:'الظهر',maghrib:'المغرب'};
 function prayerNow(){try{const t=Adhan.times(new Date()),n=Date.now();for(const p of ['fajr','dhuhr','maghrib']){const a=+t[p];if(n>=a&&n<a+90*60e3)return p}}catch(e){}return null}
@@ -826,6 +828,8 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   const lit=[];(V?[]:litter()).forEach(i=>{if(D.lt[i])return;const [x,z]=LITTER[i],G=new T.Group();G.position.set(x,0,z);G.userData.l=i;S.add(G);
     add(new T.SphereGeometry(.18,6,5),M(0xf4f4f4),-.15,.16,0,G);add(new T.CylinderGeometry(.1,.1,.3,8),M(0xd94040),.2,.1,.1,G).rotation.z=Math.PI/2;
     add(new T.BoxGeometry(.3,.04,.22),M(0xc9a774),0,.03,-.2,G);mark(G,'🧹','#8a6dd6',1.2,0,.8);lit[i]=G});
+  if(!V)LITTER.forEach((q,i)=>{const [x,z]=binP(i),B0=new T.Group();B0.position.set(x,0,z);S.add(B0);const gm=M(0x2f8f5b),dm=M(0x23704a);
+    add(new T.CylinderGeometry(.22,.18,.62,12),gm,0,.31,0,B0);add(new T.CylinderGeometry(.245,.245,.07,12),dm,0,.65,0,B0);add(new T.BoxGeometry(.12,.04,.04),dm,0,.71,0,B0);add(new T.BoxGeometry(.2,.2,.01),M(0xffffff),0,.36,.2,B0)});
   // القطة العطشى (إذا بُني السبيل)
   let cat=null,fmW=null,cfG=null,gfG=null;if(!V&&LV('s')>=1&&!D.cat){cat=new T.Group();cat.position.set(CAT[0],0,CAT[1]);cat.userData.cat=1;S.add(cat);const fur=M(0xf2a65a),dk=M(0x333333);
     const b=add(new T.SphereGeometry(.28,10,8),fur,0,.3,0,cat);b.scale.set(1,.85,1.4);add(new T.SphereGeometry(.2,10,8),fur,0,.55,.35,cat);
@@ -2770,9 +2774,10 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
     U.sky.set(top,hor);if(S.fog)S.fog.color.copy(hor);if(S.background&&S.background.copy)S.background.copy(hor);if(U.sun){U.sun.color.setHex(sc);U.sun.intensity=si}
     const d=U.sunDisc;if(d){d.visible=!!disc&&disc.k>.05;if(disc)d.position.set(disc.x,disc.y,disc.z)}}
   if(window.City3D)City3D.applySky=()=>applySky();
-  let lostS=0,pkO=parkOpen(),kidSp=4.2,fol=0,fast=0,escort=0,lookT=0,carry=0,fallEsc=0,fallT=25+Math.random()*40;const FALLP=PALZ?[-2.45,12.35]:[-3.4,11.2]; // (v33.1) مع القصر كان الرجل الساقط ممدّدًا داخل زاوية سور القصر → صار على الرصيف بعدها
+  const KSP0=3.2,SALGAP=40*60e3;let riseK=-1,kAcc=.3,nearMute=null;let lostS=0,pkO=parkOpen(),kidSp=KSP0,fol=0,fast=0,escort=0,lookT=0,carry=0,fallEsc=0,fallT=25+Math.random()*40;const FALLP=PALZ?[-2.45,12.35]:[-3.4,11.2]; // (v33.1) مع القصر كان الرجل الساقط ممدّدًا داخل زاوية سور القصر → صار على الرصيف بعدها
   const hpLv=()=>{const c=bCode();return Math.max(0,Math.min(3,+c[5]||0))};
-const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),new T.MeshStandardMaterial({color:k<0?0xe9e2cf:0xd6e8f5,roughness:.8}));b.position.set(k*.34,.42,.06);b.visible=false;kid.add(b);return b});
+const kidTrash=new T.Mesh(new T.SphereGeometry(.085,8,6),new T.MeshStandardMaterial({color:0xf2f2f2,roughness:.9}));kidTrash.position.set(.36,.36,.1);kidTrash.scale.set(1,.8,1.2);kidTrash.visible=false;kid.add(kidTrash);
+  const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),new T.MeshStandardMaterial({color:k<0?0xe9e2cf:0xd6e8f5,roughness:.8}));b.position.set(k*.34,.42,.06);b.visible=false;kid.add(b);return b});
   const sign=v=>v<0?-1:1;
   const door=p=>{if(p==='sc')return {x:-2.4,z:-17.6,via:null};if(p==='m')return {x:6+MDX,z:MDZ,via:4.6};const [x,z]=SPOT[p];return {x:x-sign(x)*(2.2+(BS[p]||1)),z:z+1,via:null}};
   const treeSpot=i=>{const [x,z]=TREES[i];if(Math.abs(x)<4)return {x:x+sign(x)*.9,z,via:null,ch:1};
@@ -2814,7 +2819,7 @@ const kidBags=[-1,1].map(k=>{const b=new T.Mesh(new T.BoxGeometry(.2,.24,.12),ne
   // (v13.9) طلب الشيخ: الطفل يعبر الشارع الرئيسي من ممرّ المشاة فقط (z=±4.6)، ويقف عند الرصيف ينظر يمينًا ويسارًا (النقطة الثالثة =1)
   // الأماكن يمين الشارع بلا via يصلها عبر الممرّ الأقرب ثم الرصيف الأيمن (x=2.8)
   function go(to,done,w){if(busy)return;if(inSchool&&!schOK){if(!w)schoolCard();return}if(drv)leaveCar(1);if(window.City3D&&City3D.debugTp&&!w){path=[];at=to;kid.position.set(to.x,0,to.z);card('');if(done)setTimeout(done,50);return} // للتجربة فقط: وصول فوري
-if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2.8;
+if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2.8;
     // (v25.0) الشيخ: الطفل يعبر الشارع أكثر من اللازم. كان كل مشوار بطريق جانبي يمرّ بالرصيف الأيسر، فمن مكان في الجهة اليمنى إلى مكان آخر فيها
     // كان يعبر الشارع ذهابًا وإيابًا. الآن: يمشي على رصيف جهته، ولا يعبر إلا إذا كان الهدف في الجهة الأخرى، ومن أقرب عبور مشاة (±٤٫٦)
     const sd=o=>o.x>0?1:-1,sx=o=>sd(o)>0?R:SW,za=at.via!=null?at.via:at.z,zt=to.via!=null?to.via:to.z;
@@ -2943,12 +2948,16 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     tree(i){const D=day();if(D.tr[i]||!thirsty().includes(i)){card('🌳 هذه الشجرة ليست عطشى الآن 💚');setTimeout(()=>card(''),1800);return}
       go(treeSpot(i),()=>{D.tr[i]=1;dsv();splash(S.userData.trees[i]);jewels(2);
         const left=thirsty().filter(k=>!D.tr[k]).length;card(`💧 ${B('سقيتَ','سقيتِ')} الشجرة فكبرت وفرحت! 🌳${left?`<br><small>باقي ${arn(left)} ${left==1?'شجرة عطشى':'أشجار عطشى'} (عليها 💧)</small>`:'<br><small>كل الأشجار شربت اليوم 💚</small>'}`,nextBtn());unmark(S.userData.trees[i])})},
-    litter(i){const D=day();if(D.lt[i])return;go(litSpot(i),()=>{D.lt[i]=1;dsv();jewels(1);unput((S.userData.lit||[])[i]);
-      const left=litter().filter(k=>!D.lt[k]).length;card(`🧹 ${B('رفعتَ','رفعتِ')} النفايات ووضعتها في السلّة 🗑️<br><small>${left?`باقي ${arn(left)} في الطرق (عليها 🧹)`:'مدينتك نظيفة جميلة! ✨'}</small>`,nextBtn())})},
+    // (v41.8) الشيخ: «الزبالة لمن يشيلها لازم يرميها بسلّة مهملات» ⇒ ينحني ويرفعها، يحملها بيده، يمشي إلى السلّة القريبة ويرميها فيها
+    litter(i){const D=day();if(D.lt[i]||carry)return;go(litSpot(i),()=>{busy=1;const G=(S.userData.lit||[])[i];if(G)faceTo(fXi(G.position.x),G.position.z,2);kid.userData.bend=1;
+      setTimeout(()=>{unput(G);{const ar=kid.userData.arms&&kid.userData.arms[1];if(ar&&kidTrash.parent!==ar){ar.add(kidTrash);kidTrash.position.set(0,-.6,.06);kidTrash.scale.set(1.5,1.3,1.6)}}kidTrash.visible=true;kid.userData.bend=0;life.say(kid,'بسم اللَّه 🧹',1.6,2.4)},650);
+      setTimeout(()=>{busy=0;carry=1;const [bx,bz]=binP(i),dz=bz>LITTER[i][1]?-.62:.62;path=[[bx,bz+dz]];at={x:bx,z:bz+dz,via:null,ch:1};wander=false;card('🗑️ '+B('أوصلها','أوصليها')+' إلى سلّة المهملات…');
+        onArrive=()=>{busy=1;faceTo(bx,bz,3);kid.userData.toss=1;setTimeout(()=>{kidTrash.visible=false;kid.userData.toss=0;burst()},450);setTimeout(()=>{busy=0;carry=0;D.lt[i]=1;dsv();jewels(1);
+      const left=litter().filter(k=>!D.lt[k]).length;card(`🧹 ${B('رفعتَ','رفعتِ')} النفايات ${B('ورميتَها','ورميتِها')} في سلّة المهملات 🗑️<br><small>${left?`باقي ${arn(left)} في الطرق (عليها 🧹)`:'مدينتك نظيفة جميلة! ✨'}</small>`,nextBtn())},900)};try{wKid()}catch(e){}},1200)})},
     clean(){const c=chores('l')[0],i=c?c.i:null;if(sideFirst(c,'🧹 النفايات الباقية'))return;if(i==null){card(`✨ ${B('مدينتك','مدينتكِ')} نظيفة اليوم! ${B('أحسنت','أحسنتِ')} 💚`,[['حسنًا',null,'sec']]);return}A.litter(i)},
     // (v15.7) 👋 سلّم على أقرب جار (أو ردّ على من يسلّم عليك الآن)
     salamNear(){const ps=life.peds,kp=kid.position;let bi=-1,bd=1e9;ps.forEach((P,i)=>{const u=P.userData.u;if(!P.visible||u.fade||u.trip<0&&!u.shep)return;const d=Math.hypot(P.position.x-kp.x,P.position.z-kp.z)-(u.greet>0?1e3:0);if(d<bd){bd=d;bi=i}});
-      if(bi<0){card(`🙂 لا أحد في الشارع الآن… ${B('انتظر','انتظري')} قليلًا حتى يمرّ أحد الجيران 👋`);setTimeout(()=>card(''),2400);return}A.salam(bi)},
+      if(salWait()!==0){salNo();return}if(bi<0){card(`🙂 لا أحد في الشارع الآن… ${B('انتظر','انتظري')} قليلًا حتى يمرّ أحد الجيران 👋`);setTimeout(()=>card(''),2400);return}A.salam(bi)},
     cat(){const D=day();if(D.cat)return;go(door('s'),()=>{busy=1;card(`🥛 ${B('ملأتَ','ملأتِ')} الإناء من السبيل…`);setTimeout(()=>{busy=0;go({x:CAT[0]-.2,z:CAT[1]+1.3,via:null,ch:1},()=>{D.cat=1;dsv();jewels(3);
       unput(S.userData.cat);S.userData.cat=null;card(`🐱 شربت القطة وقالت: مياو! شكرًا 🤍<br><small>الرحمة بالحيوان من الأخلاق الجميلة</small>`,nextBtn())})},1200)})},
     school(){go(door('q'),()=>card(`🏫 مدرسة القرآن: هيّا ${B('احفظ','احفظي')} سورة مع الشيخ عبد الباسط ⭐`,[['⭐ أنا حافظ صغير',()=>closeTo(()=>{const b=document.getElementById('openHifz');b&&b.click()})],['لاحقًا',null,'sec']]))},
@@ -2963,12 +2972,12 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         [['📚 دروس الكتاب',()=>closeTo(()=>{const b=document.getElementById('wjDurBtn');b&&b.click()})],['حسنًا',null,'sec']])});return}
       card(`🎒 ${B('ذهبتَ','ذهبتِ')} إلى المدرسة اليوم ✔<br><small>${B('تعال','تعالي')} غدًا ${B('وخذ','وخذي')} 💎٥ مرة أخرى</small>`,[['📚 دروس الكتاب',()=>closeTo(()=>{const b=document.getElementById('wjDurBtn');b&&b.click()})],['حسنًا',null,'sec']])})},
     // (v12.1) 👋 السلام: الطفل يُلقي السلام على جاره، أو يردّ على من سلّم عليه ← «هذا عمل صالح» (💎1، حتى ٥ مرات يوميًا)
-    salam(i){const P=life.peds[i];if(!P||!P.visible)return;const u=P.userData.u,greeted=u.greet>0,she=u.kind==='woman';u.hold=25;
+    salam(i){const P=life.peds[i];if(!P||!P.visible)return;const u=P.userData.u,greeted=u.greet>0,she=u.kind==='woman';if(!greeted&&salWait()!==0){salNo();return}u.hold=14;
       const px=P.position.x,pz=P.position.z,to=u.kind==='shep'?{x:px+1.1,z:pz,via:VN()}:Math.abs(px)<4.5?(px<0?{x:-2.3,z:pz-.9,via:null}:{x:2.3,z:pz-.9,via:null}):Math.abs(Math.abs(pz)-4.8)<1.2?{x:px-sign(px)*.9,z:sign(pz)*4.6,via:sign(pz)*4.6}:{x:px+(px<0?1:-1),z:pz,via:null};
-      const who=she?'جارتك':u.kind==='kid'?B('صديقك','صديقتك'):'جارك',rel=()=>{u.hold=Math.min(u.hold,2.5)};
+      const who=she?'جارتك':u.kind==='kid'?B('صديقك','صديقتك'):'جارك',rel=()=>{u.hold=Math.min(u.hold,1.5)};
       const RD='وعليكم السلام ورحمة الله وبركاته';
       const reply=()=>{life.endGreet(i);life.say(kid,RD,3.5,2.4);setTimeout(()=>{life.say(P,'بارك اللَّهُ فيك'+yaN()+' 🤍',3,u.h);reward('rd');rel()},700)};
-      go(to,()=>{if(greeted){card(`👋 ${she?'قالت':'قال'} لك ${who}: «السلام عليكم»<br><small>بماذا ${B('تردّ','تردّين')}؟</small>`,
+      go(to,()=>{u.hold=Math.max(u.hold,9);faceTo(P.position.x,P.position.z,9);if(greeted){card(`👋 ${she?'قالت':'قال'} لك ${who}: «السلام عليكم»<br><small>بماذا ${B('تردّ','تردّين')}؟</small>`,
           [[RD,reply],['مرحبا 🙂',()=>card(`🤍 الأجمل أن ${B('تردّ','تردّي')} بتحية الإسلام`,[[RD,reply]]),'sec']]);return}
         card(`🙂 هذا ${who}… ${B('سلّم','سلّمي')} ${she?'عليها':'عليه'}`,[['👋 السلام عليكم',()=>{life.say(kid,'السلام عليكم 👋',3,2.4);
           setTimeout(()=>{life.say(P,RD+yaN(),3.5,u.h);reward('sl');rel()},1300)}],['لاحقًا',rel,'sec']])})},
@@ -3011,7 +3020,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       go({x:E.position.x-1,z:E.position.z,via:null},()=>{life.say(E,'السلام عليكم يا '+B('ولدي','ابنتي'),3,2.4);
         card(`👴 جدّو يحمل كيسين ثقيلين من السوق، وبيته بعيد خلف النهر…`,[['🤝 أساعدك يا جدّي',()=>{escort=1;kidSp=1.3;
           card(`🚶 ${B('تحمل','تحملين')} الأكياس ${B('وتمشي','وتمشين')} مع جدّو بهدوء…`);
-          go({x:-4.3,z:NBZ,via:null},()=>{escort=0;kidSp=4.2;busy=0;D.eld=1;dsv();jewels(3);life.say(E,'جزاك الله خيرًا'+yaN()+' 🤲',3.5,2.4);
+          go({x:-4.3,z:NBZ,via:null},()=>{escort=0;kidSp=KSP0;busy=0;D.eld=1;dsv();jewels(3);life.say(E,'جزاك الله خيرًا'+yaN()+' 🤲',3.5,2.4);
             card(`👴 جدّو: جزاك الله خيرًا يا ${B('ولدي','ابنتي')}، الله يحفظك 🤲 💎 +٣<br><b style="color:#1fa463;font-size:18px">🌟 هذا عمل صالح!</b><br><small>احترام الكبير ومساعدته من أخلاق المسلم 🤍</small>`,[['الحمد لله',null]])});busy=1}],['لاحقًا',null,'sec']])})},
     // ===== (v14.5) 👨‍👩‍👦 بِرّ الوالدين، ⚽ الملعب، 🔥 التنّور، 🤒 الجار المريض، 🐦 العصافير، 💝 الصدقة، 🌙 القمر =====
     parents(){if(night||sleeping){card(`🌙 ${B('أبوك','أبوكِ')} و${B('أمّك','أمّكِ')} يرتاحان داخل البيت الآن… ${B('ادعُ','ادعي')} لهما: «اللَّهمّ احفظهما» 🤲`);setTimeout(()=>card(''),2600);return}
@@ -3065,10 +3074,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         card(`🏥 ${B('دخلتَ','دخلتِ')} ${L>=2?'المستشفى':'المستوصف'}… في إحدى الغرف طفلٌ مريض في سريره 🤒<br><small>ماذا ${B('تفعل','تفعلين')}؟</small>`,
           [['💐 أزوره بوردة وأدعو له بالشفاء',visit],['🔊 ألعب وأضحك بصوت عالٍ',()=>card(`🤫 في المستشفى نتكلّم بهدوء حتى يرتاح المرضى… ما رأيك أن ${B('تزوره','تزوريه')}؟`,[['💐 أزوره وأدعو له',visit]]),'sec']].concat(up))})},
     fall(){const D=day(),F=life.faller;if(!F.visible||fallEsc||D.fall)return;
-      go({x:-2.3,z:FALLP[1]-.8,via:null},()=>{life.say(F,'آخ… رجلي! 🤕',2.5,1);
-        const help=()=>{life.say(kid,'لا تخف يا عمّ، أنا '+B('أساعدك','أساعدك')+' 🤝',2.6,2.4);setTimeout(()=>{fallEsc=1;kidSp=1.5;
+      go({x:-2.3,z:FALLP[1]-.8,via:null},()=>{faceTo(FALLP[0],FALLP[1],6);life.say(F,'آخ… رجلي! 🤕',2.5,1);
+        const help=()=>{life.say(kid,'لا تخف يا عمّ، أنا '+B('أساعدك','أساعدك')+' 🤝',2.6,2.4);busy=1;riseK=0;setTimeout(()=>{riseK=-1;busy=0;fallEsc=1;kidSp=1.5;
           card(`🚶 ${B('تسند','تسندين')} الرجل ${B('وتمشي','وتمشين')} معه بهدوء إلى المستشفى 🏥`);
-          go({x:HSP[0]-4.6,z:HSP[1],via:null},()=>{hosView();fallEsc=0;kidSp=4.2;busy=0;D.fall=1;dsv();F.visible=false;life.fallMk.visible=false;jewels(4);try{Aamal.grow('akhlaq')}catch(e){}
+          go({x:HSP[0]-4.6,z:HSP[1],via:null},()=>{hosView();fallEsc=0;kidSp=KSP0;busy=0;D.fall=1;dsv();F.visible=false;life.fallMk.visible=false;jewels(4);try{Aamal.grow('akhlaq')}catch(e){}
             card(`🏥 ${B('أوصلتَ','أوصلتِ')} الرجل إلى المستشفى، والطبيب يعالج رجله الآن 🩺 💎 +٤<br>قال لك: «جزاك اللَّهُ خيرًا يا ${B('ولدي','ابنتي')}» 🤲<br><b style="color:#1fa463;font-size:18px">🌟 هذا عمل صالح!</b><br><small>مساعدة المصاب والمحتاج من أخلاق المسلم 🤍</small>`,[['الحمد لله',null]])});busy=1},1400)};
         card(`🤕 رجلٌ وقع في الشارع وتأذّت رجله، ولا يستطيع المشي وحده…<br><small>ماذا ${B('تفعل','تفعلين')}؟</small>`,
           [['🤝 أسنده وأوصله إلى المستشفى',help],['أكمل طريقي',()=>card(`🤍 المسلم يساعد من يحتاج إليه… ${B('ساعده','ساعديه')} حتى يصل إلى المستشفى 🏥`,[['🤝 أسنده وأوصله',help]]),'sec']])})},
@@ -3169,7 +3178,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       go({x:IFT[0],z:4.4,via:4.6},()=>{busy=1;card(`🌴 ${B('توزّع','توزّعين')} التمر والماء على الصائمين في الطريق قبل الأذان… 🌙`);setTimeout(()=>{busy=0;D.ift=1;dsv();jewels(3);try{Aamal.grow('akhlaq')}catch(e){}
         card(`🌙 الصائمون أفطروا على تمرك وقالوا: تقبّل اللَّهُ منك 🤲 💎 +٣<br><b style="color:#1fa463;font-size:18px">🌟 هذا عمل صالح!</b><br><small>إفطار الصائم له أجرٌ عظيم عند اللَّه 🤍</small>`,[['الحمد لله',refresh]])},3500)})},
     police(){const D=day(),P=life.police;go({x:POL[0]-3.3,z:POL[1],via:null},()=>{
-      if(D.wlc&&!D.wl){D.wl=1;dsv();jewels(3);try{Aamal.grow('akhlaq')}catch(e){}life.say(P,'شكرًا يا '+B('أمين','أمينة')+'! 👮',3,2.4);
+      if(D.wlc&&!D.wl){D.wl=1;D.pol=1;dsv();faceTo(POL[0],POL[1],5);jewels(3);try{Aamal.grow('akhlaq')}catch(e){}life.say(P,'شكرًا يا '+B('أمين','أمينة')+'! 👮',3,2.4);
         card(`👮 ${B('سلّمتَ','سلّمتِ')} المحفظة للشرطي، فاتّصل بصاحبها، فجاء فرحًا يدعو لك 🤲 💎 +٣<br><b style="color:#1fa463;font-size:18px">🌟 هذا عمل صالح!</b><br><small>الأمانة من أخلاق المسلم: ما ليس لنا نردّه إلى صاحبه 🤍</small>`,[['الحمد لله',refresh]]);return}
       life.say(P,'وعليكم السلام'+yaN()+' 👮',3,2.4);const f=!D.pol;if(f){D.pol=1;dsv();jewels(1)}
       card(`👮 مركز الشرطة: الشرطة يحفظون أمن المدينة ويساعدون الناس ليلًا ونهارًا${f?' 💎 +١':''}<br><small>${B('سلّمتَ','سلّمتِ')} على الشرطي ${B('وشكرتَه','وشكرتِه')}. إذا ${B('ضعتَ','ضعتِ')} أو ${B('احتجتَ','احتجتِ')} مساعدة ${B('فاطلبها','فاطلبيها')} من الشرطي 🤍</small>`,[['حسنًا',f?refresh:null]])})},
@@ -3180,7 +3189,10 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
         card(`💡 أحسنت! ${B('أطفأتَ','أطفأتِ')} المصباح الذي لا ${B('تحتاجه','تحتاجينه')}${f?' 💎 +٢':''}<br><b style="color:#1fa463;font-size:18px">🌟 هذا عمل صالح!</b><br><small>الكهرباء نعمة من اللَّه، وتوفيرها شكرٌ للنعمة، ويبقى منها لغيرنا 🤍</small>`,[['الحمد لله',f?refresh:null]])};
       card(`⚡ محطة الكهرباء: ألواح الشمس ☀️ ومراوح الريح 🌬️ تصنع الكهرباء لبيوت المدينة ومصابيحها<br><small>سؤال المهندس: ${B('خرجتَ','خرجتِ')} من غرفتك والمصباح ما زال مضاءً… ماذا ${B('تفعل','تفعلين')}؟</small>`,[['💡 أطفئه',ok],['أتركه مضاءً',()=>card(`🤍 المصباح المضاء بلا حاجة يضيّع الكهرباء… ${B('أطفئه','أطفئيه')} عند الخروج`,[['💡 أطفئه',ok]]),'sec']])})},
     library(){go(door('k'),()=>card(`📚 المكتبة: ${B('اقرأ','اقرئي')} ${B('وِردك','وِردكِ')} اليومي (٥ أسئلة) 📖`,[['📖 وِردي اليومي',()=>closeTo(()=>{const b=document.getElementById('openWird');b&&b.click()})],['لاحقًا',null,'sec']]))}};
-  function reward(kind){const D=day();D.sl=D.sl|0;const give=D.sl<5;D.sl++;dsv();if(give)jewels(1);else{joyT=1.1;burst()}
+  // (v41.8) الشيخ: «السلام مو مقسّم… لا تخلي الطفل يكره السلام» ⇒ ٥ مرات في اليوم، بين كل سلام وسلام ٤٠ دقيقة، والزر ينطفئ بينهما
+  function salWait(){const D=day();if((D.sl|0)>=5)return -1;return Math.max(0,Math.ceil((SALGAP-(Date.now()-(D.slT||0)))/60e3))}
+  function salNo(){const w=salWait();card(w<0?`🌟 ${B('سلّمتَ','سلّمتِ')} خمس مرات اليوم! ${B('أحسنت','أحسنتِ')} 🤍<br><small>${B('نكمل','نكمل')} السلام غدًا إن شاء اللَّه</small>`:`👋 ${B('ألقيتَ','ألقيتِ')} السلام قبل قليل 🤍<br><small>السلام القادم بعد ${arn(w)} دقيقة ⏳</small>`);setTimeout(()=>card(''),2400)}
+  function reward(kind){const D=day();D.sl=D.sl|0;const give=D.sl<5;D.sl++;D.slT=Date.now();dsv();if(give)jewels(1);else{joyT=1.1;burst()}
     card(`<b style="color:#1fa463;font-size:19px">🌟 هذا عمل صالح!</b><br>${kind==='rd'?B('رددتَ','رددتِ'):B('ألقيتَ','ألقيتِ')} السلام${give?' 💎 +١':''}<br><small>${kind==='rd'?'ردّ السلام من آداب الإسلام الجميلة 🤍':'إفشاء السلام يزرع المحبة بين الناس 🤍'}</small>`,[['الحمد لله',null]])}
   function enter(f){busy=1;let k=0;const s=setInterval(()=>{k++;kid.scale.setScalar(KS*Math.max(0,1-k/10));if(k>=10){clearInterval(s);
     setTimeout(()=>{kid.scale.setScalar(KS);busy=0;f()},1500)}},40)}
@@ -3274,7 +3286,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       if(!palaceMe()){A.palace();return}const c=jnChk(),all=c.every(x=>x[0]);
       card(`🌿 <b>قصر في الجنة</b> · المرحلة الأخيرة<br><small>${B('يتحوّل','يتحوّل')} ${B('قصرك','قصركِ')} إلى منظرٍ من الجنة: أنهار من ماء ولبن وعسل بين الأشجار، وجسور ذهبية، وأنوار 🤍<br>الجنة جزاء من <b>داوم</b> على الخير:</small><br><small style="line-height:1.9;display:block;text-align:right">${c.map(x=>(x[0]?'✅ ':'⬜ ')+x[1]).join('<br>')}</small>`,
         all?[['🌿 '+B('حوّل','حوّلي')+' قصري',()=>jnGo()],['لاحقًا',null,'sec']]:[['حسنًا',null,'sec']]);const r=ui.card.querySelector('.row');if(r)r.style.flexWrap='wrap'},
-    guards(){const g=life.palG&&life.palG[0];if(g)life.say(g,'وعليكم السلام'+yaN()+' 💂',3,2.4);card(`💂 حرّاس ${V?'قصر '+V.nick:B('قصرك','قصركِ')} يحرسونه ليلًا ونهارًا 🤍`);setTimeout(()=>card(''),2200)},
+    guards(){const g=life.palG&&life.palG[0];if(!V){const D=day();D.grd=1;dsv()}if(g)life.say(g,'وعليكم السلام'+yaN()+' 💂',3,2.4);card(`💂 حرّاس ${V?'قصر '+V.nick:B('قصرك','قصركِ')} يحرسونه ليلًا ونهارًا 🤍`);setTimeout(()=>card(''),2200)},
     // (v18.4) 👑 المدير يدخل مدينة أي مشترك: يرى بناياته وبيته وسوره وحديقته ووسخ بيته، بلا جواهر ولا مهمّات
     aVisit(r){if(drv)leaveCar(1);card('');inSchool=false;adm=r;vr={id:r.id,h:r.h,p:r.p,nick:r.nick};V={lv:Madina.fromCode(r.m||'00000'),f:r.f|0||1,u:r.u||'',nick:short(r.nick),flg:r.flg,dt:r.dt|0,pq:!!(r.h&&r.h.q),pl:(r.h&&r.h.ql)|0,sd:String((r.h&&r.h.sd)||''),pj:!!(r.h&&r.h.qj),yt:(r.h&&r.h.yt)|0,mr:(r.h&&r.h.mr)|0,sx:r.sx||(r.p&&r.p.sx)};
       at={x:-2.6,z:6,via:null};kid.position.set(at.x,0,at.z);kid.visible=true;path=[];busy=0;refresh();setBar();try{cityView()}catch(e){}
@@ -3304,6 +3316,8 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   function hosLbl(){if(!hosBtn)return;hosBtn.hidden=!!V;let d=0;try{d=drv}catch(e){}hosBtn.innerHTML=d?'<b>🗺️</b>مشاويري':'<b>🗺️</b>إلى أين؟';hosBtn.classList.add('go');} // (v17.9) طلب الشيخ: لا زر «🏙️ مدينتي» — الزر دائمًا «إلى أين؟»، وعرض المدينة كلها صار مربّعًا في اللوحة
   // (v15.6) طلب الشيخ: الوصول إلى الأماكن صعب على الطفل → زر كبير «🗺️ إلى أين؟» يفتح لوحة صور لكل الأماكن،
   // يلمس الطفل المكان فيمشي إليه وحده (أسرع في الرحلات) والكاميرا تتبعه، ثم يبدأ العمل الصالح هناك
+  function canGo(){if(busy||carry||escort||fallEsc){card(`🙂 ${B('أكمل','أكملي')} ما ${B('تفعله','تفعلينه')} أوّلًا`);setTimeout(()=>card(''),1500);return false}return true}
+  function faceTo(x,z,k){kid.userData.fa={x,z,k:k||4}}
   function follow(f){if(busy)return;fol=1;fast=1;foc='kid';hosLbl();f();if(!path.length)fast=0}
   // (v39.3) 👑 الأطفال يزورون مدينة الشيخ (uid المدير من voices/st)
   async function shkVisit(){const API=window.OnlineAPI,u=SHK_D.st&&SHK_D.st.u;if(!API||!u)return;if(!navigator.onLine){card('📡 زيارة مدينة الشيخ تحتاج إنترنت');setTimeout(()=>card(''),1800);return}
@@ -3779,28 +3793,28 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   {const r2=ov.querySelector('.m3r2');r2?r2.prepend(srBtn):ov.appendChild(srBtn)}
   // زرّ «قريب منك»: يظهر حين يقف الطفل قرب مكان أو شخص
   const NL={floorUp:'🏗️ ابنِ طابقًا لبيتك',guards:'💂 سلّم على الحرّاس',sheikh:'📜 اسأل الشيخ',police:'👮 سلّم على الشرطي',power:'⚡ محطة الكهرباء',leak:'🚰 أغلق الحنفية',wallet:'👛 خذ المحفظة',lost:'🤝 ساعد الطفل الضائع',grandpa:'👴 زر جدّو',stars:'🔭 انظر إلى النجوم',iftar:'🌴 وزّع التمر',halaqa:'📖 حلقة القرآن',elder:'🤝 ساعد جدّو',parents:'❤️ بِرّ والديك',tannour:'🔥 التنّور',sadaqa:'💝 صندوق الصدقات',birds:'🐦 أطعم العصافير',busStop:'🚌 موقف الباص',park:'🎡 مدينة الألعاب',hospital:'🏥 المستشفى',fall:'🤕 ساعده على النهوض',sick:'🤒 زر الجار المريض',cafe:'☕ سلّم على الكبار',ducks:'🦆 أطعم البطّ',plaza:'⛲ النافورة',football:'⚽ الملعب',sheep:'🐑 المرعى',clock:'🕰️ برج الساعة',gift:'🎁 افتح الهدية',pet:'🐾 حيواني',drvs:'🚦 مدرسة تعليم السياقة',showroom:'🚗 معرض السيارات',poolB:'🏊 مسبح الأولاد',poolG:'🧕 مسبح البنات',mycar:'🚗 اركب سيارتك'};
-  const DK={sheikh:'shq',power:'pw',leak:'lk',lost:'lost',stars:'stg',iftar:'ift',halaqa:'hq',elder:'eld',tannour:'tn',sadaqa:'sdq',birds:'bf',busStop:'bs',park:'pk',hospital:'hv',fall:'fall',sick:'sick',cafe:'cf',ducks:'duck',football:'fb',gift:'gf',poolB:'pool',poolG:'pool',grandpa:'gp'};
-  function doneToday(a,D){if(DK[a])return !!D[DK[a]];if(a==='police')return !!D.pol&&!(D.wlc&&!D.wl);if(a==='wallet')return !!(D.wlc||D.wl);
+  const DK={sheikh:'shq',power:'pw',leak:'lk',lost:'lost',stars:'stg',iftar:'ift',halaqa:'hq',elder:'eld',tannour:'tn',sadaqa:'sdq',guards:'grd',birds:'bf',busStop:'bs',park:'pk',hospital:'hv',fall:'fall',sick:'sick',cafe:'cf',ducks:'duck',football:'fb',gift:'gf',poolB:'pool',poolG:'pool',grandpa:'gp'};
+  function doneToday(a,D){if(DK[a])return !!D[DK[a]];if(a==='police')return !!(D.pol||D.wl)&&!(D.wlc&&!D.wl);if(a==='wallet')return !!(D.wlc||D.wl);
     if(a==='parents'){const b=D.br||{};return !!(b.s&&b.b&&b.h)}if(a.indexOf('mk_')===0)return !!(D.mk&&D.mk[a.slice(3)]);return false}
-  function nearLbl(u,D){if(u.ped)return '👋 سلّم على جارك';if(u.t!=null)return thirsty().includes(u.t)&&!D.tr[u.t]?'💧 اسقِ الشجرة':'';if(u.l!=null)return '🧹 نظّف الطريق';if(u.cat)return '🐱 القطّة';if(u.fk){const f=D.fm||{};return f.cow&&f.hen&&f.wat?'':'🐄 المزرعة'}
+  function nearLbl(u,D){if(u.ped)return salWait()===0?'👋 سلّم على جارك':'';if(u.t!=null)return thirsty().includes(u.t)&&!D.tr[u.t]?'💧 اسقِ الشجرة':'';if(u.l!=null)return '🧹 نظّف الطريق';if(u.cat)return '🐱 القطّة';if(u.fk){const f=D.fm||{};return f.cow&&f.hen&&f.wat?'':'🐄 المزرعة'}
     if(u.p)return ''; // (v18.1) طلب الشيخ: لا زر أزرق باسم البيت/البنايات (كان يظهر «🏡 بيتي» دائمًا) — البنايات تُلمس مباشرة أو من «إلى أين؟»
-    const a=u.act||'';if(doneToday(a,D))return ''; // (v18.7) طلب الشيخ: ما أنجزه الطفل اليوم لا يُطلب منه مرة ثانية
+    const a=u.act||'';if(doneToday(a,D))return '';if(a==='police'&&D.wlc&&!D.wl)return '👛 سلّم المحفظة للشرطي'; // (v18.7) طلب الشيخ: ما أنجزه الطفل اليوم لا يُطلب منه مرة ثانية
     if(a==='yatim'){const lv=ytLv(),T0=tdS();return lv&&YT.c!==T0?'🎁 عطاء دار الأيتام':lv&&YT.v!==T0&&!night?'🤍 '+B('زُر','زوري')+' الأيتام':lv<YTM&&YT.d!==T0&&!ADMF()?'🏠 '+B('ابنِ','ابني')+' دار الأيتام':''}
     if(a.indexOf('mk_')===0)return '🛒 الدكّان';if(a.indexOf('bn_')===0)return '🔨 ابنِ هنا';if(a.indexOf('sd_')===0){const k=a.slice(3);return SDN[k]&&sdLv(k)<3&&(SD[k]||{}).d!==tdS()?'🤲 '+B('ابنِ','ابني')+' '+SDN[k].n:''}return NL[a]||''}
   const nearBtn=document.createElement('button');nearBtn.className='m3sal m3near';nearBtn.hidden=true;ov.appendChild(nearBtn);let nearU=null,nearT=0;
-  nearBtn.onclick=()=>{const u=nearU;nearBtn.hidden=true;try{window.Bayt&&Bayt.sTap()}catch(e){}if(u)tap(u)};
+  nearBtn.onclick=()=>{const u=nearU;nearBtn.hidden=true;nearMute=u;try{window.Bayt&&Bayt.sTap()}catch(e){}if(u)tap(u)};
   function nearTick(dt){if(tgtK>0){tgtK=Math.max(0,tgtK-dt*.7);tgtM.material.opacity=tgtK*.9;tgtM.scale.setScalar(1+(1-tgtK)*.6)}
     nearT-=dt;if(nearT>0)return;nearT=.3;let best=null,bd=1e9,lb='';
     if(!drv&&!V&&!sleeping&&!inSchool&&!busy&&!path.length&&goBox.hidden&&!ui.card.classList.contains('on')&&salBtn.hidden&&kid.visible){const kx=kid.position.x,kz=kid.position.z,D=day();
-      const cons=(u,d)=>{if(d>=bd||d>1.3)return;const l=nearLbl(u,D);if(l){bd=d;best=u;lb=l}};
+      let mD=1e9;const cons=(u,d)=>{if(u===nearMute){mD=Math.min(mD,d);return}if(d>=bd||d>1.3)return;const l=nearLbl(u,D);if(l){bd=d;best=u;lb=l}};
       life.g.children.forEach(P=>{const u=P.userData;if(P.visible&&u.act&&u.act!=='pet')cons(u,Math.hypot(P.position.x-kx,P.position.z-kz)-1.2)});
       if(!OB)obst();S.children.forEach(o=>{const u=o.userData;if(!u||o===kid||o===life.g||o===tgtM||!(u.act||u.p||u.t!=null||u.l!=null||u.cat||u.fk))return;const b=OBm.get(u);
-        if(b)cons(u,Math.hypot(Math.max(b[0]-kx,0,kx-b[1]),Math.max(b[2]-kz,0,kz-b[3]))-.4);else cons(u,Math.hypot(fXi(o.position.x)-kx,o.position.z-kz)-(u.p?.4:1.2))})}
+        if(b)cons(u,Math.hypot(Math.max(b[0]-kx,0,kx-b[1]),Math.max(b[2]-kz,0,kz-b[3]))-.4);else cons(u,Math.hypot(fXi(o.position.x)-kx,o.position.z-kz)-(u.p?.4:1.2))});if(nearMute&&mD>3)nearMute=null}
     if(best){if(nearU!==best||nearBtn.hidden){nearU=best;nearBtn.textContent=lb}nearBtn.hidden=false}else{nearBtn.hidden=true;nearU=null}}
   // (v15.7) حين يسلّم جارٌ يظهر زر أخضر كبير «👋 ردّ السلام»: لمسة واحدة ويذهب الطفل إليه
   const salBtn=document.createElement('button');salBtn.className='m3sal';salBtn.hidden=true;ov.appendChild(salBtn);let salI=-1,salT=0;
-  salBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}const i=salI;salBtn.hidden=true;if(i<0||busy||path.length&&!wander)return;follow(()=>A.salam(i))};
-  function salTick(dt){salT-=dt;if(salT>0)return;salT=.3;try{life.setQuiet((day().sl|0)>=5)}catch(e){}let i=-1;if(!V&&!drv&&!sleeping&&!inSchool&&!busy&&!(path.length&&!wander)&&goBox.hidden&&!ui.card.classList.contains('on'))i=life.peds.findIndex(P=>P.visible&&P.userData.u.greet>0&&!(P.userData.u.hold>0));
+  salBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}const i=salI;salBtn.hidden=true;if(i<0||busy||carry||escort||fallEsc)return;follow(()=>A.salam(i))};
+  function salTick(dt){salT-=dt;if(salT>0)return;salT=.3;try{life.setQuiet(salWait()!==0)}catch(e){}let i=-1;if(!V&&!drv&&!sleeping&&!inSchool&&!busy&&!(path.length&&!wander)&&goBox.hidden&&!ui.card.classList.contains('on'))i=life.peds.findIndex(P=>P.visible&&P.userData.u.greet>0&&!(P.userData.u.hold>0));
     salI=i;if(i<0){salBtn.hidden=true;return}const u=life.peds[i].userData.u,she=u.kind==='woman',w=she?'جارتك تسلّم':u.kind==='kid'?B('صديقك يسلّم','صديقتك تسلّم'):'جارك يسلّم';
     salBtn.innerHTML=`👋 ${w} عليك… ${B('ردّ','ردّي')} السلام`;salBtn.hidden=false}
   // ===== (v15.9) «طفل يحبّ مدينته» =====
@@ -3889,7 +3903,7 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   // ٦ أهل المدينة يرحّبون بالطفل باسمه عند الدخول
   setTimeout(()=>{if(!alive||V||sleeping||!kidN())return;const F=life.father&&life.father.visible?life.father:life.peds.find(P=>P.visible);if(F)life.say(F,'أهلًا'+yaN()+'! '+B('نوّرت','نوّرتِ')+' مدينتك 🌷',3.5,F.userData&&F.userData.u?F.userData.u.h:2.4)},2600);
   if(hosBtn){hosBtn.onclick=()=>{try{window.Bayt&&Bayt.sTap()}catch(e){}if(drv){trips();return}if(V)return;openGo()};hosLbl()}
-  setBar();try{preNX()}catch(e){}try{shkLoad().then(()=>{})}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V});City3D._wst=()=>Object.assign({},WST,{ms:+WST.ms.toFixed(1),mx:+WST.mx.toFixed(1)});City3D._walk=()=>WALK&&{bt:WALK.bt,meshes:WALK.meshes,tris:WALK.tris,cnt:WALK.cnt,c:WC};City3D._wAt=wAt;City3D._reTr=()=>{day().tr={};day().lt={}};City3D._reach=(a,b)=>WALK?(wSegOK(a[0],a[1],b[0],b[1])||!!wAstar(a,b)):null;City3D._wBad=wBad;City3D._go=(x,z)=>{go({x,z,via:Math.abs(x)>2.6&&Math.abs(Math.abs(z)-4.6)<.9?Math.sign(z)*4.6:null},null);detour();wKid()}; /* للتجربة فقط */City3D._walkPNG=walkPNG;City3D._chs=()=>{const D=day(),r=[];thirsty().forEach(i=>{const p=treeSpot(i);r.push(Object.assign({k:'t',ch:1},p))});litter().forEach(i=>{const p=litSpot(i);r.push(Object.assign({k:'l',ch:1},p))});return r};City3D._go2=o=>{busy=0;go(Object.assign({},o),null)};City3D._tp=(x,z)=>{path=[];onArrive=null;busy=0;lookT=0;kid.position.set(x,0,z);at=here()};/* للتجربة فقط */City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
+  setBar();try{preNX()}catch(e){}try{shkLoad().then(()=>{})}catch(e){}const pn=prayerNow();if(window.City3D){City3D._A=A;City3D._sc=()=>({S,cam,life,R});City3D._sig=()=>[sig(),+SG.u.toFixed(1),+SG.x.toFixed(1)];City3D._info=()=>{let m=0,l=0;S.traverse(o=>{if(o.isMesh)m++;if(o.isLight)l++});life.g.traverse(o=>{if(o.isLight)l++});let lg=0,lgv=0,tr=0;life.g.traverse(o=>{if(o.isMesh){lg++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break}if(v)lgv++}});life.traffic.forEach(c=>{if(c.v.visible)tr++});const top={};S.children.forEach(c=>{let n=0;c.traverse(o=>{if(o.isMesh)n++});const k=(c.userData&&(c.userData.act||c.userData.p))||c.type;top[k]=(top[k]||0)+n});return {calls:R.info.render.calls,tris:R.info.render.triangles,meshes:m,lights:l,lifeMeshes:lg,lifeVisible:lgv,trafficVisible:tr,top:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14)}};City3D._walk=(x,z)=>{const v=new T.Vector3(fX(x),0,z).project(cam),r=cv.getBoundingClientRect();groundTap(r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height)};City3D._probe=(x,y)=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);return ray.intersectObjects(S.children,true).slice(0,4).map(h=>{const o=h.object;let a=o,path=[];while(a&&a!==S){path.push(a.type+(a.userData&&Object.keys(a.userData).length?JSON.stringify(a.userData).slice(0,30):''));a=a.parent}return {c:o.material&&o.material.color&&o.material.color.getHexString(),op:o.material&&o.material.opacity,tr:o.material&&o.material.transparent,geo:o.geometry&&o.geometry.type,pos:o.position.toArray().map(v=>+v.toFixed(2)),sc:o.scale.toArray().map(v=>+v.toFixed(2)),path:path.join('<')}})};City3D._st2=()=>({drv,x:+cS.x.toFixed(2),z:+cS.z.toFixed(2),h:+cS.h.toFixed(2),n:cS.path.length,pd:!!cS.pd,sp:+cS.sp.toFixed(2),sig:sig(),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],V:!!V,kp:path.length,busy,carry,fallEsc,still:+still.toFixed(1)});City3D._wst=()=>Object.assign({},WST,{ms:+WST.ms.toFixed(1),mx:+WST.mx.toFixed(1)});City3D._walk=()=>WALK&&{bt:WALK.bt,meshes:WALK.meshes,tris:WALK.tris,cnt:WALK.cnt,c:WC};City3D._wAt=wAt;City3D._reTr=()=>{day().tr={};day().lt={}};City3D._reach=(a,b)=>WALK?(wSegOK(a[0],a[1],b[0],b[1])||!!wAstar(a,b)):null;City3D._wBad=wBad;City3D._go=(x,z)=>{go({x,z,via:Math.abs(x)>2.6&&Math.abs(Math.abs(z)-4.6)<.9?Math.sign(z)*4.6:null},null);detour();wKid()}; /* للتجربة فقط */City3D._walkPNG=walkPNG;City3D._chs=()=>{const D=day(),r=[];thirsty().forEach(i=>{const p=treeSpot(i);r.push(Object.assign({k:'t',ch:1},p))});litter().forEach(i=>{const p=litSpot(i);r.push(Object.assign({k:'l',ch:1},p))});return r};City3D._go2=o=>{busy=0;go(Object.assign({},o),null)};City3D._tp=(x,z)=>{path=[];onArrive=null;busy=0;lookT=0;kid.position.set(x,0,z);at=here()};/* للتجربة فقط */City3D._pal=()=>PALZ?[XLc,XF,-HZ,HZNc]:null;City3D._grd=()=>GRD&&{bt:GRD.bt,boxes:GRD.B.length,n:GRD.n,kn:GRD.kn,frames:GRD.f,usPerFrame:+(GRD.ms/Math.max(1,GRD.f)*1000).toFixed(1),log:GRD.log};City3D._q={palUp,sdStep,jnGo,jnChk,nx:()=>Object.keys(S.__nx||{}),pre:preNX};City3D._car={enter:enterCar,leave:leaveCar,trips,missions,drive:driveTo,PADS,SIDEP,ev:()=>{evT=0},cS:()=>cS,cam:v=>{camIn=v;dUI()}};City3D._st=()=>({path:path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]),kid:[+kid.position.x.toFixed(2),+kid.position.z.toFixed(2)],OB:(OB||[]).map(b=>b.slice(0,4).map(v=>+v.toFixed(1)).concat([b[4].p||b[4].act||b[4].fk])),near:nearBtn.hidden?'':nearBtn.textContent})} // للتجربة فقط
   // (v13.8) تهنئة مرة في اليوم أيام رمضان والعيد
   {const oc=occNow(),D=day();if(oc&&!V&&D.oc!==oc.id&&!sleepNow()){D.oc=oc.id;D.fs=1;dsv();setTimeout(()=>card(`<b>${oc.t}</b><br><small>${oc.msg}</small><br><small>${oc.k==='sad'?'لبست '+B('مدينتك','مدينتكِ')+' السواد في هذه الأيام 🖤':'زُيّنت '+B('مدينتك','مدينتكِ')+' بالأضواء والفوانيس والبالونات ✨'}</small>`,[[oc.k==='sad'?'🤍 حسنًا':'🤍 الحمد لله',null]]),900)}}
   {const f=occNow()&&occNow().k==='sad'?null:festNow(),D=day();if(f&&!V&&!D.fs&&!sleepNow()){D.fs=1;dsv();setTimeout(()=>card(f==='ramadan'?`🌙 رمضان كريم! تقبّل الله صيامكم 🤲<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالفوانيس والأضواء ✨</small>`:`🎉 عيد مبارك! كل عام ${B('وأنت','وأنتِ')} بخير 🤍<br><small>زُيّنت ${B('مدينتك','مدينتكِ')} بالبالونات والأضواء 🎈</small>`,[['🤍 آمين',null]]),900)}}
@@ -3897,17 +3911,17 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
   const cv=R.domElement,ray=new T.Raycaster();
   function pick(x,y){const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);
     for(const h of ray.intersectObjects(S.children,true)){let o=h.object,hv=0;for(let x=o;x;x=x.parent)if(!x.visible){hv=1;break}if(hv)continue;while(o&&!(o.userData&&(o.userData.p||o.userData.t!=null||o.userData.l!=null||o.userData.cat||o.userData.ped||o.userData.fk||o.userData.act)))o=o.parent;if(o)return o.userData}return null}
-  function tap(u){if(!u)return;try{window.Bayt&&Bayt.sTap()}catch(e){}if(sleeping&&!adm){sleepCard();return}if(inSchool&&!V&&u.p!=='sc'){schoolCard();return}
-    if(u.ped){if(!busy&&(!path.length||wander))A.salam(u.ped-1);return}
-    if(u.act){if(V&&u.act==='mycar'){card(`🚗 ${B('سيارتك','سيارتكِ')} واقفة قرب بيت ${V.nick}`,[['🏙️ ارجع لمدينتي',()=>A.back()],['لاحقًا',null,'sec']]);return}if(V&&u.act==='guards'){A.guards();return}if(V&&V.am&&/^(heroG|shkM|shkT)$/.test(u.act)){A[u.act]();return}if(V){card('🤍 هذا في مدينة '+V.nick);setTimeout(()=>card(''),1600);return}if(!busy&&(!path.length||wander)){const a=u.act;if(a.indexOf('bn_')===0&&ADMF()){card('👑 ★★★ مكتمل · مدينة المدير مثالية دائمًا ✨');setTimeout(()=>card(''),2000);return}if(a.indexOf('bn_')===0){try{Bayt.sTap()}catch(e){}if(window.Binaa)Binaa.open(a.slice(3));return}if(a.indexOf('mk_')===0)A.mk(a.slice(3));else if(a.indexOf('sd_')===0)A.sd(a.slice(3));else if(A[a])A[a]()}return}
-    if(u.fk){if(V){card(`🐄 مزرعة ${V.nick} 🤍`);setTimeout(()=>card(''),1800);return}if(!busy&&(!path.length||wander))A.farm(u.fk);return}
+  function tap(u){if(!u)return;nearMute=u;try{window.Bayt&&Bayt.sTap()}catch(e){}if(sleeping&&!adm){sleepCard();return}if(inSchool&&!V&&u.p!=='sc'){schoolCard();return}
+    if(u.ped){if(canGo())A.salam(u.ped-1);return}
+    if(u.act){if(V&&u.act==='mycar'){card(`🚗 ${B('سيارتك','سيارتكِ')} واقفة قرب بيت ${V.nick}`,[['🏙️ ارجع لمدينتي',()=>A.back()],['لاحقًا',null,'sec']]);return}if(V&&u.act==='guards'){A.guards();return}if(V&&V.am&&/^(heroG|shkM|shkT)$/.test(u.act)){A[u.act]();return}if(V){card('🤍 هذا في مدينة '+V.nick);setTimeout(()=>card(''),1600);return}if(canGo()){const a=u.act;if(a.indexOf('bn_')===0&&ADMF()){card('👑 ★★★ مكتمل · مدينة المدير مثالية دائمًا ✨');setTimeout(()=>card(''),2000);return}if(a.indexOf('bn_')===0){try{Bayt.sTap()}catch(e){}if(window.Binaa)Binaa.open(a.slice(3));return}if(a.indexOf('mk_')===0)A.mk(a.slice(3));else if(a.indexOf('sd_')===0)A.sd(a.slice(3));else if(A[a])A[a]()}return}
+    if(u.fk){if(V){card(`🐄 مزرعة ${V.nick} 🤍`);setTimeout(()=>card(''),1800);return}if(canGo())A.farm(u.fk);return}
     if(adm&&u.p==='home'){A.aInfo();return}
     if(V){if(u.p==='home')card(`🏡 بيت ${V.nick}`,[['🏡 ادخل بيته',()=>A.fhouse()],['حسنًا',null,'sec']]);
       else if(u.p&&Madina.PARTS[u.p])card(`${Madina.PARTS[u.p].e} ${Madina.PARTS[u.p].n} في مدينة ${V.nick} 🤍`);return}
-    if(u.t!=null){if(!busy&&(!path.length||wander))A.tree(u.t);return}
-    if(u.l!=null){if(!busy&&(!path.length||wander))A.litter(u.l);return}
-    if(u.cat){if(!busy&&(!path.length||wander))A.cat();return}
-    if(u.p==='sc'){if(!busy&&(!path.length||wander))A.mySchool();return}
+    if(u.t!=null){if(canGo())A.tree(u.t);return}
+    if(u.l!=null){if(canGo())A.litter(u.l);return}
+    if(u.cat){if(canGo())A.cat();return}
+    if(u.p==='sc'){if(canGo())A.mySchool();return}
     if(u.p==='home'&&(palaceMe()||bFl()>=5)&&!dirtLv()){A.palace();return}
     if(u.p==='home'){const dl=dirtLv();card(dl?`🧹 <b style="color:#8a5a2b">${B('بيتك','بيتكِ')} اتّسخ!</b><br><small>كل عمل صالح (صلاة، ورد، تسبيح، حفظ…) ينظّف جزءًا منه ✨</small>`:`🏡 هذا ${B('بيتك','بيتكِ')} في الجنة · ${B('ابنِ','ابني')} طوابقه بالأعمال الصالحة 🤍`,(bFl()<5&&!ADMF()?[['🏗️ '+B('ابنِ','ابني')+' '+flName(),()=>A.floorUp()]]:[]).concat([['🎨 '+B('زيّن','زيّني')+' بيتك '+B('وادخله','وادخليه'),()=>closeTo(()=>oldHouse('deco'))]]).concat(palaceMe()||bFl()>=5?[['👑 '+(palaceMe()?'قصري':'حوّله إلى قصر'),()=>A.palace()]]:[]).concat([['حسنًا',null,'sec']]));return}
     if(ADMF()){const pr=(Madina.PARTS||{})[u.p];card(`${pr?pr.e+' '+pr.n:'✨'} · ★★★ مكتمل 👑<br><small>${B('مدينتك','مدينتكِ')} كمدير مكتملة دائمًا</small>`);setTimeout(()=>card(''),2200);return}
@@ -3957,9 +3971,9 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
     const L=kid.userData;
     if(L.head){L.head.rotation.y+=((L.hyT||0)-L.head.rotation.y)*Math.min(1,dt*5);L.hyT=0}
     if(path.length&&lookT>0){// 🚸 يقف عند حافة الرصيف وينظر يمينًا ويسارًا قبل العبور
-      kNo=0;lookT-=dt;if(lookT<=0&&nearZeb(kid.position.x,kid.position.z)&&!pedGo()){lookT=.3;if(!kid.userData.sw){kid.userData.sw=1;life.say(kid,'🚦 أنتظر الضوء الأخضر',3,2.4)}}else if(lookT<=0)kid.userData.sw=0;const [nx,nz]=path[0];{let da=Math.atan2(nx-kid.position.x,nz-kid.position.z)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=Math.max(-5*dt,Math.min(5*dt,da*Math.min(1,dt*6)))}L.lph=(L.lph||0)+dt*2.6;L.hyT=Math.sin(L.lph)*.95;
+      kNo=0;kAcc=.35;lookT-=dt;if(lookT<=0&&nearZeb(kid.position.x,kid.position.z)&&!pedGo()){lookT=.3;if(!kid.userData.sw){kid.userData.sw=1;life.say(kid,'🚦 أنتظر الضوء الأخضر',3,2.4)}}else if(lookT<=0)kid.userData.sw=0;const [nx,nz]=path[0];{let da=Math.atan2(nx-kid.position.x,nz-kid.position.z)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=Math.max(-5*dt,Math.min(5*dt,da*Math.min(1,dt*6)))}L.lph=(L.lph||0)+dt*2.6;L.hyT=Math.sin(L.lph)*.95;
       L.legs.forEach(l=>l.rotation.x*=.7);L.arms.forEach(a=>a.rotation.x*=.7);kid.position.y=0;still=0}
-    else if(path.length){const [tx,tz,lk]=path[0],dx=tx-kid.position.x,dz=tz-kid.position.z,d=Math.hypot(dx,dz),sp=kidSp*dt*(fast&&!escort&&!fallEsc&&!carry?2.6:1)*(d>1e-4?spF(kid.position.x,dx/d,dz/d):1);
+    else if(path.length){kAcc=Math.min(1,kAcc+dt*1.8);const [tx,tz,lk]=path[0],dx=tx-kid.position.x,dz=tz-kid.position.z,d=Math.hypot(dx,dz),sp=kidSp*dt*(fast&&!escort&&!fallEsc&&!carry?1.9:1)*kAcc*(path.length===1?Math.max(.45,Math.min(1,d/1.1)):1)*(d>1e-4?spF(kid.position.x,dx/d,dz/d):1);
       if(d<=sp){kid.position.x=tx;kid.position.z=tz;path.shift();if(lk&&path.length)lookT=fast?.9:1.6;if(!path.length)fast=0;if(!path.length&&onArrive){const f=onArrive;onArrive=null;setTimeout(f,150)}}
       else{let da=Math.atan2(dx,dz)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));const m=(fast?9:6)*dt;kid.rotation.y+=Math.max(-m,Math.min(m,da*Math.min(1,dt*10)));const k=Math.max(.2,1-Math.abs(da)/1.8),px=kid.position.x,pz=kid.position.z;kid.position.x+=dx/d*sp*k;kid.position.z+=dz/d*sp*k;
         // 🚪 (v37.9) الباب الواحد: خطوة الطفل تُسأل عنها المربعات فقط؛ إن صُحّحت يُحسب له طريق جديد من مكانه (مرة كل ثانية على الأكثر)
@@ -3980,14 +3994,14 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
             else{const q=WALK?wSnapTo([E[0],E[1]],[kx,kz]):[E[0],E[1]];kid.position.x=q[0];kid.position.z=q[1];path=[E];kLv=0}
 }}}
 
-      const sw=Math.sin(t*4)*.6;L.legs[0].rotation.x=sw;L.legs[1].rotation.x=-sw;L.arms[0].rotation.x=-sw;L.arms[1].rotation.x=sw;kid.position.y=Math.abs(Math.sin(t*4))*.06}
-    else{kNo=0;kLv=0;kEk='';/* (v38.4) فحص الشيخ: «الطفل قرب البيت دخل في جدار ١٫٣ ثانية» — الطفل الواقف لا يبقى على مربع مسدود أبدًا */if(WALK&&!WALK.old&&!busy&&kid.visible&&still>.3&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);if(Math.hypot(q[0]-kid.position.x,q[1]-kid.position.z)<1.5){kid.position.x=q[0];kid.position.z=q[1];WST.kidle=(WST.kidle||0)+1}}L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;waveT+=dt;
+      L.kph=(L.kph||0)+sp*2.9;const sw=Math.sin(L.kph)*.6;L.legs[0].rotation.x=sw;L.legs[1].rotation.x=-sw;L.arms[0].rotation.x=-sw;L.arms[1].rotation.x=sw;kid.position.y=Math.abs(Math.sin(L.kph))*.05}
+    else{kNo=0;kLv=0;kEk='';kAcc=.3;/* (v38.4) فحص الشيخ: «الطفل قرب البيت دخل في جدار ١٫٣ ثانية» — الطفل الواقف لا يبقى على مربع مسدود أبدًا */if(WALK&&!WALK.old&&!busy&&kid.visible&&still>.3&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);if(Math.hypot(q[0]-kid.position.x,q[1]-kid.position.z)<1.5){kid.position.x=q[0];kid.position.z=q[1];WST.kidle=(WST.kidle||0)+1}}L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;if(busy||carry||ui.card.classList.contains('on')||document.querySelector('#modal.on'))still=0;waveT+=dt;
       // يلتفت نحوك ليظهر وجهه
-      const ta=Math.atan2(cam.position.x-kid.position.x,cam.position.z-kid.position.z);let da=ta-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=da*Math.min(1,dt*4);
+      const fa=L.fa&&L.fa.k>0?L.fa:null;if(fa)fa.k-=dt;const ta=fa?Math.atan2(fa.x-kid.position.x,fa.z-kid.position.z):Math.atan2(cam.position.x-kid.position.x,cam.position.z-kid.position.z);let da=ta-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=da*Math.min(1,dt*4);
       if(joyT>0){joyT-=dt;const k=1.1-joyT;kid.position.y=Math.abs(Math.sin(k*Math.PI*2.7))*.45;L.arms[0].rotation.z=-2.6;L.arms[1].rotation.z=2.6}
       else{kid.position.y=0;const w=waveT%6;L.arms[0].rotation.z*=.85;L.arms[1].rotation.z=w<1.4?2.5+Math.sin(w*12)*.35:L.arms[1].rotation.z*.85}
       // يتجوّل وحده إذا تُرك قليلًا
-      if(still>8&&!manual&&!busy&&!choreWait()&&!sleeping&&!inSchool&&!ui.card.classList.contains('on')&&!document.querySelector('#modal.on')){still=0;{const L=WP.filter(w=>!(PALZ&&w.np));go(L[Math.floor(Math.random()*L.length)],null,true)}}}
+      if(still>30&&!manual&&!busy&&!choreWait()&&!sleeping&&!inSchool&&!ui.card.classList.contains('on')&&!document.querySelector('#modal.on')){still=0;{const L=WP.filter(w=>!(PALZ&&w.np));go(L[Math.floor(Math.random()*L.length)],null,true)}}}
     if(path.length){still=0;L.arms.forEach(a=>a.rotation.z*=.7)}
     // (v13.7) 👴 جدّو: بالنهار (٨–١٧) ينتظر عند السوق بكيسيه، وأثناء المساعدة يمشي بجانب الطفل، وبعدها يقف عند باب بيته
     {const E=life.elder,hh=hourNow();if(V||sleeping||night||hh<8||hh>=17){E.visible=false}else{E.visible=true;const DD=day(),bg=E.userData.bags;
@@ -3996,9 +4010,15 @@ if(path.length&&wander){at=here();path=[]}const at0=at;wander=!!w;const p=[],R=2
       else{E.position.set(MKX+.6,0,-13.7);if(!path.length)E.rotation.y=-Math.PI/2+Math.sin(t*.2)*.5;bg.forEach(b=>b.visible=true);kidBags.forEach(b=>b.visible=carry>0);E.userData.mk.visible=true}}}
     // (v15.2) 🤕 الرجل الذي وقع: يظهر مرة في اليوم (٨–١٨) بعد بناء المستشفى، وأثناء المساعدة يعرج بجانب الطفل
     {const F=life.faller,fm=life.fallMk,DD=day(),hh=hourNow(),can=!V&&!sleeping&&!night&&hh>=8&&hh<18&&!DD.fall&&hpLv()>0;
-      if(fallEsc){const a=kid.rotation.y;F.visible=true;fm.visible=false;F.rotation.set(0,a,0);F.position.set(kid.position.x+Math.cos(a)*.7,Math.abs(Math.sin(t*2.2))*.06,kid.position.z-Math.sin(a)*.7)}
+      if(fallEsc){const a=kid.rotation.y,k=Math.min(1,dt*7),wk=path.length>0;F.visible=true;fm.visible=false;F.rotation.set(0,a,.17+(wk?Math.sin(L.kph||0)*.05:0));F.position.x+=(kid.position.x+Math.cos(a)*.5-F.position.x)*k;F.position.z+=(kid.position.z-Math.sin(a)*.5-F.position.z)*k;F.position.y=wk?Math.abs(Math.sin((L.kph||0)*.5))*.05:0;
+        const ar=L.arms[1];if(ar){ar.rotation.x=-.25;ar.rotation.z=1.15}}
+      else if(riseK>=0){F.visible=true;fm.visible=false;riseK=Math.min(1,riseK+dt/1.25);const e=riseK*riseK*(3-2*riseK),a=kid.rotation.y;F.rotation.set(-Math.PI/2*(1-e),a*e,.17*e);
+        F.position.set(FALLP[0]+(kid.position.x+Math.cos(a)*.5-FALLP[0])*e,.16*(1-e),FALLP[1]+(kid.position.z-Math.sin(a)*.5-FALLP[1])*e);L.arms.forEach(q=>q.rotation.x=-1.1*(1-e)-.25)}
       else if(can&&fallT<=0){FALLP[0]=PALZ?-2.45:-3.4;FALLP[1]=PALZ?12.35:11.2;F.visible=true;F.rotation.set(-Math.PI/2,0,0);F.position.set(FALLP[0],.16,FALLP[1]);fm.visible=true;fm.position.set(FALLP[0],1.5+Math.sin(t*2)*.08,FALLP[1])}
       else{F.visible=false;fm.visible=false;if(can)fallT-=window.City3D&&City3D.debugFall?99:dt}}
+    // (v41.8) ينحني ليرفع النفايات، ويرفع يده ليرميها في السلّة
+    if(L.bend||Math.abs(kid.rotation.x)>.01){kid.rotation.order='YXZ';kid.rotation.x+=((L.bend?.32:0)-kid.rotation.x)*Math.min(1,dt*8);if(L.bend)L.arms.forEach(q=>q.rotation.x+=(-1.2-q.rotation.x)*Math.min(1,dt*8))}
+    if(L.toss){const q=L.arms[1];q.rotation.x+=(-2.1-q.rotation.x)*Math.min(1,dt*10)}
     // (v16.9) شيخ المكتبة (٧–٢١)، الشرطي، والطفل الضائع في أيام فتح مدينة الألعاب
     {const DD=day(),hh=hourNow(),Sh=life.sheikh,Po=life.police,Lk=life.lostKid,Lm=life.lostMom;Sh.visible=!V&&!sleeping&&hh>=7&&hh<21;Sh.userData.mk.visible=Sh.visible&&!DD.shq;
       Po.visible=!sleeping||!!V;Po.userData.mk.visible=!V&&!!DD.wlc&&!DD.wl;
