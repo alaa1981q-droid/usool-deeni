@@ -182,6 +182,7 @@ function home(){
         <button class="psw" id="pgGps"><span class="pi">📍</span><span class="pt"><b>تحديد المدينة تلقائيًا (GPS)</b><small>لأوقات الصلاة والقبلة أينما سافرتم</small></span><i class="${gps?'on':''}">${gps?'شغّال':'مطفأ'}</i></button>
         <button class="psw" id="pgLow"><span class="pi">📱</span><span class="pt"><b>وضع التلفونات البسيطة</b><small>إذا التطبيق يعلّق: يخفّف الحركات</small></span><i class="${low?'on':''}">${low?'شغّال':'مطفأ'}</i></button>
       </div></div>
+    <p class="pcred" style="font-size:12px;color:#6b7a73;line-height:1.7;margin:8px 4px;text-align:center">🔊 الأذان (طريقة أهل السنة): الشيخ محمد، مسجد الشيخ عبدالله بالقاهرة — تسجيل Anna Kipervaser / On Look Films، مستودع جامعة كامبريدج، بترخيص <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/" target="_blank" rel="noopener">CC BY-NC-ND 3.0</a></p>
     <a href="privacy.html" target="_blank" rel="noopener" class="ppriv">🔒 سياسة الخصوصية</a>
     <div class="nav"><button class="btn sec" data-close>إغلاق</button></div></div>`,
     ()=>{$('#modalIn').scrollTop=0;ytLast();$('#pgRep').onclick=report;$('#pgKib').onclick=kibar;if($('#pgKq'))$('#pgKq').onclick=kQuizList;$('#pgMdh').onclick=()=>mPick(home);

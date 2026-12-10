@@ -121,7 +121,7 @@ const bar=document.createElement('div');bar.className='adb';document.body.append
 let au=null;
 function chime(){try{const C=window.AudioContext||window.webkitAudioContext,c=new C();[523,659,784,659,523].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,c.currentTime+i*.55);g.gain.linearRampToValueAtTime(.18,c.currentTime+i*.55+.05);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.55+1.4);o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.55);o.stop(c.currentTime+i*.55+1.5)})}catch(e){}}
-function sound(){if(!st.snd)return;stopSound();au=new Audio('audio/adhan.mp3');au.onerror=()=>{au=null;chime()};au.play().catch(()=>{if(au&&au.error)return;au=null;chime()})}
+function sound(){if(!st.snd)return;stopSound();au=new Audio(window.Madhhab&&Madhhab.get()!=='j'?'audio/adhan-sn.mp3':'audio/adhan.mp3');/* v44.5: أذانان — السنّي (الشيخ محمد، القاهرة، CC BY-NC-ND 3.0) والجعفري (لم يُرفع بعد → نغمة) */au.onerror=()=>{au=null;chime()};au.play().catch(()=>{if(au&&au.error)return;au=null;chime()})}
 function stopSound(){if(au){try{au.pause()}catch(e){}au=null}}
 
 /* ---------- الأذان ---------- */
