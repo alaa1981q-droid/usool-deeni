@@ -137,7 +137,7 @@ function occDraw(){const h=$q('#home .hero');if(!h)return;let o=occ();
   h.classList.add('jm-'+o.k);const t=document.createElement('div');t.className='jmocc';t.textContent=o.t;const h1=h.querySelector('h1');h.insertBefore(t,h1);
   if(o.msg){t.classList.add('tap');t.setAttribute('role','button');t.onclick=e=>{e.stopPropagation();occCard(o)}}
   if(o.k==='sad'||o.k==='next'||o.k==='hij')return;const d=document.createElement('div');d.className='jmdeco';
-  const L=o.k==='nat'?[o.f,'✨',o.f,'✨',o.f]:o.k==='ram'?['🏮','🌙','🏮','⭐','🏮']:o.k==='eid'?['🎈','🎀','🎈','✨','🎈']:['✨','🌟','💡','🌟','✨'];
+  const L=o.k==='nat'?['✨','⭐','✨','⭐',o.f]:o.k==='ram'?['🏮','🌙','🏮','⭐','🏮']:o.k==='eid'?['🎈','🎀','🎈','✨','🎈']:['✨','🌟','💡','🌟','✨'];
   d.innerHTML=L.map((e,i)=>`<i style="left:${8+i*20}%;font-size:${o.k==='ram'?26:22}px;animation-delay:${-i*.5}s">${e}</i>`).join('')+
    (o.k==='eid'||o.k==='joy'?['🎈','🎈','🎈','🎈'].map((e,i)=>`<i class="bl" style="left:${12+i*24}%;font-size:26px;animation-delay:${-i*2.2}s;filter:hue-rotate(${i*80}deg)">${e}</i>`).join(''):'');
   h.insertBefore(d,h.firstChild.nextSibling)}
