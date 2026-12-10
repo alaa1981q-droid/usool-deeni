@@ -69,6 +69,10 @@ public class MainActivity extends Activity {
     private GeolocationPermissions.Callback pendingGeo;
     private String pendingGeoOrigin;
 
+    // v44.6: الصفحة تعرف إن التطبيق بالخلفية (document.hidden) فلا يُرفع الأذان ولا يكمل صوته
+    @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);

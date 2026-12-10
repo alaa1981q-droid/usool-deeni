@@ -136,7 +136,9 @@ function fire(p,test){const boy=!window.Cups||Cups.sex!='g';
   clearTimeout(hideT);hideT=setTimeout(off,test?20000:4*60000)}
 function off(){stopSound();bar.classList.remove('on');document.body.classList.remove('adhan-on');clearTimeout(hideT)}
 // يُرفع الأذان إذا دخل الوقت قبل أقل من ١٠ دقائق، مرة واحدة لكل صلاة في اليوم
-function check(){const now=new Date(),t=times(now),day=now.toDateString();if(st.fired.day!==day)st.fired={day};
+/* v44.6 (طلب الشيخ): لا أذان والتطبيق مو مفتوح قدّام الطفل — ينتظر لحد ما يرجع (ضمن ١٠ دقائق)، ويسكت الصوت إذا طلع منه */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&au)off()});
+function check(){if(document.hidden)return;const now=new Date(),t=times(now),day=now.toDateString();if(st.fired.day!==day)st.fired={day};
   for(const p of PL()){const dt=now-t[p];if(dt>=0&&dt<10*60000&&!st.fired[p]){st.fired[p]=1;sv();fire(p);break}}
   line()}
 setInterval(check,20000);setTimeout(check,2500);
