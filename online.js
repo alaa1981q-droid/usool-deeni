@@ -77,6 +77,7 @@
       if (profile && !profile.nick) profile = null;
       if (profile) { let pv = null; try { pv = (await db.ref('priv/' + me).get()).val(); } catch (e) {}
         if (pv && pv.by && !profile.by) profile.by = pv.by;
+        if (pv && pv.cty && !profile.cty) profile.cty = pv.cty;
         const mv = {}, rm = {}; PRIV.forEach(k => { if (profile[k] !== undefined) { rm[k] = null; if (k === 'by' || k === 'cty') mv[k] = profile[k]; } });
         if (Object.keys(rm).length) db.ref('priv/' + me).update(mv).then(() => db.ref('profiles/' + me).update(rm)).catch(() => {});
       }
@@ -102,6 +103,8 @@
           else if (profile.flg && !flagOK() && Flag.set) Flag.set(profile.flg);
         } catch (e) {}
       }
+      // v43.6: جهاز جديد لحساب قديم: نأخذ المحافظة من الحساب بدل ما نسأله مرة ثانية
+      try { if (profile && profile.cty && window.Adhan && !Adhan.picked && Adhan.byName) Adhan.byName(profile.cty); } catch (e) {}
       // v30.5 (طلب الشيخ: «مسجّل كلشي وما يطلع عندي»): طفل كتب اسمه بلا إنترنت (localSetup) أو كان النت بطيئًا
       // فبقي اسمه بالجهاز فقط ولا حساب له → يُنشأ حسابه تلقائيًا أول ما يتصل. إذا الاسم مأخوذ نطلب منه تعديله (state.nreg).
       if (!profile && state.nick && window.Cups && Cups.sex && localStorage.getItem('usul5_adm') !== '1') {
@@ -117,7 +120,7 @@
             await db.ref('profiles/' + me).set(Object.assign(pubP(np), { tg: firebase.database.ServerValue.TIMESTAMP }));
             if (state.by) privUp({ by: state.by });
             profile = np; state.online = true; state.nreg = 0; save();
-            setTimeout(() => { try { refreshLeader(); window.Idara && Idara.welcome && Idara.welcome(nk); } catch (e) {} }, 1500);
+            setTimeout(() => { try { refreshLeader(); } catch (e) {} }, 1500);
           } else if (!state.nreg) { state.nreg = 1; save(); }
         } catch (e) {}
       }
@@ -188,7 +191,22 @@
   const flagRow = sx => { const ok = flagOK(), g = sx === 'g';
     return `<div class="pick-h">🏳️ دولتي</div><div style="text-align:center"><button id="flgPick" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `<b style="font-size:30px;vertical-align:middle">${Flag.get()}</b> ${esc(Flag.name())} ✓` : `👆 ${g ? 'اختاري' : 'اختر'} دولتك`}</button></div>
       <div class="fb" id="flgMsg" style="font-size:13.5px;text-align:center">${ok ? 'دولتك تظهر بجانب اسمك وفي «أبطال بلدي» 🌷' : `لازم ${g ? 'تختارين' : 'تختار'} دولتك قبل أن ${g ? 'تكملي' : 'تكمل'}`}</div>`; };
-  const flagWire = (sx, redraw) => { const b = $('#flgPick'); if (b) b.onclick = () => { if (!window.Flag) return; Flag.pick(f => { try { window.Adhan && Adhan.fitCountry && Adhan.fitCountry(f); } catch (e) {} redraw(); }); }; };
+  const flagWire = (sx, redraw) => { const b = $('#flgPick'); if (b) b.onclick = () => { if (!window.Flag) return; Flag.pick(f => { try { window.Adhan && Adhan.fitCountry && Adhan.fitCountry(f); } catch (e) {} redraw();
+      if (!cityOK() && window.Adhan && Adhan.pickCity) setTimeout(() => Adhan.pickCity(redraw), 250); }); };
+    const c = $('#ctyPick'); if (c) c.onclick = () => { if (window.Adhan && Adhan.pickCity) Adhan.pickCity(redraw); };
+    const a = $('#agePick2'); if (a) a.onclick = () => askAge(redraw, true); };
+  /* v43.6 (طلب الشيخ): المحافظة/المدينة (للأذان والصلاة) والعمر إجباريان أيضًا قبل أن تنفتح اللعبة */
+  const cityOK = () => !window.Adhan || Adhan.picked !== false;
+  const cityRow = sx => { if (!flagOK()) return ''; const ok = cityOK(), g = sx === 'g', nm = window.Adhan && Adhan.city ? esc(Adhan.city[1]) : '';
+    return `<div class="pick-h">📍 محافظتي / مدينتي</div><div style="text-align:center"><button id="ctyPick" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `📍 ${nm} ✓` : `👆 ${g ? 'اختاري' : 'اختر'} محافظتك`}</button></div>
+      <div class="fb" id="ctyMsg" style="font-size:13.5px;text-align:center">${ok ? 'حتى يرتفع الأذان بوقته الصحيح 🕌' : `لازم ${g ? 'تختارين' : 'تختار'} محافظتك حتى يصير الأذان والصلاة بوقتها الصحيح 🕌`}</div>`; };
+  const ageRow = sx => { if (!flagOK() || !cityOK()) return ''; const ok = !!state.by, g = sx === 'g', n = ageNow();
+    return `<div class="pick-h">🎂 عمري</div><div style="text-align:center"><button id="agePick2" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `🎂 ${n >= 19 ? '١٩+' : n.toLocaleString('ar-EG')} سنة ✓` : `👆 ${g ? 'اختاري' : 'اختر'} عمرك`}</button></div>`; };
+  const reqRows = sx => flagRow(sx) + cityRow(sx) + ageRow(sx);
+  // ما ينقص قبل الحفظ (بالترتيب): الدولة ثم المحافظة ثم العمر
+  const reqNeed = (sx, redraw) => { if (!flagOK()) { flagNeed(sx, redraw); return true; }
+    if (!cityOK()) { const m = $('#ctyMsg'); if (m) m.className = 'fb bad'; if (window.Adhan && Adhan.pickCity) Adhan.pickCity(redraw); return true; }
+    if (!state.by) { askAge(redraw, true); return true; } return false; };
   const flagNeed = (sx, redraw) => { const m = $('#flgMsg'); if (m) { m.className = 'fb bad'; m.textContent = sx === 'g' ? 'اختاري دولتك أولًا 👆' : 'اختر دولتك أولًا 👆'; } const b = $('#flgPick'); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.click(); } };
   function setupProfile() {
     setHead('✏️ اسمي وصورتي');
@@ -207,7 +225,7 @@
         <div class="pick-h">أنا…</div>
         ${mustSx && !sx ? `<p style="text-align:center;font-weight:900;color:#b4471f;margin:4px 0">🌷 قبل أن تكمل: هل أنت ولد أم بنت؟</p>` : ''}
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
-        ${sx ? flagRow(sx) : ''}
+        ${sx ? reqRows(sx) : ''}
         ${sx ? `<p style="text-align:center;color:var(--muted)">اختر${sx === 'g' ? 'ي' : ''} صورتك واكتب${sx === 'g' ? 'ي' : ''} اسمك المستعار الذي يراه أصدقاؤك.<br>ولقبك يأتي وحده من شطارتك: بالعقيدة، بالصلاة، بالقرآن، بالتحديات… 🌟</p>
         <div class="preview"><span class="av">${av}</span><b id="nickPrev">${esc(own || 'اسمك هنا')}</b></div>
         <div class="pick-h">صورتك</div><div class="chips">${list().map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
@@ -215,9 +233,7 @@
         <input class="inp" id="ownNick" maxlength="12" placeholder="${sx === 'g' ? 'اسم مستعار، مثل: زهرة' : 'اسم مستعار، مثل: صقر'}" value="${esc(own)}" autocomplete="off">
         <div class="fb" id="nickMsg" style="font-size:14px">حروف عربية أو إنكليزية وأرقام، من ٣ إلى ١٠ 🤍 <b id="nkCnt"></b></div>
         ${profile && profile.nick ? `<p style="text-align:center;font-size:14px;color:var(--muted);margin:4px 0">${(profile.nc | 0) < 1 ? '✏️ يمكنك تغيير اسمك مرة واحدة فقط' : '📨 تغيير اسمك مرة أخرى يحتاج موافقة الإدارة'}</p>` : ''}
-        ${state.by ? `<p style="text-align:center;font-size:15px;margin:4px 0">🎂 عمري: <b>${ageNow() >= 19 ? '١٩+' : ageNow().toLocaleString('ar-EG')}</b> سنة <button class="rzlink" id="ageEd" style="display:inline">تغيير</button></p>` : ''}
         <div class="nav"><button class="btn gold" id="saveProf">هذا اسمي ✓</button></div>` : `<p style="text-align:center;color:var(--muted)">اختر: ولد أو بنت 👆</p>`}</div>`;
-      if ($('#ageEd')) $('#ageEd').onclick = () => askAge(draw, true);
       const lk = locked();
       if (lk && sx) { own = profile.nick; const i = $('#ownNick'); i.value = own; i.disabled = true; $('#nickPrev').textContent = own;
         $('#nickMsg').className = 'fb'; $('#nickMsg').textContent = `🔒 الإدارة ثبّتت اسمك حتى ${new Date(lk).toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long' })}، وتقدر تغيّر صورتك 🤍`; }
@@ -228,7 +244,7 @@
       body().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; draw(); });
       $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; nkCount(own); }; nkCount(own);
       $('#saveProf').onclick = async () => {
-        if (!flagOK()) return flagNeed(sx, draw);
+        if (reqNeed(sx, draw)) return;
         $('#saveProf').disabled = true;
         try {
           const why = locked() ? '' : badNick(own, profile && profile.nick && own.trim().replace(/\s+/g, ' ') === profile.nick); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#saveProf').disabled = false; $('#ownNick').focus(); return; }
@@ -248,8 +264,7 @@
           // سجلّ الأسماء السابقة (تراه الإدارة): آخر ٥ أسماء ووقت آخر تغيير
           const old = profile && profile.nick, extra = {};
           if (old && old !== nick) { extra.hist = [old].concat(String(profile.hist || '').split('|').filter(Boolean)).filter(x => x !== nick).slice(0, 5).join('|'); extra.nts = now(); extra.nc = (profile.nc | 0) + 1; }
-          const isNew = !profile || !profile.nick;
-          if (window.isAdm && isAdm()) av = ADM_AV; // (v22.0) المدير صورته مدينة دائمًا
+                    if (window.isAdm && isAdm()) av = ADM_AV; // (v22.0) المدير صورته مدينة دائمًا
           if (!profile || !profile.since) extra.since = now();
           profile = Object.assign({ wins: 0, games: 0 }, profile || {}, { nick, av, sx, code, own: isOwn }, extra);
           if (window.Cups && Cups.setSex) Cups.setSex(sx);
@@ -260,7 +275,6 @@
           await db.ref('profiles/' + me).set(Object.assign(pubP(profile), { tg: firebase.database.ServerValue.TIMESTAMP })); // v21.0: tg لازم يبقى (قواعد ضد الغش)
           state.online = true; state.nick = nick; state.av = av; save();
           startPresence(); refreshLeader();
-          if (isNew && window.Idara && Idara.welcome) Idara.welcome(nick);
           const fin = () => { if (afterProf) { const f = afterProf; afterProf = null; window.onlineReturn = null; toast('حُفظ اسمك وصورتك ✓'); f(); } else hub(); };
           if (reqTo) { modal(`<div style="font-size:54px">📨</div><h3 style="margin:4px 0">وصل طلبك إلى الإدارة</h3><p>طلبت تغيير اسمك إلى «${esc(reqTo)}».<br>عندما توافق الإدارة يتغيّر اسمك وحده 🌷<br>إلى ذلك الوقت يبقى اسمك «${esc(nick)}».</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`); hub(); }
           else fin();
@@ -840,7 +854,7 @@
      مع الإنترنت: شاشة «اسمي وصورتي» الحقيقية (الاسم محجوز للطفل). بلا إنترنت: نفس الاختيارات تُحفظ بالجهاز،
      وتُكمَّل أونلاين لاحقًا (setupProfile يأخذ الاسم والصورة المحفوظين). تتكرّر عند كل رجوع للرئيسية حتى يكمل. */
   // v30.3: الدولة صارت إجبارية بالتسجيل، والقدماء اللي ما حدّدوا ولد/بنت (state.nsx) أو الدولة يُسألون أول ما يفتحون
-  const needSetup = () => !(state.nick && window.Cups && Cups.sex) || (!isAdmL() && (!flagOK() || !!state.nsx || !!state.nreg));
+  const needSetup = () => !(state.nick && window.Cups && Cups.sex) || (!isAdmL() && (!flagOK() || !cityOK() || !state.by || !!state.nsx || !!state.nreg));
   let gating = false;
   const goHome = () => { gating = false; renderHome(); show('home'); };
   async function gate() {
@@ -849,7 +863,7 @@
     body().innerHTML = `<div class="handoff"><div class="big spin">🌐</div><p>لحظة…</p></div>`;
     try {
       await Promise.race([init(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]);
-      if (profile && profile.nick && (profile.sx || isAdmL() && window.Cups && Cups.sex) && (flagOK() || isAdmL())) { // طفل مسجّل من قبل: نأخذ بياناته بدون سؤال
+      if (profile && profile.nick && (profile.sx || isAdmL() && window.Cups && Cups.sex) && (isAdmL() || flagOK() && cityOK() && state.by)) { // طفل مسجّل من قبل: نأخذ بياناته بدون سؤال
         const sx = (window.Cups && Cups.sex) || profile.sx; if (window.Cups && Cups.setSex) Cups.setSex(sx);
         state.nick = profile.nick; state.av = profile.av; save(); return goHome();
       }
@@ -884,7 +898,7 @@
         <div class="nkwarn">🌷 لا تكتب اسمك الثلاثي ولا اسم عائلتك.<br>اكتب <b>اسمًا مستعارًا</b> تحبّه (١٠ حروف أو أقل) مثل: ${sx === 'g' ? 'زهرة، نجمة، وردة' : 'بطل، صقر، نجم'}</div>
         <div class="pick-h">أنا…</div>
         <div class="sxpick"><button class="${sx === 'b' ? 'on' : ''}" data-sx="b"><span>👦</span>ولد</button><button class="${sx === 'g' ? 'on' : ''}" data-sx="g"><span>👧</span>بنت</button></div>
-        ${sx ? flagRow(sx) : ''}
+        ${sx ? reqRows(sx) : ''}
         ${sx ? `<div class="preview"><span class="av">${av}</span><b id="nickPrev">${esc(own || 'اسمك هنا')}</b></div>
         <div class="pick-h">صورتك</div><div class="chips">${list.map(a => `<button class="pk ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
         <div class="pick-h">✏️ اسمك</div>
@@ -897,7 +911,7 @@
       body().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; draw(); });
       $('#ownNick').oninput = e => { own = e.target.value; $('#nickPrev').textContent = own.trim() || 'اسمك هنا'; nkCount(own); }; nkCount(own);
       $('#saveProf').onclick = () => {
-        if (!flagOK()) return flagNeed(sx, draw);
+        if (reqNeed(sx, draw)) return;
         if (state.nsx) { state.nsx = 0; state.sxp = 1; } // يُرفع للحساب أول ما يرجع الإنترنت
         const why = badNick(own, state.nick && own.trim().replace(/\s+/g, ' ') === state.nick); if (why) { $('#nickMsg').className = 'fb bad'; $('#nickMsg').textContent = why; $('#ownNick').focus(); return; }
         // v40.3 (طلب الشيخ: «سجّلت احمد وقبله وما طلع بالإدارة»): كان يقبل الاسم بصمت إذا النت بطيء.
@@ -937,10 +951,7 @@
     });
   }
   window.AppAge = { ask: askAge, get age() { return ageNow(); } };
-  const ageGate = () => { const h = document.getElementById('home'), m = document.getElementById('modal');
-    if (!needSetup() && !state.by && h && h.classList.contains('on') && !(m && m.classList.contains('on'))) askAge(); };
-  { const _rh = window.renderHome; window.renderHome = function () { const r = _rh.apply(this, arguments); if (needSetup()) setTimeout(homeGate, 400); else if (!state.by) setTimeout(ageGate, 1500); return r; };
-    window.addEventListener('load', () => setTimeout(ageGate, 3000));
+  { const _rh = window.renderHome; window.renderHome = function () { const r = _rh.apply(this, arguments); if (needSetup()) setTimeout(homeGate, 400); return r; };
     // فقط إذا الطفل فعلًا بالرئيسية (رجع منها بزر الرجوع) نعيد فتح الشاشة؛ لا نقاطعه وهو يكتب
     const homeGate = () => { const h = document.getElementById('home'); if (needSetup() && h && h.classList.contains('on')) { gating = false; gate(); } };
     window.addEventListener('load', () => setTimeout(homeGate, 1200)); }

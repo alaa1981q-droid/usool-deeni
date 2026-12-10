@@ -42,10 +42,15 @@ if(NOGPS){document.documentElement.classList.add('nogps');const cs=document.crea
 const gpsOn=()=>!NOGPS&&!!(st.gps&&st.gps.on&&st.gps.lat!=null);
 const city=()=>gpsOn()?['gps',st.gps.nm||'موقعي',st.gps.lat,st.gps.lng,st.gps.f||'🇮🇶']:cityL();
 const flagNow=()=>window.Flag?Flag.get():'🇮🇶';
+// v43.6 (طلب الشيخ): المحافظة/المدينة إجبارية بالتسجيل حتى يصير الأذان صحيحًا. st.pk = اختارها الطفل/الأهل بأيديهم.
+// القدماء: مدينة محفوظة غير العاصمة الافتراضية لدولتها = اختاروها من قبل؛ ودولة فيها مدينة واحدة لا تحتاج سؤالًا.
+if(!st.pk&&(()=>{try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw&&raw.city&&raw.city!=='baghdad'&&CITIES.find(c=>c[4]===(CITIES.find(x=>x[0]===raw.city)||[])[4])[0]!==raw.city}catch(e){return false}})()){st.pk=1;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const picked=()=>{if(st.pk||gpsOn())return true;const f=flagNow(),L=CITIES.filter(c=>c[4]===f);return L.length===1&&st.city===L[0][0]};
+const byName=nm=>{nm=String(nm||'').trim();const c=nm&&CITIES.find(x=>x[1]===nm&&x[4]===flagNow());if(c){setCity(c[0],1);return true}return false};
 const citiesOf=f=>{const L=CITIES.filter(c=>c[4]===(f||flagNow()));return L.length?L:CITIES.filter(c=>c[4]==='🇮🇶')};
-function setCity(id,man){if(!CITIES.some(c=>c[0]===id))return;if(man&&st.gps)st.gps.on=0;st.city=id;st.fired={};sv();try{line()}catch(e){}try{window.City3D&&City3D.refresh()}catch(e){}}
+function setCity(id,man){if(!CITIES.some(c=>c[0]===id))return;if(man&&st.gps)st.gps.on=0;if(man)st.pk=1;st.city=id;st.fired={};sv();try{line()}catch(e){}try{window.City3D&&City3D.refresh()}catch(e){}}
 // إذا تغيّرت الدولة ومدينة الأذان ليست منها: أوّل مدينة (العاصمة) من الدولة الجديدة
-function fitCountry(f){if(gpsOn())return;if(city()[4]!==f){const L=citiesOf(f);if(L[0]&&L[0][4]===f)setCity(L[0][0])}}
+function fitCountry(f){if(gpsOn())return;if(city()[4]!==f){const L=citiesOf(f);if(L[0]&&L[0][4]===f){st.pk=0;setCity(L[0][0])}}}
 // (v17.2) شاشة اختيار المدينة (من «ملفّي»): مدن دولة الطفل فقط
 function pickCity(done){const f=flagNow(),L=citiesOf(f),ov=document.createElement('div');ov.className='flgov';
   ov.innerHTML=`<div class="in"><h4>📍 مدينتك في ${window.Flag?Flag.name(f):'العراق'} ${f}</h4><p>للأذان وأوقات الصلاة وطقس المدينة 🕌🌦️</p>${gpsBtn()}<div class="g">${L.map((c,i)=>`<button data-i="${i}" class="${!gpsOn()&&c[0]===st.city?'on':''}" style="--c:${['#dff5e3','#dcecff','#ffe1ec','#fff3c4','#ece3ff','#d9f5f1'][i%6]};--d:${['#9fd3aa','#9dbde6','#e6a9bf','#e3c56e','#b9a6e6','#94d1c8'][i%6]}"><b>🏙️</b>${c[1]}</button>`).join('')}</div><button class="x">✖ إغلاق</button></div>`;
@@ -224,5 +229,5 @@ function qibla(){const c=city(),q=qiblaDeg(c[2],c[3]),boy=!window.Cups||Cups.sex
     else if(window.DeviceOrientationEvent){start();still();setTimeout(noCmp,3000)}else noCmp();
     const mo=new MutationObserver(()=>{if(!$('#modal').classList.contains('on')||!$('#qbD')){qOff&&qOff();mo.disconnect()}});mo.observe($('#modal'),{attributes:true,subtree:true,childList:true})})}
 
-window.Adhan={times,next,settings,fire,off,setCity,pickCity,fitCountry,citiesOf,qibla,qiblaDeg,gpsAsk,locate,get gps(){return gpsOn()},get city(){return city()}};
+window.Adhan={get picked(){return picked()},byName,times,next,settings,fire,off,setCity,pickCity,fitCountry,citiesOf,qibla,qiblaDeg,gpsAsk,locate,get gps(){return gpsOn()},get city(){return city()}};
 })();

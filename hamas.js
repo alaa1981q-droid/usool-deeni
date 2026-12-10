@@ -137,12 +137,12 @@ async function getAudio(k){const ai=aiKey(k);return ai?'audio/v/'+ai+'.mp3':null
 let cur=null,lastPlay=0;
 /* play(k): يُسمِع الطفل صوت الشيخ لهذه المناسبة (إن كان مسجّلًا). يرجع true إذا بدأ. */
 const RARE={wel:1,all:1,ram:1,eid:1};
-async function play(k,force){if(!VK(k)||!hasV(k))return false;if(!force&&Date.now()-lastPlay<15000)return false;
+async function play(k,force,ttl,sub){if(!VK(k)||!hasV(k))return false;if(!force&&Date.now()-lastPlay<15000)return false;
   if(!RARE[k]&&hs.vd===dk())return false; // صوت الشيخ مرة واحدة في اليوم فقط حتى لا يملّ الطفل
   const a=await getAudio(k);if(!a)return false;if(!RARE[k]){hs.vd=dk();hsave()}lastPlay=Date.now();
   if(cur){try{cur.au.pause()}catch(e){}cur.el.remove();cur=null}
   const v=VK(k)||['','🎙️',''],el=document.createElement('div');el.className='hvb';
-  el.innerHTML=`<div class="av">🎙️</div><div><b>🎙️ ${B('رسالة لك يا بطل','رسالة لكِ يا بطلة')}</b><small>${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
+  el.innerHTML=`<div class="av">🎙️</div><div><b>${ttl||`🎙️ ${B('رسالة لك يا بطل','رسالة لكِ يا بطلة')}`}</b><small>${sub||`${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك`}</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
   document.body.appendChild(el);setTimeout(()=>el.classList.add('on'),30);
   const au=new Audio(a);cur={au,el};
   const pp=el.querySelector('.pp'),end=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),450);if(cur&&cur.el===el)cur=null};
@@ -484,7 +484,11 @@ const oRH=window.renderHome;if(typeof oRH=='function')window.renderHome=function
 if(!hs.lo&&!hs.vwel)hs.nw=1;hs.lo=Date.now();hsave();
 function greet(){if(!hs.nw||hs.vwel||!hasV('wel')||!document.body.classList.contains('m3on'))return;
   if(!greet.t)greet.t=Date.now();if(Date.now()-greet.t<4000)return;
-  hs.vwel=1;delete hs.nw;hsave();play('wel',1)}
+  hs.vwel=1;delete hs.nw;hsave();
+  // v43.6 (طلب الشيخ): رسالة ترحيب واحدة فقط — صوتية ومكتوب فيها اسم الطفل — أول ما تنفتح مدينته بعد التسجيل، ومعها ١٠ جواهر هدية
+  let nk='';try{nk=String(state.nick||'').replace(/[<>&]/g,'').trim()}catch(e){}
+  try{if(window.Aamal&&Aamal.d&&!Aamal.d.welcomed){Aamal.d.welcomed=Date.now();Aamal.save();window.Deco&&Deco.addJ&&Deco.addJ(10)}}catch(e){}
+  play('wel',1,`🌷 أهلًا وسهلًا${nk?' يا '+nk:''}`,`${B('مرحبًا بك','مرحبًا بكِ')} في جنّتي الصغيرة · 💎 ١٠ هدية`)}
 
 let ticks=0;
 function loop(){ticks++;try{

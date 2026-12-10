@@ -219,7 +219,8 @@ function nextTip(){const nm=nick(),ya=nm?`يا ${nm}`:B('يا بطل','يا بط
 let dove,bub,bubT=0,said='';
 function bubble(force){if(!onHome())return;
   // (v36.4) الشيخ: «الرسالة تغطي كل الأزرار وتضايقني» → شريط صغير جنب الحمامة، يطلع وحده مرّة واحدة باليوم فقط، ويختفي بعد ٦ ثوانٍ أو عند التمرير؛ والباقي بلمس الحمامة
-  if(!force){if(J.bub===dk())return;J.bub=dk();jsv()}const t=nextTip();said=t[0];
+  // v43.6: الطفل الجديد لا يرى رسائل قبل رسالة الترحيب في مدينته
+  if(!force){try{if(window.Hamas&&Hamas._hs().nw)return;const w=window.Aamal&&Aamal.d&&Aamal.d.welcomed;if(w&&new Date(w).toDateString()===new Date().toDateString())return}catch(e){}if(J.bub===dk())return;J.bub=dk();jsv()}const t=nextTip();said=t[0];
   bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;if(t[3])t[3]();bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,6000)}
 addEventListener("scroll",()=>{if(bub&&!bub.hidden)bub.hidden=true},{passive:true});
 function doveInit(){if(dove)return;dove=document.createElement('button');dove.className='jmdove';dove.setAttribute('aria-label','الحمامة الرفيقة');dove.innerHTML=DOVE;

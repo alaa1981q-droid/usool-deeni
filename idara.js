@@ -171,7 +171,7 @@ function nextMsg(){if(showing||!queue.length||$('#modal').classList.contains('on
 setInterval(nextMsg,3000);
 async function inbox(){const API=O();if(!API||!navigator.onLine)return;
   try{await API.init()}catch(e){return}
-  if(!API.db||!API.me)return;const d=D();d.newsSeen=d.newsSeen||{};if(!d.newsFrom){d.newsFrom=Date.now()-14*864e5;Aamal.save()}
+  if(!API.db||!API.me)return;const d=D();d.newsSeen=d.newsSeen||{};if(!d.newsFrom){d.newsFrom=Date.now();Aamal.save()} /* v43.6: الطفل الجديد لا تنزل عليه رسائل الإدارة القديمة */
   try{let s=(await API.db.ref('news').orderByChild('ts').limitToLast(10).get()).val()||{};
     if(isAdmK()){let ch=0;Object.keys(s).forEach(id=>{if(!d.newsSeen[id]){d.newsSeen[id]=1;ch=1}});if(ch)Aamal.save();pinShow(null);s={}}
     Object.entries(s).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).forEach(([id,v])=>{if(!v||d.newsSeen[id]||(v.ts||0)<d.newsFrom)return;
