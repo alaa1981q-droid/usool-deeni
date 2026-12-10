@@ -263,8 +263,9 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   const RN=rainNow(),RBW=rainbowNow(),OC=occNow(),FEST=OC&&OC.k==='sad'?null:festNow(),JOY=!FEST&&OC&&OC.k==='joy'?OC:null;
   // (v11.4) ألوان أزهى: أرض خضراء حتى الأفق، تلال، زهور، فراشات وطيور بالنهار، يراعات بالليل
   const WN=winter();S.background=new T.Color(night?0x1a2a5e:WN?0xb7c4d0:0x9fdcff);S.fog=new T.Fog(night?0x1a2a5e:WN?0xc9d3dc:0xc8ecff,night?110:130,night?480:560);
-  S.add(new T.HemisphereLight(night?0x9aa8e0:0xffffff,night?0x335533:0x6fb04a,night?.8:RN?.5:.62));
-  const sun=new T.DirectionalLight(night?0xb8c6ff:0xfff2d6,night?.5:.95);sun.position.set(14,24,12);sun.castShadow=true;
+  // (v44.8) طلب الشيخ «التجسيم يقوى وتبقى خفيفة» الخطوة ١: ضوء الظلّ أزرق سماوي خافت والشمس أدفأ وأقوى ← وجه البناية المضيء والمظلّل يختلفان فتظهر الأحجام (بلا أي كلفة)
+  S.add(new T.HemisphereLight(night?0x9aa8e0:0xcfe0ff,night?0x335533:0x5f6e45,night?.8:RN?.4:.46));
+  const sun=new T.DirectionalLight(night?0xb8c6ff:0xffe6c4,night?.5:1);sun.position.set(14,24,12);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});S.add(sun);
   const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
   const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||S).add(m);return m};
@@ -1673,7 +1674,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     anim.push(t=>{const s=sig(),bl=Math.sin(t*8)>0;L.forEach(o=>{on(o.r,s==='r');on(o.y,s==='y');on(o.gr,s==='g');on(o.r2,s==='r');on(o.y2,s==='y');on(o.g2,s==='g');
       const pg=s==='r',pr=!pg;o.pg.color.setHex(pg?0xffffff:0x333333);o.pr.color.setHex(pr?0xffffff:0x333333)})})}
   shiftScene(S);
-  Object.assign(S.userData,{marks,trees,lit,cat,fmW,cfG,gfG});try{mergeStatic(S)}catch(e){console.error('merge',e)}return S}
+  Object.assign(S.userData,{marks,trees,lit,cat,fmW,cfG,gfG});try{mergeStatic(S)}catch(e){console.error('merge',e)}try{grade(S)}catch(e){}return S} // (v44.8) التدرّج بعد الدمج: قبله كانت الحركات تعيد بعض الألوان فتُحسب «متحرّكة» ولا تُدمج (+٣٦ قطعة)
 // (v16.2) يزيح كل ما في المشهد حسب fX (ما عدا الشارع الجديد المعلَّم rd): الأشياء التي في جهة واحدة تُزاح، والمجموعات الممتدّة على الجهتين
 // يُزاح أبناؤها كلٌّ وحده، وزهور InstancedMesh كلّ زهرة وحدها، والأشياء الضيّقة فوق الشارع (لافتات، حبال زينة) تتّسع معه
 // (v17.4) طلب الشيخ: «اللعبة صارت تعلق». كان المشهد ≈١٠٤٠٠ قطعة و≈٢٧٦٠ رسمة في كل إطار (+ الظلال)، وفي الليل ٦٦ ضوءًا.
@@ -1705,6 +1706,13 @@ function mergeKids(G){const refs=new Set();G.traverse(o=>{const u=o.userData;if(
   XS.forEach(X=>{const by=new Map();X.children.forEach((c,i)=>{if(!c.isMesh||c.isInstancedMesh||c.children.length||refs.has(c)||(X===G&&i===0)||!c.visible)return;const a=c.material;
       if(!a||Array.isArray(a)||a.transparent||a.map||!c.geometry||!c.geometry.attributes.position||Object.keys(c.userData).length)return;const k=a.uuid+(c.geometry.attributes.color?'c':'');if(!by.has(k))by.set(k,[]);by.get(k).push(c)});
     by.forEach(L=>{if(L.length<2)return;L.forEach(m=>m.updateMatrix());X.add(bakeMerge(L,m=>m.matrix))})});return G}
+// (v44.8) تدرّج الألوان (مرة واحدة عند بناء المدينة، بلا كلفة أثناء اللعب): الألوان الفاقعة جدًّا (الأخضر الليموني خصوصًا) تهدأ قليلًا
+// وتغمق درجة، فتبدو المدينة طبيعية وأعمق بدل ألوان اللعبة البلاستيكية. كل مادة تُدرَّج مرة واحدة فقط (userData.gr).
+function grade(S){if(window.City3D&&City3D.noGrade)return;const h={},C=new THREE.Color(),one=c=>{c.getHSL(h);if(h.s<.35)return false;const g=h.h>.2&&h.h<.45;c.setHSL(g?h.h-.012:h.h,h.s*(g?.8:.9),h.l*(g?(h.l>.45?.8:.92):.96));return true};
+  S.traverse(o=>{if(!o.isMesh)return;const m=o.material,ms=Array.isArray(m)?m:[m];ms.forEach(x=>{if(!x||!x.color||x.isMeshBasicMaterial||x.userData.gr)return;x.userData.gr=1;one(x.color)});
+    // ألوان النقاط (مثل أرض المدينة الخضراء الكبيرة): تُدرَّج كذلك، أما تظليل الأوراق الرمادي (بلا لون) فلا يتغيّر
+    const ca=o.geometry&&o.geometry.attributes.color;if(!ca||o.geometry.userData.gr||ca.itemSize<3||ms.some(x=>x&&x.isMeshBasicMaterial))return;o.geometry.userData.gr=1;let ch=0;
+    for(let i=0;i<ca.count;i++){C.setRGB(ca.getX(i),ca.getY(i),ca.getZ(i));if(one(C)){ca.setXYZ(i,C.r,C.g,C.b);ch=1}}if(ch)ca.needsUpdate=true})}
 function mergeStatic(S){if(window.City3D&&City3D.noMerge)return;const T=THREE,anim=S.userData.anim||[],skip=new Set();
   const ud=(v,d)=>{if(!v||d>3)return;if(v.isObject3D){v.traverse(o=>skip.add(o));return}if(Array.isArray(v))v.forEach(x=>ud(x,d+1));else if(typeof v==='object'&&!v.isColor&&!v.isVector3)Object.values(v).forEach(x=>ud(x,d+1))};
   Object.keys(S.userData).forEach(k=>{if(k!=='anim'&&k!=='trees'&&k!=='lit')ud(S.userData[k],0)});
@@ -2783,7 +2791,7 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
   const place=()=>{const L=window.City3D&&City3D.debugLook,c=L||CC,d=L?L[3]:dist,P=L&&L[4]!=null?L[4]:ph;cam.position.set(c[0]+d*Math.sin(th)*Math.sin(P),c[1]+d*Math.cos(P),c[2]+d*Math.cos(th)*Math.sin(P));L?cam.lookAt(c[0],c[1],c[2]):cam.lookAt(LK[0],LK[1],LK[2])};
   // الشخصية: تبدأ عند باب البيت
   let bKey=(window.Binaa?Binaa.code()+'|'+(Binaa.job?Binaa.job.p+(Binaa.job.ready?'r':''):''):'')+'|'+dirtLv();
-  const life=makeLife(night);S.add(life.g);let prC=null,prAt=0;const sounds=makeSounds(night);if(window.City3D)City3D._life=life;
+  const life=makeLife(night);try{grade(life.g)}catch(e){}S.add(life.g);let prC=null,prAt=0;const sounds=makeSounds(night);if(window.City3D)City3D._life=life;
   if(ui.snd){const upd=()=>{ui.snd.hidden=!!sounds.quiet;ui.snd.textContent=sndOn()?"🔊":"🔇"};upd();ui.snd.onclick=()=>{if(sounds.quiet){card("🌙 الليل هادئ… المدينة نائمة 😴");setTimeout(()=>card(""),2200);return}try{localStorage.setItem(SKEY,sndOn()?"0":"1")}catch(e){}upd()}}
   // (v33.2) مع القصر يقف الطفل عند البوابة (كان يبدأ عند باب البيت القديم داخل السور فيخرج من خلال الجدار)
   const homeAt=()=>PALZ?{x:-3.4,z:4.6,via:null}:{x:-3.4,z:1,via:null};const kid=makeKid();S.add(kid);let at=homeAt(),path=[],onArrive=null,busy=0,kSt=0;kid.position.set(at.x,0,at.z);kid.rotation.y=Math.PI/2;
@@ -2795,11 +2803,11 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
     const c=new T.Mesh(new T.SphereGeometry(.75,16,6,0,Math.PI*2,0,Math.PI/2.6),new T.MeshStandardMaterial({color:boy()?0x2f6fd0:0xd94f8a,roughness:.6,side:T.DoubleSide}));c.position.set(.28,1.68,.08);c.castShadow=true;kidUmb.add(c)}
   function applySky(){const U=S.userData;if(!U.sky)return;const h=hourNow();let F=5.2,Mg=17;
     try{const a=Adhan.times(new Date()),f=new Date(+a.fajr),m=new Date(+a.maghrib);F=f.getHours()+f.getMinutes()/60;Mg=m.getHours()+m.getMinutes()/60}catch(e){}
-    const SR=F+1.3,rn=rainNow(),wn=winter(),C=(a,b,k)=>new T.Color(a).lerp(new T.Color(b),Math.max(0,Math.min(1,k)));let top,hor,sc=0xfff2d6,si=.95,disc=null;
+    const SR=F+1.3,rn=rainNow(),wn=winter(),C=(a,b,k)=>new T.Color(a).lerp(new T.Color(b),Math.max(0,Math.min(1,k)));let top,hor,sc=0xffe6c4,si=1,disc=null;
     if(night){top=new T.Color(0x0b1530);hor=new T.Color(0x223868);sc=0xb8c6ff;si=.5}
     else{const dT=rn?0x8b97a5:wn?0x9fb3c6:0x4aa3e6,dH=rn?0xb9c3cc:wn?0xd2dbe3:0xcdeeff;top=new T.Color(dT);hor=new T.Color(dH);if(rn)si=.45;
-      if(!rn&&h<SR+.8){const k=1-Math.max(0,Math.min(1,(h-SR+.1)/.9));top=C(dT,0x7488c8,k);hor=C(dH,0xffae86,k);sc=C(0xfff2d6,0xffc58a,k).getHex();si=.95-.3*k;disc={x:330,y:14+(1-k)*45,z:-140,k}}
-      else if(!rn&&h>Mg-1.2){const k=Math.min(1,(h-(Mg-1.2))/1.2);top=C(dT,0x4f5f9c,k);hor=C(dH,0xff8a58,k);sc=C(0xfff2d6,0xffa060,k).getHex();si=.95-.35*k;disc={x:-330,y:55-42*k,z:-140,k}}}
+      if(!rn&&h<SR+.8){const k=1-Math.max(0,Math.min(1,(h-SR+.1)/.9));top=C(dT,0x7488c8,k);hor=C(dH,0xffae86,k);sc=C(0xffe6c4,0xffc58a,k).getHex();si=1-.35*k;disc={x:330,y:14+(1-k)*45,z:-140,k}}
+      else if(!rn&&h>Mg-1.2){const k=Math.min(1,(h-(Mg-1.2))/1.2);top=C(dT,0x4f5f9c,k);hor=C(dH,0xff8a58,k);sc=C(0xffe6c4,0xffa060,k).getHex();si=1-.4*k;disc={x:-330,y:55-42*k,z:-140,k}}}
     U.sky.set(top,hor);if(S.fog)S.fog.color.copy(hor);if(S.background&&S.background.copy)S.background.copy(hor);if(U.sun){U.sun.color.setHex(sc);U.sun.intensity=si}
     const d=U.sunDisc;if(d){d.visible=!!disc&&disc.k>.05;if(disc)d.position.set(disc.x,disc.y,disc.z)}}
   if(window.City3D)City3D.applySky=()=>applySky();
