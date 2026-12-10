@@ -104,6 +104,8 @@ const XF=-2.95,XL=-14.4,HZ=3.55;
 // وتُرسم عبر خريطة fX: داخل الشارع (|x|≤R0) يتّسع ×R1/R0 (حارتان لكل اتجاه)، والرصيف (R0..S0) يتّسع إلى (R1..S1)، وكل ما بعده يُزاح DX للخارج.
 // المشهد يُزاح مرة عند البناء (shiftScene)، والناس والسيارات والطفل عند كل رسم (viewMap في run)، والسرعة تُعدَّل في منطقة الشارع (spF) فلا يسرعون.
 const R0=2.1,S0=2.9,R1=4.1,S1=6.6,DX=S1-S0,LI=R1*.25,LO=R1*.75;
+// (v42.5) الشيخ: «الخط المزدوج مستمر = ممنوع العبور… لازم أماكن متقطّعة مسموح بيها». فتحات الاستدارة في خط الوسط (غير التقاطعين z=±4.6)
+const UTZ=[-250,-170,-110,-62,-38,32,62,110,170,250];
 function fX(x){const a=Math.abs(x),s=x<0?-1:1;return a<=R0?x*R1/R0:a<=S0?s*(R1+(a-R0)*(S1-R1)/(S0-R0)):s*(a+DX)}
 // (v17.0) عكس fX: من إحداثيات الرسم إلى إحداثيات المنطق القديمة (للمس الأرض وصناديق البنايات)
 function fXi(x){const a=Math.abs(x),s=x<0?-1:1;return a<=R1?x*R0/R1:a<=S1?s*(R0+(a-R1)*(S0-R0)/(S1-R1)):s*(a-DX)}
@@ -371,7 +373,13 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   // (v16.2) أربع حارات: خط متقطّع بين حارتي كل اتجاه، وخطّان متصلان في الوسط
   {const lg=new T.PlaneGeometry(.16,1.4);lg.rotateX(-Math.PI/2);const n=Math.floor(RL/3);[-R1/2,R1/2].forEach(x=>{const im=RDf(new T.InstancedMesh(lg,line,n)),o=new T.Object3D();
     for(let i=0;i<n;i++){o.position.set(x,.02,RZ+RL/2-1-i*3);o.updateMatrix();im.setMatrixAt(i,o.matrix)}S.add(im)});
-    [-.13,.13].forEach(x=>{const l=RDf(add(new T.PlaneGeometry(.09,RL),line,x,.021,RZ));l.rotation.x=-Math.PI/2;l.castShadow=false})}
+    // (v42.5) الخط المزدوج المتصل = ممنوع العبور؛ ينقطع عند التقاطعين (الإشارة) وعند فتحات الاستدارة UTZ (خط متقطّع + لوحة «↩️ استدارة»)
+    {const BR=[[-6.2,-3],[3,6.2]].concat(UTZ.map(z=>[z-3.2,z+3.2])).sort((a,b)=>a[0]-b[0]);let z0=RZ-RL/2;const segs=[];BR.forEach(([a,b])=>{if(a>z0)segs.push([z0,a]);z0=Math.max(z0,b)});segs.push([z0,RZ+RL/2]);
+      segs.forEach(([a,b])=>[-.13,.13].forEach(x=>{const l=RDf(add(new T.PlaneGeometry(.09,b-a),line,x,.021,(a+b)/2));l.rotation.x=-Math.PI/2;l.castShadow=false}));
+      const dg=new T.PlaneGeometry(.12,.7);dg.rotateX(-Math.PI/2);const dn=UTZ.length*5,dm=RDf(new T.InstancedMesh(dg,line,dn)),o=new T.Object3D();let k=0;
+      UTZ.forEach(z=>{for(let i=0;i<5;i++){o.position.set(0,.021,z-2.8+i*1.4);o.updateMatrix();dm.setMatrixAt(k++,o.matrix)}});S.add(dm);
+      const pm=M(0x4a4f5a),pg=new T.CylinderGeometry(.05,.06,1.9,6);UTZ.forEach(z=>[1,-1].forEach(d=>{const x=d*(R1+.3),zz=z-d*9;const p=RDf(new T.Mesh(pg,pm));p.position.set(x,.95,zz);S.add(p);
+        const sg=textSprite(T,'↩️ استدارة','rgba(25,95,200,.95)','#ffffff');sg.userData.rd=1;sg.scale.set(2.3,.5,1);sg.position.set(x,2.2,zz);S.add(sg)}))}}
   // زهور ملوّنة كثيرة على العشب
   {const fl=[0xff5c8a,0xffd23f,0xb07cff,0xff8c42,0xffffff,0x4fc3ff,0xff4f4f],FL=[];let n=0,k=0;
     const bad=(x,z)=>x<-2.6&&x>XLc-.4&&z>-HZ-.35&&z<HZNc+.35||Math.abs(x)<2.8||x<-2.4&&x>-11.2&&z<-14.8&&z>-25||Math.abs(Math.abs(z)-4.9)<1.6&&Math.abs(x)<19||Object.values(SPOT).some(([a,b])=>Math.hypot(x-a,z-b)<3.9)||x>17||NOFL(x,z)||Math.abs(x-FARM[0])<3.6&&Math.abs(z-FARM[1])<3.8;
@@ -2453,7 +2461,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
         const k=cyc+':'+c.stop;if(c.done!==k){c.done=k;dropKids(c.stop,phase==='leave')}}
       else if(ct<t3){c.v.position.z=c.stop-(ct-t2)*sp}else c.v.visible=false});
     // السيارات العادية: تقف خلف السيارة التي أمامها (ومنها الباص)، وتقف للطفل إذا عبر أمامها
-    const K=o.kid,KCV={visible:true,userData:{lane:1}};traffic.forEach(c=>{let block=false;
+    const K=o.kid,KCV={visible:true,userData:{lane:o.kcar&&o.kcar.ln!=null?o.kcar.ln:1}};traffic.forEach(c=>{let block=false;
       if(K&&Math.abs(K.x-c.dir)<1&&o.kidOn){const ah=(K.z-c.z)*c.dir;if(ah>0&&ah<3.2)block=true}
       // (v13.9) تقف للمشاة على ممرّ العبور أو الواقفين عند حافته (ومنهم الطفل إذا وقف ينظر يمينًا ويسارًا)
       const yz=(x,z,wait)=>{if(Math.abs(Math.abs(z)-4.8)>.8)return;if(wait&&!pedGo())return; // (v19.2) لا تقف السيارة في الضوء الأخضر لمن ينتظر على الرصيف
@@ -3428,25 +3436,36 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     if(Math.abs(P[0]-X)>.12){const ch=Math.min(7,Math.max(3,(z2-z)*d*.6)),e=[X,z+d*ch,hd(d)];L.push(...herm([P[0],z,hd(d)],e));z=e[1]}else L.push([P[0],z]);
     if((z2-z)*d>.05)L.push([X,z2]);return L.length>1?[leg(L,{ln:d})]:[]}
   // من وضع السيارة الآن إلى الهدف: t = {pad|side, X (مرسوم), z, s} أو {main, z}
+  // (v42.5) الشيخ: «السايق يرجع للخلف ويعبر ٤ سايدات بالعرض، ويوقف بنص الشارع… لازم يتعلّم الطفل الصح».
+  // قواعد المرور الآن: الخروج من الموقف أو الشارع الفرعي إلى الحارة القريبة باتجاه السير الصحيح فقط؛ لا عبور للخط المزدوج إلا عند التقاطع (بالإشارة)
+  // أو عند فتحة استدارة UTZ (من الحارة الداخلية، بعد خلوّ الاتجاه المقابل)؛ الدخول لموقف في الجهة المقابلة = نستدير أوّلًا ثم ندخله انعطافًا لليمين.
   function plan(t){const L=[];let P=[fX(cS.x),cS.z,cS.h];const s0=sign(P[0]),onPad=!!cS.pd,onSide=!onPad&&Math.abs(P[0])>R1+1,
       fr=Math.sin(P[2])*-s0>.5,Zs=t.side?sign(t.z)*SZ:t.z;
     if(onSide&&t.side&&Math.abs(P[1]-Zs)<.6){
       if(sign(t.X)===s0){const fw=(t.X-P[0])*Math.sin(P[2])>=0;L.push(leg(seg(P,[t.X,Zs]),{rv:!fw}));return L}
       if(fr){if(Math.abs(P[0])>MTH+.1)L.push(leg(seg(P,[s0*MTH,Zs])));L.push(leg(seg([s0*MTH,Zs],[t.X,Zs]),{w:'in'}));return L}}
     let d;
-    if(onPad||onSide){d=Math.abs(t.z-P[1])<1?s0:sign(t.z-P[1]);const back=d===s0?[s0*LO,P[1]-d*3.2,hd(d)]:[s0*1.4,P[1]-d*3.2,hd(d)];
-      if(onPad){L.push(leg(herm(P,back,1,.9),{rv:1,w:'gap'}));P=back}
-      else if(fr){const M=[s0*MTH,P[1],P[2]];if(Math.abs(P[0])>MTH+.1)L.push(leg(seg(P,M)));const e=[d*LO,P[1]+d*4.8,hd(d)];L.push(leg(herm(M,e,0,.95),{w:'in'}));P=e}
-      else{const M=[s0*(MTH-.3),P[1],P[2]];if(Math.abs(P[0])>Math.abs(M[0])+.1)L.push(leg(seg(P,M),{rv:1}));L.push(leg(herm(M,back,1,.9),{rv:1,w:'in'}));P=back}}
-    else{d=Math.cos(P[2])>=0?1:-1;const want=t.main?(sign(t.z-P[1])):d;
-      if(t.main&&want!==d&&Math.abs(t.z-P[1])>1){L.push(leg(arcU(P[0],P[1],d,-d*LO),{w:'cx'}));P=[-d*LO,P[1]+0,hd(-d)];d=-d}}
-    if(t.main){L.push(...laneLeg(P,d,t.z));return L}
-    const s=sign(t.X),same=s===d,need=same?6.5:9.5;
-    if((Zs-P[1])*d<need){const zu=d>0?Math.max(Zs+need+1,P[1]+5):Math.min(Zs-need-1,P[1]-5);L.push(...laneLeg(P,d,zu));L.push(leg(arcU(d*LO,zu,d,-d*LO),{w:'cx'}));P=[-d*LO,zu,hd(-d)];d=-d}
-    const lx=same?LO:LI,z0=Zs-d*(same?5:3.4),E=t.pad?[s*PADX,Zs,hx(s)]:[s*MTH,Zs,hx(s)];
+    if(onPad||onSide){
+      if(onSide&&fr){const s=sign(t.X||0);d=t.pad&&s&&(Zs-P[1])*s>=6.5?s:Math.abs(t.z-P[1])<1?s0:sign(t.z-P[1]); // من الشارع الفرعي عند التقاطع: يمين أو يسار (بالإشارة) كلاهما صحيح
+        const M=[s0*MTH,P[1],P[2]];if(Math.abs(P[0])>MTH+.1)L.push(leg(seg(P,M)));const e=[d*LO,P[1]+d*4.8,hd(d)];L.push(leg(herm(M,e,0,.95),{w:'in'}));P=e}
+      else{d=s0;const back=[s0*LO,P[1]-d*3.2,hd(d)]; // رجوع للخلف إلى الحارة القريبة باتجاه سير جهتنا فقط
+        if(onPad)L.push(leg(herm(P,back,1,.9),{rv:1,w:'gap'}));
+        else{const M=[s0*(MTH-.3),P[1],P[2]];if(Math.abs(P[0])>Math.abs(M[0])+.1)L.push(leg(seg(P,M),{rv:1}));L.push(leg(herm(M,back,1,.9),{rv:1,w:'in'}))}P=back}}
+    else d=Math.cos(P[2])>=0?1:-1;
+    // استدارة عند أوّل فتحة أمامنا بعد minZ: ننتقل للحارة الداخلية ثم ندور إلى الحارة الخارجية المقابلة
+    const uturn=minZ=>{const u=UTZ.filter(z=>(z-minZ)*d>=0).sort((a,b)=>(a-b)*d)[0];if(u==null)return false;const z0=u-d*1.3;
+      L.push(...laneLeg(P,d,z0,LI));L.push(leg(arcU(d*LI,z0,d,-d*LO),{w:'u'}));P=[-d*LO,z0,hd(-d)];d=-d;return true};
+    if(t.main){if(sign(t.z-P[1])!==d&&Math.abs(t.z-P[1])>1)uturn(P[1]+d*8);L.push(...laneLeg(P,d,t.z));return L}
+    const s=sign(t.X);
+    for(let k=0;k<4;k++){const same=s===d;
+      if(t.pad&&!same){if(!uturn(d>0?Math.max(P[1]+8,Zs+9.5):Math.min(P[1]-8,Zs-9.5)))break;continue}
+      if((Zs-P[1])*d<(same?6.5:9.5)){if(!uturn(P[1]+d*8))break;continue}break}
+    const same=s===d,lx=same?LO:LI,z0=Zs-d*(same?5:3.4),E=t.pad?[s*PADX,Zs,hx(s)]:[s*MTH,Zs,hx(s)];
     L.push(...laneLeg(P,d,z0,lx));L.push(leg(herm([d*lx,z0,hd(d)],E,0,same?1:.9),{w:t.side?(same?'lt':'cxl'):(same?0:'cx'),pk:!!t.pad}));
     if(t.side)L.push(leg(seg(E,[t.X,Zs])));return L}
-  function driveTo(tx,tz,pad,go){const t0=pad?{x:pad.x,z:pad.z,pad:!pad.side,side:!!pad.side}:roadPt(tx,tz);
+  // نقطة على الشارع الرئيسي ليست موقفًا: أقرب موقف 🅿️ أو شارع فرعي لها
+  function spotNear(tx,tz){let b=null,bd=1e9;Object.values(PADS).concat(Object.values(SIDEP)).forEach(p=>{const d=Math.abs(p.z-tz)+(Math.abs(tx)>.3&&sign(p.x)!==sign(tx)?3:0);if(d<bd){bd=d;b=p}});return b}
+  function driveTo(tx,tz,pad,go){if(!pad&&!go&&!roadPt(tx,tz).side){pad=spotNear(tx,tz);card(`🅿️ لا نقف في وسط الشارع… نذهب إلى أقرب موقف`);setTimeout(()=>{if(drv)card('')},2400)}const t0=pad?{x:pad.x,z:pad.z,pad:!pad.side,side:!!pad.side}:roadPt(tx,tz);
     const g=cS.path[0];if(g&&!g.ln){cS.nx=[tx,tz,pad,go];cS.go=null;return} // ننهي المنعطف أو الرجوع أوّلًا ثم نغيّر الوجهة
     cS.nx=null;const t=t0.pad||t0.side?{pad:t0.pad,side:t0.side,X:fX(t0.x),z:t0.z}:{main:1,z:t0.z};
     const here=cS.pd&&t.pad&&Math.abs(t0.z-cS.z)<.3&&sign(t0.x)===sign(cS.x)||!cS.pd&&t.side&&Math.abs(cS.z-sign(t.z)*SZ)<.3&&Math.abs(fX(cS.x)-t.X)<.3;
@@ -3485,15 +3504,18 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     for(const c of allCars()){const X=c.dir*(c.ln?LO:LI);if(c.dir===dr&&Math.abs(X-X0)<.6&&(cS.z-c.z)*dr>0)continue;let mn=1e9;
       for(const q of Z.P)if(Math.abs(q[0]-X)<1.45){if(Math.abs(q[1]-c.z)<c.h+1.5){zbC=c;return 'in'}const d=(q[1]-c.z)*c.dir;if(d>0)mn=Math.min(mn,d)}
       if(c.mv&&mn<22)return 'ap'}return null}
-  function kcSet(g){const X=fX(cS.x);if(Math.abs(X)>R1+.6){ // خارج الشارع: إن طال انتظارنا عند المدخل «تفسح» لنا السيارات القادمة (تقف قبل منطقة العبور) كما يفعل السائق المهذّب
-      const Z=g&&g.s<.02&&cS.gw>2.5&&zoneNow(g);if(Z){KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.zr=Z.zr;KC.x=true}return}
-    KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.x=!(Math.abs(Math.abs(X)-LO)<.3&&Math.abs(Math.sin(cS.h))<.15);
-    const Z=zoneNow(g);if(Z){KC.zr=Z.zr;KC.x=true}}
+  // (v42.5) السيارات لا تقف لنا في وسط الطريق: ننتظر فراغًا حقيقيًا. «تفسح» لنا فقط بعد انتظار طويل (٢٣ ثانية)، أو أثناء عبورنا الفعلي.
+  // ونحن في حارة مستقيمين: نُحسب سيارة عادية في حارتنا (من خلفنا يقف خلفنا فقط)
+  function kcSet(g){const X=fX(cS.x);KC.ln=Math.abs(X)>R1/2?1:0;if(Math.abs(X)>R1+.6){
+      const Z=g&&g.s<.02&&cS.gw>23&&zoneNow(g);if(Z){KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;KC.zr=Z.zr;KC.x=true}return}
+    KC.on=true;KC.z=cS.z;KC.dir=Math.cos(cS.h)>=0?1:-1;
+    KC.x=!(Math.abs(Math.sin(cS.h))<.35&&X*KC.dir>.4); // في نصف شارعنا باتجاه السير (ولو ينتقل بين حارتيه) = سيارة عادية
+    const Z=g&&(g.s>.02||cS.gw>23)&&zoneNow(g);if(Z){KC.zr=Z.zr;KC.x=true}}
   function carTick(dt,t){if(!myCar)return;KC.on=false;KC.zr=null;myCar.visible=!(drv&&camIn);const g=drv&&cS.path[0];
     if(!g){myCar.position.set(cS.x,0,cS.z);myCar.rotation.y=cS.h;if(drv)kcSet(null);return}
     let wait=false;zbC=null;const z=cS.z,st0=g.s<.02&&g.w;
-    if(g.s<.02&&!st0){const Z=zoneNow(g);if(Z){const zb=zoneBusy(Z);if(zb){cS.gw+=dt;if(zb==='in'||cS.gw<20)wait='gap'}}}
-    if(st0){cS.gw+=dt;const Z=zoneNow(g),zb=Z?zoneBusy(Z):null,gap=zb==='in'||(cS.gw<20&&(zb==='ap'||trafNear(z))),w=g.w;
+    if(g.s<.02&&!st0){const Z=zoneNow(g);if(Z){const zb=zoneBusy(Z);if(zb){cS.gw+=dt;if(zb==='in'||cS.gw<25)wait='gap'}}}
+    if(st0){cS.gw+=dt;const Z=zoneNow(g),zb=Z?zoneBusy(Z):null,gap=zb==='in'||(cS.gw<25&&(zb==='ap'||Math.abs(fX(cS.x))>R1+.6&&trafNear(z))),w=g.w;
       if(w==='in'){if(sig()!=='r')wait='light';else if(gap)wait='gap'}else if(w==='lt'){if(sig()!=='g')wait='light'}
       else if(w==='cxl'){if(sig()!=='g')wait='light';else if(gap)wait='gap'}else if(gap)wait='gap'}
     // (v33.4) جمعة الزحام: سيارات واقفة عند الإشارة (يحبسها المصلّون على العبّارة) داخل طريق رجوعنا، ونحن ننتظر أن تمضي ⇒ تتوقّف اللعبة.
@@ -3601,7 +3623,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     ['🥤','صديقك في السيارة يريد رمي علبة من الشبّاك','نضعها في كيس ونرميها في الحاوية','لا بأس، نرميها في الشارع','إماطة الأذى عن الطريق صدقة، والنظافة من الإيمان.'],
     ['⚽','كرة تدحرجت إلى الشارع وطفل يركض خلفها!','أخفّف السرعة وأقف فورًا','أكمل، الطريق لي','الحذر قرب الأطفال يحفظ الأرواح بإذن اللَّه.']];
   let evT=30,evOn=0;
-  function evTick(dt){if(!drv||evOn||busy||cS.sp<2||Math.abs(cS.x)>2.3)return;const D=day();if((D.ev|0)>=3)return;evT-=dt;if(evT>0)return;evT=35+Math.random()*30;
+  function evTick(dt){if(City3D.noEv||!drv||evOn||busy||cS.sp<2||Math.abs(cS.x)>2.3)return;const D=day();if((D.ev|0)>=3)return;evT-=dt;if(evT>0)return;evT=35+Math.random()*30;
     const e=EVS[((D.ev|0)+seed())%EVS.length];evOn=1;life.say(myCar,e[0],3,2.2);
     const ok=()=>{evOn=0;const D=day();D.ev=(D.ev|0)+1;dsv();jewels(2);card(`✔ ${B('أحسنتَ','أحسنتِ')}! 💎 +٢<br><small>${e[4]} 🤍</small>`);setTimeout(()=>{if(!evOn)card('')},2800)};
     const ask=()=>{const op=[[e[2],ok],[e[3],()=>card(`<i class="evk"></i>🤍 ليس هكذا… ${e[4]}`,[['🔁 '+B('أختار','أختار')+' الصحيح',ask]]),'sec']];card(`<i class="evk"></i>${e[0]} ${e[1]}<br><b>ماذا ${B('تفعل','تفعلين')}؟</b>`,seed()%2?op.reverse():op)};evAsk=ask;evG=0;ask()}
