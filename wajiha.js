@@ -66,9 +66,9 @@ css.textContent=`
 #wjMoreBody,#wjDurBody{flex:1;padding:4px 2px 18px;display:flex;flex-direction:column;gap:10px}
 #wjMoreBody .bookcard,#wjMoreBody .wdcard{margin:0}
 /* (v34.8) طلب الشيخ: «المزيد صايرة هوسة» — مربعات اثنين اثنين، والكتب كلها في «📚 كتبي» */
-#wjMoreBody{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:12px}#wjMoreBody>*:not(.bookcard),#wjMoreBody>.wide{grid-column:1/-1}
-#wjMoreBody>.bookcard{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:112px;padding:12px 8px;border-radius:22px;background:linear-gradient(170deg,#fff,var(--tb,#fff8e6))}
-#wjMoreBody>.bookcard .go,#wjMoreBody>.bookcard small{display:none}#wjMoreBody>.bookcard .cup{width:auto;font-size:38px;line-height:1.15}#wjMoreBody>.bookcard b{font-size:16.5px;line-height:1.35}
+#wjMoreBody{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:9px}#wjMoreBody>*:not(.bookcard),#wjMoreBody>.wide{grid-column:1/-1}
+#wjMoreBody>.bookcard{flex-direction:column;justify-content:center;text-align:center;gap:2px;min-height:74px;padding:7px 6px;border-radius:18px;background:linear-gradient(170deg,#fff,var(--tb,#fff8e6))}
+#wjMoreBody>.bookcard .go,#wjMoreBody>.bookcard small{display:none}#wjMoreBody>.bookcard .cup{width:auto;font-size:27px;line-height:1.1}#wjMoreBody>.bookcard b{font-size:15.5px;line-height:1.3}
 #wjMoreBody>.bookcard.wide{flex-direction:row;min-height:0;padding:10px 14px}#wjMoreBody>.bookcard.wide .cup{font-size:28px}
 html.sunni #wjBk{display:none!important}
 #wjGm{--tb:#fff1d6}#openSighar{--tb:#ffeef4}#openQisas{--tb:#f7efe6}#wjFr{--tb:#e9f8ef}#wjHe{--tb:#fff6d8}#wjHow{--tb:#f1f0fb}#wjPar{--tb:#e6f4fc}#wjFb{--tb:#f4f7f5}
@@ -142,7 +142,7 @@ moreB.insertAdjacentHTML('afterbegin',`<div id="wjAdm" hidden><div class="wjah">
 try{let wasOn=false;new MutationObserver(()=>{const on=$q('#wjMore').classList.contains('on');if(on&&!wasOn)admMore();wasOn=on}).observe($q('#wjMore'),{attributes:true,attributeFilter:['class']})}catch(e){}
 setTimeout(()=>{try{admMore()}catch(e){}},0);
 $q('#wjAPan').onclick=()=>{snd();window.Idara&&Idara.open()};
-function admMore(){const a=!!(window.isAdm&&isAdm());$q('#wjAdm').hidden=!a;$q("#wjFb").style.display=a?"none":"";
+function admMore(){const a=!!(window.isAdm&&isAdm());$q('#wjAdm').hidden=!a;{const f=$q("#wjFb");f.style.display="";const b=f.querySelector("b");if(b)b.textContent=a?"رسائل الأطفال":"راسل الإدارة"}
   if(a&&window.Idara&&Idara.fbCount)Idara.fbCount().then(n=>{const e=$q('#wjAFbN');if(!e)return;e.style.display=n>0?'':'none';if(n>0)e.textContent=`📬 🔴 ${n.toLocaleString('ar-EG')} ${n==1?'رسالة جديدة من الأطفال':'رسائل جديدة من الأطفال'}`})}
 $q('#wjFr').onclick=()=>{const b=$q('#hFrBtn');b&&b.click()};
 $q('#wjHe').onclick=()=>{const b=$q('#hHeBtn');b&&b.click()};
