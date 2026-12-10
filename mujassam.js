@@ -2785,7 +2785,7 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
   const life=makeLife(night);S.add(life.g);let prC=null,prAt=0;const sounds=makeSounds(night);if(window.City3D)City3D._life=life;
   if(ui.snd){const upd=()=>{ui.snd.hidden=!!sounds.quiet;ui.snd.textContent=sndOn()?"🔊":"🔇"};upd();ui.snd.onclick=()=>{if(sounds.quiet){card("🌙 الليل هادئ… المدينة نائمة 😴");setTimeout(()=>card(""),2200);return}try{localStorage.setItem(SKEY,sndOn()?"0":"1")}catch(e){}upd()}}
   // (v33.2) مع القصر يقف الطفل عند البوابة (كان يبدأ عند باب البيت القديم داخل السور فيخرج من خلال الجدار)
-  const homeAt=()=>PALZ?{x:-3.4,z:4.6,via:null}:{x:-3.4,z:1,via:null};const kid=makeKid();S.add(kid);let at=homeAt(),path=[],onArrive=null,busy=0;kid.position.set(at.x,0,at.z);kid.rotation.y=Math.PI/2;
+  const homeAt=()=>PALZ?{x:-3.4,z:4.6,via:null}:{x:-3.4,z:1,via:null};const kid=makeKid();S.add(kid);let at=homeAt(),path=[],onArrive=null,busy=0,kSt=0;kid.position.set(at.x,0,at.z);kid.rotation.y=Math.PI/2;
   // (v13.7) سرعة مشي الطفل (تبطؤ حين يرافق جدّو) وكيسان يحملهما عنه
   // (v13.8) ☂️ مظلّة الطفل وقت المطر، وألوان السماء حسب الوقت: فجر وردي-برتقالي، نهار أزرق، غروب برتقالي فوق الجبال، ليل كحلي
   let wKey=rainNow()+'|'+rainbowNow()+'|'+festNow()+'|'+(occNow()||{}).id+'|'+winter()+'|'+cloudLv()+'|'+iftarNow()+'|'+halaqaNow()+'|'+poolOpen(),wRain=rainNow();
@@ -4050,14 +4050,14 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
 }}}
 
       L.kph=(L.kph||0)+sp*2.9;const sw=Math.sin(L.kph)*.6;L.legs[0].rotation.x=sw;L.legs[1].rotation.x=-sw;L.arms[0].rotation.x=-sw;L.arms[1].rotation.x=sw;kid.position.y=Math.abs(Math.sin(L.kph))*.05}
-    else{kNo=0;kLv=0;kEk='';kAcc=.3;/* (v38.4) فحص الشيخ: «الطفل قرب البيت دخل في جدار ١٫٣ ثانية» — الطفل الواقف لا يبقى على مربع مسدود أبدًا */if(WALK&&!WALK.old&&!busy&&kid.visible&&still>.3&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);if(Math.hypot(q[0]-kid.position.x,q[1]-kid.position.z)<1.5){kid.position.x=q[0];kid.position.z=q[1];WST.kidle=(WST.kidle||0)+1}}L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;if(busy||carry||ui.card.classList.contains('on')||document.querySelector('#modal.on'))still=0;waveT+=dt;
+    else{kNo=0;kLv=0;kEk='';kAcc=.3;/* (v38.4) فحص الشيخ: «الطفل قرب البيت دخل في جدار ١٫٣ ثانية» — الطفل الواقف لا يبقى على مربع مسدود أبدًا */kSt+=dt;/* (v43.0) كان يُفحص فقط بلا بطاقة ولا شغل (still يتصفّر) فبقي الطفل ١٧ ثانية بالجدار وبطاقة مفتوحة */if(WALK&&!WALK.old&&kid.visible&&kSt>.4&&wBad(kid.position.x,kid.position.z)){const q=wSnap([kid.position.x,kid.position.z]);if(Math.hypot(q[0]-kid.position.x,q[1]-kid.position.z)<1.5){kid.position.x=q[0];kid.position.z=q[1];WST.kidle=(WST.kidle||0)+1}}L.legs.forEach(l=>l.rotation.x*=.8);L.arms.forEach(a=>a.rotation.x*=.8);still+=dt;if(busy||carry||ui.card.classList.contains('on')||document.querySelector('#modal.on'))still=0;waveT+=dt;
       // يلتفت نحوك ليظهر وجهه
       const fa=L.fa&&L.fa.k>0?L.fa:null;if(fa)fa.k-=dt;const ta=fa?Math.atan2(fa.x-kid.position.x,fa.z-kid.position.z):Math.atan2(cam.position.x-kid.position.x,cam.position.z-kid.position.z);let da=ta-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=da*Math.min(1,dt*4);
       if(joyT>0){joyT-=dt;const k=1.1-joyT;kid.position.y=Math.abs(Math.sin(k*Math.PI*2.7))*.45;L.arms[0].rotation.z=-2.6;L.arms[1].rotation.z=2.6}
       else{kid.position.y=0;const w=waveT%6;L.arms[0].rotation.z*=.85;L.arms[1].rotation.z=w<1.4?2.5+Math.sin(w*12)*.35:L.arms[1].rotation.z*.85}
       // يتجوّل وحده إذا تُرك قليلًا
       if(still>30&&!manual&&!busy&&!choreWait()&&!sleeping&&!inSchool&&!ui.card.classList.contains('on')&&!document.querySelector('#modal.on')){still=0;{const L=WP.filter(w=>!(PALZ&&w.np));go(L[Math.floor(Math.random()*L.length)],null,true)}}}
-    if(path.length){still=0;L.arms.forEach(a=>a.rotation.z*=.7)}
+    if(path.length){still=0;kSt=0;L.arms.forEach(a=>a.rotation.z*=.7)}
     // (v13.7) 👴 جدّو: بالنهار (٨–١٧) ينتظر عند السوق بكيسيه، وأثناء المساعدة يمشي بجانب الطفل، وبعدها يقف عند باب بيته
     {const E=life.elder,hh=hourNow();if(V||sleeping||night||hh<8||hh>=17){E.visible=false}else{E.visible=true;const DD=day(),bg=E.userData.bags;
       if(escort){const a=kid.rotation.y,q=beside(a,.75,'e');E.position.set(q[0],Math.abs(Math.sin(t*3))*.03,q[1]);E.rotation.y=a;bg.forEach(b=>b.visible=false);kidBags.forEach(b=>b.visible=true);E.userData.mk.visible=false}

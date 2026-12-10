@@ -452,3 +452,6 @@ Owner pasted «🔍 فحص المدينة» Thu 1:17 pm on 42.7: (1) «🧒 ال
 
 ## v42.9 (2026-12-10)
 Owner screenshot (Victory Day): three Iraqi flags in the home hero were too many → jamal.js national-holiday decorations now ONE flag (top right) + sparkles/stars.
+
+## v43.0 (2026-12-10) — الطفل الواقف بالجدار وبطاقة مفتوحة
+Owner pasted «🔍 فحص المدينة» Thu 2:51 pm on 42.9: «🧒 الطفل — قرب البيت: دخل في جدار… 17 ثانية [-2.7,7.6]» (left sidewalk against the palace wall north of the gate). Cause: the v38.4 idle snap ran only when `still>.3` and not `busy`, but `still` is reset to 0 every frame while a card/modal is open or the kid is busy → a kid standing on a blocked cell with a card open stayed there. Now its own timer `kSt` (reset only while walking a path): standing >.4 s on a bad cell → wSnap, regardless of cards/busy. Test: kid teleported to (-2.76,7.6) with a card open → moved to (-2.63,7.75), free.
