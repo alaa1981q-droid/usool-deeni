@@ -10,6 +10,9 @@ const today=()=>new Date().toDateString();
 const yest=()=>new Date(Date.now()-DAY).toDateString();
 const due=()=>Object.entries(state.miss).filter(([id,m])=>byId[id]&&m.due<=Date.now()).map(([id])=>byId[id]);
 const missN=()=>Object.keys(state.miss).filter(id=>byId[id]).length;
+/* v44.4: الأخطاء الجديدة (لم تُصحَّح بعد) ترجع بعد دقيقة؛ المصحَّحة مرة ترجع بعد أيام */
+const freshN=()=>Object.entries(state.miss).filter(([id,m])=>byId[id]&&!m.b&&m.due>Date.now()).length;
+const qN=n=>n==1?'سؤال واحد سيعود':n==2?'سؤالان سيعودان':n<=10?ar(n)+' أسئلة ستعود':ar(n)+' سؤالًا سيعود';
 
 window.onAnswer=function(q,ok,mode){const id=q&&q.id;if(!id||!byId[id])return;const m=state.miss[id];
   if(!ok){state.miss[id]={b:0,due:Date.now()+(mode=='review'?0:60e3)}}
@@ -42,7 +45,7 @@ function upd(){const w=state.wird,done=w.last==today(),st=streakNow();
   wc.className='wdcard '+(done?'done':'todo');
   wc.innerHTML=`<span class="fl">${done?'✅':'🔥'}</span><span><b>وردي اليومي ${st?`· 🔥 ${ar(st)} ${st==1?'يوم':st==2?'يومان':st<=10?'أيام':'يومًا'}`:''}</b><small>${done?(boy()?'أكملتَ ورد اليوم! ارجع غدًا لتكبر شعلتك 🌙':'أكملتِ ورد اليوم! ارجعي غدًا لتكبر شعلتك 🌙'):'٥ أسئلة قصيرة كل يوم، ولا تقطع السلسلة!'}</small></span><span class="go">‹</span>`;
   const n=missN(),d=due().length;rc.style.display=n?'':'none';
-  rc.innerHTML=`<span class="cup">🔁</span><span><b>أراجع أخطائي${d?`<span class="n">${ar(d)}</span>`:''}</b><small>${d?'أسئلة أخطأتَ فيها، صحّحها لتثبت في ذاكرتك 🧠':`أحسنت! ${ar(n)} ${n<=10&&n>2?'أسئلة':'سؤال'} ستعود للمراجعة بعد أيام`}</small></span><span class="go">‹</span>`}
+  rc.innerHTML=`<span class="cup">🔁</span><span><b>أراجع أخطائي${d?`<span class="n">${ar(d)}</span>`:''}</b><small>${d?'أسئلة أخطأتَ فيها، صحّحها لتثبت في ذاكرتك 🧠':(freshN()?`${qN(freshN())} للمراجعة بعد دقيقة، ${boy()?'صحّح':'صحّحي'}${freshN()==1?'ه':freshN()==2?'هما':'ها'} لتتعلّم 🧠`:`أحسنت! ${qN(n)} للمراجعة بعد أيام لتثبت في ذاكرتك`)}</small></span><span class="go">‹</span>`}
 upd();
 const _rh=window.renderHome;window.renderHome=function(){_rh.apply(this,arguments);upd()};
 
@@ -58,7 +61,7 @@ wc.onclick=()=>{tone(880,.05,'sine',.08);
   const fresh=pickFresh(ALLQ.filter(q=>!q.g&&q.st<=ms&&!ids.has(q.id)),5-d.length-hj.length);
   startMode('daily',shuffle(d.concat(fresh,hj)),hj.length?'📅 وردي اليومي · 🧕 فيه سؤال حجابي':'📅 وردي اليومي')};
 rc.onclick=()=>{tone(880,.05,'sine',.08);const d=due();
-  if(!d.length){modal(`<div style="font-size:50px">🧠</div><h3 style="margin:4px 0">لا مراجعة الآن</h3><p>${boy()?'صحّحتَ':'صحّحتِ'} أخطاءك! ستعود بعد أيام لتتأكد أنها ثبتت في ذاكرتك.</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}
+  if(!d.length){modal(`<div style="font-size:50px">🧠</div><h3 style="margin:4px 0">لا مراجعة الآن</h3><p>${freshN()?(boy()?'أخطاؤك تنتظرك! ارجع بعد دقيقة وصحّحها 🌷':'أخطاؤكِ تنتظركِ! ارجعي بعد دقيقة وصحّحيها 🌷'):(boy()?'صحّحتَ':'صحّحتِ')+' أخطاءك! ستعود بعد أيام لتتأكد أنها ثبتت في ذاكرتك.'}</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}
   startMode('review',shuffle(d).slice(0,8),'🔁 أراجع أخطائي')};
 
 function weekHTML(){const days=state.wird.days||[],L=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];let h='';

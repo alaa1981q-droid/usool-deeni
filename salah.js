@@ -203,7 +203,7 @@ function hub(){stopV();back=null;setColor();const w=way(),f=fq();title('🕌 و�
     <button class="sli" data-go="v">${tk(f.sv)}<span class="e">🎤</span><b>قلها بصوتك</b><small>أذكار الصلاة والحمد، والتطبيق يصحّح</small></button>
     <button class="sli" data-go="pr">${tk(todayPray().every(Boolean))}<span class="e">🤲</span><b>سجلّ صلاتي</b><small>صلّيتُ اليوم ${ar(todayPray().filter(Boolean).length)} من ٥</small></button>
     <button class="sli" data-go="qb"><span class="e">🧭</span><b>اتجاه القبلة</b><small>${window.Adhan?'📍 '+Adhan.city[1]:''} · البوصلة تدلّك على الكعبة</small></button>
-    <button class="sli" data-go="ad"><span class="e">🕰️</span><b>أوقات الأذان</b><small>${window.Madhhab&&Madhhab.get()!=='j'?'الصلوات الخمس':'الفجر والظهر والمغرب'} · ${B('اختر','اختاري')} مدينتك</small></button>
+    <button class="sli" data-go="ad"><span class="e">🕰️</span><b>أوقات الأذان</b><small>${window.Madhhab&&Madhhab.get()!=='j'?'الصلوات الخمس':'الفجر والظهر والمغرب'} · ${window.Adhan&&Adhan.picked?'📍 '+Adhan.city[1]:B('اختر','اختاري')+' مدينتك'}</small></button>
     <button class="sli" data-go="tw">${tk(f.wt>=.75)}<span class="e">📝</span><b>اختبار الوضوء</b><small>${f.wt?`أفضل نتيجة: ${ar(Math.round(f.wt*8))} من ٨`:'٨ أسئلة · الجائزة: 💧 عين ماء لبيتك'}</small></button>
     <button class="sli" data-go="ts">${tk(f.st>=.75)}<span class="e">📝</span><b>اختبار الصلاة</b><small>${f.st?`أفضل نتيجة: ${ar(Math.round(f.st*8))} من ٨`:'٨ أسئلة · بعد التعلّم والتسميع: 🕌 مسجد جميل لبيتك'}</small></button>
    </div>
