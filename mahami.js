@@ -26,7 +26,7 @@ const css=document.createElement('style');css.textContent=`
 #home #openWird,#home #jmAyah{display:none!important}
 #home #jmTree,#home #hsHome{grid-column:auto;flex-direction:row!important;justify-content:center;gap:8px;min-height:62px!important;padding:10px 8px!important}
 #home #jmTree svg{width:44px!important;height:38px!important;flex:none}#home #jmTree small{display:none}
-#home #hsHome{--c:#e5f1ff;--d:#a7c6ee}#home #hsHome .i{font-size:29px;line-height:1}#home #jmTree b,#home #hsHome b{font-size:15.5px;white-space:nowrap}
+#home #hsHome{--c:#e5f1ff;--d:#a7c6ee}#home #hsHome .i{font-size:29px;line-height:1}#home #jmTree b,#home #hsHome b{font-size:15.5px;line-height:1.2;min-width:0;overflow-wrap:anywhere}#home.on>*{min-width:0}
 #home #wjDurBtn,#home #openSalah,#home #openHifz,#home #openAsma{min-height:0!important;padding:8px 6px!important}
 #home #wjDurBtn .cup,#home #openSalah .cup,#home #openHifz .cup,#home #openAsma .cup{width:34px!important;height:34px!important;font-size:24px!important}
 #home #wjDurBtn .cup svg,#home #openSalah .cup svg,#home #openHifz .cup svg,#home #openAsma .cup svg{width:34px!important;height:34px!important}
