@@ -116,7 +116,7 @@ function occ(){const C=window.City3D;if(!C||!C.occ)return null;let o=null,f=null
   if(o&&o.k==='joy')return {k:'joy',t:o.b,ti:o.t,msg:o.msg};return null}
 /* (v32.7، طلب الشيخ: «مناسبات دينية تطلع بالواجهة… مع رسمة جنّتي الصغيرة») إذا ماكو مناسبة اليوم تظهر المناسبة القادمة
    داخل الرسمة نفسها (بلا خانة جديدة): «🔜 بعد ٦ أيام: …»، وإن بعدت أكثر من ٤٥ يومًا يظهر التاريخ الهجري. تنضغط فتظهر قصّتها. */
-let HF=null;const hjOf=dt=>{try{HF=HF||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'});const p=HF.formatToParts(window.Hijri?Hijri.date(dt):dt);return {m:+p.find(x=>x.type=='month').value,d:+p.find(x=>x.type=='day').value}}catch(e){return null}};
+let HF=null;const hjOf=dt=>{try{if(window.Hijri){const h=Hijri.get(dt);return h&&{m:h.m,d:h.d}}HF=HF||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'});const p=HF.formatToParts(dt);return {m:+p.find(x=>x.type=='month').value,d:+p.find(x=>x.type=='day').value}}catch(e){return null}};
 const HMN=['محرّم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوّال','ذو القعدة','ذو الحجّة'];
 function nextOcc(){const C=window.City3D;let L=[];try{L=(C&&C.occList&&C.occList())||[]}catch(e){}
   const X=[[9,1,'🌙 بداية شهر رمضان','🌙 شهر رمضان المبارك','شهر الصيام والقرآن والخير: نستعدّ له بالفرح والنيّة الصالحة 🤲'],[10,1,'🎉 عيد الفطر','🎉 عيد الفطر المبارك','يوم فرح بعد الصيام: نشكر اللَّه، ونزور الأهل، ونفرّح الفقراء 🤍'],[12,10,'🐑 عيد الأضحى','🐑 عيد الأضحى المبارك','عيد الحجّاج والأضاحي: نتذكّر طاعة النبي إبراهيم عليه السلام، ونطعم الفقراء من الأضحية 🤍']];
@@ -126,8 +126,7 @@ function nextOcc(){const C=window.City3D;let L=[];try{L=(C&&C.occList&&C.occList
 function occCard(o){if(typeof modal!='function')return;modal(`<div style="font-size:46px">${o.k==='sad'?'🖤':o.k==='nat'?o.f:o.k==='next'?'🗓️':'🌙'}</div><h3 style="margin:2px 0">${o.ti||o.t}</h3>${o.k==='next'?`<p style="margin:2px 0;font-weight:800;color:#1f7a4c">${o.when}</p>`:''}<p style="line-height:1.9">${o.msg||''}</p><div class="nav"><button class="btn gold" data-close>حسنًا 🤍</button></div>`)}
 let occK='?';
 /* (v42.0) طلب الشيخ: «التاريخ الهجري يطلع لنا فوق أول ما ندخل بالصفحة الأولى» — سطر دائم أعلى رسمة الواجهة */
-let HY=null;function hijFull(dt){try{HY=HY||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});const p=HY.formatToParts(dt||(window.Hijri?Hijri.now():new Date())),g=t=>+p.find(x=>x.type==t).value;
-  return '🌙 '+AR(g('day'))+' '+HMN[g('month')-1]+' '+AR(g('year'))+' هـ'}catch(e){return ''}}
+function hijFull(h){try{h=h||(window.Hijri&&Hijri.get());if(!h)return '';return '🌙 '+AR(h.d)+' '+HMN[h.m-1]+' '+AR(h.y)+' هـ'}catch(e){return ''}}
 function hijLine(h){const t=hijFull();let e=h.querySelector('.jmhij');if(!t){e&&e.remove();return}
   if(!e){e=document.createElement('div');e.className='jmhij';h.insertBefore(e,h.firstChild);e.onclick=ev=>{ev.stopPropagation();window.Hijri&&Hijri.edit&&Hijri.edit(hijFull)}}if(e.textContent!==t)e.textContent=t}
 function occDraw(){const h=$q('#home .hero');if(!h)return;let o=occ();

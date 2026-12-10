@@ -37,30 +37,47 @@ function today(dt){const g=window.Watani&&Watani.debug;if(g===0)return null;cons
 function next(n){const t=new Date();for(let i=1;i<=(n||45);i++){const dt=new Date(t.getTime()+i*864e5),L=W[flag()]||[],o=L.find(x=>x[0]===dt.getMonth()+1&&x[1]===dt.getDate());if(o)return {n:i,t:o[2],msg:o[3]}}return null}
 window.Watani={today,next,list:W};
 
-/* (v42.0) الشيخ: «اليوم ٢٩ جمادى الآخرة عدنا» — تقويم أم القرى في الجهاز قد يسبق رؤية العراق (وغيره) بيوم أو يومين.
-   فرق الأيام لكل دولة: افتراضي هنا (HD)، والمدير يصحّحه من الواجهة (يضغط سطر التاريخ الهجري) فيُحفظ في voices/hj
-   {a: JSON {"🇮🇶":-1,…}, t} — مسار يكتبه المدير فقط ويقرؤه الجميع، بلا تغيير في القواعد. يُطبَّق على كل التطبيق
-   (سطر التاريخ، المناسبات، رمضان والعيد في المدينة) عبر Hijri.now(). */
-const HD={'🇮🇶':-1},HK='usul5_hjadj_v1';
+/* (v42.2) التاريخ الهجري بيد المدير — الشيخ: «ناس عندهم اليوم ٢٩ جمادى، باكر ناس ١ رجب وناس ٣٠… خلّيه نتحكّم به».
+   المدير يضغط سطر التاريخ في الواجهة ويحدّد «تاريخ اليوم» لدولته (حتى يوم ٣٠ الذي لا يعرفه تقويم أم القرى)؛
+   يُحفظ مرساةً {g:'YYYY-MM-DD',y,m,d} في voices/hj {a: JSON {"🇮🇶":{…}}, t} (يكتبه المدير فقط، بلا تغيير في القواعد).
+   بعدها يعدّ التطبيق يومًا بيوم من المرساة، وطول كل شهر يُؤخذ من أم القرى (٢٩/٣٠) حتى يصحّحه المدير مرة أخرى.
+   بلا مرساة: أم القرى مع فرق افتراضي HD (العراق −١). Hijri.get(date) → {y,m,d} يستعمله كل التطبيق. */
+const HD={'🇮🇶':-1},HK='usul5_hjadj_v1';let UQ=null;
+const uq=dt=>{UQ=UQ||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});const p=UQ.formatToParts(dt),g=t=>parseInt(p.find(x=>x.type==t).value,10);return {y:g('year'),m:g('month'),d:g('day')}};
+const mid=dt=>{const x=new Date(dt);x.setHours(12,0,0,0);return x};
+const key=dt=>{const x=new Date(dt);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const fromKey=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+const dDays=(a,b)=>Math.round((mid(b)-mid(a))/864e5);
+// طول الشهر الهجري (y,m) حسب أم القرى: ٢٩ أو ٣٠ (يُحفظ)
+const LEN={};function mlen(y,m){const k=y+'/'+m;if(LEN[k])return LEN[k];let r=30;try{
+  // تاريخ تقريبي ليوم ١٥ من الشهر ثم نمشي حتى نهايته
+  let t=mid(new Date()),h=uq(t),diff=((y-h.y)*12+(m-h.m))*29.53+(15-h.d);t=new Date(+t+Math.round(diff)*864e5);
+  for(let i=0;i<6;i++){h=uq(t);if(h.y===y&&h.m===m)break;t=new Date(+t+((h.y*12+h.m)<(y*12+m)?10:-10)*864e5)}
+  h=uq(t);let last=h.d;for(let i=1;i<=17;i++){const q=uq(new Date(+t+i*864e5));if(q.m!==m)break;last=q.d}r=last>=30?30:29}catch(e){}return LEN[k]=r}
 function rem(){try{return JSON.parse(localStorage.getItem(HK)||'null')}catch(e){return null}}
-function adj(f){f=f||flag();const r=rem(),m=r&&r.m||{};let v=m[f]!=null?m[f]:HD[f]!=null?HD[f]:0;v=+v||0;return Math.max(-3,Math.min(3,v))}
-const Hijri={adj,now:()=>new Date(Date.now()+adj()*864e5),date:d=>new Date((d?+d:Date.now())+adj()*864e5),def:HD};
-window.Hijri=Hijri;
-// يقرأ تصحيح المدير مرة عند الفتح (حين يجهز الاتصال)
+function anchor(f){const r=rem(),v=r&&r.m&&r.m[f||flag()];return v&&typeof v=='object'&&v.g&&v.m?v:null}
+function offOf(f){const r=rem(),v=r&&r.m&&r.m[f];if(typeof v=='number')return Math.max(-3,Math.min(3,v));return HD[f]!=null?HD[f]:0}
+// انقل تاريخًا هجريًا بعدد أيام (أطوال الأشهر من أم القرى)
+function shift(h,k){let {y,m,d}=h;while(k>0){const L=Math.max(mlen(y,m),d);if(d+k<=L){d+=k;k=0}else{k-=L-d+1;d=1;m++;if(m>12){m=1;y++}}}
+  while(k<0){if(d+k>=1){d+=k;k=0}else{k+=d;m--;if(m<1){m=12;y--}d=mlen(y,m)}}return {y,m,d}}
+function get(dt){const t=dt?new Date(dt):new Date(),f=flag(),A=anchor(f);try{
+  if(A)return shift({y:A.y,m:A.m,d:A.d},dDays(fromKey(A.g),t));return uq(new Date(+t+offOf(f)*864e5))}catch(e){return null}}
+const Hijri={get,now:()=>get(),def:HD,mlen,shift};window.Hijri=Hijri;
 let tries=0;(function load(){const A=window.OnlineAPI;if(!A||!A.db){if(++tries<40)setTimeout(load,1500);return}
   A.db.ref('voices/hj').get().then(s=>{const v=s.val();if(!v||typeof v.a!='string')return;let m;try{m=JSON.parse(v.a)}catch(e){return}
     if(m&&typeof m=='object'){const o=JSON.stringify({m,t:v.t});if(localStorage.getItem(HK)!==o){localStorage.setItem(HK,o);try{window.dispatchEvent(new Event('hijadj'))}catch(e){}}}}).catch(()=>{})})();
-// للمدير: يضغط سطر التاريخ الهجري في الواجهة → يصحّح يوم دولته (يصل لكل أطفال تلك الدولة)
-Hijri.edit=function(fmt){if(!(window.isAdm&&isAdm())||typeof modal!='function')return false;const f=flag();let v=adj(f);
-  const draw=()=>{modal(`<div style="font-size:42px">🌙</div><h3 style="margin:2px 0">تصحيح التاريخ الهجري ${f}</h3>
-    <p style="font-size:22px;font-weight:900;color:#1d5a36;margin:6px 0" id="hjPv">${fmt(new Date(Date.now()+v*864e5))}</p>
-    <p style="font-size:14px">إذا كان التاريخ يختلف عن رؤية ${window.Flag?Flag.name():'بلدك'} صحّحه بيوم، فيصل التصحيح لكل أطفال هذه الدولة (والمناسبات تتبعه).</p>
+// للمدير: يضغط سطر التاريخ → يحدّد تاريخ اليوم (➖/➕ يوم، ويسمح بيوم ٣٠) → «اعتمده للجميع» لكل أطفال دولته
+Hijri.edit=function(fmt){if(!(window.isAdm&&isAdm())||typeof modal!='function')return false;const f=flag();let h=get()||{y:1448,m:1,d:1};
+  const step=k=>{let {y,m,d}=h;if(k>0){if(d<29)d++;else if(d===29)d=30;else{d=1;m++;if(m>12){m=1;y++}}}else{if(d>1)d--;else{m--;if(m<1){m=12;y--}d=30}}h={y,m,d}};
+  modal(`<div style="font-size:42px">🌙</div><h3 style="margin:2px 0">تاريخ اليوم الهجري ${f}</h3>
+    <p style="font-size:24px;font-weight:900;color:#1d5a36;margin:8px 0" id="hjPv">${fmt(h)}</p>
+    <p style="font-size:14px">اضبطه على رؤية ${window.Flag?Flag.name():'بلدك'} (يمكن يوم ٣٠)، ثم اعتمده؛ يصل لكل أطفال هذه الدولة، والتطبيق يعدّ الأيام بعده، والمناسبات تتبعه.</p>
     <div class="nav"><button class="btn sec" id="hjM">➖ يوم</button><button class="btn sec" id="hjP">➕ يوم</button></div>
     <div class="nav"><button class="btn gold" id="hjS">✅ اعتمده للجميع</button><button class="btn sec" data-close>إلغاء</button></div>`);
-    const set=d=>{v=Math.max(-3,Math.min(3,v+d));const e=document.getElementById('hjPv');if(e)e.textContent=fmt(new Date(Date.now()+v*864e5))};
-    document.getElementById('hjM').onclick=()=>set(-1);document.getElementById('hjP').onclick=()=>set(1);
-    document.getElementById('hjS').onclick=async()=>{const A=window.OnlineAPI;const r=rem(),m=Object.assign({},HD,r&&r.m||{});m[f]=v;
-      try{if(!A||!A.db)throw 0;await A.db.ref('voices/hj').set({a:JSON.stringify(m),t:Date.now()});localStorage.setItem(HK,JSON.stringify({m,t:Date.now()}));
-        try{window.dispatchEvent(new Event('hijadj'))}catch(e){}typeof closeModal=='function'&&closeModal();A.toast&&A.toast('تمّ ✓ صحّحت التاريخ لكل أطفال '+(window.Flag?Flag.name():''))}
-      catch(e){alert('تعذّر الحفظ، تأكّد من الإنترنت')}}};draw();return true};
+  const pv=()=>{const e=document.getElementById('hjPv');if(e)e.textContent=fmt(h)};
+  document.getElementById('hjM').onclick=()=>{step(-1);pv()};document.getElementById('hjP').onclick=()=>{step(1);pv()};
+  document.getElementById('hjS').onclick=async()=>{const A=window.OnlineAPI;const r=rem(),m=Object.assign({},r&&r.m||{});m[f]={g:key(new Date()),y:h.y,m:h.m,d:h.d};
+    try{if(!A||!A.db)throw 0;await A.db.ref('voices/hj').set({a:JSON.stringify(m),t:Date.now()});localStorage.setItem(HK,JSON.stringify({m,t:Date.now()}));
+      try{window.dispatchEvent(new Event('hijadj'))}catch(e){}typeof closeModal=='function'&&closeModal();A.toast&&A.toast('تمّ ✓ اعتمدت التاريخ لكل أطفال '+(window.Flag?Flag.name():''))}
+    catch(e){alert('تعذّر الحفظ، تأكّد من الإنترنت')}};return true};
 })();

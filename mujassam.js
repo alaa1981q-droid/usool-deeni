@@ -1869,7 +1869,7 @@ function rainyDay(){const d=new Date(),k=d.getFullYear()*372+d.getMonth()*31+d.g
 function rainNow(){const d=window.City3D&&City3D.debugRain;if(d!=null)return !!d;const w=wxNow();if(w)return wRainy(w);const h=hourNow();return rainyDay()&&h>=7&&h<15}
 function rainbowNow(){const d=window.City3D&&City3D.debugRainbow;if(d!=null)return !!d;const h=hourNow(),w=wxNow();if(w)return !wRainy(w)&&!wSnowy(w)&&w.past>.2&&w.cc<85&&h>=7&&h<17.5;return rainyDay()&&h>=15&&h<16.5}
 // رمضان (الشهر ٩) والعيدان (١–٣ شوال، ١٠–١٣ ذو الحجة) بالتقويم الهجري (أم القرى) — قد يختلف يومًا عن الرؤية المحلية
-let HJF=null,HJK=-1,HJP=null;function hjParts(){const k=Math.floor(Date.now()/6e4);if(k!==HJK){HJF=HJF||new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});HJP=HJF.formatToParts(window.Hijri?Hijri.now():new Date());HJK=k}return HJP} // (v21.5) منسّق واحد ونتيجة كل دقيقة
+let HJK=-1,HJP=null;function hjParts(){const k=Math.floor(Date.now()/6e4);if(k!==HJK){const h=window.Hijri&&Hijri.get();HJP=h?[{type:'month',value:String(h.m)},{type:'day',value:String(h.d)},{type:'year',value:String(h.y)}]:new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}).formatToParts(new Date());HJK=k}return HJP} // (v42.2) من Hijri (تاريخ يتحكّم به المدير)
 function festNow(){const d=window.City3D&&City3D.debugFest;if(d!=null)return d||null;try{const p=hjParts(),m=+p.find(x=>x.type==="month").value,dd=+p.find(x=>x.type==="day").value;
   if(m===9)return "ramadan";if(m===10&&dd<=3||m===12&&dd>=10&&dd<=13)return "eid"}catch(e){}return null}
 // (v14.6) طلب الشيخ: زينة المناسبات الدينية المعروفة. sad = سواد ورايات سود (محرّم…)، joy = أضواء وأعلام وفرح.
