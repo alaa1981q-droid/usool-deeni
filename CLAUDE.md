@@ -494,3 +494,6 @@ Owner screenshot of «☰ المزيد» (admin): 11 tiles → «صفّي» alon
 
 ## v44.0 (2026-12-10)
 Owner screenshot: the 78px padding under «فكرة وتصميم…» (v43.8, so the floating dove would not cover his name) made home long → removed (10px). jamal.js: on home the dove is no longer fixed; it sits INSIDE `#verLine` on the right (`.jmdove.inl`, absolute, 52px), between «المزيد» and his name, so it never covers the name and adds no height. `bubPos()` puts the bubble beside the inline dove when it is on screen, else at the bottom-right of the screen. Never add bottom padding to home again for the dove.
+
+## v44.1 (2026-12-10) — شريط «وصل تحديث جديد»
+Owner: «التطبيق (APK) التحديث يتأخّر مو مثل الرابط ومالها طريقة تحديث». Cause: Android keeps the WebView alive in the background, so «closing» does not reload the page. index.html (after the SW registration): when the app becomes visible, on `online`, 15 s after load and every 20 min (max once a minute) it fetches `./index.html?chk=<time>` with cache no-store and reads `APP_VER='x'`; if different → fixed green 3D bar `#updBar` «🆕 وصل تحديث جديد (x) — المس هنا للتحديث» → reg.update() + location.reload(). Works in the APK, PWA and browser. Keep `APP_VER='..'` in this exact form (the check reads it with a regex).
