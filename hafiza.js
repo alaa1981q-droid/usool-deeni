@@ -93,7 +93,7 @@ window.Hafiza={open:openHf};
 /* بطاقته داخل «🎮 ألعابي» بعد دفتر التلوين */
 function card(){const gb=$q('#wjGamesBody');if(!gb){setTimeout(card,800);return}if($q('#wjHafiza'))return;
   const b=document.createElement('button');b.className='bookcard';b.id='wjHafiza';b.style.cssText='border-color:#5fa8e0;box-shadow:0 5px 0 #b9d6f2';
-  b.innerHTML='<span class="cup">🃏</span><span><b>لعبة الذاكرة</b><small>اقلب الكروت ودوّر على الصورتين المتشابهتين · ٣ مستويات</small></span><span class="go">‹</span>';
+  b.innerHTML='<span class="cup">🃏</span><span><b>لعبة الذاكرة</b><small>اقلب البطاقات وابحث عن الصورتين المتشابهتين · ٣ مستويات</small></span><span class="go">‹</span>';
   b.onclick=()=>{snd();openHf()};
   const a=$q('#wjTalwin')||$q('#wjMaydan');if(a)a.after(b);else{const f=gb.querySelector('.bookcard');gb.insertBefore(b,f||null)}}
 card();setTimeout(card,3100);

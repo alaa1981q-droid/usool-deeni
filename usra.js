@@ -63,7 +63,7 @@ let sel=U.sel||['ab'],rounds=U.r||5;
 function setup(){G=null;stop();
   body.innerHTML=`<div class="usBox" style="--d:#f3c3d3;text-align:center">
      <div style="font-size:40px">👨‍👩‍👧‍👦</div>
-     <b style="font-size:18px;color:#14794f">${B('العب','العبي')} مع أهلك على نفس التلفون!</b>
+     <b style="font-size:18px;color:#14794f">${B('العب','العبي')} مع أهلك على الهاتف نفسه!</b>
      <p style="margin:6px 0 0;font-size:14px;color:#5a6a62;font-weight:700">كل واحد يجاوب بدوره ثم يعطي التلفون للذي بعده. الكبار أسئلتهم أصعب ووقتهم أقصر، حتى ${B('يقدر الصغير يفوز','تقدر الصغيرة تفوز')} 😄</p></div>
    <div class="usBox" style="--d:#b9d6f2"><b>🎮 اللاعب الأول: ${kidAv()} ${esc(kidName())}</b>
      <div style="margin-top:8px;font-weight:800">${B('اختر','اختاري')} من يلعب معك (واحد إلى ثلاثة):</div>
@@ -120,7 +120,7 @@ window.Usra={open:openUs};
 /* بطاقته أول بطاقة في «🎮 ألعابي» */
 function card(){const gb=$q('#wjGamesBody');if(!gb){setTimeout(card,800);return}let b=$q('#wjUsra');
   if(!b){b=document.createElement('button');b.className='bookcard';b.id='wjUsra';b.style.cssText='border-color:#e58fb0;box-shadow:0 5px 0 #f3c3d3;background:linear-gradient(160deg,#fff,#fff3f7)';
-    b.innerHTML='<span class="cup">👨‍👩‍👧</span><span><b>مسابقة العائلة</b><small>العب مع أبيك وأمك وإخوتك على نفس التلفون · من يفوز؟</small></span><span class="go">‹</span>';
+    b.innerHTML='<span class="cup">👨‍👩‍👧</span><span><b>مسابقة العائلة</b><small>العب مع أبيك وأمك وإخوتك على الهاتف نفسه · من يفوز؟</small></span><span class="go">‹</span>';
     b.onclick=()=>{snd();openUs()}}
   const f=gb.querySelector('.bookcard');if(f!==b)gb.insertBefore(b,f||null)}
 card();setTimeout(card,3300);

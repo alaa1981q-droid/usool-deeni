@@ -623,7 +623,7 @@ function openMaydan(){view='maydan';window.scrollTo(0,0);show('idara');
   const per=MYB.map(([k,n,e])=>{const got=pl.filter(p=>p.ms[k]>=1),full=got.filter(p=>p.ms[k]>=3).length,avg=got.length?got.reduce((a,p)=>a+p.ms[k],0)/got.length:0;
     return `<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e7d3a3;border-radius:12px;padding:6px 10px;margin:4px 0;text-align:right">
       <span style="font-size:26px">${e}</span><span style="flex:1"><b>${k=='fath'?'':'غزوة '}${n}</b><br><small>${got.length?`ربحها ${kidsN(got.length)} · معدّل النجوم ${(Math.round(avg*10)/10).toLocaleString('ar-EG')} من ٣ · بثلاث نجوم: ${ar(full)}`:'لم يربحها أحد بعد'}</small></span></div>`}).join('');
-  body().innerHTML=`<div class="idban"><span class="sh">⚔️</span><span><b>ميادين النصر</b><small>لعبة الغزوات للأشبال من ٩ سنين فما فوق</small></span></div>
+  body().innerHTML=`<div class="idban"><span class="sh">⚔️</span><span><b>ميادين النصر</b><small>لعبة الغزوات للأشبال من ٩ سنوات فما فوق</small></span></div>
     <div class="idsts" style="margin:6px 0">${t('🎮',ar(pl.length),'لعبوها')}${t('📅',ar(wk),'لعبوا هذا الأسبوع')}${t('🏅',ar(cert),'قائد الرحمة')}
       ${t('🦁',ar(big),'عمرهم ٩ فما فوق')}${t('🌱',ar(small),'أقل من ٩ (ممنوعون)')}${t('❔',ar(noAge),'لم يختاروا العمر')}</div>
     <div class="idbox"><h3>⭐ النجوم في كل محطة</h3>${per}</div>

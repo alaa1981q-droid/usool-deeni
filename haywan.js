@@ -1,7 +1,7 @@
 /* haywan.js (v38.9) — «🐝 حيوانات من القرآن» (ركن التسلية ٤)، داخل «☰ المزيد ← 🎮 ألعابي» فقط + البحث العام.
    ١٢ بطاقة: الطفل يلمس الحيوان فيسمع صوتًا بسيطًا مصنوعًا بالكود (Web Audio، بلا ملفات صوت)، ويرى معلومة وقصته والآية.
    الآيات منقولة حرفيًا من نصّ تنزيل (Tanzil Quran Text, Simple 1.1, tanzil.net, CC BY 3.0) كاملة بلا تقطيع؛ لا تُعدَّل.
-   لعبة «منو آني؟»: ٦ أسئلة، ٣ اختيارات؛ ٤ صح أو أكثر = 💎٥ مرة في اليوم. مشاهدة كل البطاقات أول مرة = 💎١٠ مرة واحدة.
+   لعبة «من أنا؟»: ٦ أسئلة، ٣ اختيارات؛ ٤ صح أو أكثر = 💎٥ مرة في اليوم. مشاهدة كل البطاقات أول مرة = 💎١٠ مرة واحدة.
    المعلومات والقصص والألغاز من Claude — يراجعها الشيخ. التخزين: usul5_haywan_v1 {seen,all,day,paid,best} */
 (function(){
 const $q=s=>document.querySelector(s);if(!$q('.app'))return;
@@ -14,7 +14,7 @@ if(!W.seen)W.seen={};
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(W))}catch(e){}};
 function day(){if(W.day!==tdy()){W.day=tdy();W.paid=0;sv()}return W}
 
-/* [مفتاح، رمز، اسم، صوت، معلومة، قصّته، لغز «منو آني؟»، رقم الآية في AY، لون] */
+/* [مفتاح، رمز، اسم، صوت، معلومة، قصّته، لغز «من أنا؟»، رقم الآية في AY، لون] */
 const AN=[
  ['bq','🐄','البقرة','moo','البقرة تعطينا الحليب، ومنه نصنع اللبن والجبن.','أمر اللَّه قوم موسى أن يذبحوا بقرة، فأكثروا الأسئلة وشدّدوا على أنفسهم. وأطول سورة في القرآن اسمها «البقرة».','أطول سورة في القرآن اسمها اسمي، وأعطيكم الحليب.',0,['#eaf7ee','#bfe3c8']],
  ['nh','🐝','النحلة','bee','النحلة تصنع العسل، وفي العسل شفاءٌ للناس.','ألهم اللَّه النحلة أن تبني بيوتها في الجبال والشجر، وتأكل من كل الثمرات، فيخرج منها عسلٌ مختلفٌ ألوانه.','أبني بيتي في الجبال والشجر، وأصنع العسل.',1,['#fff7dc','#efd98f']],
@@ -86,7 +86,7 @@ function grid(){inner=0;const n=Object.keys(W.seen).length;
    <div class="hwG">${AN.map((a,i)=>`<button class="hwC" data-i="${i}" style="--c:${a[8][0]};--d:${a[8][1]}">${W.seen[a[0]]?'<i>✅</i>':''}${em(a)}${a[2]}</button>`).join('')}</div>
    <p class="hwS">${B('شاهدتَ','شاهدتِ')} ${AR(n)} من ${AR(AN.length)}${n<AN.length&&!W.all?' · '+B('شاهد','شاهدي')+' الكل لتربح 💎١٠':''}</p>
    <p class="hwS" style="font-size:11.5px">نصّ الآيات من مصحف تنزيل (tanzil.net)</p>
-   <button class="hwB" id="hwQ">❓ لعبة «منو آني؟»${W.best?' · أحسن نتيجة '+AR(W.best)+'/٦':''}</button>`;
+   <button class="hwB" id="hwQ">❓ لعبة «من أنا؟»${W.best?' · أحسن نتيجة '+AR(W.best)+'/٦':''}</button>`;
   body.querySelectorAll('.hwC').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;play(AN[i][3]);open(i)});
   $q('#hwQ').onclick=()=>{snd();quiz()};scrollTo(0,0)}
 
@@ -109,7 +109,7 @@ function shuf(x){for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*
 function quiz(){inner=1;const Q=shuf([...AN.keys()]).slice(0,6);let k=0,s=0;
   const step=()=>{if(k>=Q.length)return done();const a=AN[Q[k]],o=shuf([Q[k],...shuf([...AN.keys()].filter(x=>x!==Q[k])).slice(0,2)]);
     body.innerHTML=`<div class="hwCard" style="--c:#fff7dc;--d:#efd98f"><div class="hwS">السؤال ${AR(k+1)} من ${AR(Q.length)} · ✅ ${AR(s)}</div>
-      <div style="text-align:center;font-size:40px;margin:4px 0">🤔</div><div class="hwP" style="text-align:center;font-size:19px">«${a[6]}» <br>منو آني؟</div>
+      <div style="text-align:center;font-size:40px;margin:4px 0">🤔</div><div class="hwP" style="text-align:center;font-size:19px">«${a[6]}» <br>من أنا؟</div>
       ${o.map(x=>`<button class="hwO" data-x="${x}">${AN[x][1]} ${AN[x][2]}</button>`).join('')}<div id="hwF"></div></div>`;
     body.querySelectorAll('.hwO').forEach(b=>b.onclick=()=>{const x=+b.dataset.x,ok=x===Q[k];
       body.querySelectorAll('.hwO').forEach(e=>{e.disabled=true;if(+e.dataset.x===Q[k])e.classList.add('good');else if(e===b)e.classList.add('bad')});
@@ -131,7 +131,7 @@ window.Haywan={open:openHw};
 /* بطاقته داخل «🎮 ألعابي» بعد لغز الصورة */
 function card(){const gb=$q('#wjGamesBody');if(!gb){setTimeout(card,800);return}if($q('#wjHaywan'))return;
   const b=document.createElement('button');b.className='bookcard';b.id='wjHaywan';b.style.cssText='border-color:#e0b43a;box-shadow:0 5px 0 #efd98f';
-  b.innerHTML='<span class="cup">🐝</span><span><b>حيوانات من القرآن</b><small>اسمع صوت الحيوان وقصّته في القرآن، والعب «منو آني؟»</small></span><span class="go">‹</span>';
+  b.innerHTML='<span class="cup">🐝</span><span><b>حيوانات من القرآن</b><small>اسمع صوت الحيوان وقصّته في القرآن، والعب «من أنا؟»</small></span><span class="go">‹</span>';
   b.onclick=()=>{snd();openHw()};
   const a=$q('#wjLughz')||$q('#wjHafiza')||$q('#wjTalwin');if(a)a.after(b);else{const f=gb.querySelector('.bookcard');gb.insertBefore(b,f||null)}}
 card();setTimeout(card,3400);

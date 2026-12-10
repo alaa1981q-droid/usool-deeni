@@ -237,12 +237,12 @@ const CARDS=[
  ['🤝','الأمانة','الأمين يحفظ ما يُعطى له، ويُرجع الأشياء لأصحابها.'],
  ['🔥','إبراهيم عليه السلام','خليل الله، نجّاه الله من النار، وبنى الكعبة مع ابنه إسماعيل.'],
  ['❤️','برّ الوالدين','نطيع أبوينا ونحسن إليهما، ونقول لهما الكلمة الطيّبة.'],
- ['🌙','المسجد النبوي','مسجد النبي محمد ﷺ في المدينة المنوّرة.'],
+ ['🌙','المسجد النبوي','مسجد النبي محمد صلى الله عليه وآله في المدينة المنوّرة.'],
  ['🐑','إسماعيل عليه السلام','ابن إبراهيم، كان صابرًا مطيعًا لأبيه ولربّه.'],
  ['🐱','الرحمة بالحيوان','نُطعم الحيوان ونسقيه ولا نؤذيه، والله يحبّ الرحماء.'],
  ['🌾','يوسف عليه السلام','صبر على ما أصابه، ثم عفا عن إخوته وسامحهم.'],
  ['👋','إفشاء السلام','نبدأ الناس بالسلام: السلام عليكم ورحمة الله.'],
- ['🔦','غار حراء','الغار الذي كان النبي ﷺ يتعبّد فيه، وفيه نزل عليه الوحي.'],
+ ['🔦','غار حراء','الغار الذي كان النبي صلى الله عليه وآله يتعبّد فيه، وفيه نزل عليه الوحي.'],
  ['🪄','موسى عليه السلام','كليم الله، أرسله إلى فرعون، ونجّاه الله وقومه.'],
  ['🙏','الشكر','نشكر الله على نعمه، ونشكر كلّ من يُحسن إلينا.'],
  ['📜','داود عليه السلام','آتاه الله الزبور، وكان يسبّح الله بصوتٍ جميل.'],
@@ -259,7 +259,7 @@ const CARDS=[
  ['⛰️','جبل عرفات','يقف عليه الحجّاج يوم عرفة يدعون الله.'],
  ['🌸','التواضع','المتواضع لا يتكبّر على أحد، ويحبّ الناس جميعًا.'],
  ['👪','صلة الرحم','نزور أقاربنا ونسأل عنهم: الجدّ والجدّة والأعمام والأخوال.'],
- ['🌟','محمد ﷺ','خاتم الأنبياء ورحمة للعالمين، أرسله الله بالإسلام.']];
+ ['🌟','محمد صلى الله عليه وآله','خاتم الأنبياء ورحمة للعالمين، أرسله الله بالإسلام.']];
 const deeds=()=>{try{return (Aamal.d&&Aamal.d.gN)||0}catch(e){return 0}};
 const cardsN=()=>Math.min(CARDS.length,1+Math.floor(deeds()/4)+((hs.cb|0)));
 function showCard(i,isNew){const c=CARDS[i];
@@ -472,10 +472,12 @@ function hookProfile(){const b=$q('#aqBody');if(!b||b._hm)return;b._hm=1;
     $q('#hmProf').onclick=e=>{const x=e.target.closest('[data-pp]');if(!x)return;const k=x.dataset.pp;
       if(k=='c')openCerts();else if(k=='k')openCards();else if(k=='s')openClass();else bdayPick(()=>{try{Alqab.openProfile()}catch(e){}})}}).observe(b,{childList:true})}
 // «المزيد»
+/* v43.8 (طلب الشيخ): شهاداتي وبطاقاتي وصفّي مربّعات كبيرة مثل باقي «المزيد»، و«راسل الإدارة» مربّع بجانب «صفّي» (١٢ مربّعًا) */
 function hookMore(){const m=$q('#wjMoreBody');if(!m||$q('#hmMore'))return;
-  m.insertAdjacentHTML('beforeend',`<div class="hmrow" id="hmMore" style="grid-template-columns:repeat(3,1fr)">
-    <button class="hmt" style="${PAL(3)}" data-mm="c"><span class="e">📜</span>شهاداتي</button><button class="hmt" style="${PAL(4)}" data-mm="k"><span class="e">🃏</span>بطاقاتي</button><button class="hmt" style="${PAL(1)}" data-mm="s"><span class="e">🏫</span>صفّي</button></div>`);
-  $q('#hmMore').onclick=e=>{const x=e.target.closest('[data-mm]');if(!x)return;const k=x.dataset.mm;if(k=='c')openCerts();else if(k=='k')openCards();else openClass()}}
+  const T=(id,k,e,t,c,d)=>`<button class="bookcard"${id?` id="${id}"`:''} data-mm="${k}" style="--tb:${c};border-color:${d};box-shadow:0 5px 0 ${d}"><span class="cup">${e}</span><span><b>${t}</b></span><span class="go">‹</span></button>`;
+  m.insertAdjacentHTML('beforeend',T('hmMore','c','📜','شهاداتي','#fff6db','#e8c76a')+T('','k','🃏','بطاقاتي','#f3ecff','#c3a8ee')+T('','s','🏫','صفّي','#e9f7ef','#8fd0a8'));
+  const fb=$q('#wjFb');if(fb&&fb.parentNode===m){fb.classList.remove('wide');m.appendChild(fb)}
+  m.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;if(k=='c')openCerts();else if(k=='k')openCards();else openClass()})}
 // الواجهة
 function homeBits(){ramTile();taskTile()}
 const oRH=window.renderHome;if(typeof oRH=='function')window.renderHome=function(){const r=oRH.apply(this,arguments);try{homeBits()}catch(e){}return r};

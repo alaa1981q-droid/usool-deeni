@@ -118,13 +118,13 @@ function data(){
     miss:Object.keys(state.miss||{}).length,streak:(state.wird&&state.wird.streak)||0,
     hifz:Object.keys(A.surOk||{}).length,qisas:window.Qisas?Object.keys(Qisas.done).length:0,sal:A.sal||0,tas:A.tas||0,name:(window.myName&&myName())||state.nick||state.name||'طفلكم'}}
 
-/* (v26.7) «ميادين النصر» في تقرير الأهل: ماذا تعلّم طفلكم من غزوات النبيّ ﷺ */
+/* (v26.7) «ميادين النصر» في تقرير الأهل: ماذا تعلّم طفلكم من غزوات النبيّ صلى الله عليه وآله */
 const MYV=[['badr','بدر','💧','الشورى والأخذ بالمشورة'],['uhud','أُحُد','🛡️','طاعة القائد والثبات'],['khandaq','الخندق','⛏️','التعاون والتخطيط'],
   ['khaybar','خيبر','🚩','الصبر والثقة بالقائد'],['hunayn','حُنَين','📣','لا نغترّ بالكثرة، والرجوع بعد الخطأ'],['fath','فتح مكة','🕊️','الرحمة والعفو']];
 function myd(){const S=window.Maydan&&Maydan.summary&&Maydan.summary();if(!S)return null;const st={};String(S.ms||'').split(',').forEach(x=>{const [k,n]=x.split(':');if(k)st[k]=n|0});return {st,mn:S.mn,mh:S.mh,mt:S.mt}}
 function mydHTML(){const m=myd(),age=window.AppAge?AppAge.age:0;
-  if(!m||!m.mn)return `<div class="prow"><span>⚔️ ميادين النصر</span><b>${age&&age<9?'من ٩ سنين فما فوق':'لم يلعبها بعد'}</b></div>`;
-  return `<div style="margin:8px 0 4px;font-weight:800;color:#8a5a00">⚔️ ما تعلّمه من غزوات النبيّ ﷺ («ميادين النصر»)</div>`+
+  if(!m||!m.mn)return `<div class="prow"><span>⚔️ ميادين النصر</span><b>${age&&age<9?'من ٩ سنوات فما فوق':'لم يلعبها بعد'}</b></div>`;
+  return `<div style="margin:8px 0 4px;font-weight:800;color:#8a5a00">⚔️ ما تعلّمه من غزوات النبيّ صلى الله عليه وآله («ميادين النصر»)</div>`+
     MYV.map(([k,n,e,v])=>`<div class="prow"><span>${e} ${n}: ${v}</span><b>${m.st[k]?'⭐'.repeat(m.st[k]):'—'}</b></div>`).join('')+
     `<div class="prow"><span>🃏 بطاقات الأبطال التي جمعها</span><b>${ar(m.mh)}</b></div>`+(m.mt?`<div class="prow"><span>آخر مرة لعبها</span><b>${new Date(m.mt).toLocaleDateString('ar-IQ')}</b></div>`:'')+
     `<div class="ptip" style="background:#fff6e2">• اسألوه: ماذا فعل الحُباب يوم بدر؟ ولماذا لم ينتصر المسلمون في أُحُد؟ الحديث معه عن القصة يثبّت الدرس 🌱</div>`}

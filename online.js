@@ -201,7 +201,7 @@
     return `<div class="pick-h">📍 محافظتي / مدينتي</div><div style="text-align:center"><button id="ctyPick" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `📍 ${nm} ✓` : `👆 ${g ? 'اختاري' : 'اختر'} محافظتك`}</button></div>
       <div class="fb" id="ctyMsg" style="font-size:13.5px;text-align:center">${ok ? 'حتى يرتفع الأذان بوقته الصحيح 🕌' : `لازم ${g ? 'تختارين' : 'تختار'} محافظتك حتى يصير الأذان والصلاة بوقتها الصحيح 🕌`}</div>`; };
   const ageRow = sx => { if (!flagOK() || !cityOK()) return ''; const ok = !!state.by, g = sx === 'g', n = ageNow();
-    return `<div class="pick-h">🎂 عمري</div><div style="text-align:center"><button id="agePick2" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `🎂 ${n >= 19 ? '١٩+' : n.toLocaleString('ar-EG')} سنة ✓` : `👆 ${g ? 'اختاري' : 'اختر'} عمرك`}</button></div>`; };
+    return `<div class="pick-h">🎂 عمري</div><div style="text-align:center"><button id="agePick2" style="border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:900;font-size:17px;color:#2b3550;background:${ok ? '#dff5e3' : '#fff3c4'};box-shadow:0 4px 0 ${ok ? '#9fd3aa' : '#e3c56e'},0 4px 10px #0002,inset 0 2px 0 #fff9">${ok ? `🎂 ${n >= 19 ? '١٩+ سنة' : n.toLocaleString('ar-EG') + (n >= 3 && n <= 10 ? ' سنوات' : ' سنة')} ✓` : `👆 ${g ? 'اختاري' : 'اختر'} عمرك`}</button></div>`; };
   const reqRows = sx => flagRow(sx) + cityRow(sx) + ageRow(sx);
   // ما ينقص قبل الحفظ (بالترتيب): الدولة ثم المحافظة ثم العمر
   const reqNeed = (sx, redraw) => { if (!flagOK()) { flagNeed(sx, redraw); return true; }
@@ -883,13 +883,14 @@
       <p>قبل أن يبدأ طفلكم: في التطبيق <b>مسابقات وأصدقاء ولعب أونلاين</b> مع أطفال آخرين.</p>
       <p>• يكتب الطفل <b>اسمًا مستعارًا</b> فقط، لا اسمه الحقيقي ولا صورته.<br>• <b>لا توجد دردشة</b> بين الأطفال، والأسماء غير اللائقة تُمنع ويُبلَّغ عنها.<br>• <b>لا إعلانات</b> في التطبيق.<br>• تجدون التقرير والإعدادات في «للأهل».</p>
       <p style="font-size:14px;color:var(--muted)">التفاصيل في <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>
-      <div class="nav"><button class="btn gold" id="pokYes">👨‍👩‍👧 أنا وليّ الأمر وأوافق</button></div></div>`;
+      <div class="nav"><button class="btn gold" id="pokYes" style="color:#3a2600;font-weight:900;text-shadow:0 1px 0 #ffe9a8">👨‍👩‍👧 أنا وليّ الأمر وأوافق</button></div></div>`;
     $('#pokYes').onclick = () => {
       const ok = () => { state.pok = Date.now(); save(); next(); };
       if (window.Parent && Parent.gate) Parent.gate(ok); else ok();
     };
   }
   function localSetup() {
+    setHead('✏️ اسمي وصورتي'); // v43.8: كان يبقى عنوان «للأهل أولًا» والطفل يكتب اسمه
     let sx = state.nsx ? '' : (window.Cups && Cups.sex) || '', av = state.av || '', own = state.nick || '';
     const draw = () => {
       const list = sx === 'g' ? AV_G : AV_B; if (sx && !list.includes(av)) av = list[0];
@@ -934,7 +935,7 @@
     draw();
   }
   /* v26.4 (طلب الشيخ): العمر يُسأل مرة واحدة بعد التسجيل (الاسم والصورة)، ويُحفظ سنة ميلاد تقريبية state.by
-     حتى يكبر العمر وحده كل سنة. لعبة «ميادين النصر» تأخذه من هنا (أقل من ٩ سنين لا يدخل المعارك). */
+     حتى يكبر العمر وحده كل سنة. لعبة «ميادين النصر» تأخذه من هنا (أقل من ٩ سنوات لا يدخل المعارك). */
   const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
   const ageNow = () => state.by ? Math.max(1, new Date().getFullYear() - state.by) : 0;
   function askAge(done, again) {

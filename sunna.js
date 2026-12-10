@@ -272,5 +272,11 @@ window.SL=s=>(!on||typeof s!=='string')?s:s.split(SALJ).join(SALS)
   .replace(/محمد وآل محمد/g,'سيدنا محمد وآله وصحبه').replace(/النبي وآله(?! وصحبه)/g,'النبي وآله وصحبه')
   .replace(/(صلّ?ى الله عليه وآله)(?! وسلم)/g,'$1 وسلم');
 if(on&&typeof QEXTRA!=='undefined')QEXTRA.forEach(q=>{if(q.o)q.o=q.o.map(SL)});
+/* v43.8 (طلب الشيخ): الأقسام المشتركة (ميادين النصر، المدينة، القصص…) تكتب «صلى الله عليه وآله»؛ لعائلات أهل السنة تظهر «… وآله وسلم» */
+if(on){const RX=/(صلّ?ى الله عليه وآله)(?! وسلم)/,RG=/(صلّ?ى الله عليه وآله)(?! وسلم)/g;
+  const fx=t=>{const v=t.nodeValue;if(v&&RX.test(v))t.nodeValue=v.replace(RG,'$1 وسلم')};
+  const walk=r=>{if(!r)return;if(r.nodeType===3)return fx(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))fx(n)};
+  const go=()=>{walk(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(walk)})).observe(document.body,{childList:true,subtree:true,characterData:true})};
+  if(document.body)go();else addEventListener('DOMContentLoaded',go)}
 window.Sunna={on,md:MD,stages,NEWQ,SAL:on?SALS:SALJ};
 })();
