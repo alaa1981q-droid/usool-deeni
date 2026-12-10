@@ -133,8 +133,8 @@ async function iget(k){try{const d=await idb();return await new Promise(r=>{cons
 async function iput(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
 const vKey=k=>SUN()?((!boy()&&vidx[k+'_sg'])?k+'_sg':k+'_s'):(!boy()&&vidx[k+'_g'])?k+'_g':k;
 /* v43.2 الشيخ: «كل الرسائل الصوتية بصوت عبدالله (ElevenLabs)، فصحى». ملفات جاهزة في audio/v/ وتُقدَّم على تسجيلات المدير.
-   الطفل السني يسمع all_s/all_sg فقط في «إكمال الكتاب»، وبقية الرسائل نفسها للجميع. الناقص: hifz (ولد)، ram، eid → يرجع لتسجيل المدير إن وُجد. */
-const AIV={wel:1,wel_g:1,stage:1,stage_g:1,all:1,all_g:1,all_s:1,all_sg:1,hifz_g:1};
+   الطفل السني يسمع all_s/all_sg فقط في «إكمال الكتاب»، وبقية الرسائل نفسها للجميع. v43.3: اكتملت كل الرسائل (hifz، ram، eid) بعد اشتراك Starter. */
+const AIV={wel:1,wel_g:1,stage:1,stage_g:1,all:1,all_g:1,all_s:1,all_sg:1,hifz:1,hifz_g:1,ram:1,ram_g:1,eid:1,eid_g:1};
 const aiKey=k=>{const s=SUN()&&k=='all',g=!boy();const c=s?(g?[k+'_sg',k+'_s']:[k+'_s']):(g?[k+'_g',k]:[k]);return c.find(x=>AIV[x])||null};
 const hasV=k=>!!aiKey(k)||!!vidx[vKey(k)];
 async function getAudio(k){const ai=aiKey(k);if(ai)return 'audio/v/'+ai+'.mp3';
