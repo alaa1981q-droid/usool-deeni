@@ -1673,7 +1673,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     const on=(m,k)=>{m.color.setHex(k?m.userData.c:0x2a2a2a)};
     anim.push(t=>{const s=sig(),bl=Math.sin(t*8)>0;L.forEach(o=>{on(o.r,s==='r');on(o.y,s==='y');on(o.gr,s==='g');on(o.r2,s==='r');on(o.y2,s==='y');on(o.g2,s==='g');
       const pg=s==='r',pr=!pg;o.pg.color.setHex(pg?0xffffff:0x333333);o.pr.color.setHex(pr?0xffffff:0x333333)})})}
-  shiftScene(S);
+  shiftScene(S);try{bakeShadows(S,night)}catch(e){console.error('bake',e)}
   Object.assign(S.userData,{marks,trees,lit,cat,fmW,cfG,gfG});try{mergeStatic(S)}catch(e){console.error('merge',e)}try{grade(S)}catch(e){}return S} // (v44.8) التدرّج بعد الدمج: قبله كانت الحركات تعيد بعض الألوان فتُحسب «متحرّكة» ولا تُدمج (+٣٦ قطعة)
 // (v16.2) يزيح كل ما في المشهد حسب fX (ما عدا الشارع الجديد المعلَّم rd): الأشياء التي في جهة واحدة تُزاح، والمجموعات الممتدّة على الجهتين
 // يُزاح أبناؤها كلٌّ وحده، وزهور InstancedMesh كلّ زهرة وحدها، والأشياء الضيّقة فوق الشارع (لافتات، حبال زينة) تتّسع معه
@@ -1713,6 +1713,50 @@ function grade(S){if(window.City3D&&City3D.noGrade)return;const h={},C=new THREE
     // ألوان النقاط (مثل أرض المدينة الخضراء الكبيرة): تُدرَّج كذلك، أما تظليل الأوراق الرمادي (بلا لون) فلا يتغيّر
     const ca=o.geometry&&o.geometry.attributes.color;if(!ca||o.geometry.userData.gr||ca.itemSize<3||ms.some(x=>x&&x.isMeshBasicMaterial))return;o.geometry.userData.gr=1;let ch=0;
     for(let i=0;i<ca.count;i++){C.setRGB(ca.getX(i),ca.getY(i),ca.getZ(i));if(one(C)){ca.setXYZ(i,C.r,C.g,C.b);ch=1}}if(ch)ca.needsUpdate=true})}
+// (v44.9) «الظلال المطبوعة» — الخطوة ٢ من «التجسيم يقوى وتبقى خفيفة»: ظلّ كل بناية/جدار/شجرة يُحسب مرة واحدة عند بناء المدينة
+// (إسقاط صندوقها باتجاه الشمس الثابت 14,24,12) ويُطبع على الأرض كشكل ناعم الحواف، مع «ظلّ تلامس» خفيف حول قاعدة كل جدار.
+// كلّه في قطعتين فقط (رسمتان)، بلا أي حساب ظلّ أثناء اللعب. الظلّ الحيّ يغطّي فقط مربع الوسط (±20)، فالمطبوع:
+//  - B.out: تلامس القواعد في كل مكان + ظلال ما خارج مربع الوسط (دائمًا ظاهرة)
+//  - B.in : ظلال داخل مربع الوسط — تظهر فقط إذا كانت الظلال الحيّة مطفأة (الوضع الخفيف أو الجهاز الضعيف)
+// التداخل لا يغمّق مرتين: كل الظلال على ارتفاع واحد تقريبًا ومع depthWrite و depthFunc Less أوّل ظلّ يُرسم يكفي.
+let BKT=null;
+function bakeShadows(S,night){if(window.City3D&&City3D.noBake)return;const T=THREE,t0=performance.now();S.updateMatrixWorld(true);
+  if(!BKT){const c=document.createElement('canvas');c.width=64;c.height=2;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,0);
+    for(let i=0;i<=8;i++){const u=i/8,a=1-u*u*(3-2*u);g.addColorStop(u,'rgba(255,255,255,'+a.toFixed(3)+')')}x.fillStyle=g;x.fillRect(0,0,64,2);BKT=new T.CanvasTexture(c);BKT.wrapS=BKT.wrapT=T.ClampToEdgeWrapping}
+  const LX=14/24,LZ=12/24; // إزاحة الظلّ على الأرض لكل متر ارتفاع
+  const lc=new T.OrthographicCamera(-20,20,20,-20,1,200);lc.position.set(14,24,12);lc.lookAt(0,0,0);lc.updateMatrixWorld(true);const LV=new T.Vector3();
+  const inLive=(x,z)=>{LV.set(x,0,z).applyMatrix4(lc.matrixWorldInverse);return Math.abs(LV.x)<18.5&&Math.abs(LV.y)<18.5};
+  const hull=P=>{P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),L=[],U=[];
+    for(const p of P){while(L.length>=2&&cr(L[L.length-2],L[L.length-1],p)<=0)L.pop();L.push(p)}for(let i=P.length-1;i>=0;i--){const p=P[i];while(U.length>=2&&cr(U[U.length-2],U[U.length-1],p)<=0)U.pop();U.push(p)}
+    L.pop();U.pop();return L.concat(U)};
+  // شكل = مضلّع محدّب [x,z] (عكس عقارب الساعة) → قلب غامق (u=0) + حافّة ناعمة بعرض m إلى u=1
+  const mk=()=>({p:[],u:[],core:[],ring:[]}),Bo=mk(),Bi=mk(),A=[];
+  const shape=(D,H,y,m,core)=>{const n=H.length;if(n<3)return;const b=D.p.length/3;
+    for(let i=0;i<n;i++){const p=H[(i+n-1)%n],c=H[i],q=H[(i+1)%n];let e1x=c[1]-p[1],e1z=-(c[0]-p[0]),e2x=q[1]-c[1],e2z=-(q[0]-c[0]);
+      // hull عكس عقارب الساعة في (x,z) ← العمودي للخارج على الضلع (dx,dz) هو (dz,-dx)
+      const l1=Math.hypot(e1x,e1z)||1,l2=Math.hypot(e2x,e2z)||1;e1x/=l1;e1z/=l1;e2x/=l2;e2z/=l2;let nx=e1x+e2x,nz=e1z+e2z;const ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;
+      const k=Math.min(3,1/Math.max(.34,nx*e1x+nz*e1z));D.p.push(c[0],y,c[1],c[0]+nx*m*k,y,c[1]+nz*m*k);D.u.push(0,.5,1,.5)}
+    for(let i=0;i<n;i++){const j=(i+1)%n,a=b+i*2,c2=b+j*2;D.ring.push(a,a+1,c2+1,a,c2+1,c2);if(core&&i>0&&i<n-1)D.core.push(b,b+i*2,b+j*2)}};
+  const V=new T.Vector3(),BB=new T.Box3(),M4=new T.Matrix4(),vis=o=>{for(let a=o;a;a=a.parent)if(!a.visible)return false;return true};
+  // الصناديق والمنشورات: زوايا الصندوق؛ الأشكال المدوّرة (أوراق، قباب، أعمدة): ثماني داخل الصندوق فيكون ظلّها مدوّرًا.
+  // أشكال مدموجة/مفرّغة (سياج حول قطعة أرض كاملة) لا تُطبع إلا إذا كانت صغيرة، وإلا ملأت القطعة كلّها ظلًّا
+  const BOXY=/^(Box|Extrude)/,ROUND=/^(Cylinder|Sphere|Cone|Icosahedron|Dodecahedron|Octahedron|Lathe|Capsule|Torus)/;
+  const one=(g,mw)=>{const bb=g.boundingBox,ty=g.type||'';BB.copy(bb).applyMatrix4(mw);const w=BB.max.x-BB.min.x,d=BB.max.z-BB.min.z,h=BB.max.y-BB.min.y;
+    if(h<.5||Math.max(w,d,h)<1.1||w*d<.04&&h<2.5)return;/* أشياء صغيرة جدًّا: لا يُرى ظلّها ويكلّف */const bx=BOXY.test(ty),rd=!bx&&ROUND.test(ty);if(!bx&&!rd&&w*d>5)return;if(w*d>220||w>30||d>30)return;
+    const y0=BB.min.y,P=[],F=[],cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,rx=(bb.max.x-bb.min.x)/2,rz=(bb.max.z-bb.min.z)/2;
+    const pt=(x,y,z,f)=>{V.set(x,y,z).applyMatrix4(mw);const gy=V.y-Math.max(0,y0);P.push([V.x-LX*gy,V.z-LZ*gy]);if(f)F.push([V.x,V.z])};
+    if(bx)for(let i=0;i<8;i++)pt(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z,!(i&2));
+    else for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.26,x=cx+Math.cos(a)*rx*.9,z=cz+Math.sin(a)*rz*.9;if(ty[0]==='S'||ty[0]==='I'||ty[0]==='D'||ty[0]==='O')pt(x,(bb.min.y+bb.max.y)/2,z,1);else{pt(x,bb.min.y,z,1);pt(x,bb.max.y,z,0)}}
+    const gl=Math.max(0,Math.round(Math.min(y0,.3)*50)/50)+.03,Hs=hull(P);let hx=0,hz=0;Hs.forEach(q=>{hx+=q[0];hz+=q[1]});hx/=Hs.length;hz/=Hs.length;
+    shape(inLive(hx,hz)?Bi:Bo,Hs,gl,.55,true);if(y0<.35&&h>.8&&w*d>2)A.push([hull(F),gl])};
+  S.traverse(o=>{if(!o.isMesh||!o.castShadow||!o.geometry||(o.userData&&o.userData.rd))return;const mt=o.material;if(!mt||Array.isArray(mt)||mt.transparent||mt.isMeshBasicMaterial)return;
+    if(!vis(o))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox||g.boundingBox.isEmpty())return;
+    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);M4.premultiply(o.matrixWorld);one(g,M4)}}else one(g,o.matrixWorld)});
+  A.forEach(([H,y])=>shape(Bo,H,y,.42,false)); // تلامس القواعد: حافّة فقط
+  const mat=new T.MeshBasicMaterial({color:night?0x0a1030:0x1b2a3a,map:BKT,transparent:true,opacity:night?.28:.55,depthWrite:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6});
+  const build=D=>{if(!D.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(D.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(D.u,2));
+    g.setIndex(D.core.concat(D.ring));g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.renderOrder=-1;m.frustumCulled=false;m.userData.bake=1;S.add(m);return m};
+  const bo=build(Bo),bi=build(Bi);S.userData.bake={out:bo,in:bi,n:(Bo.p.length+Bi.p.length)/6,tris:((Bo.core.length+Bo.ring.length+Bi.core.length+Bi.ring.length)/3)|0,ms:Math.round(performance.now()-t0)};if(bi)bi.visible=false}
 function mergeStatic(S){if(window.City3D&&City3D.noMerge)return;const T=THREE,anim=S.userData.anim||[],skip=new Set();
   const ud=(v,d)=>{if(!v||d>3)return;if(v.isObject3D){v.traverse(o=>skip.add(o));return}if(Array.isArray(v))v.forEach(x=>ud(x,d+1));else if(typeof v==='object'&&!v.isColor&&!v.isVector3)Object.values(v).forEach(x=>ud(x,d+1))};
   Object.keys(S.userData).forEach(k=>{if(k!=='anim'&&k!=='trees'&&k!=='lit')ud(S.userData[k],0)});
@@ -3887,7 +3931,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
       zb.setFromObject(o);if(zb.isEmpty())return;zb.getBoundingSphere(zsp);if(zsp.radius>22||zsp.radius<.01)return;ZN.push([o,zsp.center.clone(),zsp.radius])});
       life.g.children.forEach(o=>{if(o.userData.act==='park'){zb.setFromObject(o);zb.getBoundingSphere(zsp);ZN.push([o,zsp.center.clone(),zsp.radius])}})}
     ZH.length=0;const p=cam.position,F=LITE?95:125;for(const [o,c,r] of ZN){if(!o.visible)continue;const lim=F+r*6;if(c.distanceToSquared(p)>lim*lim){o.visible=false;ZH.push(o)}}}
-  const RM=[];function rMap(){zones();adapt();if(R.shadowMap.enabled&&++shF>=120){shF=0;const nc=o=>{if(o.castShadow)o.castShadow=false};life.g.traverse(nc);kid.traverse(nc);R.shadowMap.needsUpdate=true} // (v19.0) الظلال ثابتة تُحدَّث كل ١٢٠ إطارًا والأشياء المتحرّكة بلا ظلّ: كان رسمها كل ثالث إطار يسبّب «تعليقًا» متقطّعًا
+  const RM=[];function rMap(){zones();adapt();{const k=S.userData.bake;if(k&&k.in)k.in.visible=!R.shadowMap.enabled}if(R.shadowMap.enabled&&++shF>=120){shF=0;const nc=o=>{if(o.castShadow)o.castShadow=false};life.g.traverse(nc);kid.traverse(nc);R.shadowMap.needsUpdate=true} // (v19.0) الظلال ثابتة تُحدَّث كل ١٢٠ إطارًا والأشياء المتحرّكة بلا ظلّ: كان رسمها كل ثالث إطار يسبّب «تعليقًا» متقطّعًا
     RM.length=0;HV.length=0;const g=life.g;for(const c of g.children){const x=c.position.x;RM.push(c,x);c.position.x=c.userData.lane!=null?(x<0?-1:1)*(c.userData.lane?LO:LI):fX(x)}
     {const cx=cam.position.x,cz=cam.position.z;for(const c of life.g.children){if(c.visible&&c.userData.arms){const dx=c.position.x-cx,dz=c.position.z-cz;const d2=dx*dx+dz*dz;if(d2>5184){c.visible=false;HV.push(c)}else if(d2>3364){const f=Math.max(.02,(72-Math.sqrt(d2))/14);HS.push(c,c.scale.x,c.scale.y,c.scale.z);c.scale.multiplyScalar(f)}}}}
     RM.push(kid,kid.position.x);kid.position.x=fX(kid.position.x);R.render(S,cam);if(mirOn&&drv&&camIn)try{mirDraw()}catch(e){mirOn=false;mir.hidden=true}for(let i=0;i<RM.length;i+=2)RM[i].position.x=RM[i+1];for(const c of HV)c.visible=true;for(let i=0;i<HS.length;i+=4)HS[i].scale.set(HS[i+1],HS[i+2],HS[i+3]);HS.length=0;for(const o of ZH)o.visible=true}
