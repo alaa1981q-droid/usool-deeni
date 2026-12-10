@@ -106,6 +106,13 @@ const XF=-2.95,XL=-14.4,HZ=3.55;
 const R0=2.1,S0=2.9,R1=4.1,S1=6.6,DX=S1-S0,LI=R1*.25,LO=R1*.75;
 // (v42.5) الشيخ: «الخط المزدوج مستمر = ممنوع العبور… لازم أماكن متقطّعة مسموح بيها». فتحات الاستدارة في خط الوسط (غير التقاطعين z=±4.6)
 const UTZ=[-250,-170,-110,-62,-38,32,62,110,170,250];
+// (v42.6) علامة مرور دائرية زرقاء بسهم استدارة أبيض (رسمة واحدة تُشارك)
+let USM_=null;function uSM(){if(USM_)return USM_;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#ffffff';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.fillStyle='#1d5fc4';x.beginPath();x.arc(128,128,114,0,7);x.fill();
+  x.strokeStyle='#ffffff';x.lineWidth=24;x.lineCap='round';x.beginPath();x.moveTo(160,205);x.lineTo(160,115);x.arc(118,115,42,0,Math.PI,true);x.lineTo(76,150);x.stroke();
+  x.fillStyle='#ffffff';x.beginPath();x.moveTo(42,140);x.lineTo(110,140);x.lineTo(76,192);x.closePath();x.fill();
+  const t=new THREE.CanvasTexture(c);USM_=new THREE.MeshBasicMaterial({map:t,transparent:true});return USM_}
+const MW=.32,UTH=3.6,MBR=8.2; // (v42.6) نصف عرض الجزرة الوسطية، نصف طول فتحة الاستدارة، حدّ فتحة التقاطعين |z|∈[1.2,MBR]
 function fX(x){const a=Math.abs(x),s=x<0?-1:1;return a<=R0?x*R1/R0:a<=S0?s*(R1+(a-R0)*(S1-R1)/(S0-R0)):s*(a+DX)}
 // (v17.0) عكس fX: من إحداثيات الرسم إلى إحداثيات المنطق القديمة (للمس الأرض وصناديق البنايات)
 function fXi(x){const a=Math.abs(x),s=x<0?-1:1;return a<=R1?x*R0/R1:a<=S1?s*(R0+(a-R1)*(S0-R0)/(S1-R1)):s*(a-DX)}
@@ -373,13 +380,18 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   // (v16.2) أربع حارات: خط متقطّع بين حارتي كل اتجاه، وخطّان متصلان في الوسط
   {const lg=new T.PlaneGeometry(.16,1.4);lg.rotateX(-Math.PI/2);const n=Math.floor(RL/3);[-R1/2,R1/2].forEach(x=>{const im=RDf(new T.InstancedMesh(lg,line,n)),o=new T.Object3D();
     for(let i=0;i<n;i++){o.position.set(x,.02,RZ+RL/2-1-i*3);o.updateMatrix();im.setMatrixAt(i,o.matrix)}S.add(im)});
-    // (v42.5) الخط المزدوج المتصل = ممنوع العبور؛ ينقطع عند التقاطعين (الإشارة) وعند فتحات الاستدارة UTZ (خط متقطّع + لوحة «↩️ استدارة»)
-    {const BR=[[-6.2,-3],[3,6.2]].concat(UTZ.map(z=>[z-3.2,z+3.2])).sort((a,b)=>a[0]-b[0]);let z0=RZ-RL/2;const segs=[];BR.forEach(([a,b])=>{if(a>z0)segs.push([z0,a]);z0=Math.max(z0,b)});segs.push([z0,RZ+RL/2]);
-      segs.forEach(([a,b])=>[-.13,.13].forEach(x=>{const l=RDf(add(new T.PlaneGeometry(.09,b-a),line,x,.021,(a+b)/2));l.rotation.x=-Math.PI/2;l.castShadow=false}));
-      const dg=new T.PlaneGeometry(.12,.7);dg.rotateX(-Math.PI/2);const dn=UTZ.length*5,dm=RDf(new T.InstancedMesh(dg,line,dn)),o=new T.Object3D();let k=0;
-      UTZ.forEach(z=>{for(let i=0;i<5;i++){o.position.set(0,.021,z-2.8+i*1.4);o.updateMatrix();dm.setMatrixAt(k++,o.matrix)}});S.add(dm);
-      const pm=M(0x4a4f5a),pg=new T.CylinderGeometry(.05,.06,1.9,6);UTZ.forEach(z=>[1,-1].forEach(d=>{const x=d*(R1+.3),zz=z-d*9;const p=RDf(new T.Mesh(pg,pm));p.position.set(x,.95,zz);S.add(p);
-        const sg=textSprite(T,'↩️ استدارة','rgba(25,95,200,.95)','#ffffff');sg.userData.rd=1;sg.scale.set(2.3,.5,1);sg.position.set(x,2.2,zz);S.add(sg)}))}}
+    // (v42.6) الشيخ: «ماكو بالعالم خطوط مقطّعة بين ٤ سايدات… لازم جزرة (رصيف بالنص) مجسّمة، بيها فتحة للاستدارة وعلامة مرورية».
+    // جزرة وسطية مرتفعة على طول الشارع (حافّتاها بلوكات أسود/أبيض مثل الرصيف)، تنفتح فقط عند التقاطعين وعند فتحات الاستدارة UTZ،
+    // وعلى رأس الجزرة قبل كل فتحة (من جهة كل اتجاه) عمود بعلامة «↩️ يجوز الاستدارة». السيارات لا تعبرها إلا من الفتحات.
+    {const BR=[[-MBR,-1.2],[1.2,MBR]].concat(UTZ.map(z=>[z-UTH,z+UTH])).sort((a,b)=>a[0]-b[0]);let z0=RZ-RL/2;const segs=[];BR.forEach(([a,b])=>{if(a>z0)segs.push([z0,a]);z0=Math.max(z0,b)});segs.push([z0,RZ+RL/2]);
+      const mt=M(night?0x7c7a73:0xaeaaa0),mh=.17;segs.forEach(([a,b])=>{const m=RDf(add(new T.BoxGeometry(MW*2-.1,mh,b-a),mt,0,mh/2,(a+b)/2));m.castShadow=false});
+      const cg=new T.BoxGeometry(.09,mh+.03,.98),cB=new T.Color(0x1c1c1c),cW=new T.Color(night?0xcfcfcf:0xffffff),o=new T.Object3D(),P=[];
+      segs.forEach(([a,b])=>{const A=Math.max(a,-320),B=Math.min(b,320);for(let z=A+.5;z<=B-.49;z+=1)P.push(z)});
+      [-MW,MW].forEach(x=>{const im=RDf(new T.InstancedMesh(cg,M(0xffffff),P.length));P.forEach((z,i)=>{o.position.set(x,(mh+.03)/2,z);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,i%2?cB:cW)});
+        im.instanceColor.needsUpdate=true;im.frustumCulled=false;S.add(im)});
+      const pm=M(0x4a4f5a),pg=new T.CylinderGeometry(.05,.06,1.9,6),uSG=new T.CircleGeometry(.48,28),uSB=new T.MeshLambertMaterial({color:0x9aa0a8});UTZ.forEach(z=>[1,-1].forEach(d=>{const zz=z-d*(UTH+.35);const p=RDf(new T.Mesh(pg,pm));p.position.set(0,.95+mh,zz);S.add(p);
+        const sf=RDf(new T.Mesh(uSG,uSM()));sf.position.set(0,1.95+mh,zz-d*.04);sf.rotation.y=d>0?Math.PI:0;S.add(sf);
+        const sb=RDf(new T.Mesh(uSG,uSB));sb.position.set(0,1.95+mh,zz+d*.01);sb.rotation.y=d>0?0:Math.PI;S.add(sb)}))}}
   // زهور ملوّنة كثيرة على العشب
   {const fl=[0xff5c8a,0xffd23f,0xb07cff,0xff8c42,0xffffff,0x4fc3ff,0xff4f4f],FL=[];let n=0,k=0;
     const bad=(x,z)=>x<-2.6&&x>XLc-.4&&z>-HZ-.35&&z<HZNc+.35||Math.abs(x)<2.8||x<-2.4&&x>-11.2&&z<-14.8&&z>-25||Math.abs(Math.abs(z)-4.9)<1.6&&Math.abs(x)<19||Object.values(SPOT).some(([a,b])=>Math.hypot(x-a,z-b)<3.9)||x>17||NOFL(x,z)||Math.abs(x-FARM[0])<3.6&&Math.abs(z-FARM[1])<3.8;
