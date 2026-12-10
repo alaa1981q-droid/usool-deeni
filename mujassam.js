@@ -2876,7 +2876,8 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
     'vec3 CustomToneMapping( vec3 color ) { /*jnCurve*/ vec3 x=clamp(color*toneMappingExposure,0.0,1.0); vec3 o=x*(0.8+0.2*x); float l=dot(o,vec3(.2126,.7152,.0722)); o=mix(vec3(l),o,0.95)+(l-.5)*vec3(0.03,0.0,-0.03); return clamp(o,0.0,1.0); }');
     R.toneMapping=T.CustomToneMapping}
   ov.insertBefore(R.domElement,ov.firstChild);R.domElement.style.display='block';R.domElement.style.touchAction='none';
-  DETACT=false;DETOK=!LITE&&QL<1&&R.capabilities.precision==='highp'&&!(window.City3D&&City3D.noDetail);const cam=new T.PerspectiveCamera(45,W/H,.6,950);let S=makeScene(night);
+  DETACT=false;DETOK=!!(window.City3D&&City3D.detail)&&!LITE&&QL<1&&R.capabilities.precision==='highp'; // (v45.2) الشيخ: «بيها تعليكة بسيطة» ← الملمس مطفأ دائمًا (يُجرَّب فقط بـ City3D.detail=true)؛ الكود باقٍ
+  const cam=new T.PerspectiveCamera(45,W/H,.6,950);let S=makeScene(night);
   if(!cam0.dist)cam0.dist=Math.min(92,Math.max(48,40/(W/H))); // (v15.5) طلب الشيخ: الكاميرا أبعد قليلًا لتُرى المدينة أكثر، والطفل يقرّب بإصبعيه
   let {th,ph,dist}=cam0,drag=null,pinch=0,down=null;const pts=new Map(),MAXD=110;let mid=null;
   // City3D.debugLook=[x,y,z,dist,pitch?] للتجربة فقط: يدور حول نقطة قريبة (مثل المزرعة)
