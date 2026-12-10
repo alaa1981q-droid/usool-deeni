@@ -2563,7 +2563,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
       const ux=dx/d,uz=dz/d,ov=(md-d),k=Math.min(1,ov),sx=(ux+uz*.45)*k,sz=(uz-ux*.45)*k,f=.35;
       // (v38.2) الشيخ: «الطفل يضرب الناس ويطشرهم… يدفع المرة على الرصيف» → الطفل لا يدفع أحدًا أبدًا: هو الذي يتنحّى ويمرّ بجانبهم بأدب
       // (ينزلق جانبًا على مربع فارغ فقط)، والناس يكملون طريقهم كأنه غير موجود في الدفع
-      if(a.K||b.K){const Ob=a.K?b:a;if(!Ob.mv&&o.kidSt>.6)continue; /* (v38.4) واقف يسدّ طريق الطفل ولم يتقدّم ⇒ يمرّ بجانبه ولا يعلق */const Kk=a.K||b.K,sg=a.K?-1:1;
+      if(a.K||b.K){const Ob=a.K?b:a;if(Ob.P&&Ob.P===o.kidPal)continue; /* (v42.8) مَن يسنده الطفل (الرجل الساقط/الجدّ) يمشي بجانبه: لا يدفعه نحو العمود */if(!Ob.mv&&o.kidSt>.6)continue; /* (v38.4) واقف يسدّ طريق الطفل ولم يتقدّم ⇒ يمرّ بجانبه ولا يعلق */const Kk=a.K||b.K,sg=a.K?-1:1;
         /* (v42.4) الشيخ: «يصطدم بشخص وجهًا لوجه ويظل يرجع لورا وما يتخلّص» → الطفل لا يُدفَع إلى الخلف أبدًا وهو يمشي:
            يُحذف من الدفع ما يعاكس اتجاه مشيه ويصير تنحّيًا جانبيًا (إلى يمينه إن كان التقاء وجهًا لوجه)، والماشي المقابل يتنحّى قليلًا إلى يمينه أيضًا فيمرّان */
         let px=sg*ux*ov,pz=sg*uz*ov;if(o.kidMv){const fx=Math.sin(o.kidA),fz=Math.cos(o.kidA),dp=px*fx+pz*fz;if(dp<0){px-=dp*fx;pz-=dp*fz;const lat=Math.hypot(px,pz);if(lat<ov*.6){const rs=lat<ov*.15?1:(px*fz-pz*fx)<0?-1:1;px=fz*ov*.6*rs;pz=-fx*ov*.6*rs}}}
@@ -4086,7 +4086,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
       // (v13.8) إذا بدأ المطر أو توقّف أو ظهر قوس قزح أو بدأت المناسبة: يُعاد رسم المشهد، وتتلوّن السماء حسب الوقت
       {const bk=(window.Binaa?Binaa.code()+'|'+(Binaa.job?Binaa.job.p+(Binaa.job.ready?'r':''):''):'')+'|'+dirtLv();if(!V&&bk!==bKey){bKey=bk;refresh()}}wxFetch();showWx();const wk=rainNow()+'|'+rainbowNow()+'|'+festNow()+'|'+(occNow()||{}).id+'|'+winter()+'|'+cloudLv()+'|'+iftarNow()+'|'+halaqaNow()+'|'+poolOpen();wRain=rainNow();pkO=parkOpen();if(wk!==wKey){wKey=wk;refresh()}applySky();kidUmb.visible=wRain&&!night;ytMkUp()}
     if(zz.visible){zz.position.y=zz.userData.y+Math.sin(t*.8)*.25;zz.material.opacity=.75+Math.sin(t*1.3)*.25}
-    life.update(t,dt,{pal:V?!!V.pq:palaceMe(),sd:V?String(V.sd||'0000'):sdCode(),yt:V?V.yt|0:ytLv(),kcar:KC,v:!!V,pkDone:!!day().pk,hosp:V?0:hpLv(),prayer:sleeping?null:prC,mosque:V?(V.lv.m|0):(mLvs().m|0),kid:kid.position,kidOn:kid.visible,kidWait:lookT>0,kidSt:kNo,kidA:kid.rotation.y,kidMv:path.length>0&&!busy,sleep:sleeping,rain:wRain&&!night,bagsDone:!!(day().br&&day().br.b)});sounds&&sounds.tick(dt);
+    life.update(t,dt,{pal:V?!!V.pq:palaceMe(),sd:V?String(V.sd||'0000'):sdCode(),yt:V?V.yt|0:ytLv(),kcar:KC,v:!!V,pkDone:!!day().pk,hosp:V?0:hpLv(),prayer:sleeping?null:prC,mosque:V?(V.lv.m|0):(mLvs().m|0),kid:kid.position,kidOn:kid.visible,kidWait:lookT>0,kidSt:kNo,kidPal:(fallEsc||riseK>=0)?life.faller:escort?life.elder:null,kidA:kid.rotation.y,kidMv:path.length>0&&!busy,sleep:sleeping,rain:wRain&&!night,bagsDone:!!(day().br&&day().br.b)});sounds&&sounds.tick(dt);
     sparks=sparks.filter(s=>{s.userData.k+=dt;const k=s.userData.k;s.position.addScaledVector(s.userData.v,dt);s.rotation.y+=dt*6;s.material.opacity=Math.max(0,1-k/1.3);
       if(k>1.3){S.remove(s);s.geometry.dispose();s.material.dispose();return false}return true});
     drops=drops.filter(d=>{d.position.y-=dt*4;if(d.position.y<.1){S.remove(d);d.geometry.dispose();d.material.dispose();return false}return true});
@@ -4182,7 +4182,9 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
       life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;if(u.stay||u.ride)return; /* (v37.3) البائع في دكّانه والطفل على الأرجوحة */for(let a=o;a;a=a.parent)if(!a.visible)return;
         if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);
           /* (v36.0) داخل من باب (الجامع/بيت): آخر نقطة في طريقه على مربع مغلق وهو قريب منها ← يدخل البناية، ليس خطأ */
-          {const pp=wb?wb.pts:u.u&&u.u.pts;if(pp&&pp.length===1){const q=pp[0];if(City3D._wAt(q[0],q[1])&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}}rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
+          {const pp=wb?wb.pts:u.u&&u.u.pts;if(pp&&pp.length===1){const q=pp[0];if(City3D._wAt(q[0],q[1])&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}
+            /* (v42.8) عائلة/ماشٍ يدخل بيتًا في آخر طريقه (آخر نقطة باب بجانب جدار وهو على بُعد ١٫٣) ← يدخل، ليس خطأ */
+            if(wb&&(wb.end==='gone'||wb.end==='enter')&&pp&&pp.length&&pp.length<=3){const q=pp[pp.length-1],nb=[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].some(d=>City3D._wAt(q[0]+d[0],q[1]+d[1]));if(nb&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}}rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
       S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(G.position.x||G.position.z)rec(G.uuid,i<11?'🐑 خروف':'🐕 كلب الراعي',G.position.x,G.position.z)})});
       try{const st=City3D._st2();if(!st.drv)rec('kid','🧒 الطفل',st.kid[0],st.kid[1])}catch(e){}
       const left=Math.max(0,SEC-Math.round((Date.now()-t0)/1000));chip.textContent='🔍 أفحص المدينة… '+left+' ثانية';

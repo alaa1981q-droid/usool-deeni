@@ -446,3 +446,6 @@ Owner (screenshot of v42.5): «ماكو بالعالم خطوط مقطّعة ب�
 
 ## v42.7 (2026-12-10)
 Owner screenshot: «بيتي في الجنة» without «🏙️ مدينتي المجسّمة · ادخل الآن» (the green pill `.bt3d` is hidden on home), title clearer (30px) and the house picture bigger (96px, was 54). mahami.js CSS only.
+
+## v42.8 (2026-12-10) — فحص المدينة: الطفل عند العمود + عائلة عند باب بيت
+Owner pasted «🔍 فحص المدينة» Thu 1:17 pm on 42.7: (1) «🧒 الطفل — قرب البيت … 11 ثانية [-2.9,12.4]»: while helping the fallen man (FALLP with palace [-2.45,12.35]) the man stands up beside the kid and `separate()` pushed the kid sideways into the street lamp at old (−2.75, 12.5–13.25). Now `o.kidPal` (= life.faller while riseK≥0 or fallEsc, life.elder while escort) never pushes the kid. Test: fall + escort in the admin city → 0 bad samples. (2) «🎡 عائلة مدينة الألعاب — قرب المستشفى 0.8 ثانية [-3.8,27.4 → [-4.6,27.3],[-4.5,27]]»: a park family going home into the left neighbour house door [-4.5,NBZ] (palace route) — not a fault; selfCheck skips a walker with end 'gone'/'enter', ≤3 points left, last point next to a blocked cell, within 1.3 of it.
