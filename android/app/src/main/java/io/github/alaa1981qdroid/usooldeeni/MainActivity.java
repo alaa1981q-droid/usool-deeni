@@ -116,18 +116,12 @@ public class MainActivity extends Activity {
             }
         });
         // المايك: للقراءة بالصوت والصلاة على النبي. نطلب إذن الصوت فقط، ونرفض أي شيء آخر (الكاميرا مثلًا).
-        web.getSettings().setGeolocationEnabled(true);
+        web.getSettings().setGeolocationEnabled(false);
         web.setWebChromeClient(new WebChromeClient() {
-            // 📍 (v28.0) الموقع التقريبي لأوقات الصلاة والقبلة، فقط بعد أن يشغّله الأهل في التطبيق
+            // 📍 (v43.5) التطبيق لا يطلب الموقع أبدًا (حتى لا تمنعه حماية كوكل)؛ المدينة يختارها الطفل بيده
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
-                if (PLAY) { cb.invoke(origin, false, false); return; }
-                runOnUiThread(() -> {
-                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        pendingGeo = cb; pendingGeoOrigin = origin;
-                        requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQ);
-                    } else cb.invoke(origin, true, false);
-                });
+                cb.invoke(origin, false, false);
             }
             @Override
             public void onPermissionRequest(final PermissionRequest req) {
@@ -157,6 +151,8 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface
             public boolean isPlay() { return PLAY; }
+            @JavascriptInterface
+            public boolean noGps() { return true; }
             @JavascriptInterface
             public void cancelRemind() { Reminder.cancel(getApplicationContext()); }
             // (v20.1) نقل بيانات الطفل من النسخة الداخلية إلى الموقع (مرة واحدة)
@@ -204,10 +200,6 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
-        if (code == GEO_REQ) {
-            if (pendingGeo != null) pendingGeo.invoke(pendingGeoOrigin, res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED, false);
-            pendingGeo = null; return;
-        }
         if (code != MIC_REQ || pendingMic == null) return;
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
         else {

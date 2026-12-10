@@ -475,3 +475,6 @@ The owner's Chrome is signed in to the Firebase console (project `usool-deeni`);
 2. In page JS: click the first `button[aria-label="Remove this node"]` (the node at that path) → dialog shows «Data location /<path>» → check it matches → click «Delete» (no browser alert). One navigate+JS per key, batched.
 3. Verify by opening the parent and listing children. The «⋮» menu has no delete.
 Used to delete the owner's 26 voice recordings (`voices/<key>` + whole `voicesIdx`). `voices/` still holds st, hk, yt (+hj) — never delete the whole node. Always confirm permanent deletes with the owner.
+
+## v43.5 (2026-12-10) — APK without location permission
+Owner: phones refused to install the APK (Play Protect). He wants the APK (not the link, not Play) and agreed: keep the MIC (kids recite), drop LOCATION, the child picks the city by hand. Done: `ACCESS_COARSE_LOCATION` removed from AndroidManifest.xml; MainActivity geolocation disabled and always denied; new JS method `JannahApp.noGps()` = true → adhan.js `NOGPS` is true in every APK (same path the Play build uses), so the GPS option is hidden and times come from the chosen city. Browser/PWA users keep the optional GPS. Old APKs already installed still ask for location until the family reinstalls the new APK. play.yml still works (its sed on the location line is now a no-op).

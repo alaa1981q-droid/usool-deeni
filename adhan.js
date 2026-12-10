@@ -37,7 +37,7 @@ CITIES.forEach(c=>c[4]='🇮🇶');Object.keys(MORE).forEach(f=>MORE[f].forEach(
 const cityL=()=>CITIES.find(c=>c[0]==st.city)||CITIES[0];
 // (v28.0) 📍 GPS: إذا شغّله الأهل تُحسب الأوقات من موقع الجهاز التقريبي (مقرَّب إلى ٠٫١ درجة ≈ ١١ كم، يبقى على الجهاز)
 // v32.6 (شروط Google Play للأطفال): نسخة Play لا تطلب الموقع أبدًا، فيُخفى تحديد المدينة التلقائي فيها ويختار الأهل مدينتهم باليد
-const NOGPS=(()=>{try{return !!(window.JannahApp&&JannahApp.isPlay&&JannahApp.isPlay())}catch(e){return false}})();
+const NOGPS=(()=>{try{const A=window.JannahApp;return !!(A&&((A.isPlay&&A.isPlay())||(A.noGps&&A.noGps())))}catch(e){return false}})();
 if(NOGPS){document.documentElement.classList.add('nogps');const cs=document.createElement('style');cs.textContent='html.nogps [data-gps],html.nogps #pgGps{display:none!important}';document.head.appendChild(cs)}
 const gpsOn=()=>!NOGPS&&!!(st.gps&&st.gps.on&&st.gps.lat!=null);
 const city=()=>gpsOn()?['gps',st.gps.nm||'موقعي',st.gps.lat,st.gps.lng,st.gps.f||'🇮🇶']:cityL();
