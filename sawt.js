@@ -176,6 +176,8 @@ css.textContent=`
 .vmsg{min-height:28px;font-weight:800;font-size:16px;margin:4px 0}
 .vmsg.ok{color:#0e7a3e}.vmsg.bad{color:#c43d38}.vmsg.mid{color:#8a5a00}
 .vnote{font-size:13px;color:var(--muted);line-height:1.6}
+.vnomic{display:block;margin:10px auto 2px;border:none;border-radius:14px;padding:10px 18px;font:inherit;font-size:16px;font-weight:900;color:#2c4a3a;background:#fff3c4;box-shadow:0 4px 0 #e0c35a,0 6px 12px rgba(0,0,0,.08),inset 0 1px 0 #fff}
+.vnomic[hidden]{display:none}
 .vprog{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0}.vprog i{width:16px;height:8px;border-radius:6px;background:#dcebe2}.vprog i.ok{background:#1fa463}.vprog i.mid{background:#f2b632}.vprog i.cur{background:#13958c}
 .vcount{font-size:64px;font-weight:800;color:#14794f;line-height:1.1;font-variant-numeric:tabular-nums}
 .vbeads{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
@@ -196,12 +198,25 @@ function reciteBox(el,text,opts={}){const T=words(text),raw=String(text).split(/
   el.innerHTML=`<div class="vx"><div class="tx ${opts.quran?'q':''} ${opts.hide?'hide':''}">${raw.map((w,k)=>`<span class="w" data-k="${k}">${w}</span>`).join(' ')}</div>
     <button class="vmic" aria-label="ابدأ القراءة بصوتك"><span class="ring"></span>🎤</button>
     <div class="vmsg">${B('اضغط','اضغطي')} على المايك و${B('اقرأ','اقرئي')} بصوتٍ واضح</div>
-    <div class="vnote">${mode=='sr'?'✅ التطبيق يسمعك ويصحّح كلماتك':'🔈 جهازك لا يدعم تصحيح الكلمات (أو لا يوجد إنترنت). سنسمع صوتك فقط، وانتبه أنت للكلمات'}</div></div>`;
+    <div class="vnote">${mode=='sr'?'✅ التطبيق يسمعك ويصحّح كلماتك':'🔈 جهازك لا يدعم تصحيح الكلمات (أو لا يوجد إنترنت). سنسمع صوتك فقط، وانتبه أنت للكلمات'}</div>
+    <button class="vnomic" hidden>✋ ${B('أكمل','أكملي')} بدون مايك</button></div>`;
   const mic=el.querySelector('.vmic'),msg=el.querySelector('.vmsg'),ring=el.querySelector('.ring'),spans=[...el.querySelectorAll('.w')];
   // الكلمات المعروضة (مع التشكيل) قد تختلف في العدد عن الكلمات الموحّدة إذا كان فيها رموز وقف فقط
   const map=[];raw.forEach((w,k)=>{if(words(w).length)map.push(k)});
   const say=(t,c)=>{msg.className='vmsg '+(c||'');msg.textContent=t};
   const paint=ok=>{spans.forEach(s=>s.classList.remove('ok','no'));ok.forEach((v,i)=>{const s=spans[map[i]];if(s)s.classList.add(v?'ok':'no')})};
+  // (v44.2) لا يوجد مايك يعمل: طريق واضح «أكمل بدون مايك» — يقرأ الطفل بصوته وحده ثم يضغط «قرأتُها» (بدل طريق مسدود)
+  const nb=el.querySelector('.vnomic'),note=el.querySelector('.vnote');
+  const noMic=t=>{nb.hidden=false;if(t)note.textContent=t};
+  nb.onclick=()=>{stopAll();if(vh){vh.stop();vh=null}busy=false;mic.classList.remove('on');ring.style.opacity=0;
+    el.querySelector('.tx').classList.remove('hide');mic.style.display='none';nb.style.display='none';
+    note.textContent=B('🤍 اقرأها بصوتك وحدك قراءةً صحيحة، ثم اضغط «قرأتُها»','🤍 اقرئيها بصوتك وحدكِ قراءةً صحيحة، ثم اضغطي «قرأتُها»');
+    say(B('اقرأ الآن على مهل 📖','اقرئي الآن على مهل 📖'),'mid');
+    const ok=document.createElement('button');ok.className='vnomic';ok.textContent='✔ قرأتُها';nb.after(ok);
+    ok.onclick=()=>{ok.remove();chime();say(B('أحسنت 👍','أحسنتِ 👍'),'ok');opts.onResult&&opts.onResult(1,'nomic')}};
+  const NOM='🎤 لا يوجد مايك يعمل في هذا الجهاز الآن';
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)noMic(NOM);
+    else if(navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(d=>{if(d.length&&!d.some(x=>x.kind=='audioinput'))noMic(NOM)}).catch(()=>{})}catch(e){}
   mic.onclick=async()=>{if(busy){stopAll();if(vh){vh.stop();vh=null}return}
     warm();busy=true;mic.classList.add('on');spans.forEach(s=>s.classList.remove('ok','no'));
     if(mode=='sr'){say(B('أسمعك… اقرأ الآن 👂','أسمعكِ… اقرئي الآن 👂'),'mid');
@@ -210,7 +225,7 @@ function reciteBox(el,text,opts={}){const T=words(text),raw=String(text).split(/
       busy=false;mic.classList.remove('on');
       if(r.err){if(r.err=='no-speech'||r.err=='aborted')ns++;
         if(r.err=='not-allowed'||r.err=='service-not-allowed'||r.err=='audio-capture'||r.err=='network'||r.err=='nosr'||r.err=='start'||r.err=='nostart'||r.err=='language-not-supported'||ns>=2){mode='vad';
-          el.querySelector('.vnote').textContent='🔈 تصحيح الكلمات لا يعمل على هذا الجهاز الآن، سنسمع صوتك فقط.';
+          el.querySelector('.vnote').textContent='🔈 تصحيح الكلمات لا يعمل على هذا الجهاز الآن، سنسمع صوتك فقط.';if(r.err=='audio-capture')noMic(NOM);
           if(r.err=='nostart')return mic.onclick();say(B('اضغط المايك مرة أخرى','اضغطي المايك مرة أخرى'),'mid')}
         else say(B('لم أسمع شيئًا، اقترب من المايك وارفع صوتك قليلًا','لم أسمع شيئًا، اقتربي من المايك وارفعي صوتك قليلًا'),'mid');return}
       ns=0;const c=compare(text,r.texts);paint(c.ok);const miss=c.ok.filter(v=>!v).length;
@@ -219,11 +234,11 @@ function reciteBox(el,text,opts={}){const T=words(text),raw=String(text).split(/
       opts.onResult&&opts.onResult(c.score,'sr',c)}
     else{say(B('أسمعك… اقرأ الآن، ثم اسكت قليلًا','أسمعكِ… اقرئي الآن، ثم اسكتي قليلًا'),'mid');
       try{vh=await vad({minMs:Math.min(2500,350*T.length),onLevel:(l,loud)=>{ring.style.opacity=loud?.9:0;ring.style.transform=`scale(${1+l*.35})`},
-        onQuiet:d=>say(quietMsg(d),'bad'),
+        onQuiet:d=>{say(quietMsg(d),'bad');if(d)noMic()},
         onUtter:()=>{if(!vh)return;vh.stop();vh=null;busy=false;mic.classList.remove('on');ring.style.opacity=0;chime();
           say(B('سمعتك! أحسنت 👍 هل قرأتَ كل الكلمات صحيحة؟','سمعتكِ! أحسنتِ 👍 هل قرأتِ كل الكلمات صحيحة؟'),'ok');
           el.querySelector('.tx').classList.remove('hide');opts.onResult&&opts.onResult(1,'vad')}})}
-      catch(e){busy=false;mic.classList.remove('on');say(micHelp(e)+' 🎤','bad')}}};
+      catch(e){busy=false;mic.classList.remove('on');say(micHelp(e)+' 🎤','bad');noMic(NOM)}}};
   let vh=null;
   return {stop(){stopAll();if(vh){vh.stop();vh=null}}}}
 

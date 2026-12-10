@@ -53,7 +53,7 @@ function setCity(id,man){if(!CITIES.some(c=>c[0]===id))return;if(man&&st.gps)st.
 function fitCountry(f){if(gpsOn())return;if(city()[4]!==f){const L=citiesOf(f);if(L[0]&&L[0][4]===f){st.pk=0;setCity(L[0][0])}}}
 // (v17.2) شاشة اختيار المدينة (من «ملفّي»): مدن دولة الطفل فقط
 function pickCity(done){const f=flagNow(),L=citiesOf(f),ov=document.createElement('div');ov.className='flgov';
-  ov.innerHTML=`<div class="in"><h4>📍 مدينتك في ${window.Flag?Flag.name(f):'العراق'} ${f}</h4><p>للأذان وأوقات الصلاة وطقس المدينة 🕌🌦️</p>${gpsBtn()}<div class="g">${L.map((c,i)=>`<button data-i="${i}" class="${!gpsOn()&&c[0]===st.city?'on':''}" style="--c:${['#dff5e3','#dcecff','#ffe1ec','#fff3c4','#ece3ff','#d9f5f1'][i%6]};--d:${['#9fd3aa','#9dbde6','#e6a9bf','#e3c56e','#b9a6e6','#94d1c8'][i%6]}"><b>🏙️</b>${c[1]}</button>`).join('')}</div><button class="x">✖ إغلاق</button></div>`;
+  ov.innerHTML=`<div class="in"><h4>📍 مدينتك في ${window.Flag?Flag.name(f):'العراق'} ${f}</h4><p>للأذان وأوقات الصلاة وطقس المدينة 🕌🌦️</p><div class="g">${L.map((c,i)=>`<button data-i="${i}" class="${!gpsOn()&&c[0]===st.city?'on':''}" style="--c:${['#dff5e3','#dcecff','#ffe1ec','#fff3c4','#ece3ff','#d9f5f1'][i%6]};--d:${['#9fd3aa','#9dbde6','#e6a9bf','#e3c56e','#b9a6e6','#94d1c8'][i%6]}"><b>🏙️</b>${c[1]}</button>`).join('')}</div><button class="x">✖ إغلاق</button></div>`;
   document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.classList.contains('x')){ov.remove();done&&done();return}if(!b)return;if(b.dataset.gps!=null){ov.remove();gpsAsk(done);return}setCity(L[+b.dataset.i][0],1);ov.remove();done&&done()}}
 const NAMES={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 // v28.6: لأهل السنة خمسة أذانات (الفجر ١٨°، المغرب عند الغروب، العصر ظلّ المثل وعند الحنفية المثلين، العشاء ١٧°)
@@ -64,8 +64,25 @@ const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
 function sun(jd){const D=jd-2451545,g=(357.529+.98560028*D)%360,q=(280.459+.98564736*D)%360,L=(q+1.915*Math.sin(rad(g))+.02*Math.sin(rad(2*g)))%360,e=23.439-.00000036*D;
   const RA=deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15,dec=deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L))));
   let eqt=q/15-((RA%24)+24)%24;eqt=((eqt+12)%24+24)%24-12;return {dec,eqt}}
+// (v44.2) المنطقة الزمنية لدولة المدينة المختارة: الوقت والتاريخ بتوقيت المدينة نفسها لا بتوقيت الجهاز
+// (جهاز خارج العراق اختار بغداد كان يرى الأوقات بفرق ساعات). مع التحديد التلقائي GPS: توقيت الجهاز.
+const TZF={'🇮🇶':'Asia/Baghdad','🇸🇦':'Asia/Riyadh','🇰🇼':'Asia/Kuwait','🇧🇭':'Asia/Bahrain','🇶🇦':'Asia/Qatar','🇦🇪':'Asia/Dubai','🇴🇲':'Asia/Muscat','🇾🇪':'Asia/Aden',
+ '🇯🇴':'Asia/Amman','🇸🇾':'Asia/Damascus','🇱🇧':'Asia/Beirut','🇵🇸':'Asia/Hebron','🇪🇬':'Africa/Cairo','🇸🇩':'Africa/Khartoum','🇱🇾':'Africa/Tripoli','🇹🇳':'Africa/Tunis',
+ '🇩🇿':'Africa/Algiers','🇲🇦':'Africa/Casablanca','🇲🇷':'Africa/Nouakchott','🇸🇴':'Africa/Mogadishu','🇩🇯':'Africa/Djibouti','🇰🇲':'Indian/Comoro','🇮🇷':'Asia/Tehran',
+ '🇹🇷':'Europe/Istanbul','🇵🇰':'Asia/Karachi','🇦🇫':'Asia/Kabul','🇦🇿':'Asia/Baku','🇮🇩':'Asia/Jakarta','🇲🇾':'Asia/Kuala_Lumpur','🇧🇩':'Asia/Dhaka','🇧🇳':'Asia/Brunei',
+ '🇲🇻':'Indian/Maldives','🇰🇿':'Asia/Almaty','🇺🇿':'Asia/Tashkent','🇹🇲':'Asia/Ashgabat','🇹🇯':'Asia/Dushanbe','🇰🇬':'Asia/Bishkek','🇦🇱':'Europe/Tirane','🇧🇦':'Europe/Sarajevo',
+ '🇳🇬':'Africa/Lagos','🇸🇳':'Africa/Dakar','🇲🇱':'Africa/Bamako','🇳🇪':'Africa/Niamey','🇹🇩':'Africa/Ndjamena','🇬🇳':'Africa/Conakry','🇬🇲':'Africa/Banjul','🇧🇫':'Africa/Ouagadougou',
+ '🇸🇱':'Africa/Freetown','🇨🇲':'Africa/Douala','🇺🇬':'Africa/Kampala','🇲🇿':'Africa/Maputo','🇬🇦':'Africa/Libreville','🇧🇯':'Africa/Porto-Novo','🇹🇬':'Africa/Lome',
+ '🇨🇮':'Africa/Abidjan','🇬🇼':'Africa/Bissau','🇸🇷':'America/Paramaribo','🇬🇾':'America/Guyana'};
+function tz(){const c=city();return c[0]==='gps'?'':(TZF[c[4]]||'')}
+// تاريخ اليوم (سنة، شهر، يوم) في المدينة المختارة
+function cymd(dt){const z=tz();if(z)try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:z,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(dt).forEach(x=>p[x.type]=x.value);if(p.year)return [+p.year,+p.month,+p.day]}catch(e){}
+  return [dt.getFullYear(),dt.getMonth()+1,dt.getDate()]}
+// يومٌ مبنيٌّ بمنتصف ليل الجهاز (مثل new Date(y,m,d)) = ذلك التاريخ نفسه؛ ولحظةٌ حقيقية (new Date()) = تاريخها في المدينة
+function times(day){const lm=!day.getHours()&&!day.getMinutes()&&!day.getSeconds()&&!day.getMilliseconds();
+  const [y,m,d]=lm?[day.getFullYear(),day.getMonth()+1,day.getDate()]:cymd(day);return tYMD(y,m,d)}
 // أوقات اليوم بتوقيت UTC (ساعات)، ثم تُحوَّل إلى Date
-function times(day){const [,,lat,lng]=city();const y=day.getFullYear(),m=day.getMonth()+1,d=day.getDate();
+function tYMD(Y,M,D){const [,,lat,lng]=city();const u=new Date(Date.UTC(Y,M-1,D)),y=u.getUTCFullYear(),m=u.getUTCMonth()+1,d=u.getUTCDate();
   const jd=367*y-Math.floor(7*(y+Math.floor((m+9)/12))/4)+Math.floor(275*m/9)+d+1721013.5;
   const s0=sun(jd+.5),noon=12-lng/15-s0.eqt;
   const T=(a,t)=>{const s=sun(jd+t/24);const v=(-Math.sin(rad(a))-Math.sin(rad(s.dec))*Math.sin(rad(lat)))/(Math.cos(rad(s.dec))*Math.cos(rad(lat)));return deg(Math.acos(Math.max(-1,Math.min(1,v))))/15};
@@ -75,8 +92,8 @@ function times(day){const [,,lat,lng]=city();const y=day.getFullYear(),m=day.get
   const sd=sun(jd+noon/24).dec,asrA=-deg(Math.atan(1/((hn?2:1)+Math.tan(rad(Math.abs(lat-sd)))))),asr=noon+T(asrA,noon+3.5),isha=noon+T(sn?17:14,noon+7.5);
   const at=h=>new Date(Date.UTC(y,m-1,d)+h*3600e3);
   return {fajr:at(fajr),dhuhr:at(noon),asr:at(asr),maghrib:at(sn?magh:magh+.5/60),isha:at(isha)}}
-const hm=t=>t.toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'});
-function next(){const now=new Date();for(let k=0;k<2;k++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),t=times(d);
+const hm=t=>{const o={hour:'numeric',minute:'2-digit'},z=tz();if(z)o.timeZone=z;try{return new Date(+t).toLocaleTimeString('ar-IQ',o)}catch(e){delete o.timeZone;return new Date(+t).toLocaleTimeString('ar-IQ',o)}};
+function next(){const now=new Date(),[Y,M,D]=cymd(now);for(let k=0;k<2;k++){const t=tYMD(Y,M,D+k);
   for(const p of PL())if(t[p]>now)return {p,t:t[p]}}return null}
 
 /* ---------- الشكل ---------- */
@@ -133,7 +150,7 @@ function settings(){const t=times(new Date());
   modal(`<div style="font-size:46px">🕌</div><h3 style="margin:2px 0">أوقات الأذان</h3>
     <div class="adtimes">${PL().map(p=>`<div><b>${hm(t[p])}</b>${NAMES[p]}</div>`).join('')}</div>
     <p style="font-size:14px;color:var(--muted);margin:4px 0">📍 <b>${city()[1]}</b> · إذا كان التطبيق مفتوحًا وقت الأذان يضيء مسجدك ويُرفع الأذان 🤍</p>
-    <button class="btn gold" id="adQb" style="width:100%;margin:4px 0">🧭 اتجاه القبلة</button>${gpsBtn()}
+    <button class="btn gold" id="adQb" style="width:100%;margin:4px 0">🧭 اتجاه القبلة</button>
     <p style="font-size:13px;margin:2px 0">🌍 ${window.Flag?Flag.get()+' '+Flag.name():''} · تُغيَّر الدولة من «🏅 ملفّي»</p><div class="adcity">${citiesOf().map(c=>`<button data-c="${c[0]}" class="${!gpsOn()&&c[0]==st.city?'on':''}">${c[1]}</button>`).join('')}</div>
     <div class="nav"><button class="btn sec" id="adSnd">${st.snd?'🔊 صوت الأذان: يعمل':'🔇 صوت الأذان: مطفأ'}</button><button class="btn sec" id="adTest">▶️ جرّب الأذان</button></div>
     <div class="nav"><button class="btn gold" data-close>تمّ ✓</button></div>`,()=>{
@@ -229,5 +246,5 @@ function qibla(){const c=city(),q=qiblaDeg(c[2],c[3]),boy=!window.Cups||Cups.sex
     else if(window.DeviceOrientationEvent){start();still();setTimeout(noCmp,3000)}else noCmp();
     const mo=new MutationObserver(()=>{if(!$('#modal').classList.contains('on')||!$('#qbD')){qOff&&qOff();mo.disconnect()}});mo.observe($('#modal'),{attributes:true,subtree:true,childList:true})})}
 
-window.Adhan={get picked(){return picked()},byName,times,next,settings,fire,off,setCity,pickCity,fitCountry,citiesOf,qibla,qiblaDeg,gpsAsk,locate,get gps(){return gpsOn()},get city(){return city()}};
+window.Adhan={get picked(){return picked()},byName,times,next,hm,get tz(){return tz()},settings,fire,off,setCity,pickCity,fitCountry,citiesOf,qibla,qiblaDeg,gpsAsk,locate,get gps(){return gpsOn()},get city(){return city()}};
 })();

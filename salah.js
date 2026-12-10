@@ -313,7 +313,7 @@ function todayPray(){const p=D().pray||{};return p[dkey()]||[0,0,0,0,0]}
 const PK=['fajr','dhuhr','asr','maghrib','isha'],PFB=[4.5,12.2,15.3,17.5,18.8];
 function prayAt(k){const n=new Date();try{const t=Adhan.times(n)[PK[k]];if(t&&!isNaN(+t))return +t}catch(e){}const h=PFB[k];return new Date(n.getFullYear(),n.getMonth(),n.getDate(),Math.floor(h),Math.round(h%1*60)).getTime()}
 const prayOpen=k=>Date.now()>=prayAt(k);
-const hmT=t=>new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'});
+const hmT=t=>{try{if(window.Adhan&&Adhan.hm)return Adhan.hm(new Date(t))}catch(e){}return new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'})};
 function pray(){stopV();back=hub;title('🤲 سجلّ صلاتي');const d=D();d.pray=d.pray||{};
   const t=todayPray();const L=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
   let wk='';for(let k=6;k>=0;k--){const ts=Date.now()-k*864e5,n=(d.pray[dkey(ts)]||[]).filter(Boolean).length;wk+=`<span style="${k==0?'outline:2px solid var(--gold)':''}"><b>${n==5?'🌟':n?ar(n):'·'}</b>${L[new Date(ts).getDay()]}</span>`}

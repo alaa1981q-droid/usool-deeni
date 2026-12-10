@@ -192,6 +192,7 @@ const litter=()=>{const s=seed(),r=[];for(let i=0;i<3;i++)r.push((s+i*5)%LITTER.
 const PNAME={fajr:'الفجر',dhuhr:'الظهر',maghrib:'المغرب'};
 function prayerNow(){try{const t=Adhan.times(new Date()),n=Date.now();for(const p of ['fajr','dhuhr','maghrib']){const a=+t[p];if(n>=a&&n<a+90*60e3)return p}}catch(e){}return null}
 function nextPrayer(){try{return Adhan.next()}catch(e){return null}}
+const pHM=d=>{try{if(window.Adhan&&Adhan.hm)return Adhan.hm(d)}catch(e){}return hm(d)};// (v44.2) وقت الصلاة بتوقيت المدينة المختارة
 const hm=d=>{let h=d.getHours(),m=d.getMinutes();return arn(h)+':'+arn(String(m).padStart(2,'0'))};
 
 /* ---------- لافتات ---------- */
@@ -2971,7 +2972,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
       if(!(mLvs().m)){card(`🕌 هنا أرض الجامع. ${B('ابنِ','ابني')} الجامع أولًا ${B('بصلاتك','بصلاتكِ')} الحقيقية لتدخله 🤍`,[['ابنِ الجامع',()=>Madina.part('m')],['حسنًا',null,'sec']]);return}
       if(p&&!D.pr[p]){D.pr[p]=1;dsv();enter(()=>{jewels(10);card(`🕌 حان وقت صلاة ${PNAME[p]}! ${B('دخلتَ','دخلتِ')} الجامع 💎 +١٠<br><small>الآن ${B('قم وصلِّ','قومي وصلّي')} صلاتك الحقيقية، ثم ${B('سجّلها','سجّليها')} 🤲</small>`,[['🤲 '+B('سأصلّي الآن','سأصلّي الآن'),()=>closeTo(()=>window.Salah&&Salah.openPray())],['لاحقًا',null,'sec']])});return}
       if(p){card(`🕌 ${B('زرتَ','زرتِ')} الجامع في صلاة ${PNAME[p]} ✔<br><small>هل ${B('صلّيتَ','صلّيتِ')}؟ ${B('سجّل','سجّلي')} صلاتك في «وضوئي وصلاتي»</small>`,[['🤲 سجلّ صلاتي',()=>closeTo(()=>window.Salah&&Salah.openPray())],['حسنًا',null,'sec']]);return}
-      const n=nextPrayer();card(`🕌 الجامع ينتظرك${n?`<br><small>الأذان القادم: صلاة ${PNAME[n.p]} الساعة ${hm(n.t)} ⏰<br>${B('تعال','تعالي')} وقت الأذان ${B('وخذ','وخذي')} 💎١٠</small>`:''}`,[['حسنًا',null,'sec']])})},
+      const n=nextPrayer();card(`🕌 الجامع ينتظرك${n?`<br><small>الأذان القادم: صلاة ${PNAME[n.p]} الساعة ${pHM(n.t)} ⏰<br>${B('تعال','تعالي')} وقت الأذان ${B('وخذ','وخذي')} 💎١٠</small>`:''}`,[['حسنًا',null,'sec']])})},
     water(){const c=chores('t')[0],i=c?c.i:null;if(sideFirst(c,'🌳 الأشجار العطشى الباقية'))return;if(i==null){card(`🌳 كل الأشجار شربت اليوم! ${B('أحسنت','أحسنتِ')} 💚<br><small>${B('تعال','تعالي')} غدًا، ستعطش أشجار جديدة</small>`,[['حسنًا',null,'sec']]);return}A.tree(i)},
     tree(i){const D=day();if(D.tr[i]||!thirsty().includes(i)){card('🌳 هذه الشجرة ليست عطشى الآن 💚');setTimeout(()=>card(''),1800);return}
       go(treeSpot(i),()=>{D.tr[i]=1;dsv();splash(S.userData.trees[i]);jewels(2);
@@ -3132,7 +3133,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
         setTimeout(()=>{D.cf=1;dsv();jewels(1);try{Aamal.grow('akhlaq')}catch(e){}unmark(S.userData.cfG);card(`<b style="color:#1fa463;font-size:19px">🌟 هذا عمل صالح!</b><br>قالا: «وعليكم السلام، هلا${yaN()}! اللَّهُ يحفظك» 🤍<br><small>احترام الكبار وتوقيرهم من أخلاق المسلم 💎 +١</small>`,[['الحمد لله',null]])},1200)}],
         ['🏃 أمرّ مسرعًا',()=>card(`🤍 الأجمل أن ${B('تسلّم','تسلّمي')} على الكبار ${B('وتبتسم','وتبتسمي')} لهم`,[['👋 السلام عليكم يا عمّي',()=>A.cafe()]]),'sec']])})},
     mashhoof(){card('🛶 هذا مشحوف! قارب أهل الأهوار في جنوب العراق، يدفعه صاحبه بعصا طويلة اسمها «المردي» 🌾<br><small>نحافظ على أنهارنا نظيفة، فالماء نعمة 💧</small>',[['حسنًا',null,'sec']])},
-    clock(){const d=new Date(),np=nextPrayer();card(`🕰️ ساعة المدينة: الساعة الآن ${hm(d)}<br><small>الوقت نعمة من اللَّه، والمسلم يحافظ على وقته وصلاته ⏰${np&&np.t?`<br>🕌 الصلاة القادمة: ${PNAME[np.p]||''} ${hm(new Date(+np.t))}`:''}</small>`,[['حسنًا',null,'sec']])},
+    clock(){const d=new Date(),np=nextPrayer();card(`🕰️ ساعة المدينة: الساعة الآن ${hm(d)}<br><small>الوقت نعمة من اللَّه، والمسلم يحافظ على وقته وصلاته ⏰${np&&np.t?`<br>🕌 الصلاة القادمة: ${PNAME[np.p]||''} ${pHM(new Date(+np.t))}`:''}</small>`,[['حسنًا',null,'sec']])},
     gift(){const D=day();if(D.gf)return;const g=GIFTS[seed()%GIFTS.length];go({x:g[0]+(g[0]>0?-.7:.7),z:g[1],via:null},()=>{D.gf=1;dsv();jewels(5);unput(S.userData.gfG);
       card(`🎁 ${B('وجدتَ','وجدتِ')} هدية اليوم المخفية! 💎 +٥<br><small>${B('تعال','تعالي')} غدًا، ستُخبَّأ هدية جديدة في مكان آخر 🔍</small>`,[['🤍 الحمد لله',null]])})},
     giftHint(){const D=day();if(D.gf){card(`🎁 ${B('وجدتَ','وجدتِ')} هدية اليوم ✔<br><small>غدًا هدية جديدة في مكان آخر 🔍</small>`,[['حسنًا',null,'sec']]);return}const g=GIFTS[seed()%GIFTS.length];

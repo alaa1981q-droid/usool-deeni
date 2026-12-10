@@ -224,7 +224,10 @@ function certCheck(){const L=certs();hs.cs=hs.cs||null;
   if(!hs.cs){hs.cs=L.map(c=>c.id);hsave();return}
   const nw=L.filter(c=>!hs.cs.includes(c.id));if(!nw.length)return;
   hs.cs=hs.cs.concat(nw.map(c=>c.id));hsave();
-  const c=nw[nw.length-1];setTimeout(()=>toast(`📜 ${B('شهادة جديدة باسمك','شهادة جديدة باسمكِ')}: ${esc(c.t)} ← ${B('اضغط','اضغطي')} هنا`,()=>showCert(c)),2500)}
+  const c=nw[nw.length-1];let n=0;
+  // (v44.2) لا تظهر فوق نافذة أخرى: تنتظر حتى يُغلق الطفل الاحتفال ونافذة الجوائز
+  const go=()=>{const on=id=>{const e=document.getElementById(id);return e&&e.classList.contains('on')};if((on('modal')||on('celebrate'))&&n++<40)return setTimeout(go,1500);
+    toast(`📜 ${B('شهادة جديدة باسمك','شهادة جديدة باسمكِ')}: ${esc(c.t)} ← ${B('اضغط','اضغطي')} هنا`,()=>showCert(c))};setTimeout(go,2500)}
 
 /* =====================================================================
    ٥) 🃏 البطاقات
