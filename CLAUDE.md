@@ -465,3 +465,6 @@ Owner then declined the paid ElevenLabs plan («عبالي انت تحچي با�
 
 ## v43.3 (2026-12-10) — اكتملت الرسائل الصوتية الـ14
 Owner subscribed to ElevenLabs Starter (monthly). Generated the 5 missing clips in «Abdullah - Iraqi» (eleven_v4, «اللَّه» with shadda, first take of each, ~40 credits per take): hifz, ram, ram_g, eid, eid_g → `audio/v/` (48 kbps mono), added to `AIV` and sw.js FILES. Every `VO` message now has a ready clip for boys and girls; admin Firebase recordings are only a fallback now. Raw originals in ../_vraw/. ElevenLabs flow: «جنتي الصغيرة — الأصوات الناقصة».
+
+## v43.4 (2026-12-10) — حذف صوت الشيخ نهائيًا
+Owner: «صوتي مسحه للابد من التطبيق». Removed the admin recorder (hamas.js `recorder`, idara.js button «🎙️ صوتي للأطفال» `#tVoice`), the Firebase recordings fallback (`voicesIdx`/`voices/<key>`, `loadIdx`, `prefetch`, IndexedDB cache); kids' devices now run `indexedDB.deleteDatabase('jannah_voice')` and drop `hs.vi`. Voice messages = only the ready clips in `audio/v/` (`AIV`). Do NOT bring back recording in his voice. NOTE: `voices/` in Firebase also holds non-voice data (st, hk, yt, hj) — never delete the whole node.

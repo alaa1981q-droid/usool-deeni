@@ -484,7 +484,6 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
     <div class="idtools">
       <button id="tRep"><span>📋</span><b>تقرير التطبيق</b><small>انسخه أو شاركه</small></button>
       <button id="tYt"><span>📺</span><b>فيديو للأهل</b><small>رابط يوتيوب</small></button>
-      <button id="tVoice"><span>🎙️</span><b>صوتي للأطفال</b><small>عند كل إنجاز</small></button>
       <button id="tMaydan"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب والنجوم</small></button>
       <button id="tHk" style="grid-column:1/-1"><span>🏛️</span><b>حكمة مضيف الشيخ</b><small>يقرؤها الطفل في مضيفك بمدينتك</small></button>
     </div></details>
@@ -504,7 +503,7 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
   $('#tFb').onclick=()=>openFb();loadFb(API).then(()=>{const e=$('#idFbN');if(e)e.textContent=sumS(fbSum())});
   loadReqs(API).then(()=>{const e=$('#idNreqN');if(e)e.textContent=sumS(reqSum())});
   $('#tFind').onclick=()=>{if(!all)return;openKids();setTimeout(()=>{const i=$('#kQ');if(i)i.focus()},150)};
-  $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tVoice').onclick=()=>{if(window.Hamas)Hamas.recorder()};$('#tYt').onclick=()=>ytSet(API);$('#tHk').onclick=()=>hkSet(API);
+  $('#tMsg').onclick=()=>sendNews(API,0);$('#tPin').onclick=()=>sendNews(API,1);$('#tGift').onclick=()=>giftAll(API);$('#tRep').onclick=()=>report(API);$('#tYt').onclick=()=>ytSet(API);$('#tHk').onclick=()=>hkSet(API);
   await loadKids(API);{const e=$('#idMyN'),n=(all||[]).filter(p=>p.mt||p.mn).length;if(e)e.textContent=n?`لعبها ${ar(n)}`:'لم يلعبها أحد'}
   {const c=$('#idCnt'),n=(all||[]).length,g=(all||[]).filter(gone).length,u=half.length;
     const k=(i,v)=>{const e=$('#idK'+i);if(e)e.textContent=ar(v)};k(1,n);k(2,(all||[]).filter(p=>p.since&&Date.now()-p.since<864e5).length);k(3,(all||[]).filter(onNow).length);

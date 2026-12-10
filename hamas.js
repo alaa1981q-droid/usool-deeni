@@ -124,29 +124,16 @@ const SUN=()=>!!(window.Sunna&&Sunna.on);
 const SXI={b:'',g:'_g',s:'_s',sg:'_sg'};
 const vText=(v,sx)=>sx=='s'?(VSN[v[0]]||[v[3]])[0]:sx=='sg'?(VSN[v[0]]||[0,v[4]])[1]:sx=='g'?v[4]:v[3];
 const VK=k=>VO.find(v=>v[0]==k);
-let vidx=hs.vi||{};   // آخر فهرس معروف: {key: time}
-let idxLoaded=false;
-/* IndexedDB صغير للأصوات */
-let dbp=null;
-const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('jannah_voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
-async function iget(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
-async function iput(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
-const vKey=k=>SUN()?((!boy()&&vidx[k+'_sg'])?k+'_sg':k+'_s'):(!boy()&&vidx[k+'_g'])?k+'_g':k;
+/* v43.4 الشيخ: «صوتي مسحه للأبد من التطبيق». لا تسجيلات للمدير بعد الآن: كل الرسائل من audio/v/ فقط،
+   والمسجّل حُذف، ونمسح نسخة التسجيلات القديمة المحفوظة في جهاز الطفل (IndexedDB jannah_voice). */
+if(hs.vi){delete hs.vi;hsave()}
+try{indexedDB.deleteDatabase('jannah_voice')}catch(e){}
 /* v43.2 الشيخ: «كل الرسائل الصوتية بصوت عبدالله (ElevenLabs)، فصحى». ملفات جاهزة في audio/v/ وتُقدَّم على تسجيلات المدير.
    الطفل السني يسمع all_s/all_sg فقط في «إكمال الكتاب»، وبقية الرسائل نفسها للجميع. v43.3: اكتملت كل الرسائل (hifz، ram، eid) بعد اشتراك Starter. */
 const AIV={wel:1,wel_g:1,stage:1,stage_g:1,all:1,all_g:1,all_s:1,all_sg:1,hifz:1,hifz_g:1,ram:1,ram_g:1,eid:1,eid_g:1};
 const aiKey=k=>{const s=SUN()&&k=='all',g=!boy();const c=s?(g?[k+'_sg',k+'_s']:[k+'_s']):(g?[k+'_g',k]:[k]);return c.find(x=>AIV[x])||null};
-const hasV=k=>!!aiKey(k)||!!vidx[vKey(k)];
-async function getAudio(k){const ai=aiKey(k);if(ai)return 'audio/v/'+ai+'.mp3';
-  const id=vKey(k),t=vidx[id];if(!t)return null;
-  const c=await iget(id);if(c&&c.t===t)return c.a;
-  const A=API();if(!A||!A.db||!navigator.onLine)return c?c.a:null;
-  try{const v=(await A.db.ref('voices/'+id).get()).val();if(v&&v.a){await iput(id,{t:v.t||t,a:v.a});return v.a}}catch(e){}
-  return c?c.a:null}
-async function loadIdx(){const A=API();if(!A||!A.db||!A.me)return false;
-  try{vidx=(await A.db.ref('voicesIdx').get()).val()||{};hs.vi=vidx;hsave();idxLoaded=true;prefetch();return true}catch(e){return false}}
-async function prefetch(){for(const v of VO){const id=vKey(v[0]);if(!vidx[id])continue;const c=await iget(id);if(c&&c.t===vidx[id])continue;
-  await getAudio(v[0]);await new Promise(r=>setTimeout(r,1200))}}
+const hasV=k=>!!aiKey(k);
+async function getAudio(k){const ai=aiKey(k);return ai?'audio/v/'+ai+'.mp3':null}
 let cur=null,lastPlay=0;
 /* play(k): يُسمِع الطفل صوت الشيخ لهذه المناسبة (إن كان مسجّلًا). يرجع true إذا بدأ. */
 const RARE={wel:1,all:1,ram:1,eid:1};
@@ -155,7 +142,7 @@ async function play(k,force){if(!VK(k)||!hasV(k))return false;if(!force&&Date.no
   const a=await getAudio(k);if(!a)return false;if(!RARE[k]){hs.vd=dk();hsave()}lastPlay=Date.now();
   if(cur){try{cur.au.pause()}catch(e){}cur.el.remove();cur=null}
   const v=VK(k)||['','🎙️',''],el=document.createElement('div');el.className='hvb';
-  el.innerHTML=`<div class="av">🎙️</div><div><b>🎙️ ${aiKey(k)?B('رسالة لك يا بطل','رسالة لكِ يا بطلة'):'رسالة من الشيخ علاء'}</b><small>${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
+  el.innerHTML=`<div class="av">🎙️</div><div><b>🎙️ ${B('رسالة لك يا بطل','رسالة لكِ يا بطلة')}</b><small>${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
   document.body.appendChild(el);setTimeout(()=>el.classList.add('on'),30);
   const au=new Audio(a);cur={au,el};
   const pp=el.querySelector('.pp'),end=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),450);if(cur&&cur.el===el)cur=null};
@@ -165,69 +152,6 @@ async function play(k,force){if(!VK(k)||!hasV(k))return false;if(!force&&Date.no
   au.onended=()=>{el.classList.remove('pl');setTimeout(end,1200)};
   if(!state.mute)go();else setTimeout(end,12000);
   return true}
-
-/* المسجّل (للمدير فقط) */
-function recorder(){const A=API();if(!A||!A.db){toast('⚠️ تحتاج إنترنت');return}
-  const ov=document.createElement('div');ov.className='hvr';document.body.appendChild(ov);
-  let stream=null,mr=null,chunks=[],blob=null,url='',tStart=0,tick=null,ac=null,an=null,sx='b',curK='',mode='';
-  const stopAll=()=>{clearInterval(tick);try{mr&&mr.state!='inactive'&&mr.stop()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ac&&ac.close()}catch(e){}stream=null;ac=null};
-  const close=()=>{stopAll();ov.remove()};
-  async function list(){stopAll();let ix={};try{ix=(await A.db.ref('voicesIdx').get()).val()||{}}catch(e){}vidx=ix;hs.vi=ix;hsave();
-    const n=VO.filter(v=>ix[v[0]]).length;
-    ov.innerHTML=`<button class="x">✖ رجوع</button><h2>🎙️ صوتي للأطفال</h2>
-     <div class="note">اختر المناسبة، ستظهر لك العبارة مكتوبة، <b>اضغط على المايك مع الاستمرار واقرأها</b>، ثم ارفع إصبعك. تسمعها، وإذا أعجبتك اضغط «احفظ» فتصل لكل الأطفال.<br>تستطيع أن تقول كلامك أنت أيضًا، العبارة للمساعدة فقط. 👦 للأولاد، و👧 للبنات (اختياري: إذا لم تسجّل للبنات يسمعن تسجيل الأولاد).<br>سجّلتَ <b>${arn(n)}</b> من ${arn(VO.length)}.</div>
-     <div class="hmgrid">${VO.map((v,i)=>`<button class="hmt ${ix[v[0]]?'ok':''}" style="${PAL(i)}" data-k="${v[0]}"><span class="e">${v[1]}</span>${v[2]}<span class="st ${ix[v[0]]?'':'no'}">${ix[v[0]]?'✅ مسجّل':'⏺ لم يُسجّل'}${ix[v[0]+'_g']?' · 👧✅':''}${ix[v[0]+'_s']||ix[v[0]+'_sg']?' · 🟢 سنّي✅':''}</span></button>`).join('')}</div>`;
-    ov.querySelector('.x').onclick=close;
-    ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sx='b';one(b.dataset.k)})}
-  function one(k){stopAll();curK=k;blob=null;mode='';const v=VK(k),id=k+SXI[sx],has=!!vidx[id];
-    ov.innerHTML=`<button class="x">› القائمة</button><h2>${v[1]} ${v[2]}</h2>
-     <div class="hmsel"><button data-sx="b" class="${sx=='b'?'on':''}">👦 للأولاد</button><button data-sx="g" class="${sx=='g'?'on':''}">👧 للبنات</button></div>
-     <div class="hmsel"><button data-sx="s" class="${sx=='s'?'on':''}">👦 أولاد أهل السنة</button><button data-sx="sg" class="${sx=='sg'?'on':''}">👧 بنات أهل السنة</button></div>
-     ${sx=='s'||sx=='sg'?'<div class="note" style="margin:4px 0">🟢 هذا التسجيل يسمعه فقط الأطفال الذين اختار أهلهم مذهبًا من مذاهب أهل السنة. وإذا لم تسجّل للبنات يسمعن تسجيل الأولاد.</div>':''}
-     <div class="hvtext">${esc(vText(v,sx))}</div>
-     <button class="hvmic" id="hvMic" aria-label="سجّل">🎤</button>
-     <div class="hvlv"><i id="hvLv"></i></div>
-     <div class="hvst" id="hvSt">${has?'✅ عندك تسجيل محفوظ لهذه المناسبة':'اضغط المايك مع الاستمرار واقرأ العبارة'}</div>
-     <div class="nav" id="hvNav">${has?`<button class="btn sec" id="hvOld">▶️ اسمع المحفوظ</button><button class="btn sec" id="hvDel">🗑️ احذفه</button>`:''}</div>`;
-    ov.querySelector('.x').onclick=list;
-    ov.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{sx=b.dataset.sx;one(k)});
-    const old=$q('#hvOld');if(old)old.onclick=async()=>{old.disabled=true;try{const s=(await A.db.ref('voices/'+id).get()).val();if(s&&s.a)new Audio(s.a).play().catch(()=>{})}catch(e){}old.disabled=false};
-    const del=$q('#hvDel');if(del)del.onclick=()=>{if(!confirm('تحذف هذا التسجيل؟'))return;Promise.all([A.db.ref('voices/'+id).remove(),A.db.ref('voicesIdx/'+id).remove()]).then(()=>{toast('حُذف ✓');delete vidx[id];one(k)}).catch(()=>toast('تعذّر الحذف'))};
-    const mic=$q('#hvMic');let downAt=0;
-    mic.onpointerdown=e=>{e.preventDefault();if(mode=='rec'){if(Date.now()-tStart>500)stop();return}downAt=Date.now();start()};
-    const up=()=>{if(mode!='rec'||!downAt)return;const held=Date.now()-downAt;downAt=0;
-      if(held<600){$q('#hvSt').textContent='🔴 يسجّل الآن… اضغط المايك مرة ثانية حتى توقف';return}stop()};
-    mic.onpointerup=up;mic.onpointercancel=up;mic.oncontextmenu=e=>e.preventDefault()}
-  async function start(){if(mode=='rec')return;mode='rec';chunks=[];
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
-    catch(e){mode='';$q('#hvSt').textContent='⚠️ لم يُسمح بالمايك. اسمح للتطبيق باستعمال الميكروفون ثم جرّب';return}
-    if(mode!='rec'){stopAll();return}
-    const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'];const mt=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
-    try{mr=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){mode='';stopAll();$q('#hvSt').textContent='⚠️ هذا الجهاز لا يدعم التسجيل';return}
-    mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    mr.onstop=()=>{blob=new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'});review()};
-    mr.start(250);tStart=Date.now();$q('#hvMic').classList.add('rec');
-    try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an)}catch(e){an=null}
-    const buf=new Uint8Array(128);
-    tick=setInterval(()=>{const s=(Date.now()-tStart)/1000;const st=$q('#hvSt');if(st&&!/مرة ثانية/.test(st.textContent))st.textContent=`🔴 يسجّل… ${arn(Math.floor(s))} ثانية (ارفع إصبعك عند الانتهاء)`;
-      if(an){an.getByteTimeDomainData(buf);let m=0;for(const x of buf)m=Math.max(m,Math.abs(x-128));const l=$q('#hvLv');if(l)l.style.width=Math.min(100,m*1.6)+'%'}
-      if(s>=25)stop()},100)}
-  function stop(){if(mode!='rec')return;mode='done';clearInterval(tick);const m=$q('#hvMic');if(m)m.classList.remove('rec');
-    if(Date.now()-tStart<1000){stopAll();mode='';$q('#hvSt').textContent='قصير جدًا… اضغط مع الاستمرار وتكلّم';return}
-    try{mr.stop()}catch(e){}try{stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ac&&ac.close()}catch(e){}stream=null;ac=null}
-  function review(){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);const sec=Math.round((Date.now()-tStart)/1000);
-    $q('#hvSt').textContent=`🎧 سجّلت ${arn(sec)} ثانية. اسمعه، ثم احفظه أو أعده`;
-    $q('#hvNav').innerHTML=`<button class="btn sec" id="hvPl">▶️ اسمع</button><button class="btn gold" id="hvSv">✅ احفظ وأرسل للأطفال</button><button class="btn sec" id="hvRe">🔁 أعد</button>`;
-    let au=null;$q('#hvPl').onclick=()=>{if(au)au.pause();au=new Audio(url);au.play().catch(()=>{})};
-    $q('#hvRe').onclick=()=>{if(au)au.pause();one(curK)};
-    $q('#hvSv').onclick=()=>{if(au)au.pause();const b=$q('#hvSv');b.disabled=true;b.textContent='⏳ يُرسل…';
-      const fr=new FileReader();fr.onload=async()=>{const a=fr.result,id=curK+SXI[sx],t=Date.now();
-        if(a.length>240000){b.disabled=false;b.textContent='✅ احفظ وأرسل للأطفال';$q('#hvSt').textContent='⚠️ التسجيل طويل، اجعله أقصر';return}
-        try{await A.db.ref('voices/'+id).set({a,t});await A.db.ref('voicesIdx/'+id).set(t);vidx[id]=t;hs.vi=vidx;hsave();await iput(id,{t,a});
-          toast('✅ حُفظ صوتك ووصل للأطفال');list()}
-        catch(e){b.disabled=false;b.textContent='✅ احفظ وأرسل للأطفال';$q('#hvSt').textContent='⚠️ تعذّر الحفظ. هل نشرت القواعد الجديدة في Firebase؟'}};
-      fr.readAsDataURL(blob)}}
-  list()}
 
 /* =====================================================================
    ٢) 📜 الشهادات
@@ -564,7 +488,6 @@ function greet(){if(!hs.nw||hs.vwel||!hasV('wel')||!document.body.classList.cont
 
 let ticks=0;
 function loop(){ticks++;try{
-  if(!idxLoaded&&ticks%2==0&&navigator.onLine)loadIdx();
   if(ticks==2)certCheck();
   if(ticks>=2&&ticks%2==0){cardCheck();bdayCheck()}
   if(ticks>=2)greet();
@@ -576,6 +499,6 @@ function loop(){ticks++;try{
 function init(){hookGrow();hookModal();hookProfile();hookMore();homeBits();bdayCheck();setInterval(loop,5000)}
 if(document.readyState=='complete')setTimeout(init,300);else addEventListener('load',()=>setTimeout(init,300));
 
-const H={play,recorder,openCerts,showCert,certs,openCards,openRam,parentTask,reminder,openClass,bdayPick,debugHij:null,_hs:()=>hs,_reload:loadIdx,VO};
+const H={play,openCerts,showCert,certs,openCards,openRam,parentTask,reminder,openClass,bdayPick,debugHij:null,_hs:()=>hs,VO};
 window.Hamas=H;
 })();
