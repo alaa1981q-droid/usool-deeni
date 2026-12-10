@@ -2443,7 +2443,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     {let sw=0,sz=0;const cnt=(x,z,wt)=>{if(Math.abs(Math.abs(z)-4.6)>1.3)return;const ax=Math.abs(x);if(ax>=3.4)return;if(wt)sw++;else if(ax<2.16)sz++};
       walkers.forEach(w=>{if(w.P.visible)cnt(w.P.position.x,w.P.position.z,w.sigW||w.pause>0)});
       peds.forEach(P=>{const u=P.userData.u;if(P.visible&&u&&!u.off)cnt(P.position.x,P.position.z,u.look>0)});
-      if(o.kid&&o.kidOn)cnt(o.kid.x,o.kid.z,0);
+      if(o.kid&&o.kidOn){cnt(o.kid.x,o.kid.z,0);/* (v43.7) الشيخ: «الطفل يعلق بعمود الإشارة ويطوّل» — كان ينتظر الضوء الأخضر للمشاة حتى ١٣ ثانية. الطفل المنتظر يُحسب كزحام: ينتهي أخضر السيارات بعد ٣ ثوانٍ */if(o.kidWait&&Math.abs(Math.abs(o.kid.z)-4.6)<1.3&&Math.abs(o.kid.x)<3.4)sw+=4}
       try{sigTick(dt,sw,sz,jumuaNow()==='go')}catch(e){}}
     // الساحة والحارس
     Object.values(sellers).forEach((P,i)=>{P.visible=day&&!o.sleep;P.rotation.y=-Math.PI/2+Math.sin(t*.3+i*2)*.12;P.userData.hyT=Math.sin(t*.45+i*2)*.6;P.position.y=Math.abs(Math.sin(t*.9+i))*.02});
@@ -4026,7 +4026,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     const L=kid.userData;
     if(L.head){L.head.rotation.y+=((L.hyT||0)-L.head.rotation.y)*Math.min(1,dt*5);L.hyT=0}
     if(path.length&&lookT>0){// 🚸 يقف عند حافة الرصيف وينظر يمينًا ويسارًا قبل العبور
-      kNo=0;kAcc=.35;lookT-=dt;if(lookT<=0&&nearZeb(kid.position.x,kid.position.z)&&!pedGo()){lookT=.3;if(!kid.userData.sw){kid.userData.sw=1;life.say(kid,'🚦 أنتظر الضوء الأخضر',3,2.4)}}else if(lookT<=0)kid.userData.sw=0;const [nx,nz]=path[0];{let da=Math.atan2(nx-kid.position.x,nz-kid.position.z)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=Math.max(-5*dt,Math.min(5*dt,da*Math.min(1,dt*6)))}L.lph=(L.lph||0)+dt*2.6;L.hyT=Math.sin(L.lph)*.95;
+      kNo=0;kAcc=.35;lookT-=dt;if(lookT<=0&&nearZeb(kid.position.x,kid.position.z)&&!pedGo()){lookT=.3;/* (v43.7) الكلام يبقى ظاهرًا طول الانتظار حتى يفهم الطفل أنه ينتظر لا عالق */if(!kid.userData.sw||t-kid.userData.sw>8.4){kid.userData.sw=t;life.say(kid,'🚦 أنتظر الضوء الأخضر',3,2.4)}}else if(lookT<=0)kid.userData.sw=0;const [nx,nz]=path[0];{let da=Math.atan2(nx-kid.position.x,nz-kid.position.z)-kid.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));kid.rotation.y+=Math.max(-5*dt,Math.min(5*dt,da*Math.min(1,dt*6)))}L.lph=(L.lph||0)+dt*2.6;L.hyT=Math.sin(L.lph)*.95;
       L.legs.forEach(l=>l.rotation.x*=.7);L.arms.forEach(a=>a.rotation.x*=.7);kid.position.y=0;still=0}
     else if(path.length){kAcc=Math.min(1,kAcc+dt*1.8);const [tx,tz,lk]=path[0],dx=tx-kid.position.x,dz=tz-kid.position.z,d=Math.hypot(dx,dz),sp=kidSp*dt*(fast&&!escort&&!fallEsc&&!carry?1.9:1)*kAcc*(path.length===1?Math.max(.45,Math.min(1,d/1.1)):1)*(d>1e-4?spF(kid.position.x,dx/d,dz/d):1);
       if(d<=sp){kid.position.x=tx;kid.position.z=tz;path.shift();if(lk&&path.length)lookT=fast?.9:1.6;if(!path.length)fast=0;if(!path.length&&onArrive){const f=onArrive;onArrive=null;setTimeout(f,150)}}
