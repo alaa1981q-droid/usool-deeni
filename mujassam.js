@@ -1869,7 +1869,7 @@ function rainyDay(){const d=new Date(),k=d.getFullYear()*372+d.getMonth()*31+d.g
 function rainNow(){const d=window.City3D&&City3D.debugRain;if(d!=null)return !!d;const w=wxNow();if(w)return wRainy(w);const h=hourNow();return rainyDay()&&h>=7&&h<15}
 function rainbowNow(){const d=window.City3D&&City3D.debugRainbow;if(d!=null)return !!d;const h=hourNow(),w=wxNow();if(w)return !wRainy(w)&&!wSnowy(w)&&w.past>.2&&w.cc<85&&h>=7&&h<17.5;return rainyDay()&&h>=15&&h<16.5}
 // رمضان (الشهر ٩) والعيدان (١–٣ شوال، ١٠–١٣ ذو الحجة) بالتقويم الهجري (أم القرى) — قد يختلف يومًا عن الرؤية المحلية
-let HJF=null,HJK=-1,HJP=null;function hjParts(){const k=Math.floor(Date.now()/6e4);if(k!==HJK){HJF=HJF||new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});HJP=HJF.formatToParts(new Date());HJK=k}return HJP} // (v21.5) منسّق واحد ونتيجة كل دقيقة
+let HJF=null,HJK=-1,HJP=null;function hjParts(){const k=Math.floor(Date.now()/6e4);if(k!==HJK){HJF=HJF||new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});HJP=HJF.formatToParts(window.Hijri?Hijri.now():new Date());HJK=k}return HJP} // (v21.5) منسّق واحد ونتيجة كل دقيقة
 function festNow(){const d=window.City3D&&City3D.debugFest;if(d!=null)return d||null;try{const p=hjParts(),m=+p.find(x=>x.type==="month").value,dd=+p.find(x=>x.type==="day").value;
   if(m===9)return "ramadan";if(m===10&&dd<=3||m===12&&dd>=10&&dd<=13)return "eid"}catch(e){}return null}
 // (v14.6) طلب الشيخ: زينة المناسبات الدينية المعروفة. sad = سواد ورايات سود (محرّم…)، joy = أضواء وأعلام وفرح.
@@ -1953,7 +1953,7 @@ const footHol=()=>{try{return !!parkWhy()}catch(e){return false}};
 function footNow(){const h=hourNow(),M=maghribH()-.15;if(rainNow())return false;return footHol()?(h>=8.5&&h<M):(h>=13.5&&h<M)} // (v16.5) الشيخ وجد الملعب فارغًا ظهر يوم عطلة: في العطل يلعبون من ٨:٣٠ صباحًا حتى المغرب بلا انقطاع، وفي باقي الأيام بعد المدرسة ١:٣٠ حتى المغرب
 // (v15.4) طلب الشيخ: 🎡 مدينة الألعاب يحضرها الأطفال الجمعة والسبت، والعطل (الصيفية ١٥ حزيران–آخر آب، ونصف السنة ٢٠ ك٢–٥ شباط)، والعيدين والمناسبات السعيدة.
 // مغلقة في أيام الحزن (محرّم…). تعمل من ٩ صباحًا حتى ٩ مساءً، ولا تعمل وقت المطر.
-function parkWhy(){const d=window.City3D&&City3D.debugPark;if(d!=null)return d?'🎉 يوم عطلة':null;const o=occNow();if(o&&o.k==='sad')return null;if(festNow()==='eid')return '🎉 اليوم عيد';if(o&&o.k==='joy')return o.t;
+function parkWhy(){const d=window.City3D&&City3D.debugPark;if(d!=null)return d?'🎉 يوم عطلة':null;const o=occNow();if(o&&o.k==='sad')return null;if(festNow()==='eid')return '🎉 اليوم عيد';if(o&&o.k==='joy')return o.t;const nh=natNow();if(nh)return nh.t;
   const w=wDay();if(w===5)return '🕌 اليوم الجمعة';if(w===6)return '🌞 اليوم السبت';const n=new Date(),m=n.getMonth(),dd=n.getDate();
   if(m===5&&dd>=15||m===6||m===7)return '☀️ العطلة الصيفية';if(m===0&&dd>=20||m===1&&dd<=5)return '📚 عطلة نصف السنة';return null}
 // (v16.9) الحنفية التي تخرّ (يوم بعد يوم تقريبًا)، ومائدة الإفطار في رمضان قبل المغرب، وحلقة القرآن بعد المغرب، وسؤال شيخ المكتبة من الكتاب
@@ -1963,13 +1963,15 @@ function halaqaNow(){const d=window.City3D&&City3D.debugHalaqa;if(d!=null)return
 function qDay(){try{const L=QBANK.filter(q=>q.t==='mcq'&&q.o&&q.o.length>1||q.t==='tf');return L.length?L[seed()%L.length]:null}catch(e){return null}}
 function parkOpen(){const h=hourNow();return !!parkWhy()&&h>=9&&h<21&&!rainNow()&&!sleepNow()}
 // (v18.0) طلب الشيخ: «الطفل يداوم في المدرسة مثل الطلاب من ٨ إلى ١٢» — أيام الدوام = ليست عطلة (parkWhy)
-function schoolDay(){const d=window.City3D&&City3D.debugSchool;if(d!=null)return !!d;return parkWhy()==null}
+// (v42.0) عطلة وطنية لدولة الطفل (watani.js): لا دوام حتى لو صادفت يوم حزن
+function natNow(){try{return window.Watani?Watani.today():null}catch(e){return null}}
+function schoolDay(){const d=window.City3D&&City3D.debugSchool;if(d!=null)return !!d;return parkWhy()==null&&!natNow()}
 function schoolNow(){const h=hourNow();return schoolDay()&&h>=7.75&&h<12}
 // (v27.9) الشيخ: مشوار «أوصل صديقك إلى المدرسة» صباحًا قبل الدوام فقط (٦:٣٠–٨:١٥)، و«🎒 مدرستي» بالسيارة من ٦:٣٠ حتى نهاية الدوام ١٢
 function schoolGo(){const h=hourNow();return schoolDay()&&h>=6.5&&h<8.25}
 function schoolTrip(){const h=hourNow();return schoolDay()&&h>=6.5&&h<12}
 function wDay(){const d=window.City3D&&City3D.debugWd;return d!=null?d:new Date().getDay()}
-function rushNow(){const h=hourNow();return wDay()<5&&(h>=7.5&&h<8.5||h>=11.75&&h<12.75)}
+function rushNow(){const h=hourNow();return schoolDay()&&(h>=7.5&&h<8.5||h>=11.75&&h<12.75)}
 function sleepNow(){const h=hourNow();let f=5;try{const d=new Date(+Adhan.times(new Date()).fajr);const x=d.getHours()+d.getMinutes()/60;if(x>3&&x<7)f=x}catch(e){}return h>=0&&h<f}
 // (v33.3) 🛡️ «الحارس»: صناديق البنايات الصلبة في شبكة خلايا (٤×٤) تُبنى مرة واحدة بعد فتح المدينة (لا داخل الإطار)،
 // والفحص لكل شخص ماشٍ = خلية واحدة + صندوق أو اثنان ⇒ كلفة ضئيلة جدًّا. لا يمنع من يقصد الباب (وجهته عند البناية).
@@ -2426,7 +2428,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // الساحة والحارس
     Object.values(sellers).forEach((P,i)=>{P.visible=day&&!o.sleep;P.rotation.y=-Math.PI/2+Math.sin(t*.3+i*2)*.12;P.userData.hyT=Math.sin(t*.45+i*2)*.6;P.position.y=Math.abs(Math.sin(t*.9+i))*.02});
     // (v14.3) طلب الشيخ: الطلاب في ساحة المدرسة فقط وقت الدوام (٨ صباحًا – ١٢:٤٥ ظهرًا) من الأحد إلى الخميس؛ الجمعة والسبت المدرسة فارغة
-    const dawam=day&&wDay()<5&&h>=7.75&&h<12.75,road=day&&wDay()<5&&h>=7.4&&h<13.2;
+    const sd=schoolDay(),dawam=day&&sd&&h>=7.75&&h<12.75,road=day&&sd&&h>=7.4&&h<13.2; // (v42.0) طلاب المدرسة والباص فقط في أيام الدوام (لا عطل وطنية ولا صيفية)
     // (v16.1) الطلاب لا يختفون فجأة: كل طالب يدخل من بوابة الساحة صباحًا (واحدًا بعد واحد) ويخرج منها قبل الانصراف
     yard.forEach((p,i)=>{const u=p.userData,inW=dawam&&h>=7.75+i*.03&&h<12.25+i*.05,GT=[-4.7,-17.6];
       if(!u.ini){u.ini=1;if(!inW)p.visible=false;else setOp(p,1);u.fi=inW?1:0}
@@ -2444,7 +2446,7 @@ function makeLife(night){const T=THREE,g=new T.Group(),M=c=>new T.MeshStandardMa
     // الباص والسيارات: صباحًا يجلبون الطلاب، وظهرًا يأخذونهم
     // (v13.5) يأتون من بعيد (z=150) ويذهبون بعيدًا (z=-150)؛ إذا انتهى الوقت أثناء الطريق يكملون حتى الأفق، ولا يظهرون فجأة في منتصف الطريق
     // (v14.1) طلب الشيخ: الباص يجلب الطلاب الساعة ٨ صباحًا، ويأخذهم الساعة ١٢ ظهرًا
-    const fri=wDay()>=5,phase=fri?'':day&&h>=7.75&&h<8.5?'arrive':day&&h>=12&&h<12.75?'leave':'',rush=day&&rushNow();const P=110,away=c=>{if(c.v.visible){c.v.position.z-=12*dt;if(c.v.position.z<-580)c.v.visible=false}};
+    const fri=!schoolDay(),phase=fri?'':day&&h>=7.75&&h<8.5?'arrive':day&&h>=12&&h<12.75?'leave':'',rush=day&&rushNow();const P=110,away=c=>{if(c.v.visible){c.v.position.z-=12*dt;if(c.v.position.z<-580)c.v.visible=false}};
     cars.forEach(c=>{const cyc=Math.floor(((t/3)+c.off)/P);if(!phase){c.skip=cyc;away(c);return}if(c.skip===cyc){away(c);return}
       const ct=((t/3)+c.off)%P,sp=12,t1=(560-c.stop)/sp,t2=t1+5,t3=t2+(c.stop+560)/sp;
       c.v.position.x=-1;if(ct<t1){c.v.visible=true;c.v.position.z=560-ct*sp}else if(ct<t2){c.v.position.z=c.stop;
@@ -2964,7 +2966,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     // (v11.8) 🎒 مدرستي: الذهاب للمدرسة مرة في اليوم 💎5، ثم دعوة لدرس حقيقي من الكتاب
     mySchool(){if(inSchool){schoolCard();return}const h=hourNow();
       {const L=[['📚 دروس الكتاب',()=>closeTo(()=>{const b=document.getElementById('wjDurBtn');b&&b.click()})],['حسنًا',null,'sec']];
-       card(!schoolDay()?`🎒 اليوم عطلة، لا دوام في المدرسة 🌞<br><small>الدوام في أيام الدراسة من ٨ صباحًا إلى ١٢ ظهرًا · ${B('تعلّم','تعلّمي')} درسًا من البيت 📚</small>`
+       card(!schoolDay()?`🎒 اليوم عطلة، لا دوام في المدرسة 🌞${(()=>{const w=natNow()||{t:parkWhy()};return w&&w.t?'<br><b>'+w.t+'</b>':''})()}<br><small>الدوام في أيام الدراسة من ٨ صباحًا إلى ١٢ ظهرًا · ${B('تعلّم','تعلّمي')} درسًا من البيت 📚</small>`
          :h<7.75?`🎒 الدوام يبدأ الساعة ٨ صباحًا 🔔<br><small>${B('ستذهب','ستذهبين')} إلى المدرسة وحدك حين يحين الوقت</small>`
          :`🎒 انتهى دوام اليوم 🔔<br><small>الدوام غدًا من ٨ صباحًا إلى ١٢ ظهرًا إن شاء الله · ${B('راجع','راجعي')} درسك الآن 📚</small>`,L);return}
       const D=day();go(door('sc'),()=>{
@@ -4150,7 +4152,7 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
     m.querySelector('[data-c]').onclick=e=>{const b=e.currentTarget;const done=()=>{b.textContent='✓ نُسخ'};try{navigator.clipboard.writeText(txt).then(done,()=>{prompt('انسخ التقرير:',txt)})}catch(er){prompt('انسخ التقرير:',txt)}};
     try{console.log(txt)}catch(e){}}
   const B2=s=>s;go();return true}
-window.City3D={open,refresh,oldHouse,goTo,adminVisit,check:selfCheck,heroVisit,shkReload:()=>shkLoad(1),shkGo,shkOK:()=>!!(SHK_D.st&&SHK_D.st.u),occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),
+window.City3D={open,refresh,oldHouse,goTo,adminVisit,check:selfCheck,heroVisit,shkReload:()=>shkLoad(1),shkGo,shkOK:()=>!!(SHK_D.st&&SHK_D.st.u),occ:()=>occNow(),fest:()=>festNow(),occList:()=>occL(),_sch:()=>[schoolDay(),parkWhy()],
   // (v34.1) واجبات المدينة لسعادة اليوم: [المنجز، الكلّ] للأشجار العطشى والنفايات
   _carB:()=>CARB&&CARB(),
   chores(){const D=day(),t=[...new Set(thirsty())],l=[...new Set(litter())];return {t:[t.filter(k=>D.tr[k]).length,t.length],l:[l.filter(k=>D.lt[k]).length,l.length]}}};

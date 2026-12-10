@@ -33,7 +33,7 @@ function toast(html,onTap){const d=document.createElement('button');d.className=
 /* ---------- 🌙 التاريخ الهجري ---------- */
 let hjF=null,hjK=-1,hjV=null; // (v21.5) المنسّق يُصنع مرّة واحدة والنتيجة تُحفظ دقيقة (كان يُصنع في كل نداء، ثقيل على التلفونات البسيطة)
 function hij(t=Date.now()){if(H.debugHij)return H.debugHij;const k=Math.floor(t/6e4);if(k===hjK)return hjV;
-  try{hjF=hjF||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});const p=hjF.formatToParts(new Date(t));
+  try{hjF=hjF||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});const p=hjF.formatToParts(window.Hijri?Hijri.date(t):new Date(t));
     const g=k=>parseInt((p.find(x=>x.type==k)||{}).value,10);hjV={d:g('day'),m:g('month'),y:g('year')}}catch(e){hjV=null}hjK=k;return hjV}
 
 const css=document.createElement('style');
@@ -267,7 +267,7 @@ async function drawCert(c){const W=1400,H=990,cv=document.createElement('canvas'
   words.forEach(w=>{const t=ln?ln+' '+w:w;if(x.measureText(t).width>W-280){lines.push(ln);ln=w}else ln=t});if(ln)lines.push(ln);
   lines.slice(0,3).forEach((l,i)=>x.fillText(l,W/2,620+i*60));
   x.fillStyle='#5a6b62';x.font='700 32px Tajawal, sans-serif';x.fillText(`${B('بارك الله فيه','بارك الله فيها')}، وجعله من أهل العلم والعمل الصالح`.replace('وجعله',B('وجعله','وجعلها')),W/2,735);
-  let hd='',gd='';try{hd=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
+  let hd='',gd='';try{hd=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(window.Hijri?Hijri.now():new Date())}catch(e){}
   try{gd=new Intl.DateTimeFormat('ar-IQ',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
   x.textAlign='right';x.fillStyle='#14794f';x.font='700 26px Tajawal, sans-serif';x.fillText(hd,W-140,850);x.fillStyle='#5a6b62';x.fillText(gd,W-140,885);
   // الختم والتوقيع

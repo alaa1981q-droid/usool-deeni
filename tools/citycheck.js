@@ -40,7 +40,7 @@ const CASES=[['سبت ١٠ صباحًا (عطلة، مدينة الألعاب)',
       const C=[];for(let x=b[0];x<=b[1];x+=1)C.push([x,b[2]-1],[x,b[3]+1]);for(let z=b[2];z<=b[3];z+=1)C.push([b[0]-1,z],[b[1]+1,z]);
       const ok=C.filter(c=>!B(c[0],c[1])).sort((p,q)=>Math.hypot(p[0]+2.5,p[1])-Math.hypot(q[0]+2.5,q[1])).slice(0,40).some(c=>City3D._reach([-2.5,0],c));
       if(!ok)addBad.push(`لا طريق يوصل إلى «${n}» (صندوقها ${b.slice(0,4).join(',')})`)});
-    return {OB:City3D._st().OB,pal:City3D._pal(),treeBad,addBad}});
+    const lv=(window.Madina&&Madina.st&&Madina.st.lv)||{};return {OB:City3D._st().OB.filter(b=>!(/^[mkqs]$/.test(String(b[4]))&&!lv[b[4]])),pal:City3D._pal(),treeBad,addBad}}); // (v42.0) قطعة أرض فارغة (مستوى ٠) ليست بناية صلبة: المربعات تقول إنها مفتوحة
   if(info.addBad.length){total+=info.addBad.length;info.addBad.forEach(l=>console.log('  ✗ 🧱 '+l))}else console.log('  🧱 فحص الإضافات: الرصيفان مفتوحان وكل البنايات يُوصَل إليها');
   if(info.treeBad.length){total+=info.treeBad.length;info.treeBad.forEach(l=>console.log('  ✗ '+l))}
   await p.waitForTimeout(SEC*1000);
