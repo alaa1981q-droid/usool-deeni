@@ -35,7 +35,8 @@ const css=document.createElement('style');css.textContent=`
 /* (v37.0) طلب الشيخ: «الواجهة طويلة» → نصغّر الفراغات والصور، والكتابة بحجمها */
 #home .hero.kid{padding-top:6px!important;padding-bottom:12px!important}#home #heroArt svg{max-height:40px}#home .hero h1{font-size:27px;margin:2px 0 4px}#home .hero .jmocc{margin:2px auto 2px!important}
 #home #mdhNote.sm{padding:5px 11px!important;gap:8px}#home #mdhNote.sm .e{font-size:22px}#home #mdhNote.sm b{line-height:1.45}#home #mdhNote.sm small{line-height:1.4}
-#home #openBayt .bt3s,#home #openBayt #baytLine{display:none!important}#home #openBayt .cup{width:54px!important;height:54px!important}#home #openBayt .cup svg{width:54px!important;height:54px!important}#home #openBayt .bt3d{margin-top:4px!important}
+#home #openBayt .bt3s,#home #openBayt #baytLine{display:none!important}#home #openBayt .cup{width:96px!important;height:96px!important;flex:0 0 96px!important}#home #openBayt .cup svg{width:96px!important;height:96px!important}#home #openBayt .bt3d{display:none!important} /* (v42.7) الشيخ: «بيتي في الجنة» بلا «المجسّمة»، والبيت أكبر والكتابة أوضح */
+#home #openBayt b{font-size:30px!important;line-height:1.3!important}#home #openBayt{align-items:center!important}
 #home #gSearch{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important;height:auto!important;border-radius:14px!important}#home #gSearch small{display:none!important}#home #gSearch span{font-size:19px!important;line-height:1.3!important}#home #gSearch b{font-size:14.5px!important;line-height:1.3!important} /* (v42.3) البحث أنحف وعلى طول الصفحة */
 #home #slLine{display:none!important}
 #home #openHifz small,#home #openAsma small{display:none!important}

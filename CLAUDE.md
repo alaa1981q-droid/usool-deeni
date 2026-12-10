@@ -443,3 +443,6 @@ Owner (2 screenshots): «الخط المزدوج مستمر = ممنوع الع�
 
 ## v42.6 (2026-12-10) — جزرة وسطية بدل الخطوط
 Owner (screenshot of v42.5): «ماكو بالعالم خطوط مقطّعة بين ٤ سايدات… لازم جزرة (رصيف بالنص) مجسّمة، فتحة بيها، وعلامة مرورية دائرية بيها علامة الاستدارة». mujassam.js: the centre double line + dashed openings + sidewalk signs are REMOVED; a raised median (`MW`=.32 half width, height .17, concrete top, black/white curb blocks InstancedMesh within |z|<320) runs the whole road, open only at the intersections (|z| 1.2…`MBR` 8.2, so left turns from/to side roads pass) and at the U-turn openings `UTZ` (±`UTH` 3.6). At each median nose before an opening: pole + ROUND blue traffic sign with a white U-turn arrow (`uSM()` cached canvas, CircleGeometry, grey back), facing the approaching traffic. Car test (car.js now also flags the car's footprint |X|<MW+.5 over the median outside openings): 28 trips kid + admin city → 0 hits, all arrive. citycheck 0.
+
+## v42.7 (2026-12-10)
+Owner screenshot: «بيتي في الجنة» without «🏙️ مدينتي المجسّمة · ادخل الآن» (the green pill `.bt3d` is hidden on home), title clearer (30px) and the house picture bigger (96px, was 54). mahami.js CSS only.
