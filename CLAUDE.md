@@ -468,3 +468,10 @@ Owner subscribed to ElevenLabs Starter (monthly). Generated the 5 missing clips 
 
 ## v43.4 (2026-12-10) — حذف صوت الشيخ نهائيًا
 Owner: «صوتي مسحه للابد من التطبيق». Removed the admin recorder (hamas.js `recorder`, idara.js button «🎙️ صوتي للأطفال» `#tVoice`), the Firebase recordings fallback (`voicesIdx`/`voices/<key>`, `loadIdx`, `prefetch`, IndexedDB cache); kids' devices now run `indexedDB.deleteDatabase('jannah_voice')` and drop `hs.vi`. Voice messages = only the ready clips in `audio/v/` (`AIV`). Do NOT bring back recording in his voice. NOTE: `voices/` in Firebase also holds non-voice data (st, hk, yt, hj) — never delete the whole node.
+
+## How to edit/delete Firebase data (worked 2026-12-10)
+The owner's Chrome is signed in to the Firebase console (project `usool-deeni`); the app page there is NOT admin, so app writes fail — use the console instead.
+1. Open `https://console.firebase.google.com/project/usool-deeni/database/usool-deeni-default-rtdb/data/~2F<path>` (`/` → `~2F`, e.g. `~2Fvoices~2Fahl`), wait ~5 s.
+2. In page JS: click the first `button[aria-label="Remove this node"]` (the node at that path) → dialog shows «Data location /<path>» → check it matches → click «Delete» (no browser alert). One navigate+JS per key, batched.
+3. Verify by opening the parent and listing children. The «⋮» menu has no delete.
+Used to delete the owner's 26 voice recordings (`voices/<key>` + whole `voicesIdx`). `voices/` still holds st, hk, yt (+hj) — never delete the whole node. Always confirm permanent deletes with the owner.
