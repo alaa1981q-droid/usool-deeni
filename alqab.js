@@ -493,6 +493,9 @@ function pointsToast(d,s){const old=document.getElementById('ptToast');if(old)ol
   t.onclick=()=>{t.remove();openProfile()};document.body.appendChild(t);
   try{[880,1175,1568].forEach((q,i)=>tone(q,.1,'sine',.09,i*.07))}catch(e){}
   setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),500)},3200)}
+// (v44.2) نافذة واحدة في كل مرة: لا تظهر نافذة الجوائز تحت إصبع الطفل بعد لمسة مباشرة (إلا إذا كانت نتيجة لمسته على «الحمد لله»)
+let lastTap=0,tapOK=false;document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#celebOk')))return;tapOK=true;clearTimeout(soonT);soonT=setTimeout(check,350)});
 function check(){if(!window.Deco){clearTimeout(soonT);soonT=setTimeout(check,1500);return}
   const s=snap(),a=A();
   if(!a.seen){a.seen={L:s.L,tiers:s.tiers,titles:s.titles,tt:(autoTitle(s)||{}).id||''};Aamal.save()}
@@ -512,7 +515,8 @@ function check(){if(!window.Deco){clearTimeout(soonT);soonT=setTimeout(check,150
   gifts.forEach(g=>rows.push(`<div class="row"><span>${g.e}</span>جائزة لبيتك: ${g.name} 🏡</div>`));
   const up=s.L>seen.L;
   if(!up&&!rows.length){a.seen={L:s.L,tiers:s.tiers,titles:s.titles,tt:(autoTitle(s)||{}).id||''};Aamal.save();publish();return}
-  if(busy()){pending=true;clearTimeout(soonT);soonT=setTimeout(check,3000);return}
+  if(busy()){pending=true;tapOK=false;clearTimeout(soonT);soonT=setTimeout(check,3000);return}
+  if(!tapOK&&Date.now()-lastTap<1500){pending=true;clearTimeout(soonT);soonT=setTimeout(check,1600);return}tapOK=false;
   gids.forEach(id=>{try{Deco.grant(id)}catch(e){}});
   const seenL=seen.L;pending=false;a.seen={L:s.L,tiers:s.tiers,titles:s.titles,tt:(autoTitle(s)||{}).id||''};Aamal.save();publish();
   let gotJ=0;if(up&&seenL>0){for(let L=seenL+1;L<=Math.min(s.L,seenL+5);L++)gotJ+=lvPrize(L);try{if(gotJ&&window.Deco)Deco.addJ(gotJ)}catch(e){}}
