@@ -132,8 +132,13 @@ const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('jann
 async function iget(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
 async function iput(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
 const vKey=k=>SUN()?((!boy()&&vidx[k+'_sg'])?k+'_sg':k+'_s'):(!boy()&&vidx[k+'_g'])?k+'_g':k;
-const hasV=k=>!!vidx[vKey(k)];
-async function getAudio(k){const id=vKey(k),t=vidx[id];if(!t)return null;
+/* v43.2 الشيخ: «كل الرسائل الصوتية بصوت عبدالله (ElevenLabs)، فصحى». ملفات جاهزة في audio/v/ وتُقدَّم على تسجيلات المدير.
+   الطفل السني يسمع all_s/all_sg فقط في «إكمال الكتاب»، وبقية الرسائل نفسها للجميع. الناقص: hifz (ولد)، ram، eid → يرجع لتسجيل المدير إن وُجد. */
+const AIV={wel:1,wel_g:1,stage:1,stage_g:1,all:1,all_g:1,all_s:1,all_sg:1,hifz_g:1};
+const aiKey=k=>{const s=SUN()&&k=='all',g=!boy();const c=s?(g?[k+'_sg',k+'_s']:[k+'_s']):(g?[k+'_g',k]:[k]);return c.find(x=>AIV[x])||null};
+const hasV=k=>!!aiKey(k)||!!vidx[vKey(k)];
+async function getAudio(k){const ai=aiKey(k);if(ai)return 'audio/v/'+ai+'.mp3';
+  const id=vKey(k),t=vidx[id];if(!t)return null;
   const c=await iget(id);if(c&&c.t===t)return c.a;
   const A=API();if(!A||!A.db||!navigator.onLine)return c?c.a:null;
   try{const v=(await A.db.ref('voices/'+id).get()).val();if(v&&v.a){await iput(id,{t:v.t||t,a:v.a});return v.a}}catch(e){}
@@ -150,7 +155,7 @@ async function play(k,force){if(!VK(k)||!hasV(k))return false;if(!force&&Date.no
   const a=await getAudio(k);if(!a)return false;if(!RARE[k]){hs.vd=dk();hsave()}lastPlay=Date.now();
   if(cur){try{cur.au.pause()}catch(e){}cur.el.remove();cur=null}
   const v=VK(k)||['','🎙️',''],el=document.createElement('div');el.className='hvb';
-  el.innerHTML=`<div class="av">🎙️</div><div><b>🎙️ رسالة من الشيخ علاء</b><small>${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
+  el.innerHTML=`<div class="av">🎙️</div><div><b>🎙️ ${aiKey(k)?B('رسالة لك يا بطل','رسالة لكِ يا بطلة'):'رسالة من الشيخ علاء'}</b><small>${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
   document.body.appendChild(el);setTimeout(()=>el.classList.add('on'),30);
   const au=new Audio(a);cur={au,el};
   const pp=el.querySelector('.pp'),end=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),450);if(cur&&cur.el===el)cur=null};
