@@ -133,6 +133,24 @@ moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjFr"><span c
   <button class="bookcard" id="wjHow"><span class="cup">❓</span><span><b>كيف ألعب؟</b><small>شرح سريع للتطبيق</small></span><span class="go">‹</span></button>
   <button class="bookcard" id="wjPar" style="border-color:#3aa0d8;box-shadow:0 5px 0 #8cc9ee"><span class="cup">👨‍👩‍👧</span><span><b>للأهل</b><small>تقرير طفلكم، المهمّات، الإعدادات · بمسألة حسابية</small></span><span class="go">‹</span></button>
   <button class="bookcard wide" id="wjFb"><span class="cup">📬</span><span><b>راسل الإدارة</b><small>مشكلة أو اقتراح · رسالة واحدة كل أسبوع</small></span><span class="go">‹</span></button>`);
+/* v44.7 (طلب الشيخ: «الواجهة تترتب أكثر أو تختصر»): ترتيب الرئيسية بـ order (الـ#home شبكة)، العنوان أصغر، وزر التثبيت في «المزيد» */
+{const st=document.createElement('style');st.textContent=`#home>*{order:6}#home>.hero{order:0}#home>#openBayt{order:1}#home>#mdhNote{order:3}#home>#homeSocial{order:2;grid-column:1/-1}#home #homeSocial>#hProf{order:2}#home>#stats{order:2}
+#home>#mhCard,#home>#openWird{order:3}#home>#gSearch{order:5}#home>#wjMoreBtn{order:7}#home>#instCard{order:8}
+#home>#footer-links,#home>#verLine,#home>#cpLine{order:9}
+html body #home #openBayt{padding-top:6px!important;padding-bottom:6px!important}html body #home #openBayt .cup,html body #home #openBayt .cup svg{width:60px!important;height:60px!important;flex:0 0 60px!important}html body #home #openBayt b{font-size:22px!important}
+html body #home #openBayt,html body #home #hProf,html body #home #mdhNote{box-sizing:border-box!important;height:84px!important;min-height:84px!important;border-radius:22px!important;border-width:2.5px!important;padding-top:6px!important;padding-bottom:6px!important;overflow:hidden;margin:0 0 2px!important}
+html body #home #mdhNote b{font-size:16px!important}html body #home #mdhNote small{font-size:12.5px!important;line-height:1.4!important}html body #home #mdhNote .e{font-size:34px!important}
+html body #home #wjDurBtn,html body #home #openSalah{padding:5px 6px!important;gap:2px!important}
+html body #home #wjDurBtn .cup,html body #home #openSalah .cup,html body #home #wjDurBtn .cup svg,html body #home #openSalah .cup svg{width:28px!important;height:28px!important;font-size:24px!important}
+html body #home #wjDurBtn b,html body #home #openSalah b{font-size:15px!important}html body #home #openSalah>.go,html body #home #wjDurBtn>.go{display:none!important}html body #home #openSalah>span:not(.cup):not(.go),html body #home #wjDurBtn>span:not(.cup):not(.go){display:block!important;width:100%!important;min-width:0!important;overflow:hidden}html body #home #openSalah #adNext{width:100%!important}
+html body #home #wjDurBtn small,html body #home #openSalah #adNext{display:block;font-size:11.5px!important;line-height:1.35!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body #home #wjDurBtn,html body #home #openSalah,html body #home #openHifz,html body #home #openAsma{box-sizing:border-box!important;height:84px!important;min-height:84px!important;padding:5px 6px!important;gap:2px!important;justify-content:center!important}
+html body #home #openHifz .cup,html body #home #openAsma .cup,html body #home #openHifz .cup svg,html body #home #openAsma .cup svg{width:28px!important;height:28px!important;font-size:24px!important}
+html body #home #openHifz b,html body #home #openAsma b{font-size:15px!important}
+#home .hero.kid{padding-top:8px;padding-bottom:12px}#home .hero.kid #heroArt{display:none}#home .hero.kid h1{font-size:30px}`;document.head.appendChild(st)}
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone||/; wv\)|usooldeeni/i.test(navigator.userAgent))){
+  moreB.insertAdjacentHTML('beforeend',`<button class="bookcard" id="wjInst"><span class="cup">📲</span><span><b>ثبّت التطبيق</b><small>أيقونة على شاشة هاتفك</small></span><span class="go">‹</span></button>`);
+  $q('#wjInst').onclick=()=>{snd();window.InstApp&&InstApp.open()}}
 $q('#wjPar').onclick=()=>{snd();if(window.Parent&&Parent.gate)Parent.gate();else{const b=$q('#parentBtn');b&&b.click()}};
 $q('#wjFb').onclick=()=>{snd();if(!window.Idara)return;const adm=window.isAdm&&isAdm();if(!adm&&window.Parent&&Parent.gate)Parent.gate(()=>Idara.feedback());else Idara.feedback()}; // v32.6 (شروط Google Play للأطفال): الكتابة الحرّة للإدارة بعد سؤال الأهل
 /* (v22.2) طلب الشيخ: حساب المدير مميّز — «المزيد» عنده صندوق ذهبي «👑 أدوات المدير» بدل «راسل الإدارة» */
