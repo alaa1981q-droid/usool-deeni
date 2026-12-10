@@ -426,3 +426,6 @@ Owner: add Iraq's 1/1 رأس السنة، 21/3 عيد نوروز، 25/12 عيد 
 
 ## v42.2 (2026-12-10) — التاريخ الهجري بيد المدير (حتى يوم ٣٠)
 Owner: «ناس اليوم ٢٩ جمادى، باكر ناس ١ رجب وناس ٣٠… خلّي التاريخ الهجري احنا نتحكم به». The v42.0 day-offset could not show a 30th day when Umm al-Qura's month has 29 → replaced by an ANCHOR: admin taps the hijri line on home → ➖/➕ يوم (29 → 30 → 1 of next month) → «اعتمده للجميع» saves `voices/hj` {a: JSON {flag:{g:'YYYY-MM-DD',y,m,d}}, t}. `Hijri.get(date)` → {y,m,d}: with an anchor counts days from it (`shift`), month lengths from Umm al-Qura (`mlen`, 29/30) until the admin corrects again; without one = Umm al-Qura + default offset `HD` {'🇮🇶':-1} (an old numeric entry in voices/hj still works as an offset). Consumers now read Hijri.get: mujassam hjParts (synthetic parts), jamal hjOf/hijFull, hamas hij() + certificate date. Tested: anchor «tomorrow = 30 Jumada II» → 29, 30, 1 Rajab, 2 Rajab.
+
+## v42.3 (2026-12-10)
+Owner screenshot: «بيتي في الجنة» a bit bigger (mahami.js: padding 13px, house icon 54px); «ابحث عن أي شيء» thinner but still full width (padding 5px, icon 19px, text 14.5px).

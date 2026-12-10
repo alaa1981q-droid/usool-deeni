@@ -31,12 +31,12 @@ const css=document.createElement('style');css.textContent=`
 #home #wjDurBtn .cup,#home #openSalah .cup,#home #openHifz .cup,#home #openAsma .cup{width:34px!important;height:34px!important;font-size:24px!important}
 #home #wjDurBtn .cup svg,#home #openSalah .cup svg,#home #openHifz .cup svg,#home #openAsma .cup svg{width:34px!important;height:34px!important}
 #home #instCard{padding:8px 12px!important}#home #instCard .ic{font-size:26px!important}
-#home #openBayt{padding-top:8px!important;padding-bottom:8px!important}
+#home #openBayt{padding-top:13px!important;padding-bottom:13px!important} /* (v42.3) الشيخ: «بيتي في الجنة» يكبر شوي */
 /* (v37.0) طلب الشيخ: «الواجهة طويلة» → نصغّر الفراغات والصور، والكتابة بحجمها */
 #home .hero.kid{padding-top:6px!important;padding-bottom:12px!important}#home #heroArt svg{max-height:40px}#home .hero h1{font-size:27px;margin:2px 0 4px}#home .hero .jmocc{margin:2px auto 2px!important}
 #home #mdhNote.sm{padding:5px 11px!important;gap:8px}#home #mdhNote.sm .e{font-size:22px}#home #mdhNote.sm b{line-height:1.45}#home #mdhNote.sm small{line-height:1.4}
-#home #openBayt .bt3s,#home #openBayt #baytLine{display:none!important}#home #openBayt .cup{width:40px!important;height:40px!important}#home #openBayt .cup svg{width:40px!important;height:40px!important}#home #openBayt .bt3d{margin-top:4px!important}
-#home #gSearch{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}#home #gSearch small{display:none!important}#home #gSearch span{font-size:24px!important}
+#home #openBayt .bt3s,#home #openBayt #baytLine{display:none!important}#home #openBayt .cup{width:54px!important;height:54px!important}#home #openBayt .cup svg{width:54px!important;height:54px!important}#home #openBayt .bt3d{margin-top:4px!important}
+#home #gSearch{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important;height:auto!important;border-radius:14px!important}#home #gSearch small{display:none!important}#home #gSearch span{font-size:19px!important;line-height:1.3!important}#home #gSearch b{font-size:14.5px!important;line-height:1.3!important} /* (v42.3) البحث أنحف وعلى طول الصفحة */
 #home #slLine{display:none!important}
 #home #openHifz small,#home #openAsma small{display:none!important}
 #home #wjDurBtn,#home #openSalah,#home #openHifz,#home #openAsma{padding:6px 6px!important}
