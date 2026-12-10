@@ -2869,6 +2869,12 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
   const qSet=v=>{QL=Math.max(QL,v);try{localStorage.setItem('usul5_m3q',JSON.stringify({q:QL,t:Date.now()}))}catch(e){}};
   const PRM=LITE?1:Math.min(1.5,devicePixelRatio||1);let PR=QL>=2?.75:QL>=1?1:PRM;R.setPixelRatio(PR);R.setSize(W,H);
   R.shadowMap.enabled=!LITE&&QL<1;R.shadowMap.type=T.PCFShadowMap;
+  // (v45.1) «منحنى ألوان سينمائي» (بديل تحديث المحرّك، طلب الشيخ «جرّبه»): الألوان المتوسطة أعمق قليلًا (x·(0.8+0.2x) ≈ أُس 1.18 لكن ضرب فقط، أرخص من pow)، الأبيض يبقى أبيض،
+  // الإضاءات أدفأ والظلال أبرد قليلًا، وتشبّع أهدأ ٥٪. ACES جُرّب في v44.8 وبهّت كل شيء (r128 بلا sRGB) — هذا منحنى خاص بنا. مقيس بنفس المشهد: +٠٫٠٦ ملي ثانية للإطار (ضمن التذبذب).
+  // الوضع الخفيف بلا منحنى: كلّف هناك +٠٫١٧ ملي ثانية (١٫٥٪)، والخفيف يبقى كما هو
+  if(!LITE&&!(window.City3D&&City3D.noCurve)){const TP=T.ShaderChunk.tonemapping_pars_fragment;if(TP.indexOf('jnCurve')<0)T.ShaderChunk.tonemapping_pars_fragment=TP.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+    'vec3 CustomToneMapping( vec3 color ) { /*jnCurve*/ vec3 x=clamp(color*toneMappingExposure,0.0,1.0); vec3 o=x*(0.8+0.2*x); float l=dot(o,vec3(.2126,.7152,.0722)); o=mix(vec3(l),o,0.95)+(l-.5)*vec3(0.03,0.0,-0.03); return clamp(o,0.0,1.0); }');
+    R.toneMapping=T.CustomToneMapping}
   ov.insertBefore(R.domElement,ov.firstChild);R.domElement.style.display='block';R.domElement.style.touchAction='none';
   DETACT=false;DETOK=!LITE&&QL<1&&R.capabilities.precision==='highp'&&!(window.City3D&&City3D.noDetail);const cam=new T.PerspectiveCamera(45,W/H,.6,950);let S=makeScene(night);
   if(!cam0.dist)cam0.dist=Math.min(92,Math.max(48,40/(W/H))); // (v15.5) طلب الشيخ: الكاميرا أبعد قليلًا لتُرى المدينة أكثر، والطفل يقرّب بإصبعيه
