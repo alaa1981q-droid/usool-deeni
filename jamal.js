@@ -45,6 +45,8 @@ html.lowfx .screen.on{animation:none}
 /* الحمامة */
 .jmdove{position:fixed;left:10px;bottom:14px;z-index:30;width:62px;height:62px;border:0;background:none;padding:0;animation:jmFly 3.2s ease-in-out infinite;cursor:pointer}
 .jmdove[hidden]{display:none}
+/* v44.0 الشيخ: «الحمامة على اليمين بين اسمي وآخر خيار، والصفحة لا تطول» → داخل سطر الإصدار يمينًا، لا تحتاج فراغًا */
+#verLine{position:relative;min-height:30px}.jmdove.inl{position:absolute;left:auto;right:2px;bottom:auto;top:-12px;width:52px;height:52px;z-index:2}.jmdove.inl svg{width:52px;height:52px}.jmbub.inl{border-radius:18px 18px 4px 18px}
 .jmdove svg{width:62px;height:62px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.18))}
 .jmdove .w{transform-origin:30px 30px;animation:jmFlap .5s ease-in-out infinite alternate}
 @keyframes jmFly{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -221,10 +223,11 @@ function bubble(force){if(!onHome())return;
   // (v36.4) الشيخ: «الرسالة تغطي كل الأزرار وتضايقني» → شريط صغير جنب الحمامة، يطلع وحده مرّة واحدة باليوم فقط، ويختفي بعد ٦ ثوانٍ أو عند التمرير؛ والباقي بلمس الحمامة
   // v43.6: الطفل الجديد لا يرى رسائل قبل رسالة الترحيب في مدينته
   if(!force){try{if(window.Hamas&&Hamas._hs().nw)return;const w=window.Aamal&&Aamal.d&&Aamal.d.welcomed;if(w&&new Date(w).toDateString()===new Date().toDateString())return}catch(e){}if(J.bub===dk())return;J.bub=dk();jsv()}const t=nextTip();said=t[0];
-  bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;if(t[3])t[3]();bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,6000)}
+  bub.innerHTML=`${t[0]}<span class="go">${t[2]} ‹</span>`;bub.hidden=false;bubPos();if(t[3])t[3]();bub.onclick=()=>{bub.hidden=true;t[1]()};clearTimeout(bubT);bubT=setTimeout(()=>bub.hidden=true,6000)}
+function bubPos(){if(!dove||!dove.classList.contains('inl'))return;const r=dove.getBoundingClientRect(),vis=r.top>40&&r.bottom<innerHeight;bub.classList.toggle('inl',vis);if(vis){bub.style.left='auto';bub.style.right=(innerWidth-r.left+4)+'px';bub.style.bottom=(innerHeight-r.bottom+4)+'px'}else{bub.style.left='auto';bub.style.right='10px';bub.style.bottom='22px'}}
 addEventListener("scroll",()=>{if(bub&&!bub.hidden)bub.hidden=true},{passive:true});
 function doveInit(){if(dove)return;dove=document.createElement('button');dove.className='jmdove';dove.setAttribute('aria-label','الحمامة الرفيقة');dove.innerHTML=DOVE;
-  bub=document.createElement('div');bub.className='jmbub';bub.hidden=true;document.body.append(dove,bub);dove.onclick=()=>{if(!bub.hidden){bub.hidden=true;return}bubble(1)};
+  bub=document.createElement('div');bub.className='jmbub';bub.hidden=true;const vl=$q('#verLine');if(vl){vl.appendChild(dove);dove.classList.add('inl');document.body.append(bub)}else document.body.append(dove,bub);dove.onclick=()=>{if(!bub.hidden){bub.hidden=true;return}bubble(1)};
   setTimeout(()=>bubble(),2500)}
 function doveVis(){if(!dove)return;const v=onHome()&&!document.body.classList.contains('m3on');dove.hidden=!v;if(!v)bub.hidden=true}
 

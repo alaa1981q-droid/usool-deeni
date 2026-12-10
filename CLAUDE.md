@@ -491,3 +491,6 @@ Owner video (3 s, friend city): «الطفل معلّق بالعمود… ويط
 
 ## v43.9 (2026-12-10)
 Owner screenshot of «☰ المزيد» (admin): 11 tiles → «صفّي» alone on the last row, and tiles too big. wajiha.js: tiles smaller (min-height 74px, icon 27px, title 15.5px, gap 9px); for the admin «راسل الإدارة» `#wjFb` is no longer hidden — it reads «رسائل الأطفال» and opens his inbox (Idara.feedback). RULE: «المزيد» must always have an EVEN number of tiles for kids and admin (no lone tile).
+
+## v44.0 (2026-12-10)
+Owner screenshot: the 78px padding under «فكرة وتصميم…» (v43.8, so the floating dove would not cover his name) made home long → removed (10px). jamal.js: on home the dove is no longer fixed; it sits INSIDE `#verLine` on the right (`.jmdove.inl`, absolute, 52px), between «المزيد» and his name, so it never covers the name and adds no height. `bubPos()` puts the bubble beside the inline dove when it is on screen, else at the bottom-right of the screen. Never add bottom padding to home again for the dove.
