@@ -59,7 +59,8 @@ When the owner says «تطبيق إدارة المدرسة الأهلية» he m
 ## Other app: «ميادين النصر» (لعبة الغزوات)
 When the owner says «ميادين النصر» (or «لعبة الغزوات / لعبة الحروب»), he means his battles strategy game, NOT this kids app. It lives in repo `alaa1981q-droid/alaa1981q-droid.github.io`, folder `maydan/` (hidden link https://alaa1981q-droid.github.io/maydan/); read that repo's CLAUDE.md section «لعبة ميادين النصر» first (attach the repo with add_repo if it is not in the session).
 
-## Other app: «شركة المقاولات» (لعبة المقاولات)
+## Other app: «لعبة شركة المقاولات»
+Official name (owner 2026-12-11): «لعبة شركة المقاولات». Do not confuse it with «إدارة شركة», a DIFFERENT app of the owner (company management; location not recorded yet — ask him).
 When the owner says «لعبة المقاولات» / «شركة المقاولات», he means his 3D contracting-company game for adults, NOT this kids app. It lives in repo `alaa1981q-droid/alaa1981q-droid.github.io`, folder `muqawalat/` (live https://alaa1981q-droid.github.io/muqawalat/, Android TWA in `android-muqawalat/`); read that repo's CLAUDE.md section «لعبة «شركة المقاولات»» first (attach the repo with add_repo if it is not in the session).
 
 ## Where it lives
