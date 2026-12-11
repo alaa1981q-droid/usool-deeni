@@ -12,7 +12,7 @@ function art(c1,c2,items){return `<svg viewBox="0 0 300 160" class="qsart" role=
   <rect width="300" height="160" rx="18" fill="url(#g${c1.slice(1)})"/>${items.map(([e,x,y,s])=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${e}</text>`).join('')}</svg>`}
 
 const STORIES=[
- {id:'adam',n:'آدم',e:'🌍',col:'#8a5a2b',ok:true,
+ {id:'adam',k:1,n:'آدم',e:'🌍',col:'#8a5a2b',ok:true,
   scenes:[
    {a:art('#7ec8f5','#d9f0ff',[['☀️',250,45,40],['☁️',60,50,44],['🌍',150,115,70],['⭐',100,30,18],['🌊',40,140,34],['🌳',260,140,34]]),
     t:'خلق الله كل شيء جميل: السماء والأرض والشمس والنجوم والبحار والأشجار. وكل ما في الكون يسبّح الله ويطيعه.'},
@@ -33,7 +33,7 @@ const STORIES=[
   q:[{q:'من الذي رفض السجود لآدم تكبّرًا؟',o:['جبريل','إبليس','حوّاء'],a:1},
      {q:'ماذا علّم الله آدم؟',o:['أسماء الأشياء كلّها','الطيران','بناء السفن'],a:0},
      {q:'ماذا نفعل إذا أخطأنا؟',o:['نُخفي الخطأ','نغضب','نتوب ونعتذر ونرجع إلى الله'],a:2}]},
- {id:'nuh',n:'نوح',e:'🚢',col:'#2f6fd0',ok:true,
+ {id:'nuh',k:3,n:'نوح',e:'🚢',col:'#2f6fd0',ok:true,
   scenes:[
    {a:art('#ffd9a8','#fff1dc',[['🏘️',150,100,60],['🗿',60,125,40],['🗿',240,125,40],['☀️',250,40,32]]),
     t:'كان قوم نوح يعبدون تماثيل من حجر لا تسمع ولا تنفع. فأرسل الله إليهم نوحًا ليقول لهم: اعبدوا الله وحده، فهو خالقكم ورازقكم.'},
@@ -54,7 +54,7 @@ const STORIES=[
   q:[{q:'ماذا أمر الله نوحًا أن يصنع؟',o:['قصرًا','سفينة','جسرًا'],a:1},
      {q:'ماذا حمل نوح في السفينة؟',o:['المؤمنين وزوجين من كل نوع من الحيوانات','الذهب والفضة فقط','أصنام قومه'],a:0},
      {q:'ماذا نتعلّم من صبر نوح؟',o:['نترك الخير إذا سخر منا الناس','أن نصبر على الحق ولا نتأثر بالسخرية','أن نغضب بسرعة'],a:1}]},
- {id:'ibrahim',n:'إبراهيم',e:'⭐',col:'#d98a00',ok:true,
+ {id:'ibrahim',k:6,n:'إبراهيم',e:'⭐',col:'#d98a00',ok:true,
   scenes:[
    {a:art('#ffd9a8','#fff1dc',[['🗿',70,110,44],['🗿',150,110,50],['🗿',230,110,44],['🏘️',150,45,36]]),
     t:'عاش إبراهيم بين قوم يعبدون الأصنام. وكان إبراهيم يفكّر ويسأل: كيف تنفعنا حجارة لا تسمع ولا تتكلم؟'},
@@ -75,7 +75,7 @@ const STORIES=[
   q:[{q:'ماذا رأى إبراهيم في الكوكب والقمر والشمس؟',o:['أنها لا تنتهي أبدًا','أنها تغيب، فالرب الحقيقي هو الله الذي لا يغيب','أنها آلهة'],a:1},
      {q:'ماذا فعل الله بالنار التي أُلقي فيها إبراهيم؟',o:['جعلها بردًا وسلامًا','زادها اشتعالًا','أطفأها الناس'],a:0},
      {q:'من بنى الكعبة مع إبراهيم؟',o:['نوح','إسماعيل','موسى'],a:1}]},
- {id:'musa',n:'موسى',e:'🌊',col:'#0e7fa6',ok:true,
+ {id:'musa',k:14,n:'موسى',e:'🌊',col:'#0e7fa6',ok:true,
   scenes:[
    {a:art('#ffe0b0','#fff6e6',[['🏛️',150,95,70],['👑',70,50,38],['⚔️',240,60,34],['🌴',40,135,36]]),
     t:'كان فرعون ملكًا ظالمًا في مصر، يتكبّر على الناس ويظلم بني إسرائيل ويقول: أنا ربّكم! وكان الناس يخافون منه.'},
@@ -96,7 +96,7 @@ const STORIES=[
   q:[{q:'أين وضعت أم موسى ابنها وهو صغير؟',o:['في سلّة على النهر','في قصر فرعون','في الجبل'],a:0},
      {q:'ماذا حدث للبحر عندما ضرب موسى بعصاه؟',o:['جفّ كله','انفلق وصار فيه طريق','فاض على الأرض'],a:1},
      {q:'ماذا تعلّمنا من قصّة موسى؟',o:['أن الظلم ينتصر دائمًا','أن الله ينصر المظلوم','أن نخاف من الظالمين'],a:1}]},
- {id:'yusuf',n:'يوسف',e:'🌙',col:'#7c4dc4',ok:true,
+ {id:'yusuf',k:11,n:'يوسف',e:'🌙',col:'#7c4dc4',ok:true,
   scenes:[
    {a:art('#1b1f4a','#4a3f9a',[['🌟',60,50,24],['🌟',100,80,24],['🌟',140,45,24],['🌟',180,85,24],['🌟',220,55,24],['🌙',250,100,34],['☀️',40,110,34]]),
     t:'رأى يوسف في منامه أحد عشر كوكبًا والشمس والقمر ساجدين له. فحكى الرؤيا لأبيه يعقوب، فقال له أبوه: لا تحكها لإخوتك، فقد يحسدونك.'},
@@ -117,7 +117,7 @@ const STORIES=[
   q:[{q:'ماذا فعل إخوة يوسف به؟',o:['أكرموه','ألقوه في البئر','أخذوه إلى القصر'],a:1},
      {q:'ما الصفة التي ظهرت في يوسف حتى في السجن؟',o:['الأمانة والصبر','الغضب','الكسل'],a:0},
      {q:'ماذا فعل يوسف حين عاد إخوته إليه؟',o:['عاقبهم','تركهم','سامحهم'],a:2}]},
- {id:'muhammad',n:'محمد صلى الله عليه وآله',sal:(window.Sunna&&Sunna.on)?'صلّى الله عليه وآله وسلم':'صلّى الله عليه وآله',e:'🕌',col:'#0b6b4d',ok:true,
+ {id:'muhammad',k:25,n:'محمد صلى الله عليه وآله',sal:(window.Sunna&&Sunna.on)?'صلّى الله عليه وآله وسلم':'صلّى الله عليه وآله',e:'🕌',col:'#0b6b4d',ok:true,
   scenes:[
    {a:art('#ffe0a0','#fff6d8',[['🕋',150,100,66],['🏜️',70,140,34],['🌟',240,50,32],['🌙',70,50,32]]),
     t:'وُلد محمد صلى الله عليه وآله في مكّة المكرّمة. وكان يتيمًا، ربّاه جدّه ثم عمّه أبو طالب بحبّ وعناية.'},
@@ -137,6 +137,14 @@ const STORIES=[
      {q:'أين نزل عليه الوحي أول مرة؟',o:['في غار حراء','في المدينة','في السفينة'],a:0},
      {q:'إلى أي مدينة هاجر النبي صلى الله عليه وآله من مكّة؟',o:['الشام','المدينة المنوّرة','مصر'],a:1}]}];
 
+// (v45.7) أنبياء القرآن الخمسة والعشرون + قصص أهل البيت عليهم السلام (qisas2.js)
+const POS=[[150,108,66],[62,52,34],[240,50,34],[252,138,30],[48,138,30]];
+const mk=x=>Object.assign({ok:true},x,{scenes:x.scenes.map(c=>c.a?c:{a:art(c.c[0],c.c[1],c.em.map((e,i)=>[e].concat(POS[i]||POS[4]))),t:c.t})});
+(window.QISAS_MORE||[]).forEach(x=>STORIES.push(mk(x)));STORIES.sort((p,q)=>(p.k||99)-(q.k||99));
+const AHL=(window.QISAS_AHL||[]).map(mk);
+const isJ=()=>!(window.Sunna&&Sunna.on); // قصص أهل البيت لأطفال المذهب الجعفري فقط
+const ALL=()=>STORIES.concat(isJ()?AHL:[]);
+let view='P';
 const css=document.createElement('style');
 css.textContent=`
 .qscard{border-color:#8a5a2b!important;box-shadow:0 5px 0 #e3cfae!important}.qscard .cup{font-size:44px;width:62px;text-align:center;flex:none}
@@ -150,7 +158,8 @@ css.textContent=`
 .qstxt{font-size:21px;line-height:2.1;color:#0b3d27;background:#fff;border:2px solid #efe3cc;border-radius:18px;padding:12px 14px;margin:12px 0;text-align:right;font-weight:600}
 .qsdots{display:flex;gap:6px;justify-content:center;margin:6px 0}.qsdots i{width:10px;height:10px;border-radius:50%;background:#e3cfae}.qsdots i.on{background:#8a5a2b;transform:scale(1.25)}
 .qsopt{display:block;width:100%;text-align:right;background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;font-size:19px;font-weight:700;color:var(--ink)}
-.qsopt.ok{background:#e3f7ea;border-color:#1fa463}.qsopt.no{background:#fde7e7;border-color:#d64545}
+.qsopt.ok{background:#e3f7ea;border-color:#1fa463}
+.qsec{padding:16px 10px}.qsec b{font-size:22px}.qsinfo{background:linear-gradient(180deg,#eefaf3,#fff);border:2px solid #b9e3cf;border-radius:18px;padding:8px 12px;margin:10px 0 0;box-shadow:0 4px 0 #cdeedd}.qsih{font-weight:800;color:#13603f;font-size:18px;text-align:center;margin-bottom:4px}.qsir{display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-top:1px dashed #cfe9dc;padding:5px 0;font-size:15.5px}.qsir:first-of-type{border-top:0}.qsir span{color:#4d6b5c;flex:none}.qsir b{color:#0b3d27;text-align:left}.qsopt.no{background:#fde7e7;border-color:#d64545}
 `;
 document.head.appendChild(css);
 
@@ -158,23 +167,29 @@ const sec=document.createElement('section');sec.className='screen';sec.id='qisas
 sec.innerHTML=`<div class="bar"><button class="back" id="qsBack">›</button><div class="ttl" id="qsTitle">📚 قصص الأنبياء</div></div><div id="qsBody" style="flex:1;display:flex;flex-direction:column"></div>`;
 document.querySelector('.app').appendChild(sec);
 const card=document.createElement('button');card.className='bookcard qscard';card.id='openQisas';
-card.innerHTML=`<span class="cup">📚</span><span><b>قصص الأنبياء</b><small id="qsLine">قصص قصيرة وجميلة عن الأنبياء</small></span><span class="go">‹</span>`;
+card.innerHTML=`<span class="cup">📚</span><span><b>القصص</b><small id="qsLine">قصص الأنبياء${isJ()?' وأهل البيت عليهم السلام':''}</small></span><span class="go">‹</span>`;
 const anchor=$('#openHifz')||$('#openBook');anchor.after(card);
 const body=()=>$('#qsBody');
 let inStory=false;
-function line(){const n=Object.keys(qs.done).length,t=STORIES.filter(s=>s.ok).length;$('#qsLine').textContent=n?`قرأتَ ${ar(n)} من ${ar(t)} قصص. ما شاء الله 🌟`:'٦ قصص قصيرة بالصور والأسئلة'}
+function line(){const L=ALL().filter(s=>s.ok),n=L.filter(s=>qs.done[s.id]).length;$('#qsLine').textContent=n?`قرأتَ ${ar(n)} من ${ar(L.length)} قصة. ما شاء الله 🌟`:(isJ()?'قصص الأنبياء وأهل البيت عليهم السلام':'قصص الأنبياء الخمسة والعشرين')}
 line();
-card.onclick=()=>{list();show('qisas')};
-$('#qsBack').onclick=()=>{if(inStory){list()}else{renderHome&&renderHome();show('home')}};
+card.onclick=()=>{isJ()?menu():list('P');show('qisas')};
+let inList=false;$('#qsBack').onclick=()=>{if(inStory){list(view)}else if(inList&&isJ()){menu()}else{renderHome&&renderHome();show('home')}};
 
-function list(){inStory=false;$('#qsTitle').textContent='📚 قصص الأنبياء';
-  body().innerHTML=`<div class="qshead"><div class="em">📚</div><h2>قصص الأنبياء</h2><p>${boy()?'اختر':'اختاري'} قصة، واقرأها، ثم أجب عن ٣ أسئلة واربح 💎</p></div>
-   <div class="qsgrid">${STORIES.map(s=>`<button class="qst ${s.ok?'':'soon'} ${qs.done[s.id]?'done':''}" data-s="${s.id}"><span class="e">${s.e}</span><b>${s.n}</b><small>${s.ok?(qs.done[s.id]?'قرأتها ✓':'ابدأ القصة'):'قريبًا 🔒'}</small>${qs.done[s.id]?'<span class="ok">✅</span>':''}</button>`).join('')}</div>`;
-  body().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES.find(x=>x.id==b.dataset.s);if(!s.ok){modal(`<div style="font-size:50px">${s.e}</div><h3 style="margin:4px 0">قصة ${s.n}</h3><p>قريبًا إن شاء الله 🌙</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}read(s,0)});
+function menu(){inStory=false;inList=false;$('#qsTitle').textContent='📚 القصص';const c=L=>L.filter(s=>qs.done[s.id]).length;
+  body().innerHTML=`<div class="qshead"><div class="em">📚</div><h2>القصص</h2><p>${boy()?'اختر':'اختاري'} القسم 🌷</p></div>
+   <div class="qsgrid" style="grid-template-columns:1fr"><button class="qst qsec" data-v="P"><span class="e">🕌</span><b>قصص الأنبياء</b><small>أنبياء القرآن الخمسة والعشرون عليهم السلام · قرأتَ ${ar(c(STORIES))} من ${ar(STORIES.length)}</small></button>
+   <button class="qst qsec" data-v="A" style="border-color:#2f8f6a;box-shadow:0 4px 0 #b9e3cf"><span class="e">🌟</span><b>قصص أهل البيت عليهم السلام</b><small>المعصومون: مولد كل إمام وشهادته وشيء من حياته · قرأتَ ${ar(c(AHL))} من ${ar(AHL.length)}</small></button></div>`;
+  body().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>list(b.dataset.v));window.scrollTo(0,0)}
+function list(v){v=v==='A'&&isJ()?'A':'P';view=v;inStory=false;inList=true;const LS=v==='A'?AHL:STORIES;$('#qsTitle').textContent=v==='A'?'🌟 قصص أهل البيت':'📚 قصص الأنبياء';
+  body().innerHTML=`<div class="qshead"><div class="em">${v==='A'?'🌟':'📚'}</div><h2>${v==='A'?'قصص أهل البيت عليهم السلام':'قصص الأنبياء'}</h2><p>${boy()?'اختر':'اختاري'} قصة، واقرأها، ثم أجب عن ٣ أسئلة واربح 💎</p></div>
+   <div class="qsgrid">${LS.map(s=>`<button class="qst ${s.ok?'':'soon'} ${qs.done[s.id]?'done':''}" data-s="${s.id}"><span class="e">${s.e}</span><b>${s.n}</b><small>${s.ok?(qs.done[s.id]?'قرأتها ✓':'ابدأ القصة'):'قريبًا 🔒'}</small>${qs.done[s.id]?'<span class="ok">✅</span>':''}</button>`).join('')}</div>`;
+  body().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=LS.find(x=>x.id==b.dataset.s);if(!s.ok){modal(`<div style="font-size:50px">${s.e}</div><h3 style="margin:4px 0">قصة ${s.n}</h3><p>قريبًا إن شاء الله 🌙</p><div class="nav"><button class="btn gold" data-close>حسنًا</button></div>`);return}read(s,0)});
   window.scrollTo(0,0)}
 
-function read(s,i){inStory=true;const sc=s.scenes[i],last=i==s.scenes.length-1;$('#qsTitle').textContent=s.e+' قصة '+s.n;
-  body().innerHTML=`<div class="qsdots">${s.scenes.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div>${sc.a}<div class="qstxt">${sc.t}</div>
+function infoH(s){const I=s.info,R=(k,v)=>`<div class="qsir"><span>${k}</span><b>${v}</b></div>`;return `<div class="qsinfo"><div class="qsih">${s.e} ${s.n} ${s.sal}</div>${R('🌙 وُلد',I.b)}${R('📍 مكان الولادة',I.bp)}${R(s.id==='a_mahdi'?'🌟 اليوم':(s.id==='a_fatima'?'🕊️ استشهادها':'🕊️ استشهاده'),I.d)}${I.m!=='—'?R('🕌 المرقد',I.m):''}${R('⭐ اللقب',I.l)}</div>`}
+function read(s,i){inStory=true;const sc=s.scenes[i],last=i==s.scenes.length-1;$('#qsTitle').textContent=s.e+' قصة '+s.n;view=s.ahl?'A':'P';
+  body().innerHTML=`<div class="qsdots">${s.scenes.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div>${sc.a}${(i==0&&s.info)?infoH(s):''}<div class="qstxt">${sc.t}</div>
    <div class="nav">${i?'<button class="btn sec" id="qsPrev">‹ السابق</button>':''}<button class="btn gold" id="qsNext">${last?'الأسئلة 📝':'التالي ›'}</button></div>`;
   if(i)$('#qsPrev').onclick=()=>read(s,i-1);
   $('#qsNext').onclick=()=>{(typeof tone=='function')&&tone(660,.06,'sine',.1);last?quiz(s,0,0):read(s,i+1)};window.scrollTo(0,0)}
@@ -195,8 +210,8 @@ function finish(s,score){inStory=false;const first=!qs.done[s.id];let jw='';qs.n
   line();try{typeof tone=='function'&&[523,659,784].forEach((f,k)=>tone(f,.15,'triangle',.14,k*.12))}catch(e){}
   body().innerHTML=`<div class="qshead"><div class="em">${score==s.q.length?'🌟':'👏'}</div><h2>${score==s.q.length?'ما شاء الله! أجبتَ على كل الأسئلة':'أحسنت! ('+ar(score)+' من '+ar(s.q.length)+')'}</h2><p>${boy()?'أنهيتَ':'أنهيتِ'} قصة ${s.n} ${s.sal||'عليه السلام'}</p></div>${jw}
    <div class="nav"><button class="btn gold" id="qsAgain">أقرأها مرة ثانية 📖</button><button class="btn sec" id="qsList">كل القصص</button></div>`;
-  $('#qsAgain').onclick=()=>read(s,0);$('#qsList').onclick=list;window.scrollTo(0,0)}
+  $('#qsAgain').onclick=()=>read(s,0);$('#qsList').onclick=()=>list(s.ahl?'A':'P');window.scrollTo(0,0)}
 // (v37.5) 🌙 قصة قبل النوم: مهام اليوم (mahami.js) تفتح قصة لم تُقرأ بعد، وتُحسب إذا أنهى قصة اليوم
-function open(id){const L=STORIES.filter(s=>s.ok),s=L.find(x=>x.id===id)||L.find(x=>!qs.done[x.id])||L[Math.floor(Math.random()*L.length)];if(!s)return;show('qisas');read(s,0)}
+function open(id){const L=ALL().filter(s=>s.ok),s=L.find(x=>x.id===id)||L.find(x=>!qs.done[x.id])||L[Math.floor(Math.random()*L.length)];if(!s)return;show('qisas');read(s,0)}
 window.Qisas={stories:STORIES,get done(){return qs.done},open,get tonight(){return qs.nt===new Date().toDateString()}};
 })();
