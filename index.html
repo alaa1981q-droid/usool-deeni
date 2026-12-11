@@ -517,11 +517,11 @@ html.lowfx #home .hero.kid .cl{display:none}
 <div class="celebrate" id="celebrate" role="dialog" aria-live="assertive"><div class="in" id="celebIn"></div></div>
 <div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
 
-<script src="seal.js?v=45.5"></script>
-<script src="avatars.js?v=45.5"></script><!-- (v39.9) صور الأطفال المرسومة --><!-- ختم التقدّم: لازم يكون أول ملف -->
-<script src="questions.js?v=45.5"></script>
-<script src="sunna.js?v=45.5"></script>
-<script src="hijab.js?v=45.5"></script><!-- (v30.8) حجابي تاجي: للبنات فقط --><!-- غيّر ?v= مع APP_VER حتى لا يأخذ المتصفح نسخة قديمة -->
+<script src="seal.js?v=45.6"></script>
+<script src="avatars.js?v=45.6"></script><!-- (v39.9) صور الأطفال المرسومة --><!-- ختم التقدّم: لازم يكون أول ملف -->
+<script src="questions.js?v=45.6"></script>
+<script src="sunna.js?v=45.6"></script>
+<script src="hijab.js?v=45.6"></script><!-- (v30.8) حجابي تاجي: للبنات فقط --><!-- غيّر ?v= مع APP_VER حتى لا يأخذ المتصفح نسخة قديمة -->
 <script>
 /* ---------- helpers ---------- */
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -1298,8 +1298,22 @@ document.addEventListener('keydown',e=>{if($('#zoomv').classList.contains('on'))
   if(!$('#reader').classList.contains('on'))return;
   if(e.key=='ArrowLeft')rGo(rCur+1);else if(e.key=='ArrowRight')rGo(rCur-1);else if(e.key=='Escape')closeReader()});
 
-const APP_VER='45.5';
+const APP_VER='45.6';
 $('#verLine').textContent=`الإصدار ${ar(APP_VER).replace('.','٫')} · ${ar(ALLQ.length)} سؤالًا`;
+/* (v45.6) الشيخ: «سوّي لنا زر تحديث باللعبة… من يصير تطبيق ما تتحدّث، متعبة جدًا» → زر «🔄 تحديث» بجانب رقم الإصدار:
+   يسأل الموقع عن آخر إصدار؛ إذا أحدث (أو اختار «حدّث على أي حال») يمسح النسخة المحفوظة بالتلفون كلها ويفتح التطبيق من الإنترنت */
+(function(){const vl=$('#verLine');if(!vl)return;const bt=document.createElement('button');bt.id='updBtn';bt.type='button';bt.textContent='🔄 تحديث';
+  bt.style.cssText='margin-inline-start:8px;border:0;border-radius:12px;padding:4px 11px;font:800 13px inherit;font-family:inherit;color:#fff;background:linear-gradient(#2fa866,#1d7a46);box-shadow:0 3px 0 #145a33,0 5px 10px rgba(0,0,0,.15);vertical-align:middle;cursor:pointer';
+  vl.appendChild(bt);
+  async function hard(){bt.textContent='⏳ يحدّث…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+    try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+    location.replace(location.pathname+'?upd='+Date.now()+location.hash)}
+  bt.onclick=async()=>{if(!navigator.onLine){modal('<div style="text-align:center;font-size:17px">📶 اتصل بالإنترنت أولًا، ثم اضغط «🔄 تحديث» مرة ثانية</div><div class="nav"><button class="btn" data-close>حسنًا</button></div>');return}bt.textContent='⏳ أفحص…';let v=null;
+    try{const t=await (await fetch('./index.html?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='([\d.]+)'/);v=m&&m[1]}catch(e){}
+    bt.textContent='🔄 تحديث';const A=x=>ar(x).replace('.','٫');
+    if(v&&v!==APP_VER){hard();return}
+    modal(`<div style="text-align:center;font-size:17px;line-height:1.9">✅ عندك آخر إصدار: <b>${A(APP_VER)}</b><br><small>إذا تشكّ أن شيئًا لم يتحدّث، اضغط «حدّث على أي حال»</small></div><div class="nav"><button class="btn" id="updAny">🔄 حدّث على أي حال</button><button class="btn sec" id="updNo">حسنًا</button></div>`);
+    $('#updAny').onclick=()=>{closeModal();hard()};$('#updNo').onclick=()=>closeModal()}})();
 renderHome();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* v44.1 الشيخ: «تطبيق جنّتي (APK) التحديث يتأخّر ومالها طريقة تحديث» — أندرويد يُبقي التطبيق مفتوحًا بالخلفية فلا تُعاد الصفحة.
@@ -1318,43 +1332,43 @@ async function chk(auto){if(busy||!navigator.onLine||document.hidden)return;cons
   try{const t=await (await fetch('./index.html?chk='+n,{cache:'no-store'})).text();const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER){if(auto){bar(m[1]);const b=document.getElementById('updBar');if(b)b.textContent='⏳ يحدّث…';go()}else bar(m[1])}}catch(e){}busy=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}const away=hid&&Date.now()-hid>15000;hid=0;chk(away)});addEventListener('online',chk);setInterval(chk,20*60000);setTimeout(chk,15000)})();
 </script>
-<script src="online.js?v=45.5"></script>
-<script src="bayt.js?v=45.5"></script>
-<script src="nafsak.js?v=45.5"></script>
-<script src="hifz.js?v=45.5"></script>
-<script src="jannah.js?v=45.5"></script>
-<script src="baytrace.js?v=45.5"></script>
-<script src="wird.js?v=45.5"></script>
-<script src="sawt.js?v=45.5"></script>
-<script src="salah.js?v=45.5"></script>
-<script src="adhan.js?v=45.5"></script>
-<script src="alqab.js?v=45.5"></script>
-<script src="binaa.js?v=45.5"></script>
-<script src="madina.js?v=45.5"></script>
-<script src="watani.js?v=45.5"></script>
-<script src="mujassam.js?v=45.5"></script>
-<script src="idara.js?v=45.5"></script>
-<script src="kibar-q.js?v=45.5"></script>
-<script src="parent.js?v=45.5"></script>
-<script src="qisas.js?v=45.5"></script>
-<script src="bookdl.js?v=45.5"></script>
-<script src="ramz.js?v=45.5"></script>
-<script src="sighar.js?v=45.5"></script>
-<script src="asma.js?v=45.5"></script><!-- (v35.1) أسماء الله الحسنى + المعصومون -->
-<script src="wajiha.js?v=45.5"></script>
-<script src="maydan.js?v=45.5"></script>
-<script src="hamas.js?v=45.5"></script>
-<script src="jamal.js?v=45.5"></script>
-<script src="mahami.js?v=45.5"></script><!-- (v36.3) مهام اليوم + الحساب + واجهة أقصر -->
-<script src="tanbih.js?v=45.5"></script><!-- (v37.5) 🔔 تذكير بالإشعارات من الرابط -->
-<script src="jumua.js?v=45.5"></script><!-- (v37.5) 🏆 مسابقة الجمعة -->
-<script src="miftah.js?v=45.5"></script><!-- (v39.1) 🔑 مفاتيح اللعب -->
-<script src="talwin.js?v=45.5"></script><!-- (v38.5) 🎨 دفتر التلوين -->
-<script src="hafiza.js?v=45.5"></script><!-- (v38.6) 🃏 لعبة الذاكرة -->
-<script src="lughz.js?v=45.5"></script><!-- (v38.7) 🧩 لغز الصورة -->
-<script src="usra.js?v=45.5"></script><!-- (v38.8) 👨‍👩‍👧 مسابقة العائلة -->
-<script src="haywan.js?v=45.5"></script><!-- (v38.9) 🐝 حيوانات من القرآن -->
-<script src="kalima.js?v=45.5"></script><!-- (v39.0) 🔎 دوّر على الكلمة -->
+<script src="online.js?v=45.6"></script>
+<script src="bayt.js?v=45.6"></script>
+<script src="nafsak.js?v=45.6"></script>
+<script src="hifz.js?v=45.6"></script>
+<script src="jannah.js?v=45.6"></script>
+<script src="baytrace.js?v=45.6"></script>
+<script src="wird.js?v=45.6"></script>
+<script src="sawt.js?v=45.6"></script>
+<script src="salah.js?v=45.6"></script>
+<script src="adhan.js?v=45.6"></script>
+<script src="alqab.js?v=45.6"></script>
+<script src="binaa.js?v=45.6"></script>
+<script src="madina.js?v=45.6"></script>
+<script src="watani.js?v=45.6"></script>
+<script src="mujassam.js?v=45.6"></script>
+<script src="idara.js?v=45.6"></script>
+<script src="kibar-q.js?v=45.6"></script>
+<script src="parent.js?v=45.6"></script>
+<script src="qisas.js?v=45.6"></script>
+<script src="bookdl.js?v=45.6"></script>
+<script src="ramz.js?v=45.6"></script>
+<script src="sighar.js?v=45.6"></script>
+<script src="asma.js?v=45.6"></script><!-- (v35.1) أسماء الله الحسنى + المعصومون -->
+<script src="wajiha.js?v=45.6"></script>
+<script src="maydan.js?v=45.6"></script>
+<script src="hamas.js?v=45.6"></script>
+<script src="jamal.js?v=45.6"></script>
+<script src="mahami.js?v=45.6"></script><!-- (v36.3) مهام اليوم + الحساب + واجهة أقصر -->
+<script src="tanbih.js?v=45.6"></script><!-- (v37.5) 🔔 تذكير بالإشعارات من الرابط -->
+<script src="jumua.js?v=45.6"></script><!-- (v37.5) 🏆 مسابقة الجمعة -->
+<script src="miftah.js?v=45.6"></script><!-- (v39.1) 🔑 مفاتيح اللعب -->
+<script src="talwin.js?v=45.6"></script><!-- (v38.5) 🎨 دفتر التلوين -->
+<script src="hafiza.js?v=45.6"></script><!-- (v38.6) 🃏 لعبة الذاكرة -->
+<script src="lughz.js?v=45.6"></script><!-- (v38.7) 🧩 لغز الصورة -->
+<script src="usra.js?v=45.6"></script><!-- (v38.8) 👨‍👩‍👧 مسابقة العائلة -->
+<script src="haywan.js?v=45.6"></script><!-- (v38.9) 🐝 حيوانات من القرآن -->
+<script src="kalima.js?v=45.6"></script><!-- (v39.0) 🔎 دوّر على الكلمة -->
 <script>/* (v21.5) إذا لم يُعرف الجهاز من مواصفاته: نقيس سرعة الرسم مرّة على الرئيسية؛ أقل من ٣٢ إطارًا بالثانية = تلفون بسيط */
 (function(){var K='jannah_lowfx';try{if(localStorage.getItem(K)!==null||document.documentElement.classList.contains('lowfx'))return}catch(e){return}
 addEventListener('load',function(){setTimeout(function(){var h=document.getElementById('home');if(document.hidden||!h||!h.classList.contains('on'))return;
