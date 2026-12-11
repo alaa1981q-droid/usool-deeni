@@ -144,11 +144,11 @@ css.textContent=`
 .hfbtn .e{font-size:40px;width:58px;text-align:center;flex:none}.hfbtn .nm{flex:1;min-width:0}.hfbtn b{display:block;font-size:19px;color:#1d4e9e}.hfbtn small{display:block;font-size:14px;color:var(--muted);line-height:1.5}
 .hfbtn .go{font-size:26px;color:#2f6fd0;flex:none}
 #homeHeroes{margin-top:16px}
-.pttoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;width:min(92vw,360px);background:linear-gradient(135deg,#fff8e0,#fff);border:3px solid var(--gold);border-radius:20px;padding:8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center;animation:ptin .45s cubic-bezier(.2,1.5,.4,1);cursor:pointer}
-.pttoast b{display:block;font-size:22px;color:#c98a12}.pttoast span{display:block;font-size:13px;color:#5a3c00;font-weight:700}
+.pttoast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:45;width:min(92vw,360px);background:linear-gradient(135deg,#fff8e0,#fff);border:3px solid var(--gold);border-radius:20px;padding:5px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center;animation:ptin .45s cubic-bezier(.2,1.5,.4,1);cursor:pointer}
+.pttoast b{display:block;font-size:19px;color:#c98a12}.pttoast span{display:block;font-size:13px;color:#5a3c00;font-weight:700}
 .pttoast .xpbar{height:10px;margin-top:4px}.pttoast .xpbar i{animation:ptbar 1s ease-out}
-.pttoast.out{opacity:0;transform:translate(-50%,30px);transition:.45s}
-@keyframes ptin{from{transform:translate(-50%,60px);opacity:0}}@keyframes ptbar{from{width:0}}
+.pttoast.out{opacity:0;transform:translate(-50%,-30px);transition:.45s}
+@keyframes ptin{from{transform:translate(-50%,-60px);opacity:0}}@keyframes ptbar{from{width:0}}
 .hbox{background:#fff;border:2px solid var(--line);border-radius:20px;padding:8px 10px;margin-top:10px}
 .hbox h4{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:6px}.hbox h4 span{flex:1}
 .hbox h4 button{border:0;border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px;background:var(--green);color:#fff}
