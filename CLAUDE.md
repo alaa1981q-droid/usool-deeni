@@ -1,5 +1,8 @@
 # أصول ديني الخمسة — تطبيق الأطفال
 
+## 🗣️ لغة الأجوبة (الشيخ 2026-12-11: «لازم ثبت وتحفظ ان اجوبتك كلها عربي»)
+EVERY reply to the owner — including short progress notes while working — is in Arabic (Iraqi dialect, Arabic script only, never Latin transliteration and never English sentences). Code, commit messages and CLAUDE.md notes may stay English.
+
 App name (chosen by the owner, v2.8): «جنّتي الصغيرة». Children's app for the book «أصول ديني الخمسة» by الشيخ علاء المطوري (Iraq). Talk to the owner in Iraqi Arabic, simply and step by step (he is not a programmer; give exact taps/clicks, ask for screenshots when stuck). Never guess Quranic text: verses must stay exactly as in the book.
 
 ## The owner's vision (read first — owner asked: «احفظ أفكاري حتى تفهمني», 2026-11-26)
