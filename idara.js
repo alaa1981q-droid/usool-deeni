@@ -678,8 +678,8 @@ async function openFb(){const API=O();view='fb';window.scrollTo(0,0);show('idara
   body().innerHTML=`<div class="idban"><span class="sh">📬</span><span><b>رسائل الأطفال</b><small>مشكلات واقتراحات — كل طفل رسالة واحدة في الأسبوع</small></span></div>
     ${!fbs?'<p class="tip">ما قدرنا نقرأ الرسائل: انشر قواعد Firebase الجديدة (database.rules.json).</p>':L.length?L.map((v,i)=>`<div class="idrow" style="flex-wrap:wrap;gap:6px;${v.r?'':'outline:2px solid #e2504a;'}">
       <b style="flex:1 1 100%;font-size:16px">${esc(v.a||'')} ${esc(v.n||'')} <span style="font-size:13px;padding:1px 8px;border-radius:10px;background:${v.k=='p'?'#ffe1e1':'#e1f3ff'}">${v.k=='p'?'🛠️ مشكلة':'💡 اقتراح'}</span>${v.r?'':' <span style="color:#c43d38;font-size:13px">● جديدة</span>'}</b>
-      <p style="flex:1 1 100%;margin:2px 0;font-size:16px;white-space:pre-wrap;line-height:1.7">${esc(v.m)}</p>
-      <small>${v.t?new Date(v.t).toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}):''}</small>
+      <p style="flex:1 1 100%;margin:4px 0;font-size:19px;font-weight:800;color:#111;white-space:pre-wrap;line-height:1.8;background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 #e3dccb">${esc(v.m)}</p>
+      <small style="font-size:14px;font-weight:700;color:#333">${v.t?new Date(v.t).toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}):''}</small>
       <span style="display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap"><button class="btn gold" style="flex:none" data-fr="${i}">📩 ردّ</button><button class="btn sec" style="flex:none" data-fc="${i}">👤 بطاقته</button><button class="btn sec" style="flex:none" data-fd="${i}">🗑️</button></span></div>`).join('')
       :'<p class="tip">لا توجد رسائل بعد 👍</p>'}
     <button class="btn sec" id="fbBack" style="flex:none;width:100%;margin-top:8px">‹ رجوع إلى لوحة الإدارة</button>`;

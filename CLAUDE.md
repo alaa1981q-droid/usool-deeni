@@ -564,3 +564,6 @@ Owner: «خانة قصص الأنبياء خليها القصص: جوّاها ق
 
 ## v45.8 (2026-12-11)
 Owner screenshot: the «✨ +N نقطة» points toast (alqab.js `.pttoast`) covered the app buttons at the bottom → it now appears at the TOP of the screen (slides down, a bit slimmer), still taps to «ملفّي».
+
+## v45.9 (2026-12-12)
+Owner screenshot: kids' messages in admin «رسائل الأطفال» were faint/hard to read → idara.js openFb message text 19px, weight 800, near-black #111, in a white 3D box; date line bolder.
