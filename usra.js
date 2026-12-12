@@ -57,7 +57,7 @@ const app=$q('.app'),sc=document.createElement('section');sc.className='screen';
 sc.innerHTML=`<div class="bar"><button class="back">›</button><div class="ttl">👨‍👩‍👧 مسابقة العائلة</div></div><div id="usBody"></div>`;app.appendChild(sc);
 const body=sc.querySelector('#usBody');let G=null,tmr=null;
 const stop=()=>{if(tmr){clearInterval(tmr);tmr=null}};
-sc.querySelector('.back').onclick=()=>{snd();stop();if(G&&!G.end){if(!confirm('تريدون إنهاء المسابقة؟'))return}if(G){G=null;return setup()}show('wjGames');scrollTo(0,0)};
+sc.querySelector('.back').onclick=async()=>{snd();stop();if(G&&!G.end){if(!await askYes('تريدون إنهاء المسابقة؟'))return}if(G){G=null;return setup()}show('wjGames');scrollTo(0,0)};
 
 let sel=U.sel||['ab'],rounds=U.r||5;
 function setup(){G=null;stop();

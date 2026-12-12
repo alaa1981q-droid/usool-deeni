@@ -687,7 +687,7 @@ async function openFb(){const API=O();view='fb';window.scrollTo(0,0);show('idara
   L.filter(v=>!v.r).forEach(v=>API.db.ref(`msgs/${v.uid}/${v.w}/r`).set(1).catch(()=>{})); // فُتحت = قُرئت
   body().querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{const v=L[+b.dataset.fr];kidDo(v.uid,'msg',{nick:v.n,av:v.a})});
   body().querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{const v=L[+b.dataset.fc];kidCard(v.uid)});
-  body().querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const v=L[+b.dataset.fd];if(!confirm('حذف الرسالة؟'))return;
+  body().querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const v=L[+b.dataset.fd];if(!await askYes('هل أنت متأكد من حذف هذه الرسالة؟','🗑️ نعم، احذفها'))return;
     try{await API.db.ref(`msgs/${v.uid}/${v.w}`).remove();openFb()}catch(e){API.toast('تعذّر')}})}
 // جهة الطفل: «📬 راسل الإدارة» (من «المزيد»)
 async function feedback(){const API=O();if(isAdmK())return openFb();

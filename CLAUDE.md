@@ -567,3 +567,6 @@ Owner screenshot: the «✨ +N نقطة» points toast (alqab.js `.pttoast`) cov
 
 ## v45.9 (2026-12-12)
 Owner screenshot: kids' messages in admin «رسائل الأطفال» were faint/hard to read → idara.js openFb message text 19px, weight 800, near-black #111, in a white 3D box; date line bolder.
+
+## v46.0 (2026-12-12)
+Owner screenshot: deleting a kid message showed the browser's own confirm box with the site URL. index.html `window.askYes(msg,yes,no)` → Promise<bool> = the app's own 3D confirm overlay (z 9999). Replaced every native confirm() in idara (delete message), hamas (leave class / remove student), usra (end contest). RULE: never use confirm()/alert()/prompt() in the kids app; use askYes.

@@ -430,8 +430,8 @@ async function board(A){const c=hs.cls;await pushMe(A);let rows=[];
    <div class="nav">${c.t?'<button class="btn gold" id="hmCs">📤 أرسل الرمز للطلّاب</button>':''}<button class="btn sec" id="hmCl">${c.t?'🗑️ اترك إدارة الصفّ':'🚪 اخرج من الصفّ'}</button></div><div class="nav"><button class="btn sec" data-close>إغلاق</button></div>`,()=>{
     const s=$q('#hmCs');if(s)s.onclick=()=>{const t=`🏫 انضمّوا إلى صفّ «${c.n}» في تطبيق جنّتي الصغيرة:\nافتحوا «ملفّي» ← «🏫 صفّي» واكتبوا الرمز: ${c.c}\nhttps://alaa1981q-droid.github.io/usool-deeni/`;
       if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
-    $q('#hmCl').onclick=async()=>{if(!confirm(c.t?'تترك إدارة هذا الصفّ على هذا الجهاز؟':'تخرج من الصفّ؟'))return;if(!c.t){try{await A.db.ref('classm/'+c.c+'/'+A.me).remove()}catch(e){}}delete hs.cls;hsave();closeModal()};
-    document.querySelectorAll('#modalIn [data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('تُخرج هذا الطالب من الصفّ؟'))return;try{await A.db.ref('classm/'+c.c+'/'+b.dataset.rm).remove();board(A)}catch(e){toast('تعذّر')}})})}
+    $q('#hmCl').onclick=async()=>{if(!await askYes(c.t?'تترك إدارة هذا الصفّ على هذا الجهاز؟':'تخرج من الصفّ؟'))return;if(!c.t){try{await A.db.ref('classm/'+c.c+'/'+A.me).remove()}catch(e){}}delete hs.cls;hsave();closeModal()};
+    document.querySelectorAll('#modalIn [data-rm]').forEach(b=>b.onclick=async()=>{if(!await askYes('تُخرج هذا الطالب من الصفّ؟'))return;try{await A.db.ref('classm/'+c.c+'/'+b.dataset.rm).remove();board(A)}catch(e){toast('تعذّر')}})})}
 
 /* =====================================================================
    ٨) 🔔 التذكير اليومي (الأندرويد)

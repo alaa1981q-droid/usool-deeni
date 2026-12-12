@@ -517,11 +517,11 @@ html.lowfx #home .hero.kid .cl{display:none}
 <div class="celebrate" id="celebrate" role="dialog" aria-live="assertive"><div class="in" id="celebIn"></div></div>
 <div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
 
-<script src="seal.js?v=45.9"></script>
-<script src="avatars.js?v=45.9"></script><!-- (v39.9) صور الأطفال المرسومة --><!-- ختم التقدّم: لازم يكون أول ملف -->
-<script src="questions.js?v=45.9"></script>
-<script src="sunna.js?v=45.9"></script>
-<script src="hijab.js?v=45.9"></script><!-- (v30.8) حجابي تاجي: للبنات فقط --><!-- غيّر ?v= مع APP_VER حتى لا يأخذ المتصفح نسخة قديمة -->
+<script src="seal.js?v=46.0"></script>
+<script src="avatars.js?v=46.0"></script><!-- (v39.9) صور الأطفال المرسومة --><!-- ختم التقدّم: لازم يكون أول ملف -->
+<script src="questions.js?v=46.0"></script>
+<script src="sunna.js?v=46.0"></script>
+<script src="hijab.js?v=46.0"></script><!-- (v30.8) حجابي تاجي: للبنات فقط --><!-- غيّر ?v= مع APP_VER حتى لا يأخذ المتصفح نسخة قديمة -->
 <script>
 /* ---------- helpers ---------- */
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -1069,6 +1069,7 @@ function openCert(){
 }
 
 /* ---------- modal ---------- */
+window.askYes=function(msg,yes,no){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px';o.innerHTML='<div style="background:#fff;border-radius:22px;padding:20px 18px 16px;max-width:360px;width:100%;box-shadow:0 5px 0 #cfc6b0,0 12px 30px rgba(0,0,0,.3);text-align:center;direction:rtl"><div style="font-size:38px">❓</div><p style="font-size:19px;font-weight:800;color:#111;margin:8px 0 16px;line-height:1.7"></p><div style="display:flex;gap:10px"><button class="btn" data-y style="flex:1"></button><button class="btn sec" data-n style="flex:1"></button></div></div>';o.querySelector('p').textContent=msg;o.querySelector('[data-y]').textContent=yes||'✅ نعم، متأكد';o.querySelector('[data-n]').textContent=no||'لا، تراجع';const end=v=>{o.remove();res(v)};o.querySelector('[data-y]').onclick=()=>end(true);o.querySelector('[data-n]').onclick=()=>end(false);o.onclick=e=>{if(e.target===o)end(false)};document.body.appendChild(o)})};
 function modal(html,after){$('#modalIn').innerHTML=html;$('#modal').classList.add('on');$('#modalIn').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);after&&after()}
 function closeModal(){$('#modal').classList.remove('on')}
 $('#modal').onclick=e=>{if(e.target.id=='modal')closeModal()};
@@ -1298,7 +1299,7 @@ document.addEventListener('keydown',e=>{if($('#zoomv').classList.contains('on'))
   if(!$('#reader').classList.contains('on'))return;
   if(e.key=='ArrowLeft')rGo(rCur+1);else if(e.key=='ArrowRight')rGo(rCur-1);else if(e.key=='Escape')closeReader()});
 
-const APP_VER='45.9';
+const APP_VER='46.0';
 $('#verLine').textContent=`الإصدار ${ar(APP_VER).replace('.','٫')} · ${ar(ALLQ.length)} سؤالًا`;
 /* (v45.6) الشيخ: «سوّي لنا زر تحديث باللعبة… من يصير تطبيق ما تتحدّث، متعبة جدًا» → زر «🔄 تحديث» بجانب رقم الإصدار:
    يسأل الموقع عن آخر إصدار؛ إذا أحدث (أو اختار «حدّث على أي حال») يمسح النسخة المحفوظة بالتلفون كلها ويفتح التطبيق من الإنترنت */
@@ -1332,44 +1333,44 @@ async function chk(auto){if(busy||!navigator.onLine||document.hidden)return;cons
   try{const t=await (await fetch('./index.html?chk='+n,{cache:'no-store'})).text();const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER){if(auto){bar(m[1]);const b=document.getElementById('updBar');if(b)b.textContent='⏳ يحدّث…';go()}else bar(m[1])}}catch(e){}busy=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}const away=hid&&Date.now()-hid>15000;hid=0;chk(away)});addEventListener('online',chk);setInterval(chk,20*60000);setTimeout(chk,15000)})();
 </script>
-<script src="online.js?v=45.9"></script>
-<script src="bayt.js?v=45.9"></script>
-<script src="nafsak.js?v=45.9"></script>
-<script src="hifz.js?v=45.9"></script>
-<script src="jannah.js?v=45.9"></script>
-<script src="baytrace.js?v=45.9"></script>
-<script src="wird.js?v=45.9"></script>
-<script src="sawt.js?v=45.9"></script>
-<script src="salah.js?v=45.9"></script>
-<script src="adhan.js?v=45.9"></script>
-<script src="alqab.js?v=45.9"></script>
-<script src="binaa.js?v=45.9"></script>
-<script src="madina.js?v=45.9"></script>
-<script src="watani.js?v=45.9"></script>
-<script src="mujassam.js?v=45.9"></script>
-<script src="idara.js?v=45.9"></script>
-<script src="kibar-q.js?v=45.9"></script>
-<script src="parent.js?v=45.9"></script>
-<script src="qisas2.js?v=45.9"></script>
-<script src="qisas.js?v=45.9"></script>
-<script src="bookdl.js?v=45.9"></script>
-<script src="ramz.js?v=45.9"></script>
-<script src="sighar.js?v=45.9"></script>
-<script src="asma.js?v=45.9"></script><!-- (v35.1) أسماء الله الحسنى + المعصومون -->
-<script src="wajiha.js?v=45.9"></script>
-<script src="maydan.js?v=45.9"></script>
-<script src="hamas.js?v=45.9"></script>
-<script src="jamal.js?v=45.9"></script>
-<script src="mahami.js?v=45.9"></script><!-- (v36.3) مهام اليوم + الحساب + واجهة أقصر -->
-<script src="tanbih.js?v=45.9"></script><!-- (v37.5) 🔔 تذكير بالإشعارات من الرابط -->
-<script src="jumua.js?v=45.9"></script><!-- (v37.5) 🏆 مسابقة الجمعة -->
-<script src="miftah.js?v=45.9"></script><!-- (v39.1) 🔑 مفاتيح اللعب -->
-<script src="talwin.js?v=45.9"></script><!-- (v38.5) 🎨 دفتر التلوين -->
-<script src="hafiza.js?v=45.9"></script><!-- (v38.6) 🃏 لعبة الذاكرة -->
-<script src="lughz.js?v=45.9"></script><!-- (v38.7) 🧩 لغز الصورة -->
-<script src="usra.js?v=45.9"></script><!-- (v38.8) 👨‍👩‍👧 مسابقة العائلة -->
-<script src="haywan.js?v=45.9"></script><!-- (v38.9) 🐝 حيوانات من القرآن -->
-<script src="kalima.js?v=45.9"></script><!-- (v39.0) 🔎 دوّر على الكلمة -->
+<script src="online.js?v=46.0"></script>
+<script src="bayt.js?v=46.0"></script>
+<script src="nafsak.js?v=46.0"></script>
+<script src="hifz.js?v=46.0"></script>
+<script src="jannah.js?v=46.0"></script>
+<script src="baytrace.js?v=46.0"></script>
+<script src="wird.js?v=46.0"></script>
+<script src="sawt.js?v=46.0"></script>
+<script src="salah.js?v=46.0"></script>
+<script src="adhan.js?v=46.0"></script>
+<script src="alqab.js?v=46.0"></script>
+<script src="binaa.js?v=46.0"></script>
+<script src="madina.js?v=46.0"></script>
+<script src="watani.js?v=46.0"></script>
+<script src="mujassam.js?v=46.0"></script>
+<script src="idara.js?v=46.0"></script>
+<script src="kibar-q.js?v=46.0"></script>
+<script src="parent.js?v=46.0"></script>
+<script src="qisas2.js?v=46.0"></script>
+<script src="qisas.js?v=46.0"></script>
+<script src="bookdl.js?v=46.0"></script>
+<script src="ramz.js?v=46.0"></script>
+<script src="sighar.js?v=46.0"></script>
+<script src="asma.js?v=46.0"></script><!-- (v35.1) أسماء الله الحسنى + المعصومون -->
+<script src="wajiha.js?v=46.0"></script>
+<script src="maydan.js?v=46.0"></script>
+<script src="hamas.js?v=46.0"></script>
+<script src="jamal.js?v=46.0"></script>
+<script src="mahami.js?v=46.0"></script><!-- (v36.3) مهام اليوم + الحساب + واجهة أقصر -->
+<script src="tanbih.js?v=46.0"></script><!-- (v37.5) 🔔 تذكير بالإشعارات من الرابط -->
+<script src="jumua.js?v=46.0"></script><!-- (v37.5) 🏆 مسابقة الجمعة -->
+<script src="miftah.js?v=46.0"></script><!-- (v39.1) 🔑 مفاتيح اللعب -->
+<script src="talwin.js?v=46.0"></script><!-- (v38.5) 🎨 دفتر التلوين -->
+<script src="hafiza.js?v=46.0"></script><!-- (v38.6) 🃏 لعبة الذاكرة -->
+<script src="lughz.js?v=46.0"></script><!-- (v38.7) 🧩 لغز الصورة -->
+<script src="usra.js?v=46.0"></script><!-- (v38.8) 👨‍👩‍👧 مسابقة العائلة -->
+<script src="haywan.js?v=46.0"></script><!-- (v38.9) 🐝 حيوانات من القرآن -->
+<script src="kalima.js?v=46.0"></script><!-- (v39.0) 🔎 دوّر على الكلمة -->
 <script>/* (v21.5) إذا لم يُعرف الجهاز من مواصفاته: نقيس سرعة الرسم مرّة على الرئيسية؛ أقل من ٣٢ إطارًا بالثانية = تلفون بسيط */
 (function(){var K='jannah_lowfx';try{if(localStorage.getItem(K)!==null||document.documentElement.classList.contains('lowfx'))return}catch(e){return}
 addEventListener('load',function(){setTimeout(function(){var h=document.getElementById('home');if(document.hidden||!h||!h.classList.contains('on'))return;
