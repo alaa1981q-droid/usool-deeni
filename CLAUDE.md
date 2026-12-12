@@ -573,3 +573,6 @@ Owner screenshot: deleting a kid message showed the browser's own confirm box wi
 
 ## v46.1 (2026-12-12)
 Owner screenshot of admin «المشتركون»: wants the country flag beside every kid, Iraqis too. idara.js kid list row shows `p.flg` for everyone (was hidden for 🇮🇶).
+
+## v46.2 (2026-12-12)
+Owner pasted «🔍 فحص المدينة» Sat 4:33 pm on 46.1: «👋 جار — قرب الجامع: دخل في جدار… 0.8 ثانية [7.3,4.2 → []]» = a neighbour who already reached the mosque door (no route points left) and is fading inside. selfCheck now skips anyone whose route is empty (arrived at a door). Not a movement change.

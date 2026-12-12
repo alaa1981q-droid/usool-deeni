@@ -4298,7 +4298,7 @@ function selfCheck(SEC){if(ckOn)return true;if(!webgl())return false;SEC=SEC||60
       life.g.traverse(o=>{const u=o.userData;if(!u)return;if(!u.head&&!(u.k&&u.body))return;if(u.stay||u.ride)return; /* (v37.3) البائع في دكّانه والطفل على الأرجوحة */for(let a=o;a;a=a.parent)if(!a.visible)return;
         if(u.head){const wb=W.get(o);if(wb&&wb.bus)return; /* راكب يصعد الباص (الباص واقف على حافة الشارع) ليس خطأ */o.getWorldPosition(V);
           /* (v36.0) داخل من باب (الجامع/بيت): آخر نقطة في طريقه على مربع مغلق وهو قريب منها ← يدخل البناية، ليس خطأ */
-          {const pp=wb?wb.pts:u.u&&u.u.pts;if(pp&&pp.length===1){const q=pp[0];if(City3D._wAt(q[0],q[1])&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}
+          {const pp=wb?wb.pts:u.u&&u.u.pts;/* (v46.2) وصل آخر طريقه عند الباب (ما بقي له نقاط) ويختفي داخلًا ← ليس خطأ */if(pp&&pp.length===0)return;if(pp&&pp.length===1){const q=pp[0];if(City3D._wAt(q[0],q[1])&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}
             /* (v42.8) عائلة/ماشٍ يدخل بيتًا في آخر طريقه (آخر نقطة باب بجانب جدار وهو على بُعد ١٫٣) ← يدخل، ليس خطأ */
             if(wb&&(wb.end==='gone'||wb.end==='enter')&&pp&&pp.length&&pp.length<=3){const q=pp[pp.length-1],nb=[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].some(d=>City3D._wAt(q[0]+d[0],q[1]+d[1]));if(nb&&Math.hypot(V.x-q[0],V.z-q[1])<1.3)return}}rec(o.uuid,lab(o,W,peds),V.x,V.z,()=>nx(o,W))}else rec(o.uuid,'🐾 حيوانك الأليف',o.position.x,o.position.z)});
       S.children.forEach(F=>{if(F.userData&&F.userData.act==='sheep')F.children.forEach((G,i)=>{if(G.position.x||G.position.z)rec(G.uuid,i<11?'🐑 خروف':'🐕 كلب الراعي',G.position.x,G.position.z)})});
