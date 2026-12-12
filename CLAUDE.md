@@ -570,3 +570,6 @@ Owner screenshot: kids' messages in admin «رسائل الأطفال» were fai
 
 ## v46.0 (2026-12-12)
 Owner screenshot: deleting a kid message showed the browser's own confirm box with the site URL. index.html `window.askYes(msg,yes,no)` → Promise<bool> = the app's own 3D confirm overlay (z 9999). Replaced every native confirm() in idara (delete message), hamas (leave class / remove student), usra (end contest). RULE: never use confirm()/alert()/prompt() in the kids app; use askYes.
+
+## v46.1 (2026-12-12)
+Owner screenshot of admin «المشتركون»: wants the country flag beside every kid, Iraqis too. idara.js kid list row shows `p.flg` for everyone (was hidden for 🇮🇶).
