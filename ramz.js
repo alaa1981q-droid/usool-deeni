@@ -80,7 +80,7 @@ async function openCode(){
   if(!navigator.onLine){$('#modalIn').innerHTML=`<div style="text-align:center"><div style="font-size:46px">📡</div><p>رمز الحفظ يحتاج إنترنت أول مرة. اتصل ثم ارجع هنا.</p><div class="nav"><button class="btn sec" data-close>حسنًا</button></div></div>`;$('#modalIn').querySelector('[data-close]').onclick=closeModal;return}
   try{const c=await create();showCode(c,true)}
   catch(e){const adm=isAdm()&&e&&e.code==='auth/operation-not-allowed';
-    $('#modalIn').innerHTML=`<div style="text-align:center"><div style="font-size:46px">😕</div><p>${errMsg(e)}</p>${adm?`<p class="tip" style="text-align:right">للمدير: Firebase ← Authentication ← Sign-in method ← Email/Password ← Enable ← Save</p>`:''}<p class="tip" dir="ltr" style="opacity:.6">${esc(e&&e.code||e&&e.message||'')}</p><div class="nav"><button class="btn sec" data-close>حسنًا</button></div></div>`;
+    $('#modalIn').innerHTML=`<div style="text-align:center"><div style="font-size:46px">😕</div><p>${errMsg(e)}</p>${adm?`<p class="tip" style="text-align:right">للمدير: Firebase ← Authentication ← Sign-in method ← Email/Password ← Enable ← Save</p>`:''}${adm||isAdm()?`<p class="tip" dir="ltr" style="opacity:.6">${esc(e&&e.code||e&&e.message||'')}</p>`:''}<div class="nav"><button class="btn sec" data-close>حسنًا</button></div></div>`;
     $('#modalIn').querySelector('[data-close]').onclick=closeModal}}
 function showCode(c,fresh){
   const done=()=>{const b=$('#rzSaved');if(b)b.textContent=rs.t?`☁️ آخر حفظ: ${ago(rs.t)}`:''};

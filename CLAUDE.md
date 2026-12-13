@@ -576,3 +576,9 @@ Owner screenshot of admin «المشتركون»: wants the country flag beside 
 
 ## v46.2 (2026-12-12)
 Owner pasted «🔍 فحص المدينة» Sat 4:33 pm on 46.1: «👋 جار — قرب الجامع: دخل في جدار… 0.8 ثانية [7.3,4.2 → []]» = a neighbour who already reached the mosque door (no route points left) and is fading inside. selfCheck now skips anyone whose route is empty (arrived at a door). Not a movement change.
+
+## v46.3 (2026-12-13) — security check (owner: «شوفلي جنتي هم افحصها», same 22-point list as the construction game)
+- Checked from outside without sign-in: DB root and every top path (profiles, priv, msgs, bans, admins, news, voices, stats) → Permission denied for read AND write. database.rules.json: root false, admin via `admins/$uid`, own-data paths, `<`/`>` blocked in kid strings, ban checks. HTTP → HTTPS 301 (GitHub Pages; github.io is HSTS-preloaded). No SQL, no passwords (anonymous/email auth), no file uploads by kids.
+- FIXED: the grey technical error code under «لا يوجد اتصال» (online.js) and the save-code error (ramz.js) now shows ONLY to the admin; kids see the Arabic message only.
+- Known, NOT fixable without breaking installs: `android/app/usool-deeni.keystore` + its password in build.gradle are in this PUBLIC repo (side-loaded APK). Moving it now is useless (git history is public); a new key = every side-loaded install must uninstall/reinstall. Safe path stays: families install from Google Play / the site link only. Play upload key is encrypted (play-upload.jks.enc + secret PLAY_KEY_PASS) — fine.
+- GitHub Pages can't send security headers (no firebase.json); left as is.

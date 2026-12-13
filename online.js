@@ -164,7 +164,7 @@
     document.documentElement.style.setProperty('--sc', '#2f6fd0');
     body().innerHTML = `<div class="handoff"><div class="big spin">🌐</div><p>جارٍ الاتصال…</p></div>`;
     try { await init(); } catch (e) {
-      body().innerHTML = `<div class="handoff"><div class="big">📡</div><h2>لا يوجد اتصال</h2><p>تعذّر الاتصال بخادم اللعب. تأكّد من الإنترنت ثم حاول مرة أخرى.</p><button class="btn gold" id="onRetry" style="flex:none;min-width:200px">حاول مرة أخرى</button><p class="tip" dir="ltr" style="opacity:.7">${esc(lastErr)}</p></div>`;
+      body().innerHTML = `<div class="handoff"><div class="big">📡</div><h2>لا يوجد اتصال</h2><p>تعذّر الاتصال بخادم اللعب. تأكّد من الإنترنت ثم حاول مرة أخرى.</p><button class="btn gold" id="onRetry" style="flex:none;min-width:200px">حاول مرة أخرى</button>${window.isAdm&&isAdm()?`<p class="tip" dir="ltr" style="opacity:.7">${esc(lastErr)}</p>`:''}</div>`;
       $('#onRetry').onclick = openOnline; return;
     }
     if (banned()) return bannedScreen();
