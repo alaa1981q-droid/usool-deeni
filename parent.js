@@ -83,7 +83,7 @@ css.textContent=`
 .pcard .plist{border:0;border-radius:14px}.pcard .psw{padding:10px 4px}
 .pbook{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:right;cursor:pointer;border:0;border-radius:18px;padding:12px;color:#fff;background:linear-gradient(150deg,#3a5fb0,#24336e);box-shadow:0 5px 0 #18224d,0 10px 16px #0003}
 .pbook:active{transform:translateY(3px);box-shadow:0 2px 0 #18224d}.pbook .pbc{font-size:34px;flex:none;width:52px;height:64px;display:grid;place-items:center;border-radius:8px 14px 14px 8px;background:linear-gradient(160deg,#e3bf6a,#b58a2c);box-shadow:inset 4px 0 0 #0002}
-.pbook .pt{flex:1;min-width:0}.pbook b{display:block;font-size:17px}.pbook small{display:block;font-size:12.5px;font-weight:700;opacity:.9}.pbook em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e3bf6a;margin-top:2px}.pbook .pa,.pquiz .pa{font-size:28px;font-weight:900}
+.palami{text-decoration:none;background:linear-gradient(150deg,#6b9fc8,#3f6f96);box-shadow:0 5px 0 #2c5272,0 10px 16px #0003}.palami .pbc{border-radius:16px;background:linear-gradient(160deg,#9fd49e,#5f9e5e)}.palami em{color:#fff}.pbook .pt{flex:1;min-width:0}.pbook b{display:block;font-size:17px}.pbook small{display:block;font-size:12.5px;font-weight:700;opacity:.9}.pbook em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e3bf6a;margin-top:2px}.pbook .pa,.pquiz .pa{font-size:28px;font-weight:900}
 .pquiz{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;font:inherit;text-align:right;cursor:pointer;border:2px solid #f0c95a;border-radius:18px;padding:11px 12px;background:#fff8e1;color:#6b4a00;box-shadow:0 4px 0 #f0c95a}
 .pquiz:active{transform:translateY(3px);box-shadow:0 1px 0 #f0c95a}.pquiz>span:first-child{font-size:30px}.pquiz .pt{flex:1}.pquiz b{display:block;font-size:16px}.pquiz small{display:block;font-size:12.5px;font-weight:700;color:#8a6d22}
 .pls-w{display:grid;gap:8px}button.pls{width:100%;font:inherit;text-align:right;cursor:pointer}.pls b small{display:block;font-size:12px;color:#6b7aa6}
@@ -168,6 +168,9 @@ function home(){
         <button class="ptile" id="pgTask" style="--c:#fff4d6;--d:#efd48a"><span>📝</span>مهمة لطفلي<small>اكتبوا له مهمة اليوم</small></button>
         <button class="ptile" id="pgRem" style="--c:#e5f0fd;--d:#b4cdee"><span>🔔</span>تذكير يومي<small>بوقت يناسبكم</small></button>
       </div></div>
+    <div class="pcard" style="--k:#3f6f96;--kb:#e8f1fa"><div class="pch"><span>💙</span>لأطفال التوحد</div>
+      <a class="pbook palami" href="https://alaa1981q-droid.github.io/alami/" target="_blank" rel="noopener"><span class="pbc">🌍</span><span class="pt"><b>تطبيق «عالمي»</b><small>يتكلّم بالصور، جدول يومه، ركن الهدوء</small><em>مجاني · مساعد للأهل</em></span><span class="pa">‹</span></a>
+    </div>
     <div class="pcard pfol" style="--k:#1f4d38;--kb:#e6efe9"><div class="pch"><span>🔗</span>تابعونا<small>على كل المنصّات</small></div>
       <div id="pgYt"></div>
       <div class="pfg">
