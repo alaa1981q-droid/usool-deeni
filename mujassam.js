@@ -4047,6 +4047,8 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     // الهدف: نقطة على أثر الطفل خلفه بمسافة ١٫١ متر
     let tx=kx,tz=kz,need=1.1;for(let i=tr.length-1;i>0&&need>0;i--){const p=tr[i],q=tr[i-1],L=Math.hypot(p[0]-q[0],p[1]-q[1]);if(L>=need){tx=p[0]+(q[0]-p[0])*need/L;tz=p[1]+(q[1]-p[1])*need/L;need=0}else{tx=q[0];tz=q[1];need-=L}}
     if(need>0&&tr.length<2){const a=kid.rotation.y;tx=kx-Math.sin(a)*1.1;tz=kz-Math.cos(a)*1.1}
+    // v46.6: الهدف لا يكون داخل جدار/عمود — يُسحب نحو الطفل لأقرب مكان حرّ
+    if(k!=='bird'&&WALK&&!WALK.old&&wBad(tx,tz)){const q=wSnapTo([tx,tz],[kx,kz]);if(!wBad(q[0],q[1])){tx=q[0];tz=q[1]}}
     const ox=petG.position.x,oz=petG.position.z;let dx=tx-ox,dz=tz-oz,d=Math.hypot(dx,dz);
     if(d>14||Math.hypot(kx-ox,kz-oz)>16){petG.position.x=tx;petG.position.z=tz;tr.length=0;U.v=0;dx=dz=d=0}
     const des=d>.18?Math.min(4.6,(d-.12)*2.4+.4):0;U.v=(U.v||0)+(des-(U.v||0))*Math.min(1,dt*(des>(U.v||0)?3.5:6));
@@ -4056,7 +4058,9 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     if(k!=='bird'&&(!WALK||WALK.old)&&Math.abs(petG.position.x)<2.22&&Math.abs(Math.abs(petG.position.z)-4.6)>1.1){const sx=petG.position.x<0?-1:1;petG.position.x+=(sx*2.22-petG.position.x)*Math.min(1,dt*6)}
     // «عيون» (v35.7): لا يدخل مربعًا مسدودًا؛ ينزلق على المحور السالم، وإن علق أكثر من ثانية يظهر خلف الطفل
     if(k!=='bird'&&WALK&&!WALK.old){if(wBad(petG.position.x,petG.position.z)&&!wBad(ox,oz)){if(!wBad(petG.position.x,oz))petG.position.z=oz;else if(!wBad(ox,petG.position.z))petG.position.x=ox;else{petG.position.x=ox;petG.position.z=oz;U.v*=.5}
-      U.wst=(U.wst||0)+dt;if(U.wst>1.2&&d>1.5){const q=wSnap([tx,tz]);if(!wBad(q[0],q[1])){petG.position.x=q[0];petG.position.z=q[1];tr.length=0}U.wst=0}}else U.wst=0}
+      U.wst=(U.wst||0)+dt;if(U.wst>1.2&&d>1.5){const q=wSnap([tx,tz]);if(!wBad(q[0],q[1])){petG.position.x=q[0];petG.position.z=q[1];tr.length=0}U.wst=0}}else U.wst=0;
+      // v46.6: إن كان واقفًا أصلًا على مربع مسدود (عمود/جدار) أكثر من نصف ثانية يخرج لأقرب مكان حرّ
+      if(wBad(petG.position.x,petG.position.z)){U.wbd=(U.wbd||0)+dt;if(U.wbd>.5){const q=wSnapTo([petG.position.x,petG.position.z],[kx,kz]);if(!wBad(q[0],q[1])){petG.position.x=q[0];petG.position.z=q[1];WST.pet=(WST.pet|0)+1}U.wbd=0}}else U.wbd=0}
     d=U.v;
     const mv=d>.3;if(k==='bird'){petG.position.y=1.5+Math.sin(t*3)*.15;const w=petG.userData.wings,f=Math.sin(t*(mv?22:9))*.7;w[0].rotation.z=f;w[1].rotation.z=-f}
     else if(k==='rab'){b.position.y=mv?Math.abs(Math.sin(t*9))*.22:0}else{b.position.y=mv?Math.abs(Math.sin(t*12))*.04:0;if(petG.userData.tail)petG.userData.tail.rotation.z=Math.sin(t*3)*.4}}
