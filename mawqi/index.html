@@ -156,6 +156,14 @@ footer .fs{margin-top:8px}footer .fs a{color:var(--gold2);font-weight:700;margin
  #lessons{padding-top:26px}
  .search{margin-bottom:12px;padding:8px 16px}
 }
+
+details.grp{background:#fff;border:1.5px solid var(--line);border-radius:16px;margin:0 0 12px;overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;margin:0;padding:14px 16px}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary h3{flex:1;font-size:18px}
+details.grp .chev{font-style:normal;font-size:26px;color:var(--g2);transition:.2s;transform:rotate(0)}
+details.grp[open] .chev{transform:rotate(-90deg)}
+details.grp .grid{padding:4px 12px 14px}
 </style>
 </head>
 <body>
@@ -292,20 +300,21 @@ function cats(){
   document.getElementById('cats').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;
     cur=b.getAttribute('data-c');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});render()};
 }
+var OPEN={};
 function render(){
   var q=document.getElementById('q').value.trim(),h='';
   SERIES.forEach(function(s){
     if(cur!=='all'&&cur!==s.id)return;
     var items=s.lessons.map(function(l,i){return {l:l,i:i}}).filter(function(o){return !q||o.l.t.indexOf(q)>-1});
     if(!items.length)return;
-    h+='<div class="group-h"><h3>'+s.title+'</h3><span>'+ar(items.length)+' '+s.unit+'</span></div><div class="grid">';
+    h+='<details class="grp"'+((q||cur!=='all'||OPEN[s.id])?' open':'')+' data-g="'+s.id+'"><summary class="group-h"><h3>'+s.title+'</h3><span>'+ar(items.length)+' '+s.unit+'</span><i class="chev">‹</i></summary><div class="grid">';
     items.forEach(function(o){
       h+='<div class="lesson'+(o.l.src?' readable':'')+'"'+(o.l.src?' role="button" tabindex="0" data-s="'+s.id+'" data-i="'+o.i+'"':'')+'><div class="num">'+ar(o.i+1)+'</div><div><h4>'+o.l.t+'</h4>'+
         (o.l.src?'<span class="go">اقرأ الدرس ←</span>':'')+
         (o.l.url?'<a class="go" href="'+o.l.url+'" rel="noopener">استمع / شاهد الدرس ←</a>':'')+
         (!o.l.src&&!o.l.url?'<span class="soon">قريبًا</span>':'')+'</div></div>';
     });
-    h+='</div>';
+    h+='</div></details>';
   });
   document.getElementById('lessonList').innerHTML=h||'<p style="text-align:center;color:#888">لا توجد نتائج مطابقة.</p>';
 }
@@ -350,6 +359,7 @@ function openLesson(sid,i){
   if(!rd.open)rd.showModal();rd.scrollTop=0;
   fetch(s.lessons[i].src).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(cur2&&cur2.s===s&&cur2.i===i){b.innerHTML=t;rd.scrollTop=0}}).catch(function(){b.textContent='تعذّر تحميل الدرس، حاول مرةً أخرى.'});
 }
+document.getElementById('lessonList').addEventListener('toggle',function(e){var d=e.target;if(d.dataset&&d.dataset.g)OPEN[d.dataset.g]=d.open},true);
 document.getElementById('lessonList').addEventListener('click',function(e){var c=e.target.closest('.lesson.readable');if(c)openLesson(c.getAttribute('data-s'),+c.getAttribute('data-i'))});
 document.getElementById('lessonList').addEventListener('keydown',function(e){var c=e.target.closest('.lesson.readable');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLesson(c.getAttribute('data-s'),+c.getAttribute('data-i'))}});
 document.getElementById('rdClose').onclick=function(){rd.close()};
