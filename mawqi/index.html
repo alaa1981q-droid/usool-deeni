@@ -173,7 +173,8 @@ footer .fs{margin-top:8px}footer .fs a{color:var(--gold2);font-weight:700;margin
     <div class="stats">
       <div class="stat"><b id="s1">٠</b><span>درسًا في التفسير</span></div>
       <div class="stat"><b id="s2">٠</b><span>درسًا في العقيدة</span></div>
-      <div class="stat"><b id="s3">٠</b><span>مؤلّفات</span></div>
+      <div class="stat"><b id="s3">٠</b><span>كتابًا منشورًا</span></div>
+      <div class="stat"><b id="s4">٠</b><span>مجلدًا وجزءًا</span></div>
     </div>
   </div>
 </header>
@@ -346,7 +347,9 @@ document.getElementById('q').addEventListener('input',render);
 var tot=function(id){return SERIES.filter(function(s){return s.id===id})[0].lessons.length};
 document.getElementById('s1').textContent=ar(tot('tafsir'));
 document.getElementById('s2').textContent=ar(45);
-document.getElementById('s3').textContent=ar(BOOKS.length);
+document.getElementById('s3').textContent=ar(BOOKS.filter(function(b){return b.url||b.links}).length);
+/* عدد المجلدات والأجزاء المنشورة: عدّله عند إضافة مجلد جديد */
+document.getElementById('s4').textContent=ar(17);
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
 function obs(){[].forEach.call(document.querySelectorAll('.rv:not(.in)'),function(x){io.observe(x)})}
 obs();
