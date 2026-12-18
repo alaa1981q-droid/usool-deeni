@@ -594,3 +594,6 @@ Owner pasted «🔍 فحص المدينة» Mon 10:09 pm on 46.5: «🐾 حيو�
 
 ## Library / green site copies (2026-12-18)
 Owner: «مو كل الكتب موجودة… شرح المنطق المجلد الأول والثاني». The book was added only to the claude.ai artifacts (library 2WtgvcP2YdbxcaAaKZ3oxw, green site GkFzJJze2b2T3GckuzUFHW), never to the GitHub copies `maktaba/` and `mawqi/` → added (PDFs + cover in `mawqi/books/`, maktaba links use ../mawqi/books/). Also the green-site ARTIFACT still had the trashed tafsir part-1 Drive link → fixed to 15lHBpFH…. RULE: any book added to one copy must be added to all four (2 artifacts + maktaba/ + mawqi/). PRIORITY (owner, said twice): the GitHub links (alaa1981q-droid.github.io/usool-deeni/maktaba/ and /mawqi/) are the MOST important — that is what people see and saved on their phones; the claude.ai copies are only his. Update GitHub first, always.
+
+## Library / green site copies — شرح المنطق المجلد الثالث (2026-12-18)
+Owner: vol. 3 (lessons 50–69, 120 pages, 3.1 MB) added to all four copies: artifacts (library, green site) + GitHub `mawqi/books/sharh-mantiq-vol3.pdf`, `mawqi/index.html` (books list) and `maktaba/index.html`. Next volumes: same five places, GitHub first.
