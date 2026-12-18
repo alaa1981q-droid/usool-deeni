@@ -141,6 +141,21 @@ footer .fs{margin-top:8px}footer .fs a{color:var(--gold2);font-weight:700;margin
 .rv{opacity:0;transform:translateY(16px);transition:.6s}
 .rv.in{opacity:1;transform:none}
 @media(max-width:640px){body{font-size:16px}section{padding:46px 0}.hero{padding:52px 0 70px}.brand{font-size:16px}}
+
+/* قوائم الدروس مضغوطة: أقل تمريرًا */
+.lesson.readable .go{display:none}
+.lesson.readable{align-items:center;position:relative}
+.lesson.readable::after{content:"‹";color:var(--g2);font-size:24px;line-height:1;margin-inline-start:auto}
+.lesson.readable h4{margin:0}
+@media(max-width:640px){
+ .grid{gap:8px}
+ .lesson{padding:9px 12px;gap:10px;border-radius:12px}
+ .num{flex:0 0 30px;height:30px;font-size:14px}
+ .lesson h4{font-size:15px;line-height:1.5}
+ .group-h{margin:18px 0 10px}.group-h h3{font-size:18px}.group-h span{font-size:12.5px;padding:0 10px}
+ #lessons{padding-top:26px}
+ .search{margin-bottom:12px;padding:8px 16px}
+}
 </style>
 </head>
 <body>
