@@ -2894,11 +2894,13 @@ function run(ov,ui){const T=THREE,night=document.body.classList.contains('night'
   // q1 = بلا ظلال، q2 = + دقّة ٠٫٧٥. والظلال صارت PCF العادية (أخفّ من الناعمة).
   let QL=0;try{const q=JSON.parse(localStorage.getItem('usul5_m3q2')||'null');if(q&&Date.now()-q.t<3*864e5)QL=q.q|0}catch(e){}
   const qSet=v=>{QL=Math.max(QL,v);try{localStorage.setItem('usul5_m3q2',JSON.stringify({q:QL,t:Date.now()}))}catch(e){}};
-  const GT=gqTier(),DPR=devicePixelRatio||1,PRM=GT==='h'?Math.min(3.5,DPR*1.3):Math.min(GT==='m'?2:1.25,DPR); // (v47.6) العالية: ترسم أكبر من دقة الشاشة بـ٣٠٪ ثم تصغّرها = حواف أنعم وما ترمش
+  const GT=gqTier(),DPR=devicePixelRatio||1,SSK='usul5_m3ss',SSF=(()=>{try{return localStorage.getItem(SSK)==='1'?1.3:1.5}catch(e){return 1.5}})(),PRM=GT==='h'?Math.min(4,DPR*SSF):Math.min(GT==='m'?2:1.25,DPR); // (v47.6) العالية: ترسم أكبر من دقة الشاشة بـ٣٠٪ ثم تصغّرها = حواف أنعم وما ترمش
    // (v47.4) دقة الشاشة الكاملة
-  let PR=PRM; // (v47.3) الشيخ: «الصورة غواش» ← الدقة دائمًا عالية (حدّة الشاشة حتى ×2) ولا تنزل أبدًا
+  let PR=PRM;try{R.domElement.addEventListener('webglcontextlost',()=>{if(GT==='h')try{localStorage.setItem(SSK,'1')}catch(e){}})}catch(e){} // إذا الكرت ما تحمّل، المرة الجاية ×1.3
+   // (v47.3) الشيخ: «الصورة غواش» ← الدقة دائمًا عالية (حدّة الشاشة حتى ×2) ولا تنزل أبدًا
   R.setPixelRatio(PR);R.setSize(W,H);
-  R.shadowMap.enabled=!LITE&&QL<1;R.shadowMap.type=T.PCFShadowMap;
+  R.shadowMap.enabled=!LITE&&QL<1;R.shadowMap.type=GT==='h'?T.PCFSoftShadowMap:T.PCFShadowMap; // (v47.7) العالية: حواف ظل ناعمة ما ترمش
+  
   // (v45.1) «منحنى ألوان سينمائي» (بديل تحديث المحرّك، طلب الشيخ «جرّبه»): الألوان المتوسطة أعمق قليلًا (x·(0.8+0.2x) ≈ أُس 1.18 لكن ضرب فقط، أرخص من pow)، الأبيض يبقى أبيض،
   // الإضاءات أدفأ والظلال أبرد قليلًا، وتشبّع أهدأ ٥٪. ACES جُرّب في v44.8 وبهّت كل شيء (r128 بلا sRGB) — هذا منحنى خاص بنا. مقيس بنفس المشهد: +٠٫٠٦ ملي ثانية للإطار (ضمن التذبذب).
   // الوضع الخفيف بلا منحنى: كلّف هناك +٠٫١٧ ملي ثانية (١٫٥٪)، والخفيف يبقى كما هو
