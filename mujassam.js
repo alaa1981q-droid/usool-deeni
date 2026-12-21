@@ -4151,7 +4151,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
   try{if(!V&&!localStorage.getItem('usul5_m3hint')){localStorage.setItem('usul5_m3hint','1');setTimeout(()=>{if(!touched)hint(1)},1500)}}catch(e){}
   const rs=()=>{const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setSize(w,h)};addEventListener('resize',rs);
   // الحلقة
-  let alive=true,idle=0,t=0,last=performance.now(),lastF=0,kRT=-9,kNo=0,kBest=1e9,kLv=0,kEk='';grdSoon();(function loop(now){if(!alive)return;if(LITE&&now&&now-lastF<31){requestAnimationFrame(loop);return}lastF=now||0;const dt=Math.min(.05,((now||performance.now())-last)/1000)*(window.City3D&&City3D.debugSpeed||1);last=now||performance.now();t+=dt*3;
+  let alive=true,idle=0,t=0,last=performance.now(),lastF=0,kRT=-9,kNo=0,kBest=1e9,kLv=0,kEk='';grdSoon();let rfP=0,rfI=[],rfN=0,rfK=2;(function loop(now){if(!alive)return;if(LITE&&now){/* (v46.8) سقف 30 صورة بانتظام: نرسم كل N نبضة من نبضات الشاشة (120Hz → كل 4) بدل «أكثر من 31ms» اللي يخلي الفواصل 25/33/42ms فتبين الحركة ترتعش */const di=now-(rfP||now);rfP=now;if(di>4&&di<60){rfI.push(di);if(rfI.length>40)rfI.shift();if(rfI.length>=8){const o=rfI.slice().sort((a,b)=>a-b),iv=o[o.length>>1];rfK=Math.max(1,Math.round(33.4/iv))}}if(++rfN<rfK&&now-lastF<70){requestAnimationFrame(loop);return}rfN=0}lastF=now||0;const dt=Math.min(.05,((now||performance.now())-last)/1000)*(window.City3D&&City3D.debugSpeed||1);last=now||performance.now();t+=dt*3;
     if(!touched&&!pts.size&&!document.querySelector('#modal.on')&&++idle>240)th+=.002;else idle=0; // (v18.2) بعد أن يلمس الطفل المدينة لا تدور وحدها
     (S.userData.marks||[]).forEach((m,i)=>m.position.y=m.userData.y+Math.sin(t+i)*.18);
     const L=kid.userData;
