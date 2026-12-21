@@ -608,3 +608,5 @@ Owner: «مو كل الكتب موجودة… شرح المنطق المجلد �
 
 ## Library / green site copies — شرح المنطق المجلد الثالث (2026-12-18)
 Owner: vol. 3 (lessons 50–69, 120 pages, 3.1 MB) added to all four copies: artifacts (library, green site) + GitHub `mawqi/books/sharh-mantiq-vol3.pdf`, `mawqi/index.html` (books list) and `maktaba/index.html`. Next volumes: same five places, GitHub first.
+
+- v46.7 (2026-12-21, owner: his signature stamp «الختم» on ALL his work except the construction game): index.html, maydan/, maktaba/, mawqi/ load `/khatm/khatm.js` (lives in the github.io site repo `khatm/`): a small «الشيخ علاء» signature centred at the end of body, white/dark by background, lifted above fixed bottom bars. Keep it in every new page.
