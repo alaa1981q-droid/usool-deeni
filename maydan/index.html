@@ -217,7 +217,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div class="tmap" id="tmap" hidden><span class="tmh">المس محطة لتدخلها 🐪</span></div>
     <div class="cards trip" id="cards"></div>
     <div class="note">كيف تلعب؟ المس مجموعة من جيشك لتختارها، ثم المس المكان الذي تريد أن تذهب إليه، أو المس جيش العدو لتهاجمه. قبل المعركة رتّب جيشك في أحسن المواقع، ثم اضغط «ابدأ المعركة».</div>
-  </div>
+  <div data-khatm></div></div>
 </section>
 
 <!-- اللاعبون: لكل لاعب اسمه ونجومه -->
@@ -2308,5 +2308,5 @@ function walk(r){if(!r)return;if(r.nodeType===3)return fx(r);if(r.nodeType!==1)r
 walk(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true})})();
 </script>
 
-<script src="/khatm/khatm.js" defer></script>
+<script src="/khatm/khatm.js" data-home defer></script>
 </html>
