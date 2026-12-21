@@ -3995,8 +3995,9 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
     const dF=window.City3D&&City3D.detFps||55; // (للفحص فقط: City3D.detFps يخفض العتبة)
     if(DETOK&&!DETACT&&fps>dF&&PR>=PRM&&R.shadowMap.enabled){if((adapt.dg=(adapt.dg|0)+1)>=2){adapt.dg=0;try{detOn(S)}catch(e){}}}else adapt.dg=0;
     if(DETACT&&fps<dF-10){if((adapt.db=(adapt.db|0)+1)>=2){adapt.db=0;try{detOff(S)}catch(e){}}}else adapt.db=0;
-    if(fps<40&&PR>1){PR=Math.max(1,+(PR-.25).toFixed(2));R.setPixelRatio(PR);fpGood=0}
-    else if(fps<(LITE?22:28)&&PR<=1){if(++fpBad>=2){fpBad=0;if(R.shadowMap.enabled){R.shadowMap.enabled=false;try{detOff(S)}catch(e){}const mu=o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)};S.traverse(mu);life.g.traverse(mu);kid.traverse(mu);qSet(1)}else if(PR>.75){PR=.75;R.setPixelRatio(PR);qSet(2)}}}else if(fps>55&&PR<PRM){if(++fpGood>=3){PR=Math.min(PRM,+(PR+.25).toFixed(2));R.setPixelRatio(PR);fpGood=0}fpBad=0}else{fpGood=0;fpBad=0}}
+    if(rfT<20&&fps<52&&PR<=1&&!LITE){rfT=33.4;rfI.length=0;fpGood=0} // (v47.0) إذا ما يگدر 60 بانتظام: 30 منتظمة أحسن من 40 متقطعة
+    if(fps<40&&PR>1){PR=Math.max(1,+(PR-.25).toFixed(2));R.setPixelRatio(PR);fpGood=0;adapt.dn=1}
+    else if(fps<(LITE?22:28)&&PR<=1){if(++fpBad>=2){fpBad=0;if(R.shadowMap.enabled){R.shadowMap.enabled=false;try{detOff(S)}catch(e){}const mu=o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)};S.traverse(mu);life.g.traverse(mu);kid.traverse(mu);qSet(1)}else if(PR>.75){PR=.75;R.setPixelRatio(PR);qSet(2)}}}else if(fps>55&&PR<PRM&&!adapt.dn){if(++fpGood>=3){PR=Math.min(PRM,+(PR+.25).toFixed(2));R.setPixelRatio(PR);fpGood=0}fpBad=0}else{fpGood=0;fpBad=0}}
   // الناس البعيدون جدًا عن الكاميرا (أكثر من ٥٥) لا يُرسمون (صغار جدًا لا يُرَون)، ويُعادون بعد الرسم
   // (v25.4) طلب الشيخ: «ناس تختفي فجأة» → بين ٥٨ و٧٢ يصغرون بالتدريج ثم يغيبون، بدل الاختفاء المفاجئ عند ٥٥
   const HV=[],HS=[];
@@ -4132,7 +4133,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
   cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(pts.size===1&&drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8)return;goal=null;fol=0;
       if(rmb){rot(dx*.008);ph=Math.max(.25,Math.min(1.38,ph-dy*.006))}
-      else{const p0=gp(drag[0],drag[1]),p1=gp(e.clientX,e.clientY);if(p0&&p1)shift(p0.x-p1.x,p0.z-p1.z);else{const k=dist*.0017;shift(-dx*k*Math.cos(th)-dy*k*Math.sin(th),dx*k*Math.sin(th)-dy*k*Math.cos(th))}}
+      else{const p0=gp(drag[0],drag[1]),p1=gp(e.clientX,e.clientY);if(p0&&p1){pnX+=p0.x-p1.x;pnZ+=p0.z-p1.z}else{const k=dist*.0017;shift(-dx*k*Math.cos(th)-dy*k*Math.sin(th),dx*k*Math.sin(th)-dy*k*Math.cos(th))}}
       drag=[e.clientX,e.clientY]}
     else if(pts.size===2&&g2){goal=null;fol=0;const n=g2st();let da=n.an-g2.an;da=Math.atan2(Math.sin(da),Math.cos(da));const f=g2.d/Math.max(1,n.d),mdx=n.mx-g2.mx,mdy=n.my-g2.my;
       const A2=g2.acc;A2[0]+=Math.abs(Math.log(f));A2[1]+=Math.abs(da);A2[2]+=mdx;A2[3]+=mdy;
@@ -4152,7 +4153,8 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
   try{if(!V&&!localStorage.getItem('usul5_m3hint')){localStorage.setItem('usul5_m3hint','1');setTimeout(()=>{if(!touched)hint(1)},1500)}}catch(e){}
   const rs=()=>{const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setSize(w,h)};addEventListener('resize',rs);
   // الحلقة
-  let alive=true,idle=0,t=0,last=performance.now(),lastF=0,kRT=-9,kNo=0,kBest=1e9,kLv=0,kEk='';grdSoon();let rfP=0,rfI=[],rfN=0,rfK=2;(function loop(now){if(!alive)return;if(LITE&&now){/* (v46.8) سقف 30 صورة بانتظام: نرسم كل N نبضة من نبضات الشاشة (120Hz → كل 4) بدل «أكثر من 31ms» اللي يخلي الفواصل 25/33/42ms فتبين الحركة ترتعش */const di=now-(rfP||now);rfP=now;if(di>4&&di<60){rfI.push(di);if(rfI.length>40)rfI.shift();if(rfI.length>=8){const o=rfI.slice().sort((a,b)=>a-b),iv=o[o.length>>1];rfK=Math.max(1,Math.round(33.4/iv))}}if(++rfN<rfK&&now-lastF<70){requestAnimationFrame(loop);return}rfN=0}lastF=now||0;const dt=Math.min(.05,((now||performance.now())-last)/1000)*(window.City3D&&City3D.debugSpeed||1);last=now||performance.now();t+=dt*3;
+  let alive=true,idle=0,t=0,last=performance.now(),lastF=0,kRT=-9,kNo=0,kBest=1e9,kLv=0,kEk='';grdSoon();let rfP=0,rfI=[],rfN=0,rfK=2,rfS=0,rfV=0,rfT=LITE?33.4:16.7,pnX=0,pnZ=0;(function loop(now){if(!alive)return;if(now){/* (v47.0) نرسم كل N نبضة من نبضات الشاشة بالضبط حتى تطلع الصور بفواصل متساوية (120Hz: 60 = كل 2، 30 = كل 4). سرعة الشاشة تُقاس من النبضات اللي ما رسمنا بيها بس (نظيفة من ثقل الرسم) */const di=now-(rfP||now);rfP=now;if(rfS&&di>4&&di<40){rfI.push(di);if(rfI.length>40)rfI.shift();if(rfI.length>=6){const o=rfI.slice().sort((x,y)=>x-y);rfV=o[o.length>>1]}}const vv=rfV||8.33;rfK=Math.max(1,Math.round(rfT/vv));if(lastF&&now-lastF<(rfK-.5)*vv){rfS=1;requestAnimationFrame(loop);return}rfS=0}lastF=now||0;const dt=Math.min(.05,((now||performance.now())-last)/1000)*(window.City3D&&City3D.debugSpeed||1);last=now||performance.now();t+=dt*3;
+    if(pnX||pnZ){const q=1-Math.exp(-dt*22),mx=pnX*q,mz=pnZ*q;pnX-=mx;pnZ-=mz;if(Math.abs(pnX)+Math.abs(pnZ)<.002){shift(mx+pnX,mz+pnZ);pnX=pnZ=0}else shift(mx,mz)} // (v47.0) السحب بالإصبع يتوزّع على الصور بنعومة بدل قفزات حسب وصول اللمسات
     if(!touched&&!pts.size&&!document.querySelector('#modal.on')&&++idle>240)th+=.002;else idle=0; // (v18.2) بعد أن يلمس الطفل المدينة لا تدور وحدها
     (S.userData.marks||[]).forEach((m,i)=>m.position.y=m.userData.y+Math.sin(t+i)*.18);
     const L=kid.userData;
