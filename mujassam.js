@@ -266,7 +266,8 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   // (v44.8) طلب الشيخ «التجسيم يقوى وتبقى خفيفة» الخطوة ١: ضوء الظلّ أزرق سماوي خافت والشمس أدفأ وأقوى ← وجه البناية المضيء والمظلّل يختلفان فتظهر الأحجام (بلا أي كلفة)
   S.add(new T.HemisphereLight(night?0x9aa8e0:0xcfe0ff,night?0x335533:0x5f6e45,night?.8:RN?.4:.46));
   const sun=new T.DirectionalLight(night?0xb8c6ff:0xffe6c4,night?.5:1);sun.position.set(14,24,12);sun.castShadow=true;
-  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});S.add(sun);
+  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sun.shadow.bias=-.0006;sun.shadow.normalBias=.045; // (v46.9) بلا انحياز كانت ظلال الأشجار تطلع خطوطًا مخطّطة على العشب (shadow acne) تتبدّل مع كل تحريك للكاميرا ← «الشاشة ترتعش» بتلفون الشيخ
+  S.add(sun);
   const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
   const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||S).add(m);return m};
   const box=(w,h,d,mat,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),mat,x,y,z,p);
@@ -1753,7 +1754,7 @@ function bakeShadows(S,night){if(window.City3D&&City3D.noBake)return;const T=THR
     if(!vis(o))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox||g.boundingBox.isEmpty())return;
     if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);M4.premultiply(o.matrixWorld);one(g,M4)}}else one(g,o.matrixWorld)});
   A.forEach(([H,y])=>shape(Bo,H,y,.42,false)); // تلامس القواعد: حافّة فقط
-  const mat=new T.MeshBasicMaterial({color:night?0x0a1030:0x1b2a3a,map:BKT,transparent:true,opacity:night?.28:.55,depthWrite:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6});
+  const mat=new T.MeshBasicMaterial({color:night?0x0a1030:0x1b2a3a,map:BKT,transparent:true,opacity:night?.28:.55,depthWrite:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-30}); // (v46.9) إزاحة أكبر حتى ما يتعارك الظل المرسوم ويا العشب بكروت التلفونات
   const build=D=>{if(!D.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(D.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(D.u,2));
     g.setIndex(D.core.concat(D.ring));g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.renderOrder=-1;m.frustumCulled=false;m.userData.bake=1;S.add(m);return m};
   const bo=build(Bo),bi=build(Bi);S.userData.bake={out:bo,in:bi,n:(Bo.p.length+Bi.p.length)/6,tris:((Bo.core.length+Bo.ring.length+Bi.core.length+Bi.ring.length)/3)|0,ms:Math.round(performance.now()-t0)};if(bi)bi.visible=false}
