@@ -376,6 +376,7 @@ Owner approved 5 ideas for HIS city only («بس مدينة المدير») + «
 - Checklist before scheduling ANY video (owner: «احفظ كل طلباتي على الفيديوهات حتى ما يحتاج أذكرك»): ✅ صوت جنّتي (Abdullah - Iraqi) ✅ first frame = cover ✅ ending line «…أو ابحث بجوجل عن جنّتي الصغيرة» spoken + written ✅ «فكرة وتصميم» (never «تأليف» for the app) ✅ one feature explained simply, in Iraqi dialect ✅ content fits every madhhab (general questions/screens) ✅ caption: hook line, 4–6 emoji lines, «📲 التطبيق مجاني، والرابط بالبايو» + «🔍 أو ابحث بجوجل عن: جنّتي الصغيرة», hashtags #جنتي_الصغيرة #تعليم_الأطفال #أطفال_مسلمين #تربية_إسلامية #العراق ✅ Instagram REEL, YouTube short (madeForKids false, category EDUCATION), TikTok isAigc true ✅ 8:30 pm Baghdad.
 - Open with the owner: does Google show the app first for «جنّتي الصغيرة» (another YouTube channel has that name)? If not, say «جنّتي الصغيرة تطبيق».
 - Owner is EXPERIENCED on YouTube (2026-12-13: «مو أول مرة أنشر… كان عندي قنوات واشتغلت باليوتيوب هواي وحتى اشتركت بأدسنس»): no basic YouTube/Studio explanations or click-by-click steps for it; short answers. Duplicate-check lesson: never call a video «مكرر» without comparing the actual files.
+- ACTUAL SCHEDULE (seen in Metricool 2026-12-23): one video a week, Tuesday 22:00 Asia/Dubai = 9 pm Baghdad, scheduled up to 2027-01-12; next free Tuesday 2027-01-19. Order of work: skill `.claude/skills/jannati-videos`.
 - Every Friday the owner sends screenshots of views from the 3 accounts; Claude says what worked and what to change.
 
 ## v39.4 (2026-12-08)
