@@ -234,9 +234,13 @@ $('#idBack').onclick=()=>{if(view=='kids'||view=='reqs'||view=='maydan'){backMai
 // الدخول: ٥ ضغطات على سطر الإصدار
 // (v22.4) طلب الشيخ: أُلغي فتح الإدارة بالضغط ٥ مرات على رقم النسخة — الإدارة الآن في «☰ المزيد» ← «👑 أدوات المدير»
 const body=()=>$('#idBody');
+/* v48.4: كل صفحات الإدارة لا تُفتح إلا بعد أن يؤكّد الخادم أن الحساب للمدير (العلامة المحفوظة في الجهاز وحدها لا تكفي) */
+let okFor='';
+async function gate(){const API=O();try{await API.init();if(!API.me)return false;if(okFor===API.me)return true;
+  if((await API.db.ref('admins/'+API.me).get()).val()===true){okFor=API.me;return true}}catch(e){}return false}
 async function openAdmin(go){show('idara');body().innerHTML=`<div class="handoff"><div class="big spin">🛡️</div><p>جارٍ الاتصال…</p></div>`;
   const API=O();try{await API.init()}catch(e){body().innerHTML=`<div class="handoff"><div class="big">📡</div><h2>لا يوجد اتصال</h2><p>الإدارة تحتاج إنترنت.</p></div>`;return}
-  let ok=false;try{ok=!!(await API.db.ref('admins/'+API.me).get()).val()}catch(e){}
+  let ok=false;try{ok=(await API.db.ref('admins/'+API.me).get()).val()===true;okFor=ok?API.me:'';if(!ok)localStorage.setItem('usul5_adm','')}catch(e){}
   if(!ok){body().innerHTML=`<div class="idbox idgate"><div style="font-size:54px">🔒</div><h3>هذه الصفحة لمدير التطبيق فقط</h3>
       <p style="font-size:14px;color:var(--muted)">معرّف هذا الجهاز (يحتاجه المدير مرة واحدة ليفعّل الإدارة):</p>
       <div class="code-card" style="justify-content:center"><b dir="ltr" style="font-size:15px;letter-spacing:0;word-break:break-all" id="idUid">${esc(API.me)}</b></div>
@@ -692,7 +696,7 @@ async function openFb(){const API=O();view='fb';window.scrollTo(0,0);show('idara
   body().querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const v=L[+b.dataset.fd];if(!await askYes('هل أنت متأكد من حذف هذه الرسالة؟','🗑️ نعم، احذفها'))return;
     try{await API.db.ref(`msgs/${v.uid}/${v.w}`).remove();openFb()}catch(e){API.toast('تعذّر')}})}
 // جهة الطفل: «📬 راسل الإدارة» (من «المزيد»)
-async function feedback(){const API=O();if(isAdmK())return openFb();
+async function feedback(){const API=O();if(isAdmK())return openAdmin('fb');
   modal(`<div class="handoff" style="padding:10px"><div class="big spin">📬</div><p>لحظة…</p></div>`);
   try{await API.init()}catch(e){modal(`<div style="font-size:46px">📶</div><h3>${B('اتصل','اتصلي')} بالإنترنت أولًا</h3><div class="nav"><button class="btn sec" data-close>حسنًا</button></div>`);return}
   if(!API.profile){closeModal();return API.editProfile&&API.editProfile()}
@@ -744,5 +748,5 @@ function welcome(nick){const d=D();if(d.welcomed)return;d.welcomed=Date.now();Aa
     msg:B('مرحبًا بك في «جنّتي الصغيرة»! سعداء بانضمامك إلينا.\nتعلّم أصول دينك، واحفظ، وصلِّ، وابنِ بيتك في الجنة بأعمالك الصالحة 🤍',
           'مرحبًا بكِ في «جنّتي الصغيرة»! سعداء بانضمامكِ إلينا.\nتعلّمي أصول دينكِ، واحفظي، وصلّي، وابني بيتكِ في الجنة بأعمالكِ الصالحة 🤍')});
   setTimeout(nextMsg,700)}
-window.Idara={say:m=>{queue.push(m);setTimeout(nextMsg,400)},feedback,fbCount:async()=>{try{await loadFb(O())}catch(e){}return fbs?fbs.filter(x=>!x.r).length:-1},card:id=>{show('idara');kidCard(id)},kidDo,welcome,gift:(id,n,a)=>giftTo(id,n,a),open:openAdmin,inbox,dayNight};
+window.Idara={say:m=>{queue.push(m);setTimeout(nextMsg,400)},feedback,fbCount:async()=>{try{await loadFb(O())}catch(e){}return fbs?fbs.filter(x=>!x.r).length:-1},card:async id=>{if(!await gate())return openAdmin();show('idara');kidCard(id)},kidDo,welcome,gift:(id,n,a)=>giftTo(id,n,a),open:openAdmin,inbox,dayNight};
 })();
