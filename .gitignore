@@ -1,1 +1,9 @@
 android/app/play-upload.jks
+
+# أسرار — لا تُرفع أبدًا
+.env
+.env.*
+keystore.properties
+*service-account*.json
+*serviceAccount*.json
+*adminsdk*.json

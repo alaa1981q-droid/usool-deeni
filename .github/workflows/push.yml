@@ -22,13 +22,16 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.chk.outputs.ok == '1'
         with: { node-version: '20' }
+      - name: Install   # بلا أسرار: الأدوات المنزّلة لا ترى المفاتيح
+        if: steps.chk.outputs.ok == '1'
+        run: cd tools && npm i --no-save --silent --ignore-scripts firebase-admin@12 web-push@3
       - name: Send
         if: steps.chk.outputs.ok == '1'
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
         run: |
-          cd tools && npm i --no-save --silent firebase-admin@12 web-push@3 && node push.js
+          cd tools && node push.js
       # 🛰️ (v48.1، بموافقة الشيخ 2026-12-23) مراقب النشاط المشبوه: خطوة مستقلة لا تؤثر على التذكيرات
       - name: Watch
         if: always() && steps.chk.outputs.ok == '1'
