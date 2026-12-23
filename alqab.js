@@ -462,7 +462,7 @@ function publish(){const API=O();if(!API||!API.profile||!API.db)return;const s=s
   const wx=Math.max(0,s.x-a.wk.base);
   // ملخّص تقدّم الطفل للمدير (v8.2): يُنشر في profiles/$uid/sm
   const c=s.c,sm={st:c.stages|0,sr:c.stars|0,hz:c.hifz|0,pr:c.pray|0,sl:c.sal|0,ts:c.tas|0,wd:c.wird|0,ak:c.akhlaq|0,fq:c.fiqh|0,cu:c.cups|0,fl:c.floors|0,xp:s.x|0,
-    j:window.Deco?Deco.j|0:0,dt:window.Aamal&&Aamal.dirt?Aamal.dirt():0,u:window.Binaa?Binaa.code():'',mq:window.Deco&&Deco.owns('d_mosque')?1:0,ttl:s.titles.length,tp:window.Seal?Seal.tampered():0};
+    j:window.Deco?Deco.j|0:0,dt:window.Aamal&&Aamal.dirt?Aamal.dirt():0,u:window.Binaa?Binaa.code():'',mq:window.Deco&&Deco.owns('d_mosque')?1:0,ttl:s.titles.length,tq:window.Seal?Seal.tampered():0};
   const flg=window.Flag?Flag.get():'';let cty='';try{cty=window.Adhan&&Adhan.city?String(Adhan.city[1]||'').replace(/[<>]/g,'').slice(0,40):''}catch(e){}
   const key=[flN(),s.L,t&&t.id,md,wx,API.profile.nick,API.profile.av,JSON.stringify(sm),flg,cty].join('|');if(key==pubKey)return;pubKey=key;
   const tt=isAdm()?'👑 مدير جنّتي الصغيرة':t?`${t.e} ${t.n}`:'';Object.assign(API.profile,{lv:s.L,tt,md,sm,flg,cty});

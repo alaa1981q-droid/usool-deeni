@@ -9,6 +9,7 @@ const CODE=/<|>|javascript:|onerror\s*=|onload\s*=/i,LINK=/https?:|www\.|\.(com|
 const en=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
 const contact=s=>typeof s=='string'&&(LINK.test(s)||/\d{7}/.test(en(s).replace(/[\s\-().+_]/g,'')));
 const hasCode=(v,d=0)=>typeof v=='string'?CODE.test(v):isO(v)&&d<4&&Object.values(v).some(x=>hasCode(x,d+1));
+const old=e=>!isO(e)||/^غيّر أرقامه من خارج/.test(e.x); // سطور ظالمة من v48.0–48.1، تُمسح
 const nm=(p,id)=>isO(p)&&typeof p.nick=='string'&&p.nick.trim()?p.nick.slice(0,40):'طفل بلا اسم ('+String(id).slice(0,5)+')';
 /* حسابات تتشارك اسمًا واحدًا: مفتاح الاسم ← الحسابات */
 function dups(P,key){const g={};Object.entries(P).forEach(([id,p])=>{if(isO(p)&&typeof p.nick=='string'&&p.nick.trim()){const k=key(p.nick);if(k)(g[k]=g[k]||[]).push(id)}});
@@ -20,15 +21,15 @@ function hits(P,o){const H=[],add=(r,u,n,x)=>H.push({r,u,n,x}),mine=u=>[].concat
     if(hasCode(P[u])||hasCode(L[u]))add(1,u,n,'بيانات حسابه فيها كود برمجي');
     if(p.adm||isO(L[u])&&L[u].adm)add(1,u,n,'حساب آخر يحمل صفة المدير');
     if([p.nick,p.tt,p.flg,p.av,p.cty].some(contact))add(1,u,n,'رقم هاتف أو رابط في اسمه أو لقبه');
-    const tp=isO(p.sm)?+p.sm.tp||0:0;if(tp>0)add(1,u,n,`غيّر أرقامه من خارج التطبيق (${tp} مرة)`);
+    const tq=isO(p.sm)?+p.sm.tq||0:0;if(tq>0)add(1,u,n,`عدّل نقاطه بيده من خارج التطبيق (${tq} مرة)`); // sm.tp القديم ظلم أبرياء (v48.2)
     if(typeof p.nick=='string'&&o.bad&&o.bad(p.nick))add(0,u,n,'اسم غير لائق: '+p.nick.slice(0,40));
     const rs=isO(S[u])?Object.keys(S[u]).length:0;if(rs>=2)add(0,u,n,`${rs} أطفال بلّغوا عن اسمه`);
     if(isO(M[u]))Object.entries(M[u]).forEach(([w,m])=>{if(!isO(m))return;
       if(hasCode(m))add(1,u,n,`رسالة للإدارة فيها كود برمجي (${w})`);else if(contact(m.m))add(0,u,n,`رسالة للإدارة فيها رقم هاتف أو رابط (${w})`)})});
   if(o.key)Object.entries(dups(P,o.key)).forEach(([k,ids])=>{const w=(o.own||{})[k];if(typeof w=='string')ids.forEach(u=>{if(u!==w&&!mine(u))add(0,u,nm(P[u],u),'اسمه مسجّل لطفل آخر')})});
   return H}
-if(typeof window=='undefined'){module.exports={hits,dups,R,Y};return}
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(K));if(isO(s)&&Array.isArray(s.log))return s}catch(e){}return {log:[],seen:{},ids:null,t:0,nw:0}};
+if(typeof window=='undefined'){module.exports={hits,dups,old,R,Y};return}
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(K));if(isO(s)&&Array.isArray(s.log)){const n=s.log.length;s.log=s.log.filter(e=>!old(e));if(s.log.length<n)s.nw=0;return s}}catch(e){}return {log:[],seen:{},ids:null,t:0,nw:0}};
 const save=s=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
 let busy=0;
 async function scan(){const A=window.OnlineAPI;if(busy||!A||!A.db||!A.me||!(window.isAdm&&isAdm())||!navigator.onLine)return;busy=1;
@@ -39,7 +40,7 @@ async function scan(){const A=window.OnlineAPI;if(busy||!A||!A.db||!A.me||!(wind
     const s=load(),now=Date.now(),ids=Object.keys(P),H=hits(P,{me:A.me,bad:A.rudeNick,key:A.nickKey,own,L,S,M});
     // ما سجّله الخادم والتطبيق مغلق
     const bad=[];let cl={};try{cl=JSON.parse(C.j)||{}}catch(e){}s.ct=+C.t||0;
-    (Array.isArray(cl.log)?cl.log:[]).forEach(e=>{if(!isO(e)||s.seen[e.k])return;s.seen[e.k]=1;s.log.push({a:e.a,n:e.n,x:e.x,t:+e.t||now});s.nw=(s.nw|0)+1;if(e.a===R)bad.push(e)});
+    (Array.isArray(cl.log)?cl.log:[]).forEach(e=>{if(old(e)||s.seen[e.k])return;s.seen[e.k]=1;s.log.push({a:e.a,n:e.n,x:e.x,t:+e.t||now});s.nw=(s.nw|0)+1;if(e.a===R)bad.push(e)});
     if(now-s.ct>864e5&&s.ids&&now-s.t<864e5){const o=new Set(s.ids),c=ids.filter(i=>!o.has(i)).length;if(c>=25)H.push({r:0,u:'*',n:'حسابات جديدة كثيرة',x:`${c} حسابًا جديدًا خلال أقل من يوم (${new Date(now).toLocaleDateString('en-GB')})`})}
     const put=(a,n,x)=>{s.log.unshift({a,n,x,t:now});s.nw=(s.nw|0)+1};
     H.forEach(h=>{const k=h.u+'|'+h.x;if(s.seen[k])return;s.seen[k]=1;put(h.r?R:Y,h.n,h.x);if(h.r)bad.push(h)});

@@ -281,7 +281,7 @@ const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5
 const accToday=p=>{const a=p.acc||{};return a.d===today()?a:{}};
 const wrong=p=>{const a=accToday(p);return (a.q>=16&&a.r/a.q<.35)||(a.z|0)>=2}; // v21.3: يتعمّد الغلط بالأونلاين
 const sus=p=>wrong(p)||cheat(p);
-const cheat=p=>((p.sm&&p.sm.tp)|0)>0; // v20.9: غيّر أرقامه من خارج التطبيق (seal.js)
+const cheat=p=>((p.sm&&p.sm.tq)|0)>0; // v48.2: tp القديم كان يظلم أبرياء // v20.9: غيّر أرقامه من خارج التطبيق (seal.js)
 function ago(t){if(!t)return 'لم يُسجَّل بعد';const m=Math.round((Date.now()-t)/60000);
   const w=(n,one,two,few,many)=>n==1?one:n==2?two:n<=10?`${ar(n)} ${few}`:`${ar(n)} ${many}`;
   if(m<2)return 'الآن';if(m<60)return 'قبل '+w(m,'دقيقة','دقيقتين','دقائق','دقيقة');const h=Math.round(m/60);if(h<24)return 'قبل '+w(h,'ساعة','ساعتين','ساعات','ساعة');
@@ -333,7 +333,7 @@ async function kidCard(id){const API=O();let p=(all||[]).find(x=>x.id==id);
       ${p.mt||p.mn?`<br>⚔️ ميادين النصر: <b>⭐ ${ar(p.mn)} من ١٨</b> · ${myStars(p)} · 🃏 ${ar(p.mh)}${p.ms.fath>=1?' · 🏅 قائد الرحمة':''} · آخر لعب ${ago(p.mt)}`:''}
       ${p.hist?`<br>✏️ أسماؤه السابقة: <b>${esc(p.hist.split('|').join('، '))}</b>${p.nts?` (آخر تغيير ${ago(p.nts)})`:''}`:''}
       ${b?`<br>⛔ <b style="color:#c43d38">محظور حتى ${new Date(b.until).toLocaleString('ar-IQ',{weekday:'long',hour:'numeric',minute:'2-digit'})}</b>${b.why?` — ${esc(b.why)}`:''}`:''}
-      ${cheat(p)?`<br><b style="color:#c0392b">🔢 غيّر أرقامه من خارج التطبيق (${ar(p.sm.tp)} مرّة) ورجّعناها</b>`:''}${wrong(p)?`<br><b style="color:#b06a2c">⚠️ قد يتعمّد الإجابات الخاطئة</b>`:''}</div>
+      ${cheat(p)?`<br><b style="color:#c0392b">🔢 غيّر أرقامه من خارج التطبيق (${ar(p.sm.tq)} مرّة) ورجّعناها</b>`:''}${wrong(p)?`<br><b style="color:#b06a2c">⚠️ قد يتعمّد الإجابات الخاطئة</b>`:''}</div>
     ${repN(id)?`<div style="text-align:right;font-size:15px;line-height:1.8;background:#fdecea;border:2px solid #e2504a;border-radius:14px;padding:6px 10px;margin-top:6px">
       🚩 <b style="color:#c43d38">بلّغ عن اسمه ${repN(id)==1?'طفل واحد':repN(id)==2?'طفلان':ar(repN(id))+(repN(id)<=10?' أطفال':' طفلًا')}</b><br>
       <small>الاسم وقت البلاغ: <b>${esc([...new Set(Object.values(reps[id]).map(v=>v&&v.n).filter(Boolean))].join('، ')||p.nick)}</b> · آخر بلاغ ${ago(Math.max(...Object.values(reps[id]).map(v=>+(v&&v.t)||0)))}</small>
@@ -436,7 +436,7 @@ function drawKids(){const el=$('#idKids');if(!el)return;let rows=[],num=false;
   else if(tab=='heroes'){rows=heroes||[];num=true}
   else if(tab=='top'){rows=(all||[]).slice().sort((a,b)=>(b.lv-a.lv)||(b.wins-a.wins)).slice(0,20);num=true}
   else if(tab=='sus'){rows=(all||[]).filter(wrong).sort((a,b)=>(accOf(a)||0)-(accOf(b)||0))}
-  else if(tab=='cheat'){rows=(all||[]).filter(cheat).sort((a,b)=>(b.sm.tp|0)-(a.sm.tp|0))}
+  else if(tab=='cheat'){rows=(all||[]).filter(cheat).sort((a,b)=>(b.sm.tq|0)-(a.sm.tq|0))}
   else if(tab=='gone'){rows=(all||[]).filter(gone).sort((a,b)=>a.seen-b.seen)}
   else if(tab=='names'){rows=(all||[]).filter(p=>p.hist).sort((a,b)=>b.nts-a.nts)}
   else if(tab=='rep'){rows=(all||[]).filter(p=>repN(p.id)).sort((a,b)=>repN(b.id)-repN(a.id))}

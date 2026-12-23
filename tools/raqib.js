@@ -1,7 +1,7 @@
 // 🛰️ (v48.1) مراقب «جنّتي الصغيرة» والتطبيق مغلق: يعمل مع مهمة التذكيرات (push.yml) ويكتب في priv/_raqib {j,t} (المدير فقط يقرؤه).
 // نفس أدلة raqib.js. المستودع عام: لا نطبع اسمًا ولا رسالة ولا خطأ مفصّلًا، أعداد فقط.
 const fs = require('fs'), path = require('path');
-const { hits, dups, R, Y } = require('../raqib.js');
+const { hits, dups, old, R, Y } = require('../raqib.js');
 const DB = 'https://usool-deeni-default-rtdb.europe-west1.firebasedatabase.app';
 
 // فلتر الأسماء من online.js نفسه حتى لا تصير نسختان مختلفتان
@@ -21,7 +21,7 @@ async function run(db, now, week) {
   const { key, bad } = names(), own = {};
   for (const k of Object.keys(dups(P, key)).slice(0, 40)) if (!/[.#$/[\]]/.test(k)) own[k] = (await db.ref('nicks/' + k).get()).val();
   let st = {}; try { st = JSON.parse(C.j) || {}; } catch (e) {}
-  const log = Array.isArray(st.log) ? st.log : [], seen = new Set(st.seen || []), ids = Object.keys(P);
+  const log = (Array.isArray(st.log) ? st.log : []).filter(e => !old(e)), seen = new Set(st.seen || []), ids = Object.keys(P);
   const H = hits(P, { me: Object.keys(A).filter(u => A[u] === true), bad, key, own, L, S, M });
   if (st.n && now - st.nt < 864e5) { const c = ids.length - st.n; if (c >= 25) H.push({ r: 0, u: '*', n: 'حسابات جديدة كثيرة', x: `${c} حسابًا جديدًا خلال أقل من يوم (${new Date(now).toISOString().slice(0, 10)})` }); }
   if (!st.n || now - st.nt >= 864e5) { st.n = ids.length; st.nt = now; }
