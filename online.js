@@ -976,7 +976,7 @@
       body().innerHTML = `<div class="handoff"><div class="big spin">🌐</div><p>جارٍ الاتصال…</p></div>`;
       try { await init(); } catch (e) { afterProf = null; return openOnline(); } setupProfile(); },
     refreshLeader: () => { if (db && profile) refreshLeader(); },
-    claimNick: n => claimNick(n), releaseNick: n => releaseNick(n),
+    claimNick: n => claimNick(n), releaseNick: n => releaseNick(n), nickKey: n => nickKey(n), rudeNick: n => /غير لائق/.test(badNick(n, 1) || ''),
     friendReq: uid => friendReq(uid),
     openAdd: async () => { show('online'); try { await init(); } catch (e) { return openOnline(); } if (banned()) return bannedScreen(); if (!profile) return setupProfile(); addFriend(); }
   };

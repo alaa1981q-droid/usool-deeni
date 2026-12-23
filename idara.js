@@ -487,12 +487,14 @@ async function panel(){const API=O();heroes=null;all=null;view='main';
       <button id="tMaydan"><span>⚔️</span><b>ميادين النصر</b><small id="idMyN">من لعب والنجوم</small></button>
       <button id="tHk" style="grid-column:1/-1"><span>🏛️</span><b>حكمة مضيف الشيخ</b><small>يقرؤها الطفل في مضيفك بمدينتك</small></button>
     </div></details>
+    <details class="idfold" data-f="raq"><summary><span>🛰️</span><b>النشاط المشبوه</b><small id="rqSum">⏳</small></summary>
+    <div class="idbox" id="rqBox"></div></details>
     <details class="idfold" data-f="stats"><summary><span>📊</span><b>إحصائيات التطبيق</b><small>الحضور · التعلّم · أونلاين</small></summary>
     <div class="idbox"><div id="idStats"><p class="tip">⏳</p></div></div></details>
     <details class="idfold" data-f="news"><summary><span>📜</span><b>آخر ما أرسلته</b><small>الرسائل والهدايا والإعلانات</small></summary>
     <div class="idbox"><div id="idNews"><p class="tip">⏳</p></div></div></details>
     <p class="idsig">👑 جنّتي الصغيرة · بإشراف الشيخ علاء المطوري</p></div>`;
-  {let F={};try{F=JSON.parse(localStorage.getItem('usul5_idfold')||'{}')}catch(e){}body().querySelectorAll('.idfold').forEach(d=>{if(F[d.dataset.f])d.open=true;d.ontoggle=()=>{F[d.dataset.f]=d.open?1:0;try{localStorage.setItem('usul5_idfold',JSON.stringify(F))}catch(e){}}})}
+  {let F={};try{F=JSON.parse(localStorage.getItem('usul5_idfold')||'{}')}catch(e){}body().querySelectorAll('.idfold').forEach(d=>{if(F[d.dataset.f])d.open=true;d.ontoggle=()=>{F[d.dataset.f]=d.open?1:0;try{localStorage.setItem('usul5_idfold',JSON.stringify(F))}catch(e){}if(d.dataset.f=='raq'&&d.open&&window.Raqib)Raqib.draw(1)}});if(window.Raqib){Raqib.draw();Raqib.scan()}}
   body().querySelectorAll('[data-k0]').forEach(b=>b.onclick=()=>{if(all)openKids(b.dataset.k0)});
   $('#idSubs').onclick=()=>{if(all)openKids()};
   $('#tReps').onclick=()=>{if(all)openKids('rep')};
@@ -742,5 +744,5 @@ function welcome(nick){const d=D();if(d.welcomed)return;d.welcomed=Date.now();Aa
     msg:B('مرحبًا بك في «جنّتي الصغيرة»! سعداء بانضمامك إلينا.\nتعلّم أصول دينك، واحفظ، وصلِّ، وابنِ بيتك في الجنة بأعمالك الصالحة 🤍',
           'مرحبًا بكِ في «جنّتي الصغيرة»! سعداء بانضمامكِ إلينا.\nتعلّمي أصول دينكِ، واحفظي، وصلّي، وابني بيتكِ في الجنة بأعمالكِ الصالحة 🤍')});
   setTimeout(nextMsg,700)}
-window.Idara={feedback,fbCount:async()=>{try{await loadFb(O())}catch(e){}return fbs?fbs.filter(x=>!x.r).length:-1},card:id=>{show('idara');kidCard(id)},kidDo,welcome,gift:(id,n,a)=>giftTo(id,n,a),open:openAdmin,inbox,dayNight};
+window.Idara={say:m=>{queue.push(m);setTimeout(nextMsg,400)},feedback,fbCount:async()=>{try{await loadFb(O())}catch(e){}return fbs?fbs.filter(x=>!x.r).length:-1},card:id=>{show('idara');kidCard(id)},kidDo,welcome,gift:(id,n,a)=>giftTo(id,n,a),open:openAdmin,inbox,dayNight};
 })();
