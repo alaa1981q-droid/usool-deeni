@@ -29,3 +29,9 @@ jobs:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
         run: |
           cd tools && npm i --no-save --silent firebase-admin@12 web-push@3 && node push.js
+      # 🛰️ (v48.1، بموافقة الشيخ 2026-12-23) مراقب النشاط المشبوه: خطوة مستقلة لا تؤثر على التذكيرات
+      - name: Watch
+        if: always() && steps.chk.outputs.ok == '1'
+        continue-on-error: true
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+        run: cd tools && node raqib.js
