@@ -414,7 +414,7 @@ function classJoin(A){
 function classMake(A){
   modal(`<div style="font-size:44px">👩‍🏫</div><h3 style="margin:2px 0">صفّ جديد</h3><p style="margin:2px 0">اكتب اسم الصفّ، نعطيك رمزًا ترسله لطلّابك</p><input class="hminp" id="hmCn" maxlength="30" placeholder="مثال: الصف الثالث - أ">
    <div class="nav"><button class="btn gold" id="hmCk">✅ أنشئ الصفّ</button><button class="btn sec" data-close>رجوع</button></div>`,()=>{
-    $q('#hmCk').onclick=async()=>{const n=$q('#hmCn').value.trim().slice(0,30);if(!n)return;const b=$q('#hmCk');b.disabled=true;
+    $q('#hmCk').onclick=async()=>{const n=$q('#hmCn').value.trim().replace(/[<>]/g,'').slice(0,30);if(!n)return;if(/\d{7,}|http|www\.|t\.me|\.com/i.test(n.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s.-](?=\d)/g,'')))return toast('بلا أرقام هواتف أو روابط في اسم الصفّ 🤍');const b=$q('#hmCk');b.disabled=true;
       try{let code='';for(let i=0;i<6;i++){const k=String(10000+Math.floor(Math.random()*90000));if(!(await A.db.ref('classes/'+k).get()).exists()){code=k;break}}
         if(!code)throw 0;await A.db.ref('classes/'+code).set({n,t:A.me,ts:Date.now()});hs.cls={c:code,n,t:1};hsave();board(A)}
       catch(e){b.disabled=false;toast('تعذّر إنشاء الصفّ')}}})}
