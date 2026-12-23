@@ -311,11 +311,11 @@
   // كل اسم لطفل واحد فقط: nicks/{مفتاح الاسم} = uid (يُحجز بمعاملة، ويُحرَّر الاسم القديم عند التغيير)
   async function claimNick(nick) {
     const k = nickKey(nick), oldK = profile && profile.nick ? nickKey(profile.nick) : '';
-    if (k === oldK) return true;                       // نفس اسمه الحالي (غيّر صورته فقط)
+    if (profile && nick === profile.nick) return true; // نفس اسمه الحالي (غيّر صورته فقط)
     try {
       const r = await db.ref('nicks/' + k).transaction(v => (v === null || v === me ? me : undefined));
       if (!r.committed) return false;
-      if (oldK) db.ref('nicks/' + oldK).transaction(v => (v === me ? null : undefined)).catch(() => {});
+      if (oldK && oldK !== k) db.ref('nicks/' + oldK).transaction(v => (v === me ? null : undefined)).catch(() => {});
       return true;
     } catch (e) { return true; }                       // إن لم تُنشر القواعد بعد: لا نمنع الطفل من الحفظ
   }
@@ -661,11 +661,17 @@
     const s = document.getElementById('liveScore');
     if (s) s.innerHTML = room.ids.map(u => `<span>${esc(pOf(r, u).av)} ${ar(scoreOf(r, u).sc)}</span>`).join('');
   }
+  function localQ(q0, idx) {
+    const bank = ALLQ.filter(PLAYABLE), k = t => String(t || '').replace(/ وسلم/g, '');   // «وآله وسلم» عند أهل السنة
+    const same = bank.map(toPlay).filter(p => k(clean(p.q)) === k(q0.q) && clean(p.verse) === (q0.verse || ''));
+    const gen = bank.filter(q => q.g && !q.sh && !q.gl);
+    return same.find(p => k(clean(p.o[p.a])) === k((q0.o || [])[q0.a])) || same[0] || toPlay(gen[idx % gen.length]);
+  }
   function qOpts(idx) {
     room.opts = room.opts || {};
     if (!room.opts[idx]) {
-      const q0 = room.data.qs[idx] || {};
-      const q = { q: clean(q0.q), verse: clean(q0.verse), src: clean(q0.src), o: (q0.o || []).map(clean), a: q0.a | 0, fixed: !!q0.fixed, st: STAGES[q0.st] ? q0.st : 0 };
+      // v47.8 (أمان): لا نعرض نصًّا جاء من جهاز آخر أبدًا؛ نبحث عن السؤال في بنك أسئلتنا ونعرض نسختنا، والمجهول يُبدَّل بسؤال عام
+      const q = localQ(room.data.qs[idx] || {}, idx);
       room.opts[idx] = { q, si: q.st, opts: withOpts(q).opts };
     }
     return room.opts[idx];

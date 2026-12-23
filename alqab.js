@@ -100,6 +100,10 @@ function autoTitle(s){const r=AREAS.map(a=>({a,t:areaTier(a,s)})).filter(x=>x.t>
   if(strong.length==2)return {id:'two_'+strong[0].a.id+strong[1].a.id,e:strong[0].a.e,n:`متفوّق ب${strong[0].a.n} و${strong[1].a.n}`};
   const top=r[0];return {id:top.a.id+(top.t>=3?2:1),e:top.a.e,n:top.a.t[top.t>=3?1:0]}}
 const shownTitle=s=>autoTitle(s);
+// v47.8 (أمان): لقب ودولة طفل آخر يُعرضان فقط إذا كانا من قائمتنا، حتى لا يُستعملا لإرسال كلام للأطفال
+const TTOK=new Set(['💫 جامع الخيرات','🌟 المتألّق الشامل','👑 مدير جنّتي الصغيرة','💚 محبّ النبي وآله','💚 محبّ النبي وآله وصحبه']);
+AREAS.forEach(a=>{a.t.forEach(n=>TTOK.add(a.e+' '+n));AREAS.forEach(b=>TTOK.add(`${a.e} متفوّق ب${a.n} و${b.n}`))});
+const okT=t=>TTOK.has(t)?t:'',okF=f=>window.Flag&&Flag.list.some(x=>x[0]===f)?f:'';
 const myName=()=>(O()&&O().profile&&O().profile.nick)||state.nick||state.name||B('بطلنا','بطلتنا');
 const myAv=()=>(O()&&O().profile&&O().profile.av)||state.av||(boy()?'👦':'👧');
 // (v22.1) صورة المدير: مدينة مرسومة مستديرة (قبّة وأبنية بنوافذ مضيئة وسماء المغرب) بدل رمز 🏙️ المربّع الذي لم يعجب الشيخ
@@ -338,7 +342,7 @@ const hYear=()=>new Date().getFullYear();   // (v30.1) طلب صاحب التط�
 const yKey=()=>{const y=hYear();return y?'g'+y:''};
 async function loadYear(force){const API=O(),k=yKey();if(!API||!API.db||!k||!navigator.onLine)return;if(!force&&ycache&&Date.now()-yLoad<60000)return;yLoad=Date.now();
   try{const s=(await API.db.ref('leader/'+k).orderByChild('xp').limitToLast(220).get()).val()||{};
-    ycache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:Math.min((v.xp|0)*5,v.yx|0||(v.xp|0)*5),k:v.xp|0,lv:v.lv|0,fl:Math.min(5,v.fl|0),flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''}))
+    ycache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:Math.min((v.xp|0)*5,v.yx|0||(v.xp|0)*5),k:v.xp|0,lv:v.lv|0,fl:Math.min(5,v.fl|0),flg:okF(v.flg),tt:okT(v.tt)}))
       .filter(r=>!r.adm&&!(isAdm()&&r.id==API.me)).sort((a,b)=>b.k-a.k||b.xp-a.xp).slice(0,200)}catch(e){if(!ycache)ycache=[]}}
 function openHeroes(){stopVc();aqBack=null;show('alqab');$('#aqTitle').textContent=HTTL;drawHeroesPage();loadSocial(true);if(hrP==='y')loadYear(1).then(()=>{if($('#aqTitle').textContent==HTTL)drawHeroesPage()})}
 function drawHeroesPage(){const fl=window.Flag?Flag.get():'🇮🇶',fn=window.Flag?Flag.name():'العراق',yr=hYear();
@@ -395,10 +399,10 @@ async function loadSocial(force){if(loading||!navigator.onLine||!O()||!state.onl
   try{await O().init();const API=O();if(!API.profile)return;publish();
     const ids=await API.friendIds();
     const rows=await Promise.all(ids.slice(0,30).map(async id=>{try{const [p,pr]=await Promise.all([API.db.ref('profiles/'+id).get(),API.db.ref('presence/'+id).get()]);
-      const v=p.val()||{};return {id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:v.tt?String(v.tt).slice(0,30):'',on:!!pr.val(),adm:v.adm===true}}catch(e){return null}}));
+      const v=p.val()||{};return {id,nick:v.nick||'؟',av:v.av||'❔',lv:v.lv|0,tt:okT(v.tt),on:!!pr.val(),adm:v.adm===true}}catch(e){return null}}));
     fcache=rows.filter(Boolean).sort((a,b)=>(b.on-a.on)||(b.lv-a.lv));
     const s=(await API.db.ref('leader/'+API.week()).get()).val()||{};
-    hcache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:v.xp|0,wins:v.wins|0,lv:v.lv|0,fl:Math.min(5,v.fl|0),flg:typeof v.flg=='string'?v.flg.slice(0,8):'',tt:typeof v.tt=='string'?v.tt.slice(0,30):''})).filter(r=>!r.adm&&!(isAdm()&&r.id==API.me)).sort((a,b)=>(Math.max(b.xp,b.wins*10)-Math.max(a.xp,a.wins*10))).slice(0,200);
+    hcache=Object.entries(s).map(([id,v])=>({id,adm:v.adm===true,nick:v.nick||'؟',av:v.av||'❔',xp:v.xp|0,wins:v.wins|0,lv:v.lv|0,fl:Math.min(5,v.fl|0),flg:okF(v.flg),tt:okT(v.tt)})).filter(r=>!r.adm&&!(isAdm()&&r.id==API.me)).sort((a,b)=>(Math.max(b.xp,b.wins*10)-Math.max(a.xp,a.wins*10))).slice(0,200);
     if(hrP==='y')await loadYear();
     try{localStorage.setItem('usul5_social_v1',JSON.stringify({f:fcache,h:hcache}))}catch(e){}
     if($('#home').classList.contains('on')){const a=$('#hFrSum');if(a)a.textContent=frSum();drawHeroes()}
@@ -409,7 +413,7 @@ async function friendCard(id){const r=(fcache||[]).find(x=>x.id==id);if(!r)retur
   let p={};try{p=(await API.db.ref('profiles/'+id).get()).val()||{}}catch(e){}
   const md=String(p.md||'').split(',').filter(Boolean).map(x=>{const [k,t]=x.split(':');const m=MEDALS.find(m=>m.id==k);return m&&t>0?`<span title="${m.n}">${TIERS[t-1].e}${m.e}</span>`:''}).join(' ');
   modal(`<div style="font-size:60px;line-height:1.2">${esc(p.av||r.av)}</div><h3 style="margin:2px 0">${nameTag(p.nick||r.nick,p.adm===true)}</h3>
-    <p style="margin:2px 0">${p.lv?lvB(p.lv,1):''} ${p.tt?`<span class="aqtt">${esc(p.tt)}</span>`:''}</p>
+    <p style="margin:2px 0">${p.lv?lvB(p.lv,1):''} ${okT(p.tt)?`<span class="aqtt">${esc(p.tt)}</span>`:''}</p>
     ${md?`<p style="font-size:22px;margin:6px 0">${md}</p>`:''}<p style="margin:2px 0;color:var(--muted);font-size:14px">${r.on?'🟢 متصل الآن':'⚪ غير متصل'} · 🏆 ${ar(p.wins||0)} فوز</p>
     <div class="nav"><button class="btn gold" id="fcCh" ${r.on?'':'disabled'}>⚔️ تحدَّه</button><button class="btn" id="fcHouse" style="background:#2f6fd0;box-shadow:0 5px 0 #1d4e9e">🏙️ مدينته</button></div>${isAdm()?`<div class="nav"><button class="btn" id="fcGift" style="background:linear-gradient(160deg,#f6b33d,#e0731f);box-shadow:0 5px 0 #a8551a">👑 💎 أهدِه جواهر من المدير</button></div>`:''}<div class="nav"><button class="btn sec" data-close>رجوع</button></div>${p.adm===true||isAdm()?'':`<button class="rzlink" id="fcRep" style="display:block;margin:6px auto 0;font-size:13px;opacity:.75">🚩 بلّغ عن اسم غير لائق</button>`}`,()=>{
     $('#fcCh').onclick=()=>{closeModal();API.challenge(id)};
