@@ -29,10 +29,13 @@ jobs:
           sed -i 's/static final boolean PLAY = false;/static final boolean PLAY = true;/' android/app/src/main/java/io/github/alaa1981qdroid/usooldeeni/MainActivity.java
           ! grep -q LOCATION android/app/src/main/AndroidManifest.xml
           grep -q 'PLAY = true' android/app/src/main/java/io/github/alaa1981qdroid/usooldeeni/MainActivity.java
+          # (2026-12-24, owner: «اخفيه») no link to the battles game «ميادين النصر» in the Play build (Families policy: war content + external site). The site and the side-loaded APK keep it.
+          sed -i '/maydan\.js/d' index.html
+          ! grep -q 'maydan\.js' index.html
       - name: Bundle the web app
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp -r index.html seal.js raqib.js avatars.js online.js questions.js sunna.js hijab.js jamal.js mahami.js tanbih.js jumua.js miftah.js talwin.js hafiza.js lughz.js usra.js haywan.js kalima.js bayt.js nafsak.js hifz.js jannah.js baytrace.js wird.js sawt.js salah.js adhan.js alqab.js binaa.js madina.js watani.js mujassam.js idara.js parent.js qisas2.js qisas.js bookdl.js sighar.js ramz.js asma.js kibar-q.js wajiha.js maydan.js maydan hamas.js audio vendor manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png p p2 android/app/src/main/assets/www/
+          cp -r index.html seal.js raqib.js avatars.js online.js questions.js sunna.js hijab.js jamal.js mahami.js tanbih.js jumua.js miftah.js talwin.js hafiza.js lughz.js usra.js haywan.js kalima.js bayt.js nafsak.js hifz.js jannah.js baytrace.js wird.js sawt.js salah.js adhan.js alqab.js binaa.js madina.js watani.js mujassam.js idara.js parent.js qisas2.js qisas.js bookdl.js sighar.js ramz.js asma.js kibar-q.js wajiha.js hamas.js audio vendor manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png p p2 android/app/src/main/assets/www/
       - name: Build AAB
         working-directory: android
         env:
