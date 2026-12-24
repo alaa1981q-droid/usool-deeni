@@ -77,7 +77,7 @@ const ALK='jannah_album_v1';const albGet=()=>{try{return JSON.parse(localStorage
 function albPut(a){for(let i=0;i<6;i++){try{localStorage.setItem(ALK,JSON.stringify(a));return true}catch(e){if(a.length<=2)return false;a.splice(1,1)}}return false}
 const seed=()=>{let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;return h};
 // (v12.1) ثلاث أشجار يسار البيت أُبعدت قليلًا لتتّسع المزرعة (FARM)
-const TREES=[[-23.4,-3],[-23.4,6.2],[12,-3],[12,4],[-2.8,-25.6],[3.6,12.9],[-13,12],[13,-12],[-13,-12],[13,12],[-23.6,0],[16.5,-8]];TREES[3]=[13.4,2.2];TREES[2]=[13.4,-2.2];TREES[4]=[-17.8,-23.6];TREES[9]=[15.5,12]; // (v35.0) شجرة ٩ كانت عند 13 فتاجها داخل جدار مدرسة القرآن (المستوى ٣) — كشفه فحص الأشجار الجديد
+const TREES=[[-23.4,-3],[-23.4,6.2],[12,-3],[12,4],[-2.8,-25.6],[3.6,12.9],[-13,12],[13,-12],[-13,-12],[13,12],[-23.6,0],[16.5,-8]];TREES[3]=[17.6,9.2];TREES[2]=[17.3,-12.2];/* (v48.5) كانتا داخل مقاعد ساحة النافورة */TREES[4]=[-17.8,-23.6];TREES[9]=[15.5,12]; // (v35.0) شجرة ٩ كانت عند 13 فتاجها داخل جدار مدرسة القرآن (المستوى ٣) — كشفه فحص الأشجار الجديد
  // (v30.7) كانت على طريق السيارة في الشارع الفرعي؛ (v35.0) الشيخ: «شجرة بحائط المدرسة» (كانت عند -3.3 ملاصقة لجدارها الشرقي) → صارت خلف المدرسة في الساحة الخضراء
 // (v15.0) المزرعة أُبعدت يسارًا لتتّسع حديقة البيت وسوره
 const FARM=[-17.8,0],FARM_IN={x:-17.8,z:2.2,via:4.6};
@@ -344,7 +344,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       add(new T.CylinderGeometry(.18*s,.24*s,1*s,6),ptr,x,y+.5*s,z).castShadow=false;
       // (v13.6) صنوبر بطبقات (ثلاث مخاريط متدرّجة) بدل مخروط واحد
       [[1.2,1.5,1.45],[.95,1.3,2.25],[.65,1.1,3]].forEach(([r,hh,yy],k)=>{const c=add(new T.ConeGeometry(r*s,hh*s,9),k===1?pine2:pine,x,y+yy*s,z);c.castShadow=false;c.rotation.y=i+k})}
-    for(let i=0;i<14;i++){const z=-120+i*12,x=-28-(i%3)*2;if(Math.abs(z+22)<9||z>-31&&z<-5||nearVil(x,z)||inAdmZ(x,z))continue;tree(x,z,null,1.3+(i%3)*.2)}}
+    for(let i=0;i<14;i++){const z=-120+i*12,x=-28-(i%3)*2;if(Math.abs(z+22)<9||z>-31&&z<-5||nearVil(x,z)||inAdmZ(x,z)||Math.abs(x-FARM[0])<5.2&&Math.abs(z-FARM[1])<5.6)continue;/* (v48.5) لا شجرة وسط المزرعة */tree(x,z,null,1.3+(i%3)*.2)}}
   // البحر والشاطئ (لون متدرّج: فيروزي قرب الشاطئ ← أزرق عميق)
   {const SX=22,LL=1600,sand=M(night?0xb8a675:0xf2dca0);
     const b=add(new T.PlaneGeometry(6,LL),sand,SX-1,.012,0);b.rotation.x=-Math.PI/2;b.castShadow=false;
@@ -373,7 +373,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     // طبقة ثلج خفيفة على العشب
     for(let i=0;i<30;i++){const a=i*2.1,r=6+(i*41%40),p=add(new T.CircleGeometry(1.5+i%4,18),M(0xf4f8ff,{transparent:true,opacity:.75}),Math.cos(a)*r,.008,Math.sin(a)*r-6);p.rotation.x=-Math.PI/2;p.castShadow=false}}
   // أشجار متفرقة على طول السهل
-  [[-23,-36],[16.5,-41],[-16,-48],[12,-52],[-6,-62],[10,-72],[-14,-80],[6,-92],[-12,24.5],[16,27.5],[-15,34],[17,45]].forEach(([x,z])=>nearVil(x,z)||nearHs(x,z)||inAdmZ(x,z)||tree(x,z,null,1.3));
+  [[-23,-36],[16.5,-41],[-16,-48],[12,-52],[-6,-62],[10,-72],[-14,-80],[6,-92],[-12,24.5],[16,27.5],[17,45]].forEach(([x,z])=>nearVil(x,z)||nearHs(x,z)||inAdmZ(x,z)||tree(x,z,null,1.3));
   for(let i=0;i<40;i++){const z=-110-i*8,x=(i%2?1:-1)*(6+(i*29%12));if(!nearVil(x,z)&&!nearHs(x,z))tree(x,z,null,1.2+(i%3)*.2)}
   // (v14.8) أشجار على جانبي الشارع جنوبًا أيضًا حتى يمتدّ المنظر
   for(let i=0;i<34;i++){const z=48+i*9,x=(i%2?1:-1)*(6+(i*23%11));if(!nearVil(x,z)&&!nearHs(x,z)&&Math.abs(z-NBZ)>4&&Math.abs(z-RVZ)>4)tree(x,z,null,1.2+(i%3)*.2)}
@@ -416,7 +416,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     tufts(T,S,TF,night)}
   // شجيرات صغيرة على أطراف الطرق
   // (v35.0) الشيخ: «شجيرة بزاوية جدار القصر» → مع القصر: شجيرة الزاوية تُزاح شمالًا خارج السور، وما يقع داخل أرض القصر لا يُرسم
-  const bush=M(0x4cc35e);[[-3,PALZ?11.45:10.5],[3,-10.5],[-3,-9.4],[3,11.5],[-12,7.2],[12,-7.2],[-7,7.2],[7,-7.2],[7,7.2],[-7,-7.2]].forEach(([x,z])=>{if(x<XF+.8&&x>XLc-.8&&z>-HZ-.8&&z<HZNc+.8)return;const b=add(new T.SphereGeometry(.55,12,8),bush,x,.35,z);b.scale.set(1.3,.8,1)});
+  const bush=M(0x4cc35e);[[-3,PALZ?11.45:10.5],[3,-10.5],[-3,-9.4],[3,11.5],[-12,7.2],[12,-7.2],[-7,7.2],[7,-7.2],[7,7.2],[-7,-7.2]].forEach(([x,z])=>{if(x<XF+.8&&x>XLc-.8&&z>-HZ-.8&&z<HZNc+.8||Object.values(SPOT).some(([a,b])=>Math.abs(x-a)<3.7&&Math.abs(z-b)<3.7))return;/* (v48.5) لا شجيرة وسط قطعة أرض أو بناية */const b=add(new T.SphereGeometry(.55,12,8),bush,x,.35,z);b.scale.set(1.3,.8,1)});
   if(!night){
     // غيوم تتحرك
     // (v13.8) غيوم أكثر واقعية: كتل منتفخة كثيرة بأحجام مختلفة وقاعدة أغمق قليلًا؛ يوم المطر غيوم رمادية أكثر وأكبر
@@ -733,7 +733,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     // البستان الخلفي: صفوف أشجار مثمرة ونخلتان
     const FR=[0xd8282d,0xff9a1f,0x9e1b32];[[-14.2,-2.75],[-14.2,2.75]].forEach(([x,z],i)=>{const tg=new T.Group();tg.position.set(x,0,z);G.add(tg);tree(0,0,tg,.42);
       for(let q=0;q<6;q++){const a=q*1.05+i;add(new T.SphereGeometry(.08,7,5),M(FR[i%3],{roughness:.4}),Math.cos(a)*.37,.74+(q%2)*.14,Math.sin(a)*.37,tg)}});
-    [-1,1].forEach(k=>palm(-15.4,k*(SW2-.55),G));
+    palm(-15.4,SW2-.55,G); // (v48.5) النخلة الثانية كانت داخل البرج
     const lmp=M(0xfff1b0,{emissive:0xffd860,emissiveIntensity:night?1.8:.3});[[-1.9,-.9],[-1.9,.9],[1.3,-.5],[2.6,.5],[-15.5,-.75],[-15.5,.75]].forEach(([x,z])=>{add(new T.CylinderGeometry(.04,.05,1.1,6),gd,x,.55,z,G);add(new T.SphereGeometry(.12,10,8),lmp,x,1.17,z,G)});
     // (v23.7) درجات القصر وقصر الجنة: تُبنى ظاهرة إن وصلها الطفل، أو مخفيّة إن كانت هي التالية فتظهر في لحظتها بلا إعادة بناء المدينة (nxShow)
     const canNx=!V&&!ADMF(),mkX=(on,nx,key,act,f)=>{if(!on&&!nx)return;const E=new T.Group();E.userData.act=act;G.add(E);f(E);if(!on){E.visible=false;NX[key]=E}};
@@ -914,24 +914,24 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
         add(new T.CylinderGeometry(.075,.065,.62,10),base,a,.38,b,C);add(new T.CylinderGeometry(.08,.085,.1,10),hoof,a,.05,b,C)});
       if(!brown){ell(.15,1.2,.8,1,pk,0,.62,-.35,C);[[-.06,-.29],[.06,-.29],[-.06,-.41],[.06,-.41]].forEach(([a,b])=>add(new T.CylinderGeometry(.022,.018,.1,6),pk,a,.49,b,C))}
       // الذيل
-      const TL=new T.Group();TL.position.set(0,1.25,-.95);C.add(TL);add(new T.CylinderGeometry(.022,.018,.75,6),base,0,-.37,0,TL);ell(.055,1,2.2,1,brown?dk:spot,0,-.78,0,TL);
+      const TL=new T.Group();TL.position.set(0,1.22,-.78);C.add(TL);add(new T.CylinderGeometry(.022,.018,.75,6),base,0,-.37,0,TL);ell(.055,1,2.2,1,brown?dk:spot,0,-.78,0,TL);
       anim.push(t=>{const g=Math.max(0,Math.sin(t*.18+ph));H.rotation.x=.1+g*.95;H.position.y=1.32-g*.25;nk.rotation.x=-.5+g*.35;
         TL.rotation.z=Math.sin(t*1.2+ph)*.28;TL.rotation.x=.12;const f=Math.max(0,Math.sin(t*2.3+ph*2))**8*.5;H.userData.e1.rotation.x=f;H.userData['e-1'].rotation.x=-f})}
-    cow(-.5,-.2,-.7,false,0);cow(.6,.85,-1.4,true,2.2);
-    if(FM.cow){const hy=add(new T.SphereGeometry(.5,12,8),M(0xe8c25a),-.3,.12,.9,CW);hy.scale.set(1.3,.35,.9)}
+    cow(-.5,-.25,-2.5,false,0);cow(.35,1.2,-1.4,true,2.2); /* (v48.5) كان رأس البنّية داخل رقبة البيضاء */
+    if(FM.cow){const hy=add(new T.SphereGeometry(.5,12,8),M(0xe8c25a),-.85,.12,1.35,CW);hy.scale.set(1.3,.35,.9)}
     if(!V&&!FM.cow)mark(CW,'🌾','#d9961e',2.5,0,.95);
     // الدجاج والديك: أجنحة وذيل مروحي وعرف ودلّاية حمراء، تتجوّل وتنقر الأرض
     const HN=new T.Group();HN.position.set(-1.6,0,.4);HN.userData.fk='hen';F.add(HN);
     [[0xa0522d,0x7a3b1c,0],[0xf5f2ea,0xe6e1d4,0],[0xc0642c,0x8c3f1a,0],[0xd9772b,0x9c3d12,1]].forEach(([c,wc,roo],i)=>{
       const Hn=new T.Group(),b=M(c,{roughness:.95}),wg=M(wc,{roughness:.95}),red=M(0xd8262b,{roughness:.6}),yl=M(0xf2a516,{roughness:.6}),dk=M(0x111111,{roughness:.3});
-      Hn.position.set(-.6+i*.45,0,-.8+(i%2)*1.1);HN.add(Hn);
-      const Bd=new T.Group();Bd.position.y=.32;Bd.rotation.x=-.15;Hn.add(Bd);
+      Hn.position.set(-.6+i*.45,0,-.8+(i%2)*1.1);Hn.userData.mv=1;Hn.userData.sh=.26;HN.add(Hn);
+      const Bd=new T.Group();Bd.userData.mv=1;Bd.position.y=.32;Bd.rotation.x=-.15;Hn.add(Bd);
       ell(.2,.85,.85,1.15,b,0,0,0,Bd);ell(.15,.9,1,1,b,0,.02,.14,Bd);
       [-1,1].forEach(k=>{const w=ell(.15,.35,.7,1.15,wg,k*.15,.02,-.03,Bd);w.rotation.y=k*.08});
       const n=roo?5:3,tc=roo?M(0x1d3b2a,{roughness:.4,metalness:.2}):wg;
       for(let j=0;j<n;j++){const f=ell(.12,.25,roo?1.7:1,.5,tc,(j-(n-1)/2)*.04,.15,-.22,Bd);f.rotation.x=-.55;f.rotation.z=(j-(n-1)/2)*.28}
-      const nk=ell(.085,1,1.5,1,b,0,.47,.15,Hn);
-      const hd=new T.Group();hd.position.set(0,.6,.2);Hn.add(hd);ell(.1,.9,1,1,b,0,0,0,hd);
+      const nk=ell(.085,1,1.5,1,b,0,.47,.15,Hn);nk.userData.mv=1;
+      const hd=new T.Group();hd.userData.mv=1;hd.position.set(0,.6,.2);Hn.add(hd);ell(.1,.9,1,1,b,0,0,0,hd);
       const cn=roo?4:3,cr=roo?.045:.032;for(let j=0;j<cn;j++)ell(cr,.6,1,1,red,0,.1+(j%2?.01:0),-.04+j*.035,hd);
       ell(roo?.045:.032,.8,1.5,.8,red,0,-.09,.08,hd);
       const bk=add(new T.ConeGeometry(.03,.08,8),yl,0,-.01,.12,hd);bk.rotation.x=Math.PI/2;
@@ -960,7 +960,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     for(let i=0;i<26;i++){const x=-58+i*3.1+(i*7%3),k=i%2?1:-1;if(Math.abs(x)<4||Math.abs(x+9)<1.4)continue;const s=ell(.22+(i%3)*.06,1.3,.55,1,stn,x,.08,RVZ+k*(RVW/2+.3));s.castShadow=false}
     // قصب وبردي على الضفّتين
     const reed=M(0x5d8f3a),cat=M(0x6b4423);
-    for(let i=0;i<22;i++){const x=-50+i*3.3+(i*13%4)*.4,k=i%3?1:-1;if(Math.abs(x)<4.5||Math.abs(x+9)<2||x>17)continue;
+    for(let i=0;i<22;i++){const x=-50+i*3.3+(i*13%4)*.4,k=i%3?1:-1;if(Math.abs(x)<4.5||Math.abs(x+9)<2||x>17||k<0&&x>-24.4&&x<-17.6)continue; /* (v48.5) لا قصب داخل المشحوف الراسي */
       for(let j=0;j<4;j++){const h=.8+((i+j)%3)*.25,dx=(j-1.5)*.13,r=add(new T.CylinderGeometry(.018,.025,h,4),reed,x+dx,h/2,RVZ+k*(RVW/2-.05)+(j%2)*.1);r.rotation.z=(j-1.5)*.08;
         if(j%2===0){const c=add(new T.CylinderGeometry(.045,.045,.22,6),cat,x+dx+Math.sin((j-1.5)*.08)*-h/2,h,RVZ+k*(RVW/2-.05));c.castShadow=false}}}
     // أوراق زنبق على الماء
@@ -978,12 +978,12 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     [-1,1].forEach(k=>{for(let i=0;i<=6;i++){const z=RVZ-2.3+i*4.6/6,y=.15+.6*Math.sin(Math.PI*i/6);box(.07,.6,.07,wd2,FBX+k*.72,y+.3,z)}
       for(let i=0;i<6;i++){const z1=RVZ-2.3+i*4.6/6,z2=z1+4.6/6,y1=.75+.6*Math.sin(Math.PI*i/6),y2=.75+.6*Math.sin(Math.PI*(i+1)/6),r=box(.06,.06,Math.hypot(z2-z1,y2-y1),wd,FBX+k*.72,(y1+y2)/2,(z1+z2)/2);r.rotation.x=-Math.atan2(y2-y1,z2-z1)}});
     // قارب تجديف صغير
-    const BT=new T.Group();S.add(BT);box(.8,.3,1.8,M(0xc0563b),0,.15,0,BT);box(.66,.06,1.6,M(0xe9d8b4),0,.28,0,BT);box(.7,.05,.2,wd,0,.32,.2,BT);
+    const BT=new T.Group();BT.userData.mv=1;S.add(BT);box(.8,.3,1.8,M(0xc0563b),0,.15,0,BT);box(.66,.06,1.6,M(0xe9d8b4),0,.28,0,BT);box(.7,.05,.2,wd,0,.32,.2,BT);
     [-1,1].forEach(k=>{const o=box(.05,.05,1.4,wd2,k*.55,.3,.2,BT);o.rotation.y=k*.5});
-    anim.push(t=>{BT.position.set(fX(12+Math.sin(t*.05)*4),Math.sin(t*1.1)*.04,RVZ+.4);BT.rotation.z=Math.sin(t*.9)*.05;BT.rotation.y=Math.PI/2+Math.cos(t*.05)*.15})}
+    anim.push(t=>{BT.position.set(fX(15+Math.sin(t*.05)*2.8),Math.sin(t*1.1)*.04,RVZ+.4);BT.rotation.z=Math.sin(t*.9)*.05;BT.rotation.y=Math.PI/2+Math.cos(t*.05)*.15})}
   // ---- 🦆 البطّ: أمّ وصغارها وبطّتان؛ عند الإطعام تسبح نحو الطفل ----
   {const DK=new T.Group();DK.userData.act='ducks';S.add(DK);const call=S.userData.duckCall={on:0,x:FBX+1.8,z:RVZ-1};
-    const mk=(c,head,s,i)=>{const G=new T.Group();G.scale.setScalar(s);DK.add(G);const b=M(c,{roughness:.8}),h=M(head,{roughness:.6}),yl=M(0xf2a516);
+    const mk=(c,head,s,i)=>{const G=new T.Group();G.scale.setScalar(s);G.userData.mv=1;DK.add(G);const b=M(c,{roughness:.8}),h=M(head,{roughness:.6}),yl=M(0xf2a516);
       ell(.24,.85,.6,1.25,b,0,.14,0,G);const tl=ell(.1,.6,.5,1,b,0,.24,-.28,G);tl.rotation.x=-.6;ell(.13,1,1,1,h,0,.42,.2,G);
       const bk=ell(.07,1.1,.4,1.4,yl,0,.39,.36,G);[-.07,.07].forEach(a=>ell(.022,1,1,1,M(0x111111),a,.46,.29,G));
       [-1,1].forEach(k=>{const w=ell(.14,.3,.5,1.1,M(new T.Color(c).multiplyScalar(.82).getHex()),k*.17,.18,-.02,G);w.rotation.y=k*.1});
@@ -1033,13 +1033,13 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
     const bw=M(0x8b5a2b),bm=M(0x3a3f45);[0,1,2,3].forEach(k=>{const a=k*Math.PI/2+Math.PI/4,G=new T.Group();G.position.set(Math.cos(a)*2.85,0,Math.sin(a)*2.85);G.rotation.y=-a-Math.PI/2;P.add(G);
       box(1.3,.07,.4,bw,0,.45,0,G);box(1.3,.35,.06,bw,0,.7,-.2,G);[-.55,.55].forEach(x=>box(.06,.45,.4,bm,x,.22,0,G))});
     // أحواض زهور
-    [[-3,0],[3,0],[0,-3],[0,3]].forEach(([x,z],k)=>{if(k===3)return;add(new T.CylinderGeometry(.45,.5,.3,14),st2,x*1.08,.15,z*1.08,P);for(let i=0;i<7;i++)ell(.09,1,1,1,M([0xff5c8a,0xffd23f,0xffffff,0xb07cff][i%4]),x*1.08+Math.cos(i)*.25,.38,z*1.08+Math.sin(i)*.25,P)});
+    [[-3,0],[3,0],[0,-3],[0,3]].forEach(([x,z],k)=>{if(k===3||k===0)return;/* (v48.5) الأيسر كان داخل أرض الجامع */add(new T.CylinderGeometry(.45,.5,.3,14),st2,x*1.08,.15,z*1.08,P);for(let i=0;i<7;i++)ell(.09,1,1,1,M([0xff5c8a,0xffd23f,0xffffff,0xb07cff][i%4]),x*1.08+Math.cos(i)*.25,.38,z*1.08+Math.sin(i)*.25,P)});
     // الحمام: يلتقط الحبّ على الأرض، ويطير إذا اقترب أحد ثم يعود
     const PG=S.userData.pigeons={fly:0};const pm=M(0x8e96a3),pm2=M(0x5d6470),pn=M(0x4f8a7a);const birds=[];
-    for(let i=0;i<8;i++){const G=new T.Group();P.add(G);ell(.14,.8,.75,1.3,pm,0,.16,0,G);ell(.09,1,1,1,pn,0,.3,.14,G);ell(.08,1,1,1,pm2,0,.38,.18,G);
+    for(let i=0;i<8;i++){const G=new T.Group();G.userData.mv=1;G.userData.sh=.17;P.add(G);ell(.14,.8,.75,1.3,pm,0,.16,0,G);ell(.09,1,1,1,pn,0,.3,.14,G);ell(.08,1,1,1,pm2,0,.38,.18,G);
       const bk=add(new T.ConeGeometry(.02,.06,5),M(0xdddddd),0,.37,.27,G);bk.rotation.x=Math.PI/2;const tl=ell(.07,.7,.25,1.2,pm2,0,.18,-.2,G);
       const w1=ell(.1,.25,.6,1.2,pm2,-.1,.2,-.02,G),w2=ell(.1,.25,.6,1.2,pm2,.1,.2,-.02,G);
-      const s={G,w1,w2,hx:Math.cos(i*.8)*(1.9+(i%3)*.25),hz:Math.sin(i*.8)*(1.9+(i%3)*.25),ph:i};G.position.set(s.hx,0,s.hz);G.rotation.y=i;birds.push(s)}
+      w1.userData.mv=w2.userData.mv=1;const s={G,w1,w2,hx:Math.cos(i*.8)*(1.9+(i%3)*.25),hz:Math.sin(i*.8)*(1.9+(i%3)*.25),ph:i};G.position.set(s.hx,0,s.hz);G.rotation.y=i;birds.push(s)}
     anim.push((t,dt)=>{if(PG.fly>0)PG.fly-=dt;birds.forEach((b,i)=>{const G=b.G;
       if(PG.fly>0){const k=Math.min(1,(6-PG.fly)/1.2),land=Math.min(1,PG.fly/1.2),h=Math.min(k,land),a=t*.6+i*.8;
         G.position.set(b.hx*(1-h)+Math.cos(a)*5*h,h*(6+i%3),b.hz*(1-h)+Math.sin(a)*5*h);G.rotation.y=-a;const f=Math.sin(t*14+i)*.9*h;b.w1.rotation.z=f+h*.3;b.w2.rotation.z=-f-h*.3}
@@ -1373,23 +1373,30 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       const a=new T.Mesh(new T.TorusGeometry(95-i*2.2,1.15,6,72,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.42,fog:false,depthWrite:false}));RB.add(a)})}
   // ---- 🐑 قطيع أغنام مع حَمَل صغير وكلب حراسة يرعى في المرج (يسار المزرعة) ----
   {const FL=new T.Group();FL.userData.act='sheep';S.add(FL);const wool=new T.MeshStandardMaterial({color:night?0xc9c4b8:0xf3efe6,roughness:1,flatShading:true}),blk=M(0x26221e),wg=new T.IcosahedronGeometry(1,1);
-    const sheep=[];for(let i=0;i<11;i++){const lamb=i>=9,G=new T.Group();G.scale.setScalar(lamb?.45:.62);FL.add(G);
+    const sheep=[];for(let i=0;i<11;i++){const lamb=i>=9,G=new T.Group();G.scale.setScalar(lamb?.45:.62);G.userData.mv=1;G.userData.sh=lamb?.32:.5;FL.add(G);
       [[0,.95,0,.55,.48,.75],[0,1.02,.35,.42,.4,.4],[0,1.02,-.35,.45,.42,.42],[.2,1.12,0,.35,.3,.45],[-.2,1.12,0,.35,.3,.45]].forEach(([x,y,z,a,b,c])=>{const m=add(wg,wool,x,y,z,G);m.scale.set(a,b,c);m.rotation.set(i,x,z)});
-      const H=new T.Group();H.position.set(0,1.05,.72);G.add(H);ell(.17,.85,.95,1.3,blk,0,0,.08,H);[-1,1].forEach(k=>{const e=ell(.08,1.6,.45,.8,blk,k*.19,.06,-.02,H);e.rotation.z=k*-.4});
+      const H=new T.Group();H.userData.mv=1;H.position.set(0,1.05,.72);G.add(H);ell(.17,.85,.95,1.3,blk,0,0,.08,H);[-1,1].forEach(k=>{const e=ell(.08,1.6,.45,.8,blk,k*.19,.06,-.02,H);e.rotation.z=k*-.4});
       add(wg,wool,0,.13,-.02,H).scale.set(.15,.1,.15);[-.06,.06].forEach(a=>ell(.022,1,1,1,M(0xf2f2f2),a,.05,.2,H));
-      [[-.2,.3],[.2,.3],[-.2,-.3],[.2,-.3]].forEach(([x,z])=>add(new T.CylinderGeometry(.05,.045,.62,6),blk,x,.31,z,G));
       const s={G,H,x:FLK[0]+Math.cos(i*2.3)*(1+i%4),z:FLK[1]+Math.sin(i*2.3)*(1+i%4)*.7,tx:0,tz:0,w:Math.random()*4,ph:i};s.tx=s.x;s.tz=s.z;G.position.set(s.x,0,s.z);G.rotation.y=i;sheep.push(s)}
     // الكلب
-    const DG=new T.Group();DG.scale.setScalar(.75);FL.add(DG);const br=M(0x8a5a2b),wh=M(0xf2ece0);
+    const DG=new T.Group();DG.userData.mv=1;DG.userData.sh=.42;DG.scale.setScalar(.75);FL.add(DG);const br=M(0x8a5a2b),wh=M(0xf2ece0);
     ell(.3,.8,.7,1.45,br,0,.62,0,DG);ell(.2,.9,.8,1,wh,0,.6,.32,DG);const DH=new T.Group();DH.position.set(0,.92,.45);DG.add(DH);ell(.17,.95,.95,1.1,br,0,0,0,DH);
     ell(.09,.9,.75,1.3,wh,0,-.05,.17,DH);ell(.04,1,1,1,blk,0,-.02,.29,DH);[-1,1].forEach(k=>{const e=ell(.08,.6,1.3,.5,br,k*.12,.17,-.03,DH);e.rotation.z=k*.35});
-    [[-.13,.3],[.13,.3],[-.13,-.3],[.13,-.3]].forEach(([x,z])=>add(new T.CylinderGeometry(.05,.045,.46,6),x<0?wh:br,x,.23,z,DG));
-    const DT=new T.Group();DT.position.set(0,.72,-.4);DG.add(DT);const tl=add(new T.CylinderGeometry(.04,.025,.42,6),br,0,.2,0,DT);DT.rotation.x=-.7;
+    // (v48.5) أرجل الأغنام والكلب تمشي (رسمة واحدة لـ٤٨ رِجلًا): قبلها كانت ثابتة والخروف ينزلق
+    const lgG=new T.CylinderGeometry(.05,.045,1,6);lgG.translate(0,-.5,0);lgG.boundingBox=new T.Box3(new T.Vector3(FLK[0]-1,0,FLK[1]-1),new T.Vector3(FLK[0]+1,1,FLK[1]+1));
+    const LGI=new T.InstancedMesh(lgG,M(0xffffff),48),lgM=new T.Matrix4(),lgE=new T.Euler(),lgQ=new T.Quaternion(),lgP=new T.Vector3(),lgS=new T.Vector3();LGI.frustumCulled=false;LGI.castShadow=false;FL.add(LGI);
+    for(let i=0;i<48;i++)LGI.setColorAt(i,i<44?blk.color:i%2?br.color:wh.color);
+    const legs=(G,k,w,z0,h,sw)=>{G.updateMatrix();for(let j=0;j<4;j++){const a=(j===0||j===3?1:-1)*sw;lgE.set(a,0,0);lgM.compose(lgP.set(j%2?w:-w,h,j<2?z0:-z0),lgQ.setFromEuler(lgE),lgS.set(1,h,1));lgM.premultiply(G.matrix);LGI.setMatrixAt(k*4+j,lgM)}};
+    // لا يدخل خروف في خروف: من تقارب يبتعد بهدوء
+    const apart=dt=>{for(let i=0;i<sheep.length;i++)for(let j=i+1;j<sheep.length;j++){const a=sheep[i].G.position,b=sheep[j].G.position,dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01,m=j>=9?(i>=9?.75:.95):1.2;if(d>=m)continue;
+        const p=Math.min((m-d)/2,dt*1.1),ux=d>.02?dx/d:Math.cos(i),uz=d>.02?dz/d:Math.sin(i);[[a,-1],[b,1]].forEach(([q,k])=>{const nx=q.x+ux*p*k,nz=q.z+uz*p*k;if(!WALK||!wBad(nx,nz)||wBad(q.x,q.z)){q.x=nx;q.z=nz}})}};
+    for(let i=0;i<60;i++)apart(1);sheep.forEach(s=>{s.tx=s.G.position.x;s.tz=s.G.position.z});
+    const DT=new T.Group();DT.userData.mv=1;DT.position.set(0,.72,-.4);DG.add(DT);const tl=add(new T.CylinderGeometry(.04,.025,.42,6),br,0,.2,0,DT);DT.rotation.x=-.7;
     let dogA=0;
-    anim.push((t,dt)=>{sheep.forEach((s,i)=>{const G=s.G;if(s.w>0){s.w-=dt;const g=Math.max(0,Math.sin(t*.4+s.ph));s.H.rotation.x=g*.9;s.H.position.y=1.05-g*.35;
+    anim.push((t,dt)=>{apart(dt);sheep.forEach((s,i)=>{const G=s.G;s.am=(s.am||0)+((s.w>0?0:1)-(s.am||0))*Math.min(1,dt*6);legs(G,i,.2,.3,.62,Math.sin(t*(i>=9?4.2:3)+i)*.5*s.am);if(s.w>0){s.w-=dt;const g=Math.max(0,Math.sin(t*.4+s.ph));s.H.rotation.x=g*.9;s.H.position.y=1.05-g*.35;
         if(s.w<=0){for(let q=0;q<8;q++){const a=Math.random()*6.28,r=Math.random()*4.2;s.tx=FLK[0]+Math.cos(a)*r;s.tz=FLK[1]+Math.sin(a)*r*.7;if(!WALK||!wBad(s.tx,s.tz)&&wSegOK(G.position.x,G.position.z,s.tx,s.tz))break} // (v35.7) «عيون» للأغنام: مكان رعي فارغ وطريق سالم إليه
-          if(i>=9){const m=sheep[i-9];s.tx=m.G.position.x+.6;s.tz=m.G.position.z+.4;if(WALK&&wBad(s.tx,s.tz)){s.tx=m.G.position.x;s.tz=m.G.position.z}}}return}
-      s.H.rotation.x=0;s.H.position.y=1.05;const dx=s.tx-G.position.x,dz=s.tz-G.position.z,d=Math.hypot(dx,dz);if(d<.05){s.w=2+Math.random()*5;return}
+          if(i>=9){const m=sheep[i-9];s.tx=m.G.position.x+.85;s.tz=m.G.position.z+.6;if(WALK&&wBad(s.tx,s.tz)){s.tx=m.G.position.x;s.tz=m.G.position.z}}}return}
+      s.H.rotation.x=0;s.H.position.y=1.05;const dx=s.tx-G.position.x,dz=s.tz-G.position.z,d=Math.hypot(dx,dz);s.mt=(s.mt||0)+dt;if(d<.05||d<.9&&s.mt>9||s.mt>25){s.mt=0;s.w=2+Math.random()*5;return} // (v48.5) مكانه مشغول بخروف آخر ⇒ يرعى حيث وصل
       const v=Math.min(d,dt*(i>=9?.7:.45)),ox=G.position.x,oz=G.position.z;G.position.x+=dx/d*v;G.position.z+=dz/d*v;
       if(WALK&&wBad(G.position.x,G.position.z)&&!wBad(ox,oz)){G.position.x=ox;G.position.z=oz;s.w=.6+Math.random();return} // عقبة أمامها (شجرة، سياج) ⇒ تقف قليلًا ثم تختار مكانًا آخر
       let da=Math.atan2(dx,dz)-G.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));G.rotation.y+=da*Math.min(1,dt*3);G.position.y=Math.abs(Math.sin(t*4+i))*.03});
@@ -1398,7 +1405,7 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
       if(WALK&&DG.userData.i&&wBad(DG.position.x,DG.position.z)){const q=wSnap([DG.position.x,DG.position.z]);DG.position.x=q[0];DG.position.z=q[1]} /* (v36.0) وإن وُجد فوق عقبة يخرج لأقرب مربع فارغ */
       const kk=DG.userData.i?Math.min(1,dt*4):1,nx=DG.position.x+(gx-DG.position.x)*kk,nz=DG.position.z+(gz-DG.position.z)*kk;
       if(!(DG.userData.i&&WALK&&wBad(nx,nz)&&!wBad(DG.position.x,DG.position.z))){DG.position.x=nx;DG.position.z=nz} // (v35.9) لا ينزلق عبر سياج: يقف حتى تبتعد دائرته عن العقبة
-      DG.userData.i=1;DG.position.y=Math.abs(Math.sin(t*6))*.05;DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
+      {const q=Math.hypot(DG.position.x-(DG.userData.lx||0),DG.position.z-(DG.userData.lz||0));DG.userData.lx=DG.position.x;DG.userData.lz=DG.position.z;legs(DG,11,.13,.3,.46,q>dt*.3?Math.sin(t*6)*.6:0);LGI.instanceMatrix.needsUpdate=true}DG.userData.i=1;DG.position.y=Math.abs(Math.sin(t*6))*.03;DG.rotation.y=Math.atan2(-Math.sin(dogA),Math.cos(dogA)*.75);DT.rotation.z=Math.sin(t*8)*.5});
     }
   // ---- 🌙 زينة رمضان و🎉 العيد: أضواء ملوّنة فوق الشارع، فوانيس على الأعمدة، هلال ونجمة، ولافتة تهنئة (City3D.debugFest للتجربة) ----
   if(FEST||JOY){const ram=FEST==='ramadan',cols=ram?[0xffd23f,0xffffff,0x3fd27a,0xffb020]:[0xff5c8a,0xffd23f,0x4fc3ff,0x7be37b,0xb07cff,0xff9f43];
@@ -1447,11 +1454,15 @@ function makeScene(night,V){const T=THREE,S=new T.Scene(),D=day();farmAt(V?!!V.p
   // ===== (v15.9) جمال المدينة: مشحوف ونخيل وفوانيس على النهر، برج ساعة، نافورة ملوّنة ليلًا، ألعاب نارية بالعيد، والدربونة القديمة =====
   {// 🛶 مشحوف عراقي: قارب طويل ضيّق مقيّر بطرفين مرفوعين، يدفعه رجل بالمردي (عصا طويلة)
     const tar=M(0x2e2218,{roughness:.6}),robe=M(0xf4f1ea),skin=M(0xc68b59),shm=M(0xd23b3b);
-    const boat=(G,man)=>{ell(.3,1,.5,7.2,tar,0,.06,0,G);box(.44,.04,3.4,M(0x5a4230),0,.13,0,G);
-      [-1,1].forEach(k=>{const p=add(new T.CylinderGeometry(.05,.11,1.1,6),tar,0,.42,k*2.25,G);p.rotation.x=k*-.95});
+    // (v48.5) هيكل واحد منحوت (كان بدنًا + طرفين منفصلين يطوفان بعيدًا عنه): مقاطع على الطول تضيق وترتفع نحو الطرفين
+    const hullG=(()=>{const N=22,K=8,L=2.75,P=[],I=[];for(let i=0;i<=N;i++){const u=i/N*2-1,a=Math.abs(u),w=.36*Math.pow(Math.max(0,1-Math.pow(a,2.6)),.8)+.025,up=.62*Math.pow(a,3.2),dp=.3*(1-.72*Math.pow(a,3));
+        for(let j=0;j<=K;j++){const q=Math.PI*j/K;P.push(Math.cos(q)*w,.24+up-Math.sin(q)*dp,u*L)}}
+      for(let i=0;i<N;i++)for(let j=0;j<K;j++){const p=i*(K+1)+j,q=p+K+1;I.push(p,p+1,q,p+1,q+1,q)}
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g})(),tarD=M(0x3a2c20,{roughness:.7,side:T.DoubleSide});
+    const boat=(G,man)=>{G.userData.mv=1;add(hullG,tarD,0,0,0,G);box(.4,.04,2.5,M(0x7a5a3c),0,.06,0,G);[-1.1,1.1].forEach(z=>box(.54,.05,.2,M(0x8b6a3e),0,.24,z,G));
       if(man){const P=new T.Group();P.position.set(0,.13,-.9);G.add(P);add(new T.CylinderGeometry(.16,.26,1.15,10),robe,0,.6,0,P);ell(.15,1,1.1,1,skin,0,1.33,0,P);
         const h=ell(.17,1.05,.55,1.05,shm,0,1.46,0,P);h.material=shm;box(.3,.05,.3,M(0x111111),0,1.52,0,P);
-        const pole=add(new T.CylinderGeometry(.025,.025,4.2,5),M(0x8b6a3e),.32,1.1,.5,P);pole.rotation.x=.45;P.userData.pole=pole;G.userData.man=P}};
+        const pole=add(new T.CylinderGeometry(.025,.025,4.2,5),M(0x8b6a3e),.32,1.1,.5,P);pole.rotation.x=.45;pole.userData.mv=1;P.userData.pole=pole;G.userData.man=P}};
     const MB=new T.Group();S.add(MB);boat(MB,1);MB.userData.act='mashhoof';
     anim.push(t=>{const u=(t*.018)%2,f=u<1?u:2-u,x=-47+f*17,dir=u<1?1:-1;MB.position.set(fX(x),.02+Math.sin(t*1.3)*.02,RVZ+.35);MB.rotation.y=dir>0?Math.PI/2:-Math.PI/2;MB.rotation.z=Math.sin(t*1.1)*.03;
       const pl=MB.userData.man&&MB.userData.man.userData.pole;if(pl)pl.rotation.x=.3+Math.sin(t*1.4)*.25});
@@ -1761,6 +1772,8 @@ function bakeShadows(S,night){if(window.City3D&&City3D.noBake)return;const T=THR
     else for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.26,x=cx+Math.cos(a)*rx*.9,z=cz+Math.sin(a)*rz*.9;if(ty[0]==='S'||ty[0]==='I'||ty[0]==='D'||ty[0]==='O')pt(x,(bb.min.y+bb.max.y)/2,z,1);else{pt(x,bb.min.y,z,1);pt(x,bb.max.y,z,0)}}
     const gl=Math.max(0,Math.round(Math.min(y0,.3)*50)/50)+.03,Hs=hull(P);let hx=0,hz=0;Hs.forEach(q=>{hx+=q[0];hz+=q[1]});hx/=Hs.length;hz/=Hs.length;
     shape(inLive(hx,hz)?Bi:Bo,Hs,gl,.55,true);if(y0<.35&&h>.8&&w*d>2)A.push([hull(F),gl])};
+  // (v48.5) ما يتحرّك (mv) لا يُطبع ظلّه على الأرض ولا يدخل خريطة الظلّ الثابتة: كان ظلّه يبقى بمكانه وهو يمشي؛ له ظلّ مستدير يمشي معه (SHB)
+  {const M=[];S.traverse(o=>{if(o.userData.mv)M.push(o)});M.forEach(o=>o.traverse(c=>{if(c.isMesh)c.castShadow=false}))}
   S.traverse(o=>{if(!o.isMesh||!o.castShadow||!o.geometry||(o.userData&&o.userData.rd))return;const mt=o.material;if(!mt||Array.isArray(mt)||mt.transparent||mt.isMeshBasicMaterial)return;
     if(!vis(o))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox||g.boundingBox.isEmpty())return;
     if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);M4.premultiply(o.matrixWorld);one(g,M4)}}else one(g,o.matrixWorld)});
@@ -1826,10 +1839,13 @@ function mergeStatic(S){if(window.City3D&&City3D.noMerge)return;const T=THREE,an
   S.updateMatrixWorld(true);const s0=MS.map(key),dyn=new Set(),C3=window.City3D,ds=C3?C3.debugSig:undefined;
   [[.37,0],[1.13,13],[2.71,20],[5.9,5],[13.3,22.5],[29.7,12.5]].forEach(([tt,sg])=>{if(C3)C3.debugSig=sg;try{anim.forEach(f=>f(tt,.05))}catch(e){}S.updateMatrixWorld(true);MS.forEach((m,i)=>{if(!dyn.has(m)&&key(m)!==s0[i])dyn.add(m)})});
   if(C3){if(ds===undefined)delete C3.debugSig;else C3.debugSig=ds}
-  const PK=o=>{const u=o.userData;return u&&(u.p||u.t!=null||u.l!=null||u.cat||u.ped||u.fk||u.act)};
+  const PK=o=>{const u=o.userData;return u&&(u.mv||u.p||u.t!=null||u.l!=null||u.cat||u.ped||u.fk||u.act)};
+  // (v48.5) 🛑 كل مجموعة تتحرّك (حيوان، قارب، رأس…) تأخذ userData.mv=1: قطعها تُدمج داخلها هي فتتحرّك معها دائمًا.
+  // قبلها: الخروف الواقف لحظة الفتح كان يُحسب «ثابتًا» فيُدمج جسمه بالأرض ويمشي رأسه وحده (وكذلك أرجل الدجاج).
+  const mvO=m=>{for(let a=m.parent;a&&a!==S;a=a.parent)if(a.userData.mv)return a;return null};
   const mk=matKey;
   const B=new Map();
-  MS.forEach(m=>{if(dyn.has(m)||skip.has(m)||!visOK(m)||Object.keys(m.userData).some(k=>k!=='rd')||m.renderOrder||m.frustumCulled===false||m.morphTargetInfluences||m.onBeforeRender.toString().length>20||!mk(m.material))return;
+  MS.forEach(m=>{if(dyn.has(m)&&!mvO(m)||skip.has(m)||!visOK(m)||Object.keys(m.userData).some(k=>k!=='rd')||m.renderOrder||m.frustumCulled===false||m.morphTargetInfluences||m.onBeforeRender.toString().length>20||!mk(m.material))return;
     const g=m.geometry;if(!g||!g.attributes.position)return;const k0=mk(m.material);if(!k0)return;
     let o=m.parent;while(o&&o!==S&&!PK(o))o=o.parent;if(!o)return;
     const k=o.uuid+'#'+k0+'#'+(g.attributes.color?1:0);if(!B.has(k))B.set(k,{o,L:[]});B.get(k).L.push(m)});
@@ -4023,10 +4039,22 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
       zb.setFromObject(o);if(zb.isEmpty())return;zb.getBoundingSphere(zsp);if(zsp.radius>22||zsp.radius<.01)return;ZN.push([o,zsp.center.clone(),zsp.radius])});
       life.g.children.forEach(o=>{if(o.userData.act==='park'){zb.setFromObject(o);zb.getBoundingSphere(zsp);ZN.push([o,zsp.center.clone(),zsp.radius])}})}
     ZH.length=0;const p=cam.position,F=LITE?95:125;for(const [o,c,r] of ZN){if(!o.visible)continue;const lim=F+r*6;if(c.distanceToSquared(p)>lim*lim){o.visible=false;ZH.push(o)}}}
+  // (v48.5) ظلّ ناعم تحت كل من يتحرّك (ناس، الطفل، حيوانات): رسمة واحدة لكل المدينة، يمشي معهم
+  const SHN=260,SHB=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+    const q=new T.PlaneGeometry(2,2);q.rotateX(-Math.PI/2);const m=new T.InstancedMesh(q,new T.MeshBasicMaterial({map:new T.CanvasTexture(c),color:night?0x0a1030:0x1b2a3a,transparent:true,opacity:night?.3:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-12}),SHN);
+    m.frustumCulled=false;m.renderOrder=-1;m.raycast=()=>{};m.userData.rd=1;m.count=0;life.g.parent.add(m);return m})();
+  let shA=null,shS=null;const shM=new T.Matrix4(),shV=new T.Vector3();
+  function shTick(){if(shS!==S){shS=S;shA=[];S.traverse(o=>{if(o.userData.sh)shA.push(o)});if(SHB.parent!==S)S.add(SHB)}
+    let n=0;const put=(x,y,z,r)=>{if(n>=SHN)return;shM.makeScale(r,1,r);shM.setPosition(x,y+.05,z);SHB.setMatrixAt(n++,shM)};
+    for(const c of life.g.children)if(c.visible&&c.userData.head&&c.position.y<.5)put(c.position.x,0,c.position.z,.68*c.scale.x);
+    if(petG&&petG.visible&&petG.userData.k!=='bird')put(petG.position.x,0,petG.position.z,.36*petG.scale.x);
+    if(kid.visible&&kid.position.y<1.5)put(kid.position.x,0,kid.position.z,.62*kid.scale.x);
+    for(const o of shA){shV.setFromMatrixPosition(o.matrixWorld);if(shV.y<.5)put(shV.x,0,shV.z,o.userData.sh)}
+    SHB.count=n;SHB.instanceMatrix.needsUpdate=true}
   const RM=[];function rMap(){zones();adapt();{const k=S.userData.bake;if(k&&k.in)k.in.visible=!R.shadowMap.enabled}if(R.shadowMap.enabled&&++shF>=120){shF=0;const nc=o=>{if(o.castShadow)o.castShadow=false};life.g.traverse(nc);kid.traverse(nc);R.shadowMap.needsUpdate=true} // (v19.0) الظلال ثابتة تُحدَّث كل ١٢٠ إطارًا والأشياء المتحرّكة بلا ظلّ: كان رسمها كل ثالث إطار يسبّب «تعليقًا» متقطّعًا
     RM.length=0;HV.length=0;const g=life.g;for(const c of g.children){const x=c.position.x;RM.push(c,x);c.position.x=c.userData.lane!=null?(x<0?-1:1)*(c.userData.lane?LO:LI):fX(x)}
     {const cx=cam.position.x,cz=cam.position.z;for(const c of life.g.children){if(c.visible&&c.userData.arms){const dx=c.position.x-cx,dz=c.position.z-cz;const d2=dx*dx+dz*dz;if(d2>5184){c.visible=false;HV.push(c)}else if(d2>3364){const f=Math.max(.02,(72-Math.sqrt(d2))/14);HS.push(c,c.scale.x,c.scale.y,c.scale.z);c.scale.multiplyScalar(f)}}}}
-    RM.push(kid,kid.position.x);kid.position.x=fX(kid.position.x);R.render(S,cam);if(mirOn&&drv&&camIn)try{mirDraw()}catch(e){mirOn=false;mir.hidden=true}for(let i=0;i<RM.length;i+=2)RM[i].position.x=RM[i+1];for(const c of HV)c.visible=true;for(let i=0;i<HS.length;i+=4)HS[i].scale.set(HS[i+1],HS[i+2],HS[i+3]);HS.length=0;for(const o of ZH)o.visible=true}
+    RM.push(kid,kid.position.x);kid.position.x=fX(kid.position.x);shTick();R.render(S,cam);if(mirOn&&drv&&camIn)try{mirDraw()}catch(e){mirOn=false;mir.hidden=true}for(let i=0;i<RM.length;i+=2)RM[i].position.x=RM[i+1];for(const c of HV)c.visible=true;for(let i=0;i<HS.length;i+=4)HS[i].scale.set(HS[i+1],HS[i+2],HS[i+3]);HS.length=0;for(const o of ZH)o.visible=true}
   function lookPt(x,z){x=fX(x);fol=0;flyTo({c:[x,0,z],l:[x,.6,z],th,ph:Math.min(ph,.9),dist:20});foc='spot';hosLbl()}
   // ٩ وردة تنبت أمام الطفل مع كل عمل صالح
   function bloomPop(){try{let a=Math.random()*Math.PI*2,px=0,pz=0,ok=false;if(!drv)for(let i=0;i<12&&!ok;i++,a+=.52){px=kid.position.x+Math.cos(a)*.9;pz=kid.position.z+Math.sin(a)*.9;ok=Math.abs(px)>3.1&&!(Math.abs(Math.abs(pz)-4.9)<1.7&&Math.abs(px)<17)&&!onPad(px,pz)&&!obIn(px,pz)}
@@ -4163,7 +4191,7 @@ if(path.length){at=here();path=[];lookT=0}const at0=at;wander=!!w;const p=[],R=2
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();goal=null;fol=0;touched=1;zoomAt(e.deltaY>0?1.1:.9,e.clientX,e.clientY)},{passive:false});
   // تلميح صغير أوّل مرّة فقط: كيف يتحرّك الطفل في المدينة بأصابعه
-  {const vt=document.createElement('div');vt.textContent=typeof APP_VER!=='undefined'?APP_VER:'';setInterval(()=>{vt.textContent=(typeof APP_VER!=='undefined'?APP_VER:'')+' · '+Math.round(1000/rfT)+(jitN?' · '+jitN:'')+(R.shadowMap.enabled?'':' ·ظ')+' · '+PR},2000);vt.style.cssText='position:absolute;left:10px;top:100px;z-index:2;font:700 10px sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 0 2px #000';ov.appendChild(vt)} // (v47.1) رقم الإصدار صغير بزاوية المدينة حتى نعرف من الفيديو إن التحديث وصل
+  {const vt=document.createElement('div');vt.textContent=typeof APP_VER!=='undefined'?APP_VER:'';setInterval(()=>{vt.textContent=(typeof APP_VER!=='undefined'?APP_VER:'')+' · '+Math.round(1000/rfT)+(jitN?' · '+jitN:'')+(R.shadowMap.enabled?'':' ·ظ')+' · '+Math.round(PR*10)/10},2000);vt.style.cssText='position:absolute;left:10px;top:100px;z-index:2;font:700 10px sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 0 2px #000';ov.appendChild(vt)} // (v47.1) رقم الإصدار صغير بزاوية المدينة حتى نعرف من الفيديو إن التحديث وصل
   const hintEl=document.createElement('div');hintEl.className='m3hint';hintEl.hidden=true;ov.appendChild(hintEl);let hintT=0;
   function hint(on){if(!on){if(!hintEl.hidden){hintEl.style.opacity=0;setTimeout(()=>hintEl.hidden=true,600)}return}
     hintEl.innerHTML='👆 اسحب بإصبع: '+B('تتجوّل','تتجوّلين')+' في المدينة<br>🤏 افتح إصبعين: تقريب<br>🔄 لُفّ إصبعين: تدوير';hintEl.style.opacity=1;hintEl.hidden=false;hintT=setTimeout(()=>hint(0),5000)}

@@ -48,8 +48,8 @@ css.textContent=`
 .hvb .av{width:44px;height:44px;border-radius:50%;background:radial-gradient(#fff3c4,#e3c56e);display:grid;place-items:center;font-size:26px;box-shadow:0 0 0 3px #f2d27a;flex:none}
 .hvb.pl .av{animation:hvpulse 1s ease-in-out infinite}@keyframes hvpulse{50%{box-shadow:0 0 0 7px rgba(242,210,122,.45)}}
 .hvb>div:nth-child(2){flex:1;min-width:0}.hvb b{display:block;font-size:15px;line-height:1.3}.hvb small{display:block;font-size:12.5px;color:#cfeedd;line-height:1.3}
-.hvb .wv{display:flex;gap:3px;align-items:center;height:22px}.hvb .wv i{width:4px;height:6px;background:#ffe39a;border-radius:3px}
-.hvb.pl .wv i{animation:hvw .9s ease-in-out infinite}.hvb .wv i:nth-child(2){animation-delay:.15s}.hvb .wv i:nth-child(3){animation-delay:.3s}.hvb .wv i:nth-child(4){animation-delay:.45s}
+.hvb .hwv{display:flex;gap:3px;align-items:center;height:22px}.hvb .hwv i{width:4px;height:6px;background:#ffe39a;border-radius:3px}
+.hvb.pl .hwv i{animation:hvw .9s ease-in-out infinite}.hvb .hwv i:nth-child(2){animation-delay:.15s}.hvb .hwv i:nth-child(3){animation-delay:.3s}.hvb .hwv i:nth-child(4){animation-delay:.45s}
 @keyframes hvw{50%{height:20px}}
 .hvb button{font:inherit;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:17px;width:34px;height:34px;cursor:pointer;flex:none}
 .hmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
@@ -142,7 +142,7 @@ async function play(k,force,ttl,sub){if(!VK(k)||!hasV(k))return false;if(!force&
   const a=await getAudio(k);if(!a)return false;if(!RARE[k]){hs.vd=dk();hsave()}lastPlay=Date.now();
   if(cur){try{cur.au.pause()}catch(e){}cur.el.remove();cur=null}
   const v=VK(k)||['','🎙️',''],el=document.createElement('div');el.className='hvb';
-  el.innerHTML=`<div class="av">🎙️</div><div><b>${ttl||`🎙️ ${B('رسالة لك يا بطل','رسالة لكِ يا بطلة')}`}</b><small>${sub||`${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك`}</small></div><div class="wv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
+  el.innerHTML=`<div class="av">🎙️</div><div><b>${ttl||`🎙️ ${B('رسالة لك يا بطل','رسالة لكِ يا بطلة')}`}</b><small>${sub||`${v[1]} ${B('اسمع','اسمعي')} ما يقوله لك`}</small></div><div class="hwv"><i></i><i></i><i></i><i></i></div><button class="pp" aria-label="تشغيل">▶</button><button class="cl" aria-label="إغلاق">✖</button>`;
   document.body.appendChild(el);setTimeout(()=>el.classList.add('on'),30);
   const au=new Audio(a);cur={au,el};
   const pp=el.querySelector('.pp'),end=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),450);if(cur&&cur.el===el)cur=null};
