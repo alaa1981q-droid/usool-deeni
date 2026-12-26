@@ -145,7 +145,7 @@ function tips(d){
   return t;
 }
 /* v34.6 صفحة الأهل بملء شاشة الموبايل: واجهة مرتّبة بمربعات، وتفاصيل التقرير داخل «📊 تقرير الأسبوع» فقط */
-const LIB='https://alaa1981q-droid.github.io/usool-deeni/maktaba/',WEB='https://alaa1981q-droid.github.io/usool-deeni/mawqi/';
+const LIB='https://alaa1981q-droid.github.io/hikma/'; // (v48.5) المكتبة والموقع القديمان صارا في مكتبة واحدة
 const pHead=(t,sub,back)=>`<div class="phd">${back?'<button class="phx" id="pgBack" aria-label="رجوع">→</button>':'<button class="phx" data-close aria-label="إغلاق">✕</button>'}<div class="pht"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span class="phe">👨‍👩‍👧</span></div>`;
 /* v40.1 (owner: «صفحة الأهل اريدها اجمل رتبها»): الصفحة صارت بطاقات مرتّبة:
    v40.6 ترتيب الشيخ: ملخّص الطفل ← طريقة صلاة العائلة ← للكبار (دروس في العقيدة) ← لطفلي (مهمة + تذكير) ← تابعونا ← الإعدادات. */
@@ -175,8 +175,7 @@ function home(){
       <div id="pgYt"></div>
       <div class="pfg">
         <a class="pft wide" href="https://www.youtube.com/@jannati-kids" target="_blank" rel="noopener" style="--t:#fff4f3;--c:#e2231a;--sh:#e2231a55"><span class="pfi">▶</span><span class="pft2"><b>قناتنا على YouTube</b><small>شرح التطبيق ودروس الكتاب</small></span></a>
-        <a class="pft" href="${LIB}" target="_blank" rel="noopener" style="--t:#f2f4fb;--c:#1e2a55;--sh:#1e2a5555"><span class="pfi">📚</span><b>مكتبة الشيخ</b><small>كتب مجانًا</small></a>
-        <a class="pft" href="${WEB}" target="_blank" rel="noopener" style="--t:#effaf3;--c:#1f8a4c;--sh:#1f8a4c55"><span class="pfi">🌐</span><b>موقع الشيخ</b><small>دروس وأعمال</small></a>
+        <a class="pft wide" href="${LIB}#maktaba" target="_blank" rel="noopener" style="--t:#f2f4fb;--c:#1e2a55;--sh:#1e2a5555"><span class="pfi">📚</span><span class="pft2"><b>مكتبة الشيخ</b><small>كتبه ودروسه، مجانًا</small></span></a>
         <a class="pft" href="https://www.instagram.com/alaa.almotory" target="_blank" rel="noopener" style="--t:#fdf1f6;--c:linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9);--sh:#e1306c55"><span class="pfi">📷</span><b>انستغرام</b><small><bdi>alaa.almotory</bdi></small></a>
         <a class="pft" href="https://www.tiktok.com/@jannati_iq.5" target="_blank" rel="noopener" style="--t:#f3f3f3;--c:#111;--sh:#0005"><span class="pfi">♪</span><b>تيك توك</b><small><bdi>jannati_iq.5</bdi></small></a>
       </div></div>
@@ -208,7 +207,7 @@ function kibar(){const B=kBook();
   if(B.url){window.open(B.url,'_blank','noopener');return}
   modal(`<div id="pgFull">${pHead('📖 '+B.t,B.by+' — للكبار',1)}
     <div class="pkb">اقرؤوها من هنا مباشرة، ما تحتاج تحميل. اضغط على أي فصل فينفتح في موقع الشيخ، وبيه «التالي» و«السابق».</div>
-    <div class="pls-w">${AQD.map((t,i)=>`<a class="pls" href="${WEB}#aqida-${i+1}" target="_blank" rel="noopener"><span class="pn">${ar(i+1)}</span><b>${t}</b><span class="pa">‹</span></a>`).join('')}</div>
+    <div class="pls-w">${AQD.map((t,i)=>`<a class="pls" href="${LIB}#aqida-${i+1}" target="_blank" rel="noopener"><span class="pn">${ar(i+1)}</span><b>${t}</b><span class="pa">‹</span></a>`).join('')}</div>
     <div class="nav"><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
     ()=>{$('#modalIn').scrollTop=0;$('#pgBack').onclick=home;$('#pgBack2').onclick=home})}
 /* اختبار الكبار: الأسئلة في kibar-q.js (window.KQ = [{l:رقم الفصل,q,o:[…],a:رقم الجواب,e:توضيح من الكتاب}]).
@@ -245,7 +244,7 @@ function kQuiz(l){const all=kQs();let Q=l?all.filter(x=>x.l===l):all.slice().sor
     modal(`<div id="pgFull">${pHead('🏁 النتيجة',ttl,1)}
       <div class="kqres"><div>${p>=80?'🌟':p>=50?'👍':'📖'}</div><b>${ar(ok)} من ${ar(Q.length)}</b><span>${ar(p)}٪</span>
       <p>${p>=80?'ما شاء الله، فهمكم للفصل ممتاز.':p>=50?'جيد، راجعوا الفصل مرة ثانية حتى تكمل الصورة.':'اقرؤوا الفصل بهدوء ثم جرّبوا مرة ثانية.'}</p></div>
-      ${l?`<a class="pls" href="${WEB}#aqida-${l}" target="_blank" rel="noopener" style="margin-bottom:10px"><span class="pn">📖</span><b>اقرأ الفصل: ${AQD[l-1]}</b><span class="pa">‹</span></a>`:''}
+      ${l?`<a class="pls" href="${LIB}#aqida-${l}" target="_blank" rel="noopener" style="margin-bottom:10px"><span class="pn">📖</span><b>اقرأ الفصل: ${AQD[l-1]}</b><span class="pa">‹</span></a>`:''}
       <div class="nav"><button class="btn gold" id="kqR">🔁 أعد المحاولة</button><button class="btn sec" id="pgBack2">رجوع</button></div></div>`,
       ()=>{$('#pgBack').onclick=kQuizList;$('#pgBack2').onclick=kQuizList;$('#kqR').onclick=()=>kQuiz(l)})};
   show()}
